@@ -26,6 +26,8 @@ import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgCuotasXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -39,13 +41,7 @@ public class TgCuotas extends SifenObjectBase {
     private LocalDate dVencCuo;
 
     public void setupSOAPElements(SOAPElement gPagCred) throws SOAPException {
-        SOAPElement gCuotas = gPagCred.addChildElement("gCuotas");
-        gCuotas.addChildElement("cMoneCuo").setTextContent(this.cMoneCuo.name());
-        gCuotas.addChildElement("dDMoneCuo").setTextContent(this.cMoneCuo.getDescripcion());
-        gCuotas.addChildElement("dMonCuota").setTextContent(String.valueOf(this.dMonCuota));
-
-        if (this.dVencCuo != null)
-            gCuotas.addChildElement("dVencCuo").setTextContent(this.dVencCuo.toString());
+        TgCuotasXml.write(this, gPagCred, new XmlOut());
     }
 
     @Override

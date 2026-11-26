@@ -1,0 +1,74 @@
+/*
+* JavaBeanStack FrameWork
+*
+* Copyright (C) 2017 - 2027 Jorge Enciso
+* Email: jorge.enciso.r@gmail.com
+*        jenciso@javabeanstack.org
+*
+* This library is free software; you can redistribute it and/or
+* modify it under the terms of the GNU Lesser General Public
+* License as published by the Free Software Foundation; either
+* version 3 of the License, or (at your option) any later version.
+*
+* This library is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+* Lesser General Public License for more details.
+*
+* You should have received a copy of the GNU Lesser General Public
+* License along with this library; if not, write to the Free Software
+* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+* MA 02110-1301  USA
+ */
+package org.javabeanstack.sifen.internal.xml.de;
+
+import org.javabeanstack.sifen.core.fields.request.de.TgTimb;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+
+import java.util.Objects;
+
+import jakarta.xml.soap.SOAPElement;
+import jakarta.xml.soap.SOAPException;
+
+/**
+ * Grupo C001 {@code gTimb}, datos del timbrado (plan JBSSIF, Fase 7, §7.2.3, lote (a)). Es la escritura de
+ * {@code TgTimb.setupSOAPElements}, sin cambios.
+ */
+public final class TgTimbXml {
+
+    private static final String G_TIMB = "gTimb";
+    private static final String I_TI_DE = "iTiDE";
+    private static final String D_DES_TI_DE = "dDesTiDE";
+    private static final String D_NUM_TIM = "dNumTim";
+    private static final String D_EST = "dEst";
+    private static final String D_PUN_EXP = "dPunExp";
+    private static final String D_NUM_DOC = "dNumDoc";
+    private static final String D_SERIE_NUM = "dSerieNum";
+    private static final String D_FE_INI_T = "dFeIniT";
+
+    private TgTimbXml() {
+    }
+
+    /**
+     * Escribe {@code gTimb} dentro de {@code DE}.
+     *
+     * @param gTimb el grupo.
+     * @param de    elemento padre ({@code DE}, A001).
+     * @param out   escritor.
+     * @throws SOAPException        si SAAJ no puede crear un elemento.
+     * @throws NullPointerException sin {@code iTiDE} o sin {@code dFeIniT}, como hoy.
+     */
+    public static void write(TgTimb gTimb, SOAPElement de, XmlOut out) throws SOAPException {
+        Objects.requireNonNull(gTimb); // NPE antes de escribir nada, como la llamada sobre null
+        SOAPElement g = out.add(de, G_TIMB);
+        out.value(out.add(g, I_TI_DE), gTimb.getiTiDE().getVal());
+        out.text(out.add(g, D_DES_TI_DE), gTimb.getiTiDE().getDescripcion());
+        out.value(out.add(g, D_NUM_TIM), gTimb.getdNumTim());
+        out.text(out.add(g, D_EST), gTimb.getdEst());
+        out.text(out.add(g, D_PUN_EXP), gTimb.getdPunExp());
+        out.text(out.add(g, D_NUM_DOC), gTimb.getdNumDoc());
+        if (gTimb.getdSerieNum() != null)
+            out.text(out.add(g, D_SERIE_NUM), gTimb.getdSerieNum());
+        out.date(out.add(g, D_FE_INI_T), gTimb.getdFeIniT());
+    }
+}

@@ -26,6 +26,8 @@ import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.*;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.event.TrGeVeTrXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -59,79 +61,7 @@ public class TrGeVeTr extends SifenObjectBase {
     private String dNroMatVeh;
 
     public void setupSOAPElements(SOAPElement gGroupTiEvt) throws SOAPException {
-        SOAPElement rGeVeTr = gGroupTiEvt.addChildElement("rGeVeTr");
-
-        rGeVeTr.addChildElement("Id").setTextContent(this.Id);
-        rGeVeTr.addChildElement("dMotEv").setTextContent(String.valueOf(this.dMotEv.getVal()));
-
-        if (this.cDepEnt != null || this.dMotEv.getVal() == 1) {
-            rGeVeTr.addChildElement("cDepEnt").setTextContent(String.valueOf(this.cDepEnt.getVal()));
-            rGeVeTr.addChildElement("dDesDepEnt").setTextContent(this.cDepEnt.getDescripcion());
-        }
-
-        if ((this.cDisEnt != 0 && this.dDesDisEnt != null) || this.dMotEv.getVal() == 1) {
-            rGeVeTr.addChildElement("cDisEnt").setTextContent(String.valueOf(this.cDisEnt));
-            rGeVeTr.addChildElement("dDesDisEnt").setTextContent(this.dDesDisEnt);
-        }
-
-        if ((this.cCiuEnt != 0 && this.dDesCiuEnt != null) || this.dMotEv.getVal() == 1) {
-            rGeVeTr.addChildElement("cCiuEnt").setTextContent(String.valueOf(this.cCiuEnt));
-            rGeVeTr.addChildElement("dDesCiuEnt").setTextContent(this.dDesCiuEnt);
-        }
-
-        if (this.dDirEnt != null || this.dMotEv.getVal() == 1) {
-            rGeVeTr.addChildElement("dDirEnt").setTextContent(this.dDirEnt);
-            rGeVeTr.addChildElement("dNumCas").setTextContent(String.valueOf(this.dNumCas));
-        }
-
-        if (this.dCompDir1 != null)
-            rGeVeTr.addChildElement("dCompDir1").setTextContent(this.dCompDir1);
-
-        if ((this.dNomChof != null && this.dNumIDChof != null) || this.dMotEv.getVal() == 2) {
-            rGeVeTr.addChildElement("dNomChof").setTextContent(this.dNomChof);
-            rGeVeTr.addChildElement("dNumIDChof").setTextContent(this.dNumIDChof);
-        }
-
-        if (this.iNatTrans != null || this.dMotEv.getVal() == 3) {
-            rGeVeTr.addChildElement("iNatTrans").setTextContent(String.valueOf(this.iNatTrans.getVal()));
-            rGeVeTr.addChildElement("dRucTrans").setTextContent(this.dRucTrans);
-            rGeVeTr.addChildElement("dDVTrans").setTextContent(this.dDVTrans);
-        }
-
-        if (this.dNomTrans != null || this.dMotEv.getVal() == 3)
-            rGeVeTr.addChildElement("dNomTrans").setTextContent(this.dNomTrans);
-
-        if (this.iNatTrans != null && this.iNatTrans.getVal() == 2) {
-            rGeVeTr.addChildElement("iTipIDTrans").setTextContent(String.valueOf(this.iTipIDTrans.getVal()));
-            rGeVeTr.addChildElement("dDTipIDTrans").setTextContent(this.iTipIDTrans.getDescripcion());
-            rGeVeTr.addChildElement("dNumIDTrans").setTextContent(this.dNumIDTrans);
-        }
-
-        if (this.iTipTrans != null || this.dMotEv.getVal() == 4) {
-            rGeVeTr.addChildElement("iTipTrans").setTextContent(String.valueOf(this.iTipTrans.getVal()));
-            rGeVeTr.addChildElement("dDesTipTrans").setTextContent(this.iTipTrans.getDescripcion());
-        }
-
-        if (this.iModTrans != null || this.dMotEv.getVal() == 4) {
-            rGeVeTr.addChildElement("iModTrans").setTextContent(String.valueOf(this.iModTrans.getVal()));
-            rGeVeTr.addChildElement("dDesModTrans").setTextContent(this.iModTrans.getDescripcion());
-        }
-
-        if (this.dTiVehTras != null || this.dMotEv.getVal() == 4)
-            rGeVeTr.addChildElement("dTiVehTras").setTextContent(this.dTiVehTras);
-
-        if (this.dMarVeh != null || this.dMotEv.getVal() == 4)
-            rGeVeTr.addChildElement("dMarVeh").setTextContent(this.dMarVeh);
-
-        if (this.dTipIdenVeh != null || this.dMotEv.getVal() == 4) {
-            rGeVeTr.addChildElement("dTipIdenVeh").setTextContent(String.valueOf(this.dTipIdenVeh.getVal()));
-
-            if (this.dTipIdenVeh.getVal() == 1) {
-                rGeVeTr.addChildElement("dNroIDVeh").setTextContent(this.dNroIDVeh);
-            } else {
-                rGeVeTr.addChildElement("dNroMatVeh").setTextContent(this.dNroMatVeh);
-            }
-        }
+        TrGeVeTrXml.write(this, gGroupTiEvt, new XmlOut());
     }
 
     @Override

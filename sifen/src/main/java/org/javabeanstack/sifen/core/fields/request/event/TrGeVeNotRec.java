@@ -27,13 +27,14 @@ import org.javabeanstack.sifen.core.types.TiNatRec;
 import org.javabeanstack.sifen.core.types.TiTipDocRec;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.event.TrGeVeNotRecXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 
 public class TrGeVeNotRec extends SifenObjectBase {
     private String Id;
@@ -48,25 +49,7 @@ public class TrGeVeNotRec extends SifenObjectBase {
     private BigDecimal dTotalGs;
 
     public void setupSOAPElements(SOAPElement gGroupTiEvt) throws SOAPException {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
-
-        SOAPElement rGeVeNotRec = gGroupTiEvt.addChildElement("rGeVeNotRec");
-
-        rGeVeNotRec.addChildElement("Id").setTextContent(this.Id);
-        rGeVeNotRec.addChildElement("dFecEmi").setTextContent(this.dFecEmi.format(formatter));
-        rGeVeNotRec.addChildElement("dFecRecep").setTextContent(this.dFecRecep.format(formatter));
-        rGeVeNotRec.addChildElement("iTipRec").setTextContent(String.valueOf(this.iTipRec.getVal()));
-        rGeVeNotRec.addChildElement("dNomRec").setTextContent(this.dNomRec);
-
-        if (this.iTipRec.getVal() == 1) {
-            rGeVeNotRec.addChildElement("dRucRec").setTextContent(this.dRucRec);
-            rGeVeNotRec.addChildElement("dDVRec").setTextContent(this.dDVRec);
-        } else {
-            rGeVeNotRec.addChildElement("dTipIDRec").setTextContent(String.valueOf(this.dTipIDRec.getVal()));
-            rGeVeNotRec.addChildElement("dNumID").setTextContent(this.dNumID);
-        }
-
-        rGeVeNotRec.addChildElement("dTotalGs").setTextContent(String.valueOf(this.dTotalGs));
+        TrGeVeNotRecXml.write(this, gGroupTiEvt, new XmlOut());
     }
 
     @Override

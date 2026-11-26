@@ -25,6 +25,8 @@ package org.javabeanstack.sifen.core.fields.request.de;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgRasMercXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -57,29 +59,7 @@ public class TgRasMerc extends SifenObjectBase {
     private String dNumRegEntCom;
 
     public void setupSOAPElements(SOAPElement gCamItem) throws SOAPException {
-        SOAPElement gRasMerc = gCamItem.addChildElement("gRasMerc");
-        if (this.dNumLote != null)
-            gRasMerc.addChildElement("dNumLote").setTextContent(this.dNumLote);
-
-        if (this.dVencMerc != null)
-            gRasMerc.addChildElement("dVencMerc").setTextContent(this.dVencMerc.toString());
-
-        if (this.dNSerie != null)
-            gRasMerc.addChildElement("dNSerie").setTextContent(this.dNSerie);
-
-        if (this.dNumPedi != null)
-            gRasMerc.addChildElement("dNumPedi").setTextContent(this.dNumPedi);
-
-        if (this.dNumSegui != null)
-            gRasMerc.addChildElement("dNumSegui").setTextContent(this.dNumSegui);
-
-        // E12-08: dNomImp, dDirImp y dNumFir no se escriben; la NT 010 los eliminó del grupo (SIFEN rechaza con 0160)
-
-        if (this.dNumReg != null)
-            gRasMerc.addChildElement("dNumReg").setTextContent(this.dNumReg);
-
-        if (this.dNumRegEntCom != null)
-            gRasMerc.addChildElement("dNumRegEntCom").setTextContent(this.dNumRegEntCom);
+        TgRasMercXml.write(this, gCamItem, new XmlOut());
     }
 
     @Override

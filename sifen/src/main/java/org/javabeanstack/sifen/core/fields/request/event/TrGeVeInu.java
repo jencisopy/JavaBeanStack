@@ -27,6 +27,8 @@ import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.event.TrGeVeInuXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -42,15 +44,7 @@ public class TrGeVeInu extends SifenObjectBase {
     private String mOtEve;
 
     public void setupSOAPElements(SOAPElement gGroupTiEvt) throws SOAPException {
-        SOAPElement rGeVeInu = gGroupTiEvt.addChildElement("rGeVeInu");
-
-        rGeVeInu.addChildElement("dNumTim").setTextContent(String.valueOf(this.dNumTim));
-        rGeVeInu.addChildElement("dEst").setTextContent(this.dEst);
-        rGeVeInu.addChildElement("dPunExp").setTextContent(this.dPunExp);
-        rGeVeInu.addChildElement("dNumIn").setTextContent(this.dNumIn);
-        rGeVeInu.addChildElement("dNumFin").setTextContent(this.dNumFin);
-        rGeVeInu.addChildElement("iTiDE").setTextContent(String.valueOf(this.iTiDE.getVal()));
-        rGeVeInu.addChildElement("mOtEve").setTextContent(this.mOtEve);
+        TrGeVeInuXml.write(this, gGroupTiEvt, new XmlOut());
     }
 
     @Override

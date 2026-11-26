@@ -25,6 +25,8 @@ package org.javabeanstack.sifen.core.fields.request.de;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgGrupEnerXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -40,24 +42,7 @@ public class TgGrupEner extends SifenObjectBase {
     private BigDecimal dConKwh;
 
     public void setupSOAPElements(SOAPElement gCamEsp) throws SOAPException {
-        SOAPElement gGrupEner = gCamEsp.addChildElement("gGrupEner");
-        if (this.dNroMed != null)
-            gGrupEner.addChildElement("dNroMed").setTextContent(this.dNroMed);
-
-        if (this.dActiv != 0)
-            gGrupEner.addChildElement("dActiv").setTextContent(String.valueOf(this.dActiv));
-
-        if (this.dCateg != null)
-            gGrupEner.addChildElement("dCateg").setTextContent(this.dCateg);
-
-        if (this.dLecAnt != null)
-            gGrupEner.addChildElement("dLecAnt").setTextContent(String.valueOf(this.dLecAnt));
-
-        if (this.dLecAct != null)
-            gGrupEner.addChildElement("dLecAct").setTextContent(String.valueOf(this.dLecAct));
-
-        if (this.dConKwh != null)
-            gGrupEner.addChildElement("dConKwh").setTextContent(String.valueOf(this.dConKwh));
+        TgGrupEnerXml.write(this, gCamEsp, new XmlOut());
     }
 
     @Override

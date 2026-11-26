@@ -26,6 +26,8 @@ import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TiNatRec;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.event.TrGeVeNomXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -77,59 +79,7 @@ public class TrGeVeNom extends SifenObjectBase {
     private String dCodCliente;
 
     public void setupSOAPElements(SOAPElement gGroupTiEvt) throws SOAPException {
-        SOAPElement rGEveNom = gGroupTiEvt.addChildElement("rGEveNom");
-        rGEveNom.addChildElement("Id").setTextContent(this.Id);
-        rGEveNom.addChildElement("mOtEve").setTextContent(this.mOtEve);
-        rGEveNom.addChildElement("iNatRec").setTextContent(String.valueOf(this.iNatRec));
-        rGEveNom.addChildElement("iTiOpe").setTextContent(String.valueOf(this.iTiOpe));
-        rGEveNom.addChildElement("cPaisRec").setTextContent(this.cPaisRec);
-        rGEveNom.addChildElement("dDesPaisRe").setTextContent(this.dDesPaisRe);
-        if (this.iNatRec == 1) {
-            rGEveNom.addChildElement("iTiContRec").setTextContent(String.valueOf(this.iTiContRec));
-            rGEveNom.addChildElement("dRucRec").setTextContent(this.dRucRec);
-            rGEveNom.addChildElement("dDVRec").setTextContent(String.valueOf(this.dDVRec));
-        } else {
-            rGEveNom.addChildElement("iTipIDRec").setTextContent(String.valueOf(this.iTipIDRec));
-            // I0-12: sin el literal «null» (GENFE011 es obligatorio con GENFE010: lo exige la validación de eventos)
-            if (this.dDTipIDRec != null) {
-                rGEveNom.addChildElement("dDTipIDRec").setTextContent(this.dDTipIDRec);
-            }
-            rGEveNom.addChildElement("dNumIDRec").setTextContent(this.dNumIDRec);
-        }
-        rGEveNom.addChildElement("dNomRec").setTextContent(this.dNomRec);
-        if (this.dNomFanRec != null && !this.dNomFanRec.isEmpty()) {
-            rGEveNom.addChildElement("dNomFanRec").setTextContent(this.dNomFanRec);
-        }
-        if (this.dDirRec != null && !this.dDirRec.isEmpty()) {
-            rGEveNom.addChildElement("dDirRec").setTextContent(this.dDirRec);
-            rGEveNom.addChildElement("dNumCasRec").setTextContent(String.valueOf(this.dNumCasRec));
-            if (this.cDepRec != null) {
-                rGEveNom.addChildElement("cDepRec").setTextContent(String.valueOf(this.cDepRec));
-                rGEveNom.addChildElement("dDesDepRec").setTextContent(this.dDesDepRec);
-            }
-            // E0-18: primero el null (la línea base hacía el unboxing antes y daba NPE)
-            if (this.cDisRec != null && this.cDisRec != 0) {
-                rGEveNom.addChildElement("cDisRec").setTextContent(String.valueOf(this.cDisRec));
-                rGEveNom.addChildElement("dDesDisRec").setTextContent(this.dDesDisRec);
-            }
-            if (this.cCiuRec != 0 && this.dDesCiuRec != null) {
-                rGEveNom.addChildElement("cCiuRec").setTextContent(String.valueOf(this.cCiuRec));
-                // E0-12: GENFE022 es dDesCiuRec (la línea base escribía dDesCiuEnt, copiado de gCamEnt)
-                rGEveNom.addChildElement("dDesCiuRec").setTextContent(this.dDesCiuRec);
-            }
-        }
-        if (this.dTelRec != null) {
-            rGEveNom.addChildElement("dTelRec").setTextContent(this.dTelRec);
-        }
-        if (this.dCelRec != null) {
-            rGEveNom.addChildElement("dCelRec").setTextContent(this.dCelRec);
-        }
-        if (this.dEmailRec != null) {
-            rGEveNom.addChildElement("dEmailRec").setTextContent(this.dEmailRec);
-        }
-        if (this.dCodCliente != null) {
-            rGEveNom.addChildElement("dCodCliente").setTextContent(this.dCodCliente);
-        }
+        TrGeVeNomXml.write(this, gGroupTiEvt, new XmlOut());
     }
 
     @Override

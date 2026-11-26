@@ -25,6 +25,8 @@ package org.javabeanstack.sifen.core.fields.request.event;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.event.TrGeVeCanXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -35,10 +37,7 @@ public class TrGeVeCan extends SifenObjectBase {
     private String mOtEve;
 
     public void setupSOAPElements(SOAPElement gGroupTiEvt) throws SOAPException {
-        SOAPElement rGeVeCan = gGroupTiEvt.addChildElement("rGeVeCan");
-
-        rGeVeCan.addChildElement("Id").setTextContent(this.Id);
-        rGeVeCan.addChildElement("mOtEve").setTextContent(this.mOtEve);
+        TrGeVeCanXml.write(this, gGroupTiEvt, new XmlOut());
     }
 
     @Override

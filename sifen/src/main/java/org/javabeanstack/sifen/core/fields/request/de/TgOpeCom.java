@@ -27,6 +27,8 @@ import org.javabeanstack.sifen.core.types.*;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgOpeComXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -46,37 +48,7 @@ public class TgOpeCom extends SifenObjectBase {
     private List<TgOblAfe> gOblAfeList;
 
     public void setupSOAPElements(SOAPElement gDatGralOpe, TTiDE iTiDE) throws SOAPException {
-        SOAPElement gOpeCom = gDatGralOpe.addChildElement("gOpeCom");
-        if (iTiDE.getVal() == 1 || iTiDE.getVal() == 4) {
-            gOpeCom.addChildElement("iTipTra").setTextContent(String.valueOf(this.iTipTra.getVal()));
-            gOpeCom.addChildElement("dDesTipTra").setTextContent(this.iTipTra.getDescripcion());
-        }
-
-        gOpeCom.addChildElement("iTImp").setTextContent(String.valueOf(this.iTImp.getVal()));
-        gOpeCom.addChildElement("dDesTImp").setTextContent(this.iTImp.getDescripcion());
-        gOpeCom.addChildElement("cMoneOpe").setTextContent(this.cMoneOpe.name());
-        gOpeCom.addChildElement("dDesMoneOpe").setTextContent(this.cMoneOpe.getDescripcion());
-
-        if (!this.cMoneOpe.name().equals("PYG")) {
-            gOpeCom.addChildElement("dCondTiCam").setTextContent(String.valueOf(this.dCondTiCam.getVal()));
-            if (this.dCondTiCam.getVal() == 1) {
-                gOpeCom.addChildElement("dTiCam").setTextContent(String.valueOf(this.dTiCam));
-            }
-        }
-
-        if (this.iCondAnt != null) {
-            gOpeCom.addChildElement("iCondAnt").setTextContent(String.valueOf(this.iCondAnt.getVal()));
-            gOpeCom.addChildElement("dDesCondAnt").setTextContent(this.iCondAnt.getDescripcion());
-        }
-
-        // NT 018 (D030): obligaciones afectadas, después de los campos de gOpeCom (§6.1, I0-01)
-        if (this.gOblAfeList != null) {
-            for (TgOblAfe gOblAfe : this.gOblAfeList) {
-                if (gOblAfe != null && gOblAfe.getcOblAfe() != null) { // sin la validación previa, un nulo no da NPE (D031 lo reporta)
-                    gOblAfe.setupSOAPElements(gOpeCom);
-                }
-            }
-        }
+        TgOpeComXml.write(this, gDatGralOpe, iTiDE, new XmlOut());
     }
 
     @Override

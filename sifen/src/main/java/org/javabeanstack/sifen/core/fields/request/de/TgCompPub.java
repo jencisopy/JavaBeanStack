@@ -25,6 +25,8 @@ package org.javabeanstack.sifen.core.fields.request.de;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgCompPubXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -47,12 +49,7 @@ public class TgCompPub extends SifenObjectBase {
     private LocalDate dFeCodCont;
 
     public void setupSOAPElements(SOAPElement gCamFE) throws SOAPException {
-        SOAPElement gCompPub = gCamFE.addChildElement("gCompPub");
-        gCompPub.addChildElement("dModCont").setTextContent(this.dModCont);
-        gCompPub.addChildElement("dEntCont").setTextContent(String.valueOf(this.dEntCont));
-        gCompPub.addChildElement("dAnoCont").setTextContent(String.valueOf(this.dAnoCont));
-        gCompPub.addChildElement("dSecCont").setTextContent(String.valueOf(this.dSecCont));
-        gCompPub.addChildElement("dFeCodCont").setTextContent(this.dFeCodCont.toString());
+        TgCompPubXml.write(this, gCamFE, new XmlOut());
     }
 
     @Override

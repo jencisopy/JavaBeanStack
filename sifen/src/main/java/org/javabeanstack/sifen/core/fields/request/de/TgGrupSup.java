@@ -25,6 +25,8 @@ package org.javabeanstack.sifen.core.fields.request.de;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgGrupSupXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -39,21 +41,7 @@ public class TgGrupSup extends SifenObjectBase {
     private String dDesDonac;
 
     public void setupSOAPElements(SOAPElement gCamEsp) throws SOAPException {
-        SOAPElement gGrupSup = gCamEsp.addChildElement("gGrupSup");
-        if (this.dNomCaj != null)
-            gGrupSup.addChildElement("dNomCaj").setTextContent(this.dNomCaj);
-
-        if (this.dEfectivo != null)
-            gGrupSup.addChildElement("dEfectivo").setTextContent(String.valueOf(this.dEfectivo));
-
-        if (this.dVuelto != null)
-            gGrupSup.addChildElement("dVuelto").setTextContent(String.valueOf(this.dVuelto));
-
-        if (this.dDonac != null)
-            gGrupSup.addChildElement("dDonac").setTextContent(String.valueOf(this.dDonac));
-
-        if (this.dDesDonac != null)
-            gGrupSup.addChildElement("dDesDonac").setTextContent(this.dDesDonac);
+        TgGrupSupXml.write(this, gCamEsp, new XmlOut());
     }
 
     @Override

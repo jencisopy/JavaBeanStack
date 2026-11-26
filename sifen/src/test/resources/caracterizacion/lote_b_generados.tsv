@@ -1,0 +1,1002 @@
+# Generados de la fuente (c) del diferencial del lote (b) de §7.2.3 (XmlWriteDifferentialLotBTest).
+# documento TAB semilla TAB modo TAB base TAB iTiDE TAB generarXml (sha256 del XML o error normalizado)
+0	2026112602	libre	DE-07/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+1	2026112603	completo	DE-24/obj	1	OK 0e83adab7fb0c002a773b9b476d1a2304526a6b2265ea8f18e29387dc11da3bd
+2	2026112604	libre	DE-12/obj	2	OK 601a47a865c578ff9282e9be8f9140d54c79ffc7846111e1e0657e70d8fef176
+3	2026112605	completo	DE-04/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+4	2026112606	libre	DE-09/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+5	2026112607	completo	DE-27/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+6	2026112608	libre	DE-32/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+7	2026112609	completo	DE-05/xml	1	OK b0b0d6352ad2a45d9ccfd430dfacf5b7bee4f28f80b17d859596fc6846fd0458
+8	2026112610	libre	DE-29/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+9	2026112611	completo	DE-23/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+10	2026112612	libre	DE-02/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+11	2026112613	completo	DE-20/obj	4	OK 635218418d9893eaca3cb0d58156a9557cc6165472ccd24e4d0bf0721bcf439a
+12	2026112614	libre	DE-31/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+13	2026112615	completo	DE-08/obj	1	OK 209e99490d87993428b95b9b94944c715144f2c3537dc50e6790e97dcf7f2b02
+14	2026112616	libre	DE-04/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+15	2026112617	completo	DE-22/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+16	2026112618	libre	DE-05/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+17	2026112619	completo	DE-16/obj	1	OK ce49c0c2ae360c719b6e0bcedade6fcbff5355da351f0adc1473fbdb7c4bf933
+18	2026112620	libre	DE-07/xml	null	ERROR SifenException[JBS-ENT-07]
+19	2026112621	completo	DE-03/xml	1	OK 443ab1f899926874707a63f815c8d8257cb71845f96852606124a0c858b863f5
+20	2026112622	libre	DE-08/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+21	2026112623	completo	DE-21/xml	5	OK a1450f65535934f08729a476d7a49097106fc8ca51636199bb99ad895ceaa372
+22	2026112624	libre	DE-23/obj	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+23	2026112625	completo	DE-09/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+24	2026112626	libre	DE-20/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+25	2026112627	completo	DE-20/obj	4	OK 664ea9f90aea15f7281a4a9042c7f47932cf728a848912322133f36fbc2ceade
+26	2026112628	libre	DE-25/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+27	2026112629	completo	DE-11/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+28	2026112630	libre	DE-22/xml	null	ERROR SifenException[JBS-ENT-07]
+29	2026112631	completo	DE-03/xml	1	OK 743683f7852481a1011fa4f3d765c827ac9e69bd79d7892aad547c6716435cd4
+30	2026112632	libre	DE-28/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+31	2026112633	completo	DE-13/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+32	2026112634	libre	DE-25/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+33	2026112635	completo	DE-10/xml	1	OK f4f47ba0e20a0792b2965027edfd720f3e8e64592f06a9d75d21f47bc26ba6b7
+34	2026112636	libre	DE-30/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+35	2026112637	completo	DE-15/obj	1	OK b7047ba8af64c03f2d4d1341fac79cba9acc8e94078213311cf25a998d565363
+36	2026112638	libre	DE-27/xml	2	OK e44cdbec6427b8caff882df294d4b79261a12f1844aea4a7f3438646b8f71c12
+37	2026112639	completo	DE-29/obj	1	OK fb0af8faf6736eaea66b36fc0872936e68e47470e3180f87b6e7ee83fc600d53
+38	2026112640	libre	DE-29/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+39	2026112641	completo	DE-14/obj	1	OK 5f61934bb526a6d79e078e47918bdbcd74c8e9253718fff73ea828fbbf507243
+40	2026112642	libre	DE-26/xml	8	OK d54b719ed53ceb22f145b280440768b3a9ff9b6090c8e076010b094ccf67a782
+41	2026112643	completo	DE-31/xml	1	OK 25272cc3c910ef0925c8cb038a7ac9b1c935f74c6c5f7f4527c7377869fa0341
+42	2026112644	libre	DE-31/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+43	2026112645	completo	DE-17/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+44	2026112646	libre	DE-28/xml	2	OK 6311ed876a5d678ba7e775790d69b3f981351ca2123f0136fa6dc9453dcd8d1c
+45	2026112647	completo	DE-21/xml	5	OK 249e17f01493a2c39aaf7a5f3f09cf68fc54c5b15c66b39c9a4d229cb2cc2e77
+46	2026112648	libre	DE-01/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+47	2026112649	completo	DE-19/obj	1	OK d1a82ed638c7aef5a05248cb37fcbf1aeca800cbffae77effe747dfe06a77057
+48	2026112650	libre	DE-30/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+49	2026112651	completo	DE-12/xml	1	OK d638ac2ede92dae2371dd9844681b2a9a1c1cd0241b44014a1792dc226aed13a
+50	2026112652	libre	DE-03/xml	2	OK 49186ee87c58a040dfb2bccf2d497a61e3f8bdce778993cd7631a947499c8212
+51	2026112653	completo	DE-21/obj	5	OK a32945bd2772c2a1807e046e9ce1ae69b647b661abc6330629403d6e70ea4d60
+52	2026112654	libre	DE-32/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+53	2026112655	completo	DE-32/xml	1	OK 3b723bc6b18e65839ee10497a5afd7cfc93508eba4ca7105bf27b4bfada3e094
+54	2026112656	libre	DE-20/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+55	2026112657	completo	DE-25/xml	1	OK 5a6175d1df118e3a25abaa16c486c48ce31fb9adc82375b0f14c5722784d0e71
+56	2026112658	libre	DE-17/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+57	2026112659	completo	DE-03/xml	1	OK 9df2795a01f7b7eb0b3959d4fc05113bd0cafe83f3a54f65a5218e1e15bad917
+58	2026112660	libre	DE-22/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+59	2026112661	completo	DE-20/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+60	2026112662	libre	DE-19/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+61	2026112663	completo	DE-29/obj	1	OK d2c87f1c8c1ca8197ae75694203441425378ae30697bb98bc00a963ff3abacb4
+62	2026112664	libre	DE-24/obj	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+63	2026112665	completo	DE-20/obj	4	OK 09468855099a3e8b04e009f67e3c136f7a3e5a179051d69b6862c491dfc9e24f
+64	2026112666	libre	DE-21/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+65	2026112667	completo	DE-07/obj	1	OK 8bcc5f0e07447a31c303d92b38fcc21edb7dfcd71c3d5ddaa85064d9b6e79b7f
+66	2026112668	libre	DE-27/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+67	2026112669	completo	DE-12/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+68	2026112670	libre	DE-24/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+69	2026112671	completo	DE-27/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+70	2026112672	libre	DE-14/xml	2	OK 2c8ccb6ae2149db0a33468a1f0f67a5e06b13e601da6137214ce2fe95f884d04
+71	2026112673	completo	DE-15/xml	1	OK 41f448b0a9d3afd5afa41c292fed8b0edc379b280b6eba82dd4662929175efe9
+72	2026112674	libre	DE-15/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+73	2026112675	completo	DE-29/xml	1	OK 462aead337973ed33fd2cec3c6d852ad6a77f5aa95309ff2bb945d1b342486c3
+74	2026112676	libre	DE-17/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+75	2026112677	completo	DE-07/xml	1	OK 6d200b90be38f3b9db77594790a3b30eaebaf2f6bbeec87cdb7875dacb280091
+76	2026112678	libre	DE-18/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+77	2026112679	completo	DE-31/xml	1	OK bd44ac46db7bab43558993230602299c416f49b2211d561124b1b83cd7159daa
+78	2026112680	libre	DE-19/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+79	2026112681	completo	DE-32/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+80	2026112682	libre	DE-20/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+81	2026112683	completo	DE-05/obj	1	OK 245e0b10f95e9885843f893629d602ed64d61c43cf3c4ef24e3695f1e018dd85
+82	2026112684	libre	DE-21/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+83	2026112685	completo	DE-22/obj	6	OK 08f4ef24b28536a500e1101db8898b766f595adabb6215fce3194e74452da16d
+84	2026112686	libre	DE-22/obj	2	OK 099713fbcc0c561b7f35f29d452627979494a70f6bdd474735f8739c73bb6e13
+85	2026112687	completo	DE-10/xml	1	OK 1129cde0ca19bff754062445c040fd540d1fa0b20746415144d7329e0123ecc1
+86	2026112688	libre	DE-06/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+87	2026112689	completo	DE-23/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+88	2026112690	libre	DE-07/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+89	2026112691	completo	DE-20/xml	4	OK 7c03ec6321187acc1760659f2689dfca365b852aefbea9569ed64d35a92d3c74
+90	2026112692	libre	DE-08/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+91	2026112693	completo	DE-22/obj	6	OK a8189dabe8c38b306e8c752138ec88592ab4c00fce1ca513c0f7e22847796c7b
+92	2026112694	libre	DE-09/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+93	2026112695	completo	DE-22/xml	6	OK ef5382047a4caae98071a14f30cab073445677d8f0f748680766d1cb41f4c2c8
+94	2026112696	libre	DE-10/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+95	2026112697	completo	DE-20/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+96	2026112698	libre	DE-11/obj	2	OK b49919ee0c697b65424c9c570674ea26e44a8fcdb29f5aef1562d0ade3161c65
+97	2026112699	completo	DE-24/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+98	2026112700	libre	DE-12/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+99	2026112701	completo	DE-13/xml	1	OK 3362006397a37e16906644b9905ef120715346939f4b88a9c5705f9cc8e5a00f
+100	2026112702	libre	DE-13/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+101	2026112703	completo	DE-27/xml	1	OK 67b55c6750f1e8edddddbbf95244012831048e61d84104a43bd04cc38439802e
+102	2026112704	libre	DE-32/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+103	2026112705	completo	DE-05/obj	1	OK ac1ac5284edc3375a9bb55c9db6a57ee917b70bc2d738c064a86479a0de20dfe
+104	2026112706	libre	DE-01/xml	3	OK da52bfe4c552e9d473a23138f08ac0db4d1d473ba4e4c5a5d55ba8111adc6045
+105	2026112707	completo	DE-06/xml	1	OK 0b0138ab6d32dfdd72d759a4376510fc50eded67c4b1f746dc43909e9aa29d4f
+106	2026112708	libre	DE-06/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+107	2026112709	completo	DE-20/xml	4	OK ce55007a83bc3d260165f2954d4c1e35c0f062245d24ff4efd1db88be32ea267
+108	2026112710	libre	DE-03/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+109	2026112711	completo	DE-21/obj	5	OK 7da5d2a6991f4c6c1e6d07a7821ec8efb9711b300e2e97a8cbdc2026b640ddef
+110	2026112712	libre	DE-08/obj	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+111	2026112713	completo	DE-22/xml	6	OK 466d930788253163093784f2093455f4cace6e63839c6deb6fd87a932619488c
+112	2026112714	libre	DE-05/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+113	2026112715	completo	DE-23/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+114	2026112716	libre	DE-11/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+115	2026112717	completo	DE-06/obj	1	OK 919eb300d0c57e19843f4cb506acbce3d742e2b45f03b879b17a8a0cde9652b6
+116	2026112718	libre	DE-08/xml	8	OK 0486c0bff7f28a8e0f5025572ae5db0bb7f5eef0486d973e576ca0bbe6fd45e0
+117	2026112719	completo	DE-25/obj	1	OK ad191d7316caad562d35bc75517c8ae44fb79032eaa55b3be1c6b416e24dd165
+118	2026112720	libre	DE-23/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+119	2026112721	completo	DE-09/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+120	2026112722	libre	DE-24/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+121	2026112723	completo	DE-22/xml	6	OK c33bf6f9704ff5824c33fe30eb14bf7fb495559bee23ad9858ecd2974ff1dd3e
+122	2026112724	libre	DE-25/xml	3	OK f31b78c9cce5fe22275c2c1c69e95180cedffc96e6983ec4024bd3aacfcf6a6e
+123	2026112725	completo	DE-11/xml	1	OK 30dcec307be10a4d35c6a145d7001658ec8f043e8cb9ac110f78f668c09e7589
+124	2026112726	libre	DE-26/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+125	2026112727	completo	DE-20/xml	4	OK 432b2b900b9a1f63dc41936c34fd7dc7687d8065678a39c7940f1c586ff1f26b
+126	2026112728	libre	DE-28/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+127	2026112729	completo	DE-13/xml	1	OK e64d2a0c3753eba9aace31954311ee7e2637538ff9539f90a01fa74ce1c5f4e8
+128	2026112730	libre	DE-29/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+129	2026112731	completo	DE-31/obj	1	OK 12fc040dc62ef3fc1eb45b326045cd00b341a4c0451a55d9a310bec059aaf2ee
+130	2026112732	libre	DE-30/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+131	2026112733	completo	DE-15/xml	1	OK bb7a13a19d3ce7ac0d28cb2bb69ab879cfe4c203456d1a20456629d9e65477ac
+132	2026112734	libre	DE-31/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+133	2026112735	completo	DE-27/obj	1	OK 66c033b0d3c7e336fe31315ab7709f38c3b35192e4b220f59a5d7a568f683ea6
+134	2026112736	libre	DE-22/obj	5	OK f0f3fad8fc06699839f89b4963a6902730a0baf1f97a97bdfc66acb4f083a736
+135	2026112737	completo	DE-24/obj	1	OK 71ab331a5588d981edb432b6ec57cebaa8767c89e0f7ae124017221185a05269
+136	2026112738	libre	DE-19/xml	8	OK 7899dfd68ac631beecf659b811aedec4d90966843f2eda6715ec39077124065f
+137	2026112739	completo	DE-21/xml	5	OK d5589babe3636785e5f41e9cff244701b13719745846ce85c05ee8aa17a560ee
+138	2026112740	libre	DE-24/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+139	2026112741	completo	DE-04/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+140	2026112742	libre	DE-21/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+141	2026112743	completo	DE-32/xml	1	OK e70795c6c63302d783a9c1a1a5a7ddc3bfe28b45ca2f2dbcc8f15e32209eca1e
+142	2026112744	libre	DE-26/obj	8	OK 0afbc566d659580045d6d80aef9e706c248edfdf5936e22f07e395391bdaf478
+143	2026112745	completo	DE-12/obj	1	OK 608c08d76e49497dd57679e15313da56511ee0b5c01b3c95f388f5acd4e575d2
+144	2026112746	libre	DE-23/xml	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+145	2026112747	completo	DE-09/obj	1	OK bd30d7d930657dc5b16667b4a46a576137b7e50d634987900f148d9f921e7fe8
+146	2026112748	libre	DE-28/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+147	2026112749	completo	DE-14/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+148	2026112750	libre	DE-25/xml	null	ERROR SifenException[JBS-ENT-07]
+149	2026112751	completo	DE-29/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+150	2026112752	libre	DE-13/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+151	2026112753	completo	DE-15/xml	1	OK 48809cd4b01556b876ef8cbbdacd4e8628e081a5a21b69a24be324008e726fff
+152	2026112754	libre	DE-10/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+153	2026112755	completo	DE-27/obj	1	OK dbbb801f27503647aa93701871f4572c7087ada09f6284043bc04c5672113930
+154	2026112756	libre	DE-15/obj	8	OK 83dae4429ae81e1c00eab503f7d93ace2a5f49deb9a5fd6f6694db7a5905a12a
+155	2026112757	completo	DE-27/xml	1	OK 514a29fd06945e9ca8fda8919e7b479243be3a651a9e6731e8e32b63c12871e8
+156	2026112758	libre	DE-12/xml	3	OK d7ab19e0d91ac36c017149b1ae9ac18709d1c7df0f1e8eafbdec264f315177f8
+157	2026112759	completo	DE-29/obj	1	OK e91818969698808c1a6e22aa8822b4fe0066578e41a8c5cf0ddafbd1b1a0c281
+158	2026112760	libre	DE-17/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+159	2026112761	completo	DE-06/xml	1	OK e3993388c490faae8a180fdbb095bfeac5087c29671113b6c68a0d97e77d07b0
+160	2026112762	libre	DE-14/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+161	2026112763	completo	DE-32/obj	1	OK 7b91cfb0db7160ad4df4d65dac91655293707dad29eb7e7699a9da5b2a4f903d
+162	2026112764	libre	DE-19/obj	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+163	2026112765	completo	DE-31/obj	1	OK fce3cbc6bb4980dd64ed493a5bb6f9c7f901468dea06efc504ba6be2a645ce2f
+164	2026112766	libre	DE-16/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+165	2026112767	completo	DE-05/obj	1	OK 90071417164f387174d266dc366da3bc43103fcab6cd8599538c1d5d7e6efdcd
+166	2026112768	libre	DE-18/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+167	2026112769	completo	DE-30/obj	1	OK b33db42caeca71a1f296d692177c2ae9197032094b26f63cd53186d6d8d3dd35
+168	2026112770	libre	DE-15/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+169	2026112771	completo	DE-01/xml	1	OK 6a3bdf59460efc9ddad8b6ffc547016c28067b0bb594611a310105e301ea1dc2
+170	2026112772	libre	DE-21/obj	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+171	2026112773	completo	DE-23/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+172	2026112774	libre	DE-18/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+173	2026112775	completo	DE-03/xml	1	OK e743c4bcca1a6a6f92bd2643e4021e9c8cc1804b7d13e0cc44254c643dcf3651
+174	2026112776	libre	DE-23/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+175	2026112777	completo	DE-16/xml	1	OK a37bdbf81392d68dd965cefdb89336c2a3770a08a12f0d61c493fed21a7325d5
+176	2026112778	libre	DE-20/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+177	2026112779	completo	DE-05/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+178	2026112780	libre	DE-25/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+179	2026112781	completo	DE-24/xml	1	OK ddc7644dad63649c86d87bfe6e6e1ac333eaf0d13ead9a95bad3ea8d0d05df59
+180	2026112782	libre	DE-22/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+181	2026112783	completo	DE-15/obj	1	OK 09eea69a336f6751ce1f671ec69e3e33c8d0a60277c8565e05dfdcbe49d098e9
+182	2026112784	libre	DE-10/obj	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+183	2026112785	completo	DE-23/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+184	2026112786	libre	DE-07/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+185	2026112787	completo	DE-16/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+186	2026112788	libre	DE-12/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+187	2026112789	completo	DE-16/obj	1	OK 6acd36abeaf466ab5ec50c6fafc705fa8b7e0fcb10c9419ce1020f43f65ba3a0
+188	2026112790	libre	DE-09/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+189	2026112791	completo	DE-25/obj	1	OK bb8616530c62cd6980de0877f700b2ce8e55d97e80bb20d0d47faedea985cecb
+190	2026112792	libre	DE-14/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+191	2026112793	completo	DE-15/xml	1	OK e290a36ec33379699687d7c5f6e0d0321fe8f8628f33655505c7a59d9c32f905
+192	2026112794	libre	DE-11/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+193	2026112795	completo	DE-09/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+194	2026112796	libre	DE-16/obj	null	ERROR SifenException[JBS-ENT-07]
+195	2026112797	completo	DE-06/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+196	2026112798	libre	DE-13/xml	3	OK 339f48e120457414e909e0b0130ce64ebd5caeb8ed54f8f3c1574262241d5919
+197	2026112799	completo	DE-31/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+198	2026112800	libre	DE-04/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+199	2026112801	completo	DE-22/obj	6	OK 7b8f63f4325aae2d98c2c25f8bd11f7396ed0877c621a69702151d982f797f6d
+200	2026112802	libre	DE-05/obj	1	OK 8faa0dd99f0744023b8d9f415255e9a6a6cee5315040507fe0fb10231d83e156
+201	2026112803	completo	DE-12/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+202	2026112804	libre	DE-06/xml	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+203	2026112805	completo	DE-23/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+204	2026112806	libre	DE-07/obj	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+205	2026112807	completo	DE-21/xml	5	OK 98b599a49c5d0cf9813390f8e5f8810ce5569fd74be78532af3cbabc89bbea6b
+206	2026112808	libre	DE-08/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+207	2026112809	completo	DE-01/xml	1	OK 0167e1481a73daf22198bc30896aaac670d3741ec9aedca666b81a4093e8990f
+208	2026112810	libre	DE-09/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+209	2026112811	completo	DE-23/xml	7	OK 77e5fe2cee2438d915937ed887f0d4699189de3e8d23a04f0ba59ab1897ba816
+210	2026112812	libre	DE-11/xml	3	OK 2b8b0c7a48fda32c3350f60fe71a46c100f55c00a5607bdbe9fc4da7da89d1c7
+211	2026112813	completo	DE-10/obj	1	OK 1bde82dd9e919542692ce10ec8dad7a983e022c8141a36d475cac300ff5d2c0b
+212	2026112814	libre	DE-12/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+213	2026112815	completo	DE-06/xml	1	OK 9eda5a7804ddbeab4e9abe3a2bee43fdc14a5927fb153fcdb3ee05afec8af8e1
+214	2026112816	libre	DE-27/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+215	2026112817	completo	DE-07/obj	1	OK 59a4183eb12885d25829285fad92e656a325ae5ad3b9cc2f5ef8b9e5ba3a4d3a
+216	2026112818	libre	DE-24/xml	3	OK 076276e01a7cde0d3ca928d204aaa08f7d83b79c8b8525c19b4a86ed6adca97c
+217	2026112819	completo	DE-27/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+218	2026112820	libre	DE-29/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+219	2026112821	completo	DE-15/obj	1	OK 6e79e8bc0141b21ff98b6af470aed786c06abb6717c9620feaa71410ccb62836
+220	2026112822	libre	DE-26/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+221	2026112823	completo	DE-18/xml	1	OK 2888ec112a0e26ad250971ffb47a2f603b6d7e5de0436378c8a55e2dd8a90f25
+222	2026112824	libre	DE-32/obj	3	OK 1c498a40ab6fc709075bae98149a61d144aef7a354cfbbf382b108501f0e6293
+223	2026112825	completo	DE-17/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+224	2026112826	libre	DE-29/xml	null	ERROR SifenException[JBS-ENT-07]
+225	2026112827	completo	DE-29/xml	1	OK b6b7dffb0d8c683e08a7d53c75c037586ba906c2248a2b937ebb96b7846faffc
+226	2026112828	libre	DE-02/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+227	2026112829	completo	DE-19/obj	1	OK 8296bb81777b4c44e99d58f79759860d1a93b9c5c00536231d0f74055290877c
+228	2026112830	libre	DE-31/xml	8	OK 1a92738fb2a8a2e5de696168a474229a988511fb4bdbb754b76f853b6326cc30
+229	2026112831	completo	DE-22/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+230	2026112832	libre	DE-22/xml	3	OK ddf5c4e50195c0188ca260a62e0bd6159ea7fc14903a394245d438588e60e9e5
+231	2026112833	completo	DE-22/obj	6	OK d57f70bc57c58a5f43b423a9b75021ab700bec114ee6ab9d22e6f8ca93e288eb
+232	2026112834	libre	DE-23/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+233	2026112835	completo	DE-09/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+234	2026112836	libre	DE-24/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+235	2026112837	completo	DE-01/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+236	2026112838	libre	DE-25/obj	8	OK 2eba63182677df164062a83c3c11cc3da390ed549cb6b9ef5bbf37e99498ee2a
+237	2026112839	completo	DE-28/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+238	2026112840	libre	DE-26/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+239	2026112841	completo	DE-12/xml	1	OK e1ffda65bb20ee5ed9db6c98b8dd8da1ce3bd28a4b01dd4f715562ed79e40d44
+240	2026112842	libre	DE-27/obj	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+241	2026112843	completo	DE-17/xml	1	OK aff78b9a652df4c15fd1d825df454f94efb3cf036f044bef9296517a5c57f89a
+242	2026112844	libre	DE-28/xml	8	OK 273adfd464b30e4a483c7ed506b3d60930f3cd2ffa9a04f19930b7c2a66584df
+243	2026112845	completo	DE-14/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+244	2026112846	libre	DE-29/obj	3	OK 91cce9463f604591e5f5bb274059c2bfc7199e020f9162d5b68d9859155ff3c2
+245	2026112847	completo	DE-15/obj	1	OK 0c894086203bf1e6983c9929540701324a888d4f6829b5a38a6f17d403a7b767
+246	2026112848	libre	DE-13/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+247	2026112849	completo	DE-21/obj	5	OK 9682742383c82f45d49356a18d57004c3c08169376f349aac157617ba83a8350
+248	2026112850	libre	DE-14/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+249	2026112851	completo	DE-27/xml	1	OK a07146e7ff377a6bcdfb894da58812949063c4a9ada9eaf921e4da6cdd6d7085
+250	2026112852	libre	DE-15/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+251	2026112853	completo	DE-22/xml	6	OK 166dc977f9e4c2d0fa7f554e4964dbba5e51664cb70d31e71467b11cdcbd6f23
+252	2026112854	libre	DE-16/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+253	2026112855	completo	DE-30/xml	1	OK 13e5d0a52d08e2c3d8e78e656b3e9b63e1f714d3a7e8817d1c7faa88cecf0be3
+254	2026112856	libre	DE-17/xml	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+255	2026112857	completo	DE-12/xml	1	OK 36194885c226b2e0404bcc390bec7929017f2624d10a3f548d008b96291b9c95
+256	2026112858	libre	DE-18/obj	3	OK c9c4cd0dcd35d1b4c9387d23df7817426934c587d8112df902c30bfa80fee35f
+257	2026112859	completo	DE-32/xml	1	OK 013f19e0be2e5af318f6c1c0bdb0c5f5a5447c56c404f226af5791c87887c72a
+258	2026112860	libre	DE-19/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+259	2026112861	completo	DE-23/xml	7	OK 13a1deb49b051fabb262ac66542d6bb1ea54013b8023678035bc9f988d8365ed
+260	2026112862	libre	DE-20/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+261	2026112863	completo	DE-06/obj	1	OK d5e359e7e83e68777beffdf00f9cd58bbd7d22d84e10886396207b6b8339c497
+262	2026112864	libre	DE-11/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+263	2026112865	completo	DE-20/obj	4	OK 8bcc0883dd807cc84ca1193777944837d48be7c8a54d47eae8625bb5878d9aaf
+264	2026112866	libre	DE-08/xml	3	OK 7a9215289a61fc37bf1b1dbca96d1335c6142204e161e9f8f89305b665cdd59b
+265	2026112867	completo	DE-01/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+266	2026112868	libre	DE-13/obj	2	OK 67c04a1a504a896c9a6d486ae3cb630ba7f1269fb17070be9a28fd627642ceee
+267	2026112869	completo	DE-31/obj	1	OK 5c78098012d6800bf62f5625817dd977a9f674bf536a6a2f87b00817d0fda0b3
+268	2026112870	libre	DE-10/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+269	2026112871	completo	DE-28/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+270	2026112872	libre	DE-16/obj	3	OK 033bdc0de0475a1ce6ea3d735649b1cded6f2751880a9e889b3c72317935cbbc
+271	2026112873	completo	DE-21/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+272	2026112874	libre	DE-13/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+273	2026112875	completo	DE-30/obj	1	OK 6f06184324782103688555140ef41db3025aea7fd34b0cc21a64c04a57364347
+274	2026112876	libre	DE-18/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+275	2026112877	completo	DE-14/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+276	2026112878	libre	DE-15/xml	8	OK af682a777cf03884011f1cf9a36439f36797018bdbf223b8eb3bced939e4261f
+277	2026112879	completo	DE-32/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+278	2026112880	libre	DE-30/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+279	2026112881	completo	DE-16/xml	1	OK 63e8e23790fb6f63c037049fbe854f5162e3234e5530ed80d8ba556602547c04
+280	2026112882	libre	DE-31/obj	5	OK f0c7ea1d7155279560b344877abbe6e0621b0bff5687cc92fed2fc6f22c68dda
+281	2026112883	completo	DE-22/xml	6	OK bfb236d055a922c2587374b1d259e4f3739af6a8b40cd27bf0aab82ea17e716a
+282	2026112884	libre	DE-05/obj	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+283	2026112885	completo	DE-18/xml	1	OK 3f239ddfb8be66189e0c94d119d600300aeca696d19cda9e601d5bf2017f06c2
+284	2026112886	libre	DE-02/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+285	2026112887	completo	DE-15/obj	1	OK 148565a3ade3f2b466054c107365f12994da8f671dd07e6eb271f1abd59dbe51
+286	2026112888	libre	DE-07/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+287	2026112889	completo	DE-20/xml	4	OK 73b8fe3638c67bf12e6a4a214861a1eb9cd2a18cc11e0b526d7a7bfb4a7edb6d
+288	2026112890	libre	DE-04/xml	8	OK e6dae60cc53a503092568a6d8a1b33b8dfed8e3ae6823e548c9d902238c4536c
+289	2026112891	completo	DE-21/obj	5	OK 029fa7a4e93f3ae21ec1ddc8dea21766034ec9e4c698d6021bd79652433d9136
+290	2026112892	libre	DE-09/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+291	2026112893	completo	DE-23/xml	7	OK 0d3e1a952c81b3bb3e7445b7aea4d8c9aac3755c624977179c00babe30db375b
+292	2026112894	libre	DE-06/xml	2	OK c56c8dfd2226375905c43453b5f4dc040d415eabdb44407a02e3305b5d5b3380
+293	2026112895	completo	DE-25/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+294	2026112896	libre	DE-08/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+295	2026112897	completo	DE-22/xml	6	OK 54077d0a2e84b5549981bc8ba2bdc1b169f8245f55aef8828060b5af2b561d61
+296	2026112898	libre	DE-05/xml	8	OK b2ffecbaf9449176f01eb6daab5f3feb37d0f8339eb3ac9552512bf1705b4187
+297	2026112899	completo	DE-23/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+298	2026112900	libre	DE-10/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+299	2026112901	completo	DE-24/xml	1	OK b861c4cbb47b5224c6ab6fbbb31138d6756ed6d53ce9773feb095415da6ebc8d
+300	2026112902	libre	DE-07/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+301	2026112903	completo	DE-14/xml	1	OK 15a9bc8041c50f06c21867d235d1e77431e926f8f54ddec5cc4554439afacbef
+302	2026112904	libre	DE-12/obj	8	OK 70e7a196c2ea3f7ef8a699314dbcfde24e5697882984fe2b0e6fcce0e33a50b7
+303	2026112905	completo	DE-24/obj	1	OK 219217f50de0ed0dbc90bd48f9b370549fc9b0064257343310fc01ff9172fe39
+304	2026112906	libre	DE-09/xml	3	OK b5a05ebc301a06d6d0c0e6cbba6e5fe6b781e06f79fc0816487b261d78e2ad9f
+305	2026112907	completo	DE-25/xml	1	OK 32aa00712b2906715f74840ddee136ac652ef948e07765907748d0dc289078ff
+306	2026112908	libre	DE-15/obj	2	OK 6516bb7411be490154b8c7e4fddc63cbe626eb28870b019aaf652bfeee3a71e7
+307	2026112909	completo	DE-19/xml	1	OK fe15ba9b1f4b47f61ef00ac1c870b30c0565aa9f1c5e80a758575ad59362ff65
+308	2026112910	libre	DE-12/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+309	2026112911	completo	DE-18/xml	1	OK bc532bbd7802bb31a9d6716f3b45f20dd48fe5bf091e13609049d44747709063
+310	2026112912	libre	DE-27/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+311	2026112913	completo	DE-09/xml	1	OK 249f4e20d795c8208880e7670ed2fcea8f7f8c890b0a4667c2fd234cd7af3011
+312	2026112914	libre	DE-28/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+313	2026112915	completo	DE-24/obj	1	OK 06311d2e92c6d1a3274bd7b9ba494e31629ca375efb20468cea873a40dcf6939
+314	2026112916	libre	DE-29/xml	8	OK 14602e582c48d693634ac716be7bd9c5e7b27b4d54b39c4a525a5bb72ef8be69
+315	2026112917	completo	DE-15/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+316	2026112918	libre	DE-30/obj	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+317	2026112919	completo	DE-12/obj	1	OK 5fb66a68fd6449d1d05639da148a5e5e117ef65d4366d76bc36694fb00168775
+318	2026112920	libre	DE-32/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+319	2026112921	completo	DE-17/xml	1	OK d9fc33c1a12bc0a58e300b165603c1308782d59522ab451b863ff514cb5cae4a
+320	2026112922	libre	DE-01/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+321	2026112923	completo	DE-18/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+322	2026112924	libre	DE-06/obj	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+323	2026112925	completo	DE-19/xml	1	OK 622ff475ab1ae8d2be9187df4f5dad839d850460e2a2188b943eceb14fe02a2a
+324	2026112926	libre	DE-03/xml	null	ERROR SifenException[JBS-ENT-07]
+325	2026112927	completo	DE-20/obj	4	OK a09e51e69e711cf98628c169d22be90bbbfadcab8d67e01695eb1515a18981ee
+326	2026112928	libre	DE-26/obj	2	OK 767d0c9b9d234ac6fbd877deeed13b6b984daf86964be0193c0f3efda30d7dee
+327	2026112929	completo	DE-25/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+328	2026112930	libre	DE-23/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+329	2026112931	completo	DE-08/xml	1	OK fcf495f0430a5b4dd273045bb7e44f8be2b55736042498e8a49d4ad205dcab17
+330	2026112932	libre	DE-28/obj	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+331	2026112933	completo	DE-20/obj	4	OK fb5ad27f83f692b28779421afeb8fbba4e814afb3c079fdee5a2f77158202afc
+332	2026112934	libre	DE-25/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+333	2026112935	completo	DE-24/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+334	2026112936	libre	DE-30/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+335	2026112937	completo	DE-22/xml	6	OK ca34bb4879289c7334e2c34289990a95df6a8075a8cec92bbb62615a9590a0b6
+336	2026112938	libre	DE-27/xml	8	OK e5c0d8220c5e348d507b9686549b6d13195bae3131f8091d00c0c34b6d6ab6e8
+337	2026112939	completo	DE-23/obj	7	OK 4e957eb555745b7278ddb8f52cdcf3562356383318f6ab0a10ccf36f6cd02817
+338	2026112940	libre	DE-32/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+339	2026112941	completo	DE-18/obj	1	OK d2dfcbcd769afd7919dd9fdd7bde10c71baaca26cc5f6e342cad1a0341237d4f
+340	2026112942	libre	DE-29/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+341	2026112943	completo	DE-15/xml	1	OK aec6040d4537ef2b583111e633e41c612ff576860b19fdcc65d06544dc820cb1
+342	2026112944	libre	DE-17/obj	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+343	2026112945	completo	DE-23/xml	7	OK 737201b9da8af29b70f923ac7984354c898385c76d5489616ecea1a661d47249
+344	2026112946	libre	DE-14/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+345	2026112947	completo	DE-23/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+346	2026112948	libre	DE-19/obj	null	ERROR SifenException[JBS-ENT-07]
+347	2026112949	completo	DE-10/obj	1	OK 1b70811f1eb0c918c053765a0f3c7840889366428bc3fae03f8e6eefc4c5e50b
+348	2026112950	libre	DE-16/xml	8	OK 4c0061f0474d9dcf49e1055edd2e7fdfb002bcf59f3105d9dd9328f5bacbaa6c
+349	2026112951	completo	DE-02/xml	1	OK 34bd0b1991bebfc432ade5f7e413701fa0bf285ad3811b8b1a3c473dceb1646c
+350	2026112952	libre	DE-21/obj	6	OK b91b68fd6550d86b284eb594f005dfcc90edcf4abfceb26fa15ef2cc08bea83b
+351	2026112953	completo	DE-22/obj	6	OK 01837f3936be56dc7d73eb58c50bce38c22817e6d5c02635cb203d0cfeb80153
+352	2026112954	libre	DE-18/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+353	2026112955	completo	DE-04/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+354	2026112956	libre	DE-23/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+355	2026112957	completo	DE-28/obj	1	OK 3448baf56a91111ca4d64c226f8a5a5305ec41730e8ce9d70fe32fa00c19f0d2
+356	2026112958	libre	DE-20/xml	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+357	2026112959	completo	DE-06/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+358	2026112960	libre	DE-11/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+359	2026112961	completo	DE-22/xml	6	OK c21cba84c419614b7095ee2d453913fefe3c98f313a0e41a215aa6b5ea16da37
+360	2026112962	libre	DE-12/obj	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+361	2026112963	completo	DE-22/obj	6	OK d0ab4b0b5f7e4e9f034f5ac49e6bc103433a2284ee10867518a03f5b13d6aa67
+362	2026112964	libre	DE-13/xml	8	OK 1f6744edf0c62e9c025df4b17a1e43ca94f127c78f590e85593caf41d7719703
+363	2026112965	completo	DE-09/obj	1	OK bd872e4532ea98f82f100978d40b2d39634ea47dd9f0ca39b6cf9d33d55accb1
+364	2026112966	libre	DE-14/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+365	2026112967	completo	DE-11/xml	1	OK 2deac0719ddc025677b74514b4691731c7961639d773ee69b5206b5ae39cdb13
+366	2026112968	libre	DE-16/xml	null	ERROR SifenException[JBS-ENT-07]
+367	2026112969	completo	DE-16/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+368	2026112970	libre	DE-17/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+369	2026112971	completo	DE-30/xml	1	OK 24440a73f2751880d11768d863e0b9deb25257810320c76757f73eb9be4477b4
+370	2026112972	libre	DE-18/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+371	2026112973	completo	DE-20/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+372	2026112974	libre	DE-19/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+373	2026112975	completo	DE-32/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+374	2026112976	libre	DE-02/xml	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+375	2026112977	completo	DE-20/obj	4	OK 24005485d54896bbdac439a284d4310fbf95d4ac50f71ebb17e1146fde6a14a1
+376	2026112978	libre	DE-31/xml	null	ERROR SifenException[JBS-ENT-07]
+377	2026112979	completo	DE-05/obj	1	OK 65256a6c96a512c23d5a2d2fb247dd3c543913699fe54f51c8434c6fa1938a2b
+378	2026112980	libre	DE-05/xml	2	OK 0ca2de24c3e082ecc0c6aa15febc2640236b8fb2978e8cc465cc0654ca24bd21
+379	2026112981	completo	DE-22/obj	6	OK 6cc340dd968577a1c841d165253b2dbcdd94e48380aa2423106ccdd6c7bb2404
+380	2026112982	libre	DE-06/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+381	2026112983	completo	DE-25/obj	1	OK ff0b6a96a90f3e642764fac3edabfde4e69b2eb1832a7f41407516dc1f522e24
+382	2026112984	libre	DE-07/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+383	2026112985	completo	DE-24/obj	1	OK 36db883fc7e61d983deb09bae9a1c37ac2caa71855ed1c546294a12536b81a37
+384	2026112986	libre	DE-08/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+385	2026112987	completo	DE-21/xml	5	OK 1a3434dea777c2fb61bc7ef936d8b048a548cabd6a123d656644f1827ee45e38
+386	2026112988	libre	DE-09/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+387	2026112989	completo	DE-23/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+388	2026112990	libre	DE-10/obj	8	OK 1f9a0c8ff7c00ffdce6dee6b9d328bc53bedfc6458c8cc3590f88cb2d738313a
+389	2026112991	completo	DE-11/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+390	2026112992	libre	DE-29/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+391	2026112993	completo	DE-14/xml	1	OK c6fad61372ea7af9caebf62b2c2f5dc7468127cd712ffe0a80cd166d11b7af0e
+392	2026112994	libre	DE-30/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+393	2026112995	completo	DE-15/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+394	2026112996	libre	DE-31/xml	6	OK 3354eb2e762a14e2fe5be09487dd10432e9fd7d793c4c719803640fae12ef459
+395	2026112997	completo	DE-17/xml	1	OK 26c380bc21030355e3ffb207fa5875173e566b7950dc6ee5374274eb1ee081f1
+396	2026112998	libre	DE-32/obj	null	ERROR SifenException[JBS-ENT-07]
+397	2026112999	completo	DE-15/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+398	2026113000	libre	DE-05/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+399	2026113001	completo	DE-19/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+400	2026113002	libre	DE-02/xml	2	OK 95fc5e5057e1d17799bf26fda0668f0a0cd55c8ee18ac1d892867d1a72a0c5a8
+401	2026113003	completo	DE-20/obj	4	OK 0dda241202953056f707f1768265be872b837dfcaa7f3056144059e93bf129bd
+402	2026113004	libre	DE-07/obj	1	OK 50d865c2cc26d6e87a7205ee64f48c992a27ec6ba65dc3ec8c725b09c002350a
+403	2026113005	completo	DE-21/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+404	2026113006	libre	DE-04/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+405	2026113007	completo	DE-22/obj	6	OK 8a2e4bd9b2830530ece48b56c4f0f676cbc77280de6b8b07a7852e7f37017104
+406	2026113008	libre	DE-20/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+407	2026113009	completo	DE-24/xml	1	OK f1ceef1e5b8fed93353872b3f8419183e225bc1d0221a577175405e14fe860b4
+408	2026113010	libre	DE-21/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+409	2026113011	completo	DE-07/obj	1	OK 7b4a6097b3fc5afbd166faf5894e899813d5647166187abf92451d4079a7a67b
+410	2026113012	libre	DE-22/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+411	2026113013	completo	DE-10/xml	1	OK 8664270af43a503b4d95027f20727286a5d53e786616c43413dfe644ee84e4f9
+412	2026113014	libre	DE-23/obj	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+413	2026113015	completo	DE-09/obj	1	OK 9f3213f41f7ca769f2bbe85c3619368df04729999a8a93517803ffa9b1fa40a2
+414	2026113016	libre	DE-24/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+415	2026113017	completo	DE-21/xml	5	OK 2622f496218948a3c881fbe9b59421f0733465169bf90c14b41a55e1abf34a5d
+416	2026113018	libre	DE-25/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+417	2026113019	completo	DE-14/obj	1	OK aeed266e211ab01c3876042a1afd76653ae574ebb2d001cbff60de0cf43bfd82
+418	2026113020	libre	DE-27/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+419	2026113021	completo	DE-10/xml	1	OK 21bf41926f2b15d7e4d4d6781ace2f3dc07fe0ceca3a1ae1156508cef3735349
+420	2026113022	libre	DE-28/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+421	2026113023	completo	DE-16/obj	1	OK c0a2f5586d2fa4064a61b764dad212a5579a29e16c4418a10533440164c50332
+422	2026113024	libre	DE-16/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+423	2026113025	completo	DE-32/xml	1	OK c306b9952eb523206a8defda2ed130eafdad28184aaf13e3022eb4661a4f9bec
+424	2026113026	libre	DE-17/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+425	2026113027	completo	DE-24/obj	1	OK d7da777ff8d9e2d0370ea664a0f037fdd2f327d0ea4f24c1e5095553de5142f3
+426	2026113028	libre	DE-18/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+427	2026113029	completo	DE-06/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+428	2026113030	libre	DE-19/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+429	2026113031	completo	DE-27/xml	1	OK 0735daf6dc154672bd7ff3174406832730871f0e3f5633a037cbb88d4241fcf5
+430	2026113032	libre	DE-21/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+431	2026113033	completo	DE-27/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+432	2026113034	libre	DE-22/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+433	2026113035	completo	DE-15/xml	1	OK 25127b19698c833a0d420ea7586b851de3b67d53ae6a223c664bbfb167dfebdc
+434	2026113036	libre	DE-23/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+435	2026113037	completo	DE-30/obj	1	OK 7099b340a81201f7247a0963de7099496638458961bfa9ca10a3785961b8747b
+436	2026113038	libre	DE-24/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+437	2026113039	completo	DE-09/obj	1	OK d79e5cbdc3a464c69ac93b54ed81d361370dbc1b0946f6b9d187c80f8b9bea9b
+438	2026113040	libre	DE-07/xml	2	OK f4c8a3181fe6cff1a6c5d67aa8cf77e1a73e103600fb220a6d95e94efa60da52
+439	2026113041	completo	DE-25/obj	1	OK 110118f9a65d9bc39203f6ac882e968497012baca70e43ec1cf7d69498d93585
+440	2026113042	libre	DE-08/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+441	2026113043	completo	DE-22/xml	6	OK a507a354d016747510b552bf3d6adb87211e8749ed723574e2e335ac2ac83723
+442	2026113044	libre	DE-10/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+443	2026113045	completo	DE-27/obj	1	OK f776f0d462ef122c5947c31fc12a7bc334dc06a37d791705a34321158a1f3e1f
+444	2026113046	libre	DE-11/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+445	2026113047	completo	DE-26/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+446	2026113048	libre	DE-12/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+447	2026113049	completo	DE-29/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+448	2026113050	libre	DE-13/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+449	2026113051	completo	DE-21/xml	5	OK d64bbcc373911c44334d7f3f2ad2cb8cb826e7b7628602ce5d2d70cb977431b7
+450	2026113052	libre	DE-14/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+451	2026113053	completo	DE-32/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+452	2026113054	libre	DE-15/obj	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+453	2026113055	completo	DE-20/obj	4	OK 09584cf0b2ced012e468f5e187400b91a55eed60ee0f41d19cda71191b7919c2
+454	2026113056	libre	DE-06/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+455	2026113057	completo	DE-32/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+456	2026113058	libre	DE-03/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+457	2026113059	completo	DE-20/obj	4	OK 53286fd58214f7b6b2a5d16f26822d62faf4f4a3952729f83c31d672c4e4d575
+458	2026113060	libre	DE-08/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+459	2026113061	completo	DE-22/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+460	2026113062	libre	DE-05/xml	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+461	2026113063	completo	DE-22/obj	6	OK 1fd23de121734013b53eaf5af98c3dfa450aa9135220c5c4602d4af88140716e
+462	2026113064	libre	DE-10/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+463	2026113065	completo	DE-24/xml	1	OK bfef56066789f7b850bce73fa92108d035eb8de9dd33f7a0bfb530efeb86725e
+464	2026113066	libre	DE-07/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+465	2026113067	completo	DE-15/xml	1	OK 17b61a5c33f972a6f8badf226b05ee8b618311bec6a3a0686145b8b875787abe
+466	2026113068	libre	DE-12/obj	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+467	2026113069	completo	DE-26/xml	1	OK 2aae03135d298a094256cfdc0013c8fd85e373190607d4e558aaa6bc5ec703fe
+468	2026113070	libre	DE-09/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+469	2026113071	completo	DE-12/obj	1	OK 7ae49fc5c9bb88589f2ad36be8bd985ad9957f53a458d45851abbad67b1c87b2
+470	2026113072	libre	DE-25/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+471	2026113073	completo	DE-20/xml	4	OK 6a20f2065e8268e5c4ed670c724a5a2a4ac6b0768aab5f11a9c496b41c5ed00e
+472	2026113074	libre	DE-26/obj	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+473	2026113075	completo	DE-11/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+474	2026113076	libre	DE-27/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+475	2026113077	completo	DE-20/xml	4	OK 1885e5763644dd8f2ebf708c3573ea198b47f6b06cee239d6e59a140e9be5de0
+476	2026113078	libre	DE-28/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+477	2026113079	completo	DE-14/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+478	2026113080	libre	DE-29/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+479	2026113081	completo	DE-15/xml	1	OK 47fa197e002c358afb0e23f96aa3db04c5f492c0dbc41fa378fe39d7689e4610
+480	2026113082	libre	DE-30/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+481	2026113083	completo	DE-16/obj	1	OK c8c7d1d5066d36f256bd3ab44ab71c0eb82a77f70b51ee72d2d5a7a49688857e
+482	2026113084	libre	DE-32/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+483	2026113085	completo	DE-07/obj	1	OK 4d598ae3b84dca32478b2036ae5640cc7cd4292d33fd525a4652dde936ee753d
+484	2026113086	libre	DE-01/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+485	2026113087	completo	DE-03/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+486	2026113088	libre	DE-23/obj	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+487	2026113089	completo	DE-19/xml	1	OK f402522be0fe9a54230820c4908ebc175b3bd477d2c6cc04c8bfccce6a33e9a7
+488	2026113090	libre	DE-20/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+489	2026113091	completo	DE-25/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+490	2026113092	libre	DE-26/obj	null	ERROR SifenException[JBS-ENT-07]
+491	2026113093	completo	DE-11/xml	1	OK c68715531ea17e2963c4442766f9175a6d9c314367b05212693173afdcdcf333
+492	2026113094	libre	DE-23/xml	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+493	2026113095	completo	DE-08/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+494	2026113096	libre	DE-28/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+495	2026113097	completo	DE-22/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+496	2026113098	libre	DE-25/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+497	2026113099	completo	DE-10/xml	1	OK 382200fbe3e72ad91f191ab5f70554fc45989d0628d6e8c8272362515c9e6b14
+498	2026113100	libre	DE-30/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+499	2026113101	completo	DE-06/xml	1	OK 73a8961ee52da6420771b3e6a3cb381bb1cd0af5abbdec1d935a53dc3a323ff7
+500	2026113102	libre	DE-27/xml	3	OK 8243ecd7293a97a5923b8d52154f4d748d671f4a7394ed18f208fb417366dba0
+501	2026113103	completo	DE-12/xml	1	OK e5a4c71c32e39c2cbca22dcf9f62f99405a8922cdd45fe33a1f6ad739a1a92f6
+502	2026113104	libre	DE-15/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+503	2026113105	completo	DE-28/xml	1	OK a2d13dad20f77289d2414dcc97cd88a5471a1ea3c172ba7f65eb0c42a19cff75
+504	2026113106	libre	DE-12/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+505	2026113107	completo	DE-23/obj	7	OK 65675cc0666eb049a0a8f57ee6dac6adfd0ea38c857f091cb0888bddb908b092
+506	2026113108	libre	DE-17/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+507	2026113109	completo	DE-32/xml	1	OK ed118c3d5a82f1f829c5f221b88ae629b34ae71860733504416732944fc53fce
+508	2026113110	libre	DE-14/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+509	2026113111	completo	DE-06/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+510	2026113112	libre	DE-19/obj	8	OK 18ad631d6549c6fc27e1d675042683082ea0b0beba36d87b187857ef25d59d84
+511	2026113113	completo	DE-17/obj	1	OK 8ea48afb92ac1e9682339bc7089da73fa278bd024cab015c760547c00f659348
+512	2026113114	libre	DE-16/xml	3	OK 233e350c75f9bb4013d47f2f65b85a04c77e533b00bb1e52965d05d733391368
+513	2026113115	completo	DE-06/xml	1	OK 9a95b0c80b7a51676dd63c9acf868e60d7a2bde19c6e832b06d6bdc54dd6888a
+514	2026113116	libre	DE-21/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+515	2026113117	completo	DE-23/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+516	2026113118	libre	DE-18/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+517	2026113119	completo	DE-17/xml	1	OK 48ca123aa790521eda0f48c3fb2c0d36f43cd357eeb859ca57944c5877b94b9a
+518	2026113120	libre	DE-09/xml	8	OK 44503ad5de09db61b0d1fc0fadd1633d0614ee471a784a8bd182077b58f61e8f
+519	2026113121	completo	DE-27/obj	1	OK 6660d4f05aa4507051d954a5f1f34653b41c02f36e4d62495f88340d56893040
+520	2026113122	libre	DE-10/obj	null	ERROR SifenException[JBS-ENT-07]
+521	2026113123	completo	DE-23/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+522	2026113124	libre	DE-11/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+523	2026113125	completo	DE-29/obj	1	OK 5aa968b2d0211fcee3ea4762c067b86eb985c1b6acaeac1bcb59fb3348ec8bb2
+524	2026113126	libre	DE-12/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+525	2026113127	completo	DE-26/obj	1	OK 6afa367e123f8f813de9242e8eaa8ad95fa02b77f9c80d5135d5a61e707b696a
+526	2026113128	libre	DE-13/xml	3	OK bada3a3bb54a4e0c364bd37f4ef7d736d9c1c50555a8d97b7eebf8e23861d623
+527	2026113129	completo	DE-31/obj	1	OK f17fe30185da522ce27263e321241f8b08ede86f13522aaab0de06e11c10e759
+528	2026113130	libre	DE-14/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+529	2026113131	completo	DE-05/xml	1	OK bcaa79952b87831c55e0c0a830804f9b246b39a9cb943072ad00883ee1ed817e
+530	2026113132	libre	DE-16/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+531	2026113133	completo	DE-20/obj	4	OK 882e666649705a91f7773197f0b08839a9d0ec87fa8d538b0cf52bd42d457ce1
+532	2026113134	libre	DE-17/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+533	2026113135	completo	DE-23/xml	7	OK 9546f2faf01aaf09aca882d0992408001531d9925335d616fff5ed8dfb0586b6
+534	2026113136	libre	DE-32/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+535	2026113137	completo	DE-31/obj	1	OK 1277ef247c34c5826868aa7959a1fde9bde6b307092a131ce307eaaa40879a25
+536	2026113138	libre	DE-29/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+537	2026113139	completo	DE-15/xml	1	OK 42e434b04bb529807f8598073e5bb26500265fae76c00722ecce4a7f79ddb345
+538	2026113140	libre	DE-02/xml	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+539	2026113141	completo	DE-20/obj	4	OK 9c77816c7ca0b9f86d0200352e8dbb9fa3ce35cdd1ae59139b6ad7ba7631b9ab
+540	2026113142	libre	DE-31/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+541	2026113143	completo	DE-05/obj	1	OK 66751419ee2218fb3007dfcae75572d24a66f51f778615c8ccd2aea0234a95b0
+542	2026113144	libre	DE-05/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+543	2026113145	completo	DE-22/obj	6	OK e411e11ff5f55b36626bf211851478efc502bc2a19b6f1770c37ba70ca7ced63
+544	2026113146	libre	DE-06/obj	8	OK 9e6385e9d334127b38a312e7ea1af040d91d27b1d62c0339998f06b8be91dca4
+545	2026113147	completo	DE-28/xml	1	OK 94b6a86d9786695a3df2c38c2cbb9baa019c5213031dd129bc5a7f551a4b769a
+546	2026113148	libre	DE-07/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+547	2026113149	completo	DE-24/obj	1	OK 82d5a7dd56b87ec07ed368f5bc41bead58a86ed4f8f8534dc95bb3cf6e836c91
+548	2026113150	libre	DE-08/obj	1	OK 0ee0456765b01dbec7c7a576d643efad0bbc9fdb509077ec481e92bfa1ceb468
+549	2026113151	completo	DE-21/xml	5	OK 6ca3d72cd2e61e5e07913697bfbceb206aa31bd4a8ffa2f97be64545fb3c0e35
+550	2026113152	libre	DE-06/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+551	2026113153	completo	DE-23/obj	7	OK 11b8e7e4fce0cb9ff44d518f5c68e42f74be2fa3018b58bae38cbf2a48336ef1
+552	2026113154	libre	DE-07/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+553	2026113155	completo	DE-20/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+554	2026113156	libre	DE-08/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+555	2026113157	completo	DE-09/xml	1	OK b19b5bbe31ebfe787bdd0b2216bbb87467a11e7207364a8c46c2cd17647ba34d
+556	2026113158	libre	DE-09/obj	1	OK f566ca124948559e57c92ecd867be8cd155af942ea6ff19d76225c6fa3bd02ea
+557	2026113159	completo	DE-22/xml	6	OK 4a8f2c453e7659649124d9bcecf19322acad5e321f6cbeaa1bb1f7ac60c051a2
+558	2026113160	libre	DE-10/xml	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+559	2026113161	completo	DE-28/obj	1	OK 0534ff6ed6050f0ac829bdaf5f7ed3776e81b45858facb29da26f7b0deb3aa67
+560	2026113162	libre	DE-11/obj	3	OK d922a0ad6b18c91f7c76ef27b6fda83da1f25a12a7c342cf277db6fc6761f105
+561	2026113163	completo	DE-26/obj	1	OK e249ff6624af043f0855fefee1881782001577dd5d2eff7e16ac0d82eba1fed5
+562	2026113164	libre	DE-12/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+563	2026113165	completo	DE-30/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+564	2026113166	libre	DE-13/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+565	2026113167	completo	DE-13/xml	1	OK 84300e6645c05aedb13c2eced934b99433a6c264b0ac8cf9533b80f751656bca
+566	2026113168	libre	DE-29/obj	null	ERROR SifenException[JBS-ENT-07]
+567	2026113169	completo	DE-15/obj	1	OK 42004e1d74d8e3d92b8331c0670ca5e2f1cd0d836f7a32b22bb5c29eb331e095
+568	2026113170	libre	DE-26/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+569	2026113171	completo	DE-11/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+570	2026113172	libre	DE-31/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+571	2026113173	completo	DE-30/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+572	2026113174	libre	DE-28/xml	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+573	2026113175	completo	DE-14/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+574	2026113176	libre	DE-01/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+575	2026113177	completo	DE-21/obj	5	OK a3e21621f4dfa166dc1415ce901e51061a732aae21cac42dc67444564721ef01
+576	2026113178	libre	DE-30/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+577	2026113179	completo	DE-16/xml	1	OK 66e0b20602a8096be58d7f26e63e9ae3872b080d95fc2e608deb5f5500cec008
+578	2026113180	libre	DE-04/xml	3	OK c373075c77e4f23191618346ca074d1aeddacaeb286452b5c0850136856be0e7
+579	2026113181	completo	DE-21/obj	5	OK ce64fd87bcf8072d7b5bfe5be73e43ff23993b73b7d20f7366ce31d4c08cb47b
+580	2026113182	libre	DE-05/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+581	2026113183	completo	DE-18/xml	1	OK 6261a053fc5d564c92978bd44bb225d57f10ede909eb1e1c610f1d616e456aa8
+582	2026113184	libre	DE-23/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+583	2026113185	completo	DE-21/obj	5	OK d355ac4a964001d74393c208a65f2f28695d26d1cf7ebe17abcce36f9c484a8a
+584	2026113186	libre	DE-24/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+585	2026113187	completo	DE-15/obj	1	OK 5a71de99b903c1854ce1d452511f156c50651d4c166cf2264b4e50009860fedd
+586	2026113188	libre	DE-26/xml	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+587	2026113189	completo	DE-28/xml	1	OK 631ad6a6016c56600d948d0a800fdad459b1ddb83d532e09bbdf888b6cfd7c53
+588	2026113190	libre	DE-27/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+589	2026113191	completo	DE-12/obj	1	OK 560bfadd252e44b71f42ff425ca3945dcf01a27e40ae98ae70ee47301cd7d60c
+590	2026113192	libre	DE-28/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+591	2026113193	completo	DE-28/obj	1	OK 68db00dfd3b093da2e90157c9edb402e608509136cf7c33a262d3354c67b75bd
+592	2026113194	libre	DE-29/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+593	2026113195	completo	DE-14/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+594	2026113196	libre	DE-30/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+595	2026113197	completo	DE-22/xml	6	OK 7df101f6b7432579e385cbf91ec66d2a0e8fe69008fe7a731a2372554a50c3b5
+596	2026113198	libre	DE-31/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+597	2026113199	completo	DE-16/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+598	2026113200	libre	DE-15/xml	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+599	2026113201	completo	DE-32/obj	1	OK 3866acb5e720d13d3b92235d9ce28dde1b0fd84757bc28f29a6ee58f07d1eb55
+600	2026113202	libre	DE-16/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+601	2026113203	completo	DE-25/xml	1	OK 7cb8c85c42cd8f5b651930b82fc2622570d4d443b1f9ec193e80081c1189c1d4
+602	2026113204	libre	DE-17/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+603	2026113205	completo	DE-02/xml	1	OK 8d7410bb9f5e790b83fc4664e2a2aabd2b3bb1786af44c4f540f4fab0355a897
+604	2026113206	libre	DE-18/obj	8	OK e09d4e3ad00aea64fc03db300245afba37fdf6272bcf8f6372790bc22b090e82
+605	2026113207	completo	DE-22/xml	6	OK 9da892bc65d4a45628f25fe7a0d302a405304d489f48a4fff8aebc3097cecd1f
+606	2026113208	libre	DE-19/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+607	2026113209	completo	DE-14/obj	1	OK b085f33a74aa85e03c00cadedc1477e43dae6c0d12a7349fa3f49f4c13864cb3
+608	2026113210	libre	DE-20/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+609	2026113211	completo	DE-20/obj	4	OK 58279ec7a7ebedd687c1886715274fd190d3da38b4e5a7fa21c2eb2856ddea4b
+610	2026113212	libre	DE-21/xml	8	OK 5626a7c5dfe18e0b3bad9dd56a873b696799f799467eb9614ece9be7a244e23e
+611	2026113213	completo	DE-30/xml	1	OK 70befc379218f1c97486c75b7d5479bd05f966cf0f166e045823e27b170f4f3e
+612	2026113214	libre	DE-22/obj	3	OK 3c76bf6591f2f8ea5bc1f0bc983ae4244f838c38fcd37ec8ca084758988e7df8
+613	2026113215	completo	DE-23/obj	7	OK 57ba7c1ca253f7696245d38227cc1ab1cc8abaee3ae815bb21dba3f506ad44e5
+614	2026113216	libre	DE-13/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+615	2026113217	completo	DE-27/xml	1	OK 2348f8de096ca498459a8319aa54a6d8cede3c530556bb328ba9e7371270bd87
+616	2026113218	libre	DE-10/xml	2	OK 6a3966bab26496ea067908c148071696aa2e8a761a8d29a073562f71b851decc
+617	2026113219	completo	DE-28/xml	1	OK 1dd1dfe7a65cc98b5f7b710165a095b01021bc88013b8411ff72568e1fad6d48
+618	2026113220	libre	DE-15/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+619	2026113221	completo	DE-29/xml	1	OK 1f45ddb5344625c97dea0b9606382448e7f9c29365e14e8164f5d7232e616a93
+620	2026113222	libre	DE-12/xml	3	OK b720fc7280524fdcbff0304600682be229ee4afbe94cb607fe9a3c876b8a835f
+621	2026113223	completo	DE-21/xml	5	OK aed1dec598d2deb9dc06cecc7d5dfc55a1162612f74cab421ebaa1b691dd6366
+622	2026113224	libre	DE-17/obj	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+623	2026113225	completo	DE-31/xml	1	OK ac52f9f6d6f9aab8964f51d8d650fb6d99d9db77a036e6bba9ff17c6c4a21fd8
+624	2026113226	libre	DE-14/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+625	2026113227	completo	DE-11/obj	1	OK 7915b1e8edc16b64bf1d57e4320b77bfcb46da5003602daebcab069f4be53702
+626	2026113228	libre	DE-20/obj	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+627	2026113229	completo	DE-22/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+628	2026113230	libre	DE-17/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+629	2026113231	completo	DE-22/obj	6	OK 2fd508bf10270fefe935f4cf24cfe80787e3f268c50ac54f28a44603f5f797d4
+630	2026113232	libre	DE-32/xml	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+631	2026113233	completo	DE-15/xml	1	OK 883861e726febff19b34b7362093021d7ee5b7818ba235bdcd0b3419438c5b90
+632	2026113234	libre	DE-01/xml	3	OK 448e186e7b6bff7ab6bdad38ed18ab3f1c836d4e16dfcfabd68a05d318a5de39
+633	2026113235	completo	DE-19/obj	1	OK 9b864488d5a296ca5637ed47c447d3c71261963a55c70de00de12b91fdd3ae6b
+634	2026113236	libre	DE-06/obj	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+635	2026113237	completo	DE-20/xml	4	OK 38d809486eae93d75aeb47c8c62a61ffe6ed30aacfb1e2406c9a92a795de6022
+636	2026113238	libre	DE-03/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+637	2026113239	completo	DE-21/obj	5	OK 02c10a09588b865fbbe253346bf14e4e13f111a689c7489cb9c9de76035510eb
+638	2026113240	libre	DE-09/obj	3	OK 2aa120ab5d33658203b1cb001cf0383be721124d3df0b6803b705d39c727b2ff
+639	2026113241	completo	DE-22/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+640	2026113242	libre	DE-06/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+641	2026113243	completo	DE-23/obj	7	OK 7764887737b93f533acb60c0643c98de0a565bea145136c77ee05e0eed5776ff
+642	2026113244	libre	DE-11/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+643	2026113245	completo	DE-24/xml	1	OK 51b9bb55458edcb44b889b5ae4d4d2e6f3946b1ce55262e4b46cd4a4aa28af10
+644	2026113246	libre	DE-08/xml	8	OK 875872c7df9351ca50fe2607fd655cd892cd4881c4e756f2afc204df9e185742
+645	2026113247	completo	DE-24/obj	1	OK dcdc04c5fc0715e3e518752356344e42fe52ecac12f308b1059e6f8ab725b407
+646	2026113248	libre	DE-31/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+647	2026113249	completo	DE-22/xml	6	OK 595c8b550729fc60bfc93fd1533ab72921b13eb9f579314c261894b09c4ed573
+648	2026113250	libre	DE-28/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+649	2026113251	completo	DE-13/xml	1	OK b367bdf64465cc693c36b936ec22e2ac5a28ce05d9fbc32749e4a8e67783c740
+650	2026113252	libre	DE-01/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+651	2026113253	completo	DE-21/xml	5	OK fc1dfba35d78911fe882cf9a03ac21f6a6c7cb1063ef7e9c0226ba17a0f4e71e
+652	2026113254	libre	DE-30/xml	8	OK a2f43bd8f4330dcf23bfeb8a31a0addeb211db5905606f765db1dd57a6542038
+653	2026113255	completo	DE-15/xml	1	OK 84d1f39ad02866ce3f4c2b106ac383eee5e3d4d2e1fce66712ca6158b8092a46
+654	2026113256	libre	DE-03/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+655	2026113257	completo	DE-21/obj	5	OK a415d098f8093e24ac7d6f8cd093d0756566ae9c7ca6cf01078ed7e4cb407ce5
+656	2026113258	libre	DE-32/xml	2	OK 1f40399c9af95971416b9813db9cdec4c4fe2e9e3952d33d1649623e3c794e21
+657	2026113259	completo	DE-18/xml	1	OK 44594dffe2f9372a31cc6ac8230f0d80ab7be5b15078f22cc8a64d1a65625bab
+658	2026113260	libre	DE-05/xml	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+659	2026113261	completo	DE-23/obj	7	OK dccf11606b33de0bc4c8d44b75c139e807f1eb90897046f71b64b45fe398da81
+660	2026113262	libre	DE-06/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+661	2026113263	completo	DE-20/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+662	2026113264	libre	DE-22/obj	5	OK 6cc29cc0f9951ef96d55020e5b0b361668ca54889b10bba4e88e1b7cdb3bdb7c
+663	2026113265	completo	DE-07/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+664	2026113266	libre	DE-19/xml	8	OK 18ad631d6549c6fc27e1d675042683082ea0b0beba36d87b187857ef25d59d84
+665	2026113267	completo	DE-21/xml	5	OK 52ee8b70c80c5c2a02b1247e022eedb1bd4dbfad3f529c854ba3aee2a6579d50
+666	2026113268	libre	DE-24/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+667	2026113269	completo	DE-16/obj	1	OK 97bbddf6e1de2d6b33695cd79614082a8ac7738a965004ecef0691f5910e3db5
+668	2026113270	libre	DE-21/xml	2	OK 783e0e0411fc6a1f6686fb99b6c7b0eaf91c60ef885b4cf2479cf48cdef75789
+669	2026113271	completo	DE-13/obj	1	OK e04a8850f0d3c2e94e37f8ca486d55d71c49458ac7633d9b66f121bc93b2daa9
+670	2026113272	libre	DE-26/obj	8	OK b661c36a6ca8c434eddfbb75631dfbb71f4d1c3e79db628e13ad618695b1ae5c
+671	2026113273	completo	DE-28/xml	1	OK c4e59544f339f61f15fcc4959e526b133e432d818f317e0fdadc9bef57242a5d
+672	2026113274	libre	DE-23/xml	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+673	2026113275	completo	DE-09/xml	1	OK ae76f32bdd3b704b28e88f7fbb068889a0418fdbabee2a0b57571d7f786ac702
+674	2026113276	libre	DE-28/obj	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+675	2026113277	completo	DE-21/xml	5	OK e0e2d777ac010205af2db5a8054b8cfcbfedda1003901ca2465aaa7121f83486
+676	2026113278	libre	DE-25/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+677	2026113279	completo	DE-11/xml	1	OK 3827854777122b4068fa00940a8a698e486505004a6969f1a9ce9a3336382956
+678	2026113280	libre	DE-27/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+679	2026113281	completo	DE-15/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+680	2026113282	libre	DE-24/xml	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+681	2026113283	completo	DE-08/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+682	2026113284	libre	DE-30/obj	2	OK 417591ac5e93bd5ef98010cb346a010fe4d19ce9919cc67f20b7e52590efe68a
+683	2026113285	completo	DE-15/obj	1	OK d594dc9e1080800302bcf540e941af97bb47ec3d73374144963704311e39b24d
+684	2026113286	libre	DE-27/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+685	2026113287	completo	DE-19/xml	1	OK e8d726cc278cab90f9ce41ab6e212757305900929eb918e8db5d5dfae29ce441
+686	2026113288	libre	DE-32/obj	null	ERROR SifenException[JBS-ENT-07]
+687	2026113289	completo	DE-10/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+688	2026113290	libre	DE-29/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+689	2026113291	completo	DE-14/xml	1	OK 0873caa813d077cfd29d836f86b4fe55a657cccb4ae902cf632cbbbedbc2ba06
+690	2026113292	libre	DE-02/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+691	2026113293	completo	DE-20/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+692	2026113294	libre	DE-31/xml	8	OK 0018cf5203a3cf5a37007de40f956a3ccbd29cff406e705faa9c0b58992be45f
+693	2026113295	completo	DE-16/xml	1	OK 67f986ad6547e2b2b7b3c0e2f2ca5175243eb685ee4b2d24545a461d8869f500
+694	2026113296	libre	DE-19/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+695	2026113297	completo	DE-32/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+696	2026113298	libre	DE-16/xml	null	ERROR SifenException[JBS-ENT-07]
+697	2026113299	completo	DE-10/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+698	2026113300	libre	DE-21/obj	3	OK dcc0885bca1a3d3fa5881e1d3376ad36713f50a0d975191749a9500b795fe72a
+699	2026113301	completo	DE-06/obj	1	OK 3d0ce906908c9c11ea4eb2b3764655c538e77bd75656c08f5557ab4a414e9eeb
+700	2026113302	libre	DE-18/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+701	2026113303	completo	DE-10/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+702	2026113304	libre	DE-23/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+703	2026113305	completo	DE-09/obj	1	OK 5cb94e34c49c6089dbb056f30700ee9235a9adf2a502bfc96b60e46452cd151c
+704	2026113306	libre	DE-20/xml	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+705	2026113307	completo	DE-21/xml	5	OK 00a86e956d073701f35ad37ff2afaf473ebe3b601f053e7b7fa8b94e5ac23a7a
+706	2026113308	libre	DE-25/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+707	2026113309	completo	DE-15/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+708	2026113310	libre	DE-22/xml	2	OK 8c1e980118aa1205b60df45d0220e8151cd71152ab838a2f66db6034f1d5bf62
+709	2026113311	completo	DE-02/xml	1	OK 731392338e12303021e374c6f30f4ba0b6481717baed1174080e0afbc43a9563
+710	2026113312	libre	DE-13/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+711	2026113313	completo	DE-31/obj	1	OK de3386dd3ea3c019a471ecf2cd22efe5ac460c33bad71f64f63505f657abaf70
+712	2026113314	libre	DE-14/obj	8	OK cd20530dc4fb9b4633e272c0e0d31a0802a6a0e354dbf2ff5c7675804bdbfb23
+713	2026113315	completo	DE-22/obj	6	OK 7de4b04d52b3048e1622e200589e5ee616e20a0d214740ec4d44086d10432ec5
+714	2026113316	libre	DE-15/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+715	2026113317	completo	DE-01/xml	1	OK 9757caaed27513e7a92b8fca4c36354a7a5e0a36e76884bcf584ec91824a279c
+716	2026113318	libre	DE-16/obj	null	ERROR SifenException[JBS-ENT-07]
+717	2026113319	completo	DE-10/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+718	2026113320	libre	DE-17/xml	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+719	2026113321	completo	DE-03/xml	1	OK 9db33a7bb26677ae57eb59e2065cbf0d675fa797fe96311f7a1c89f5f3915726
+720	2026113322	libre	DE-18/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+721	2026113323	completo	DE-29/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+722	2026113324	libre	DE-20/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+723	2026113325	completo	DE-05/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+724	2026113326	libre	DE-21/obj	5	OK d3d729fd00638b5b2bc0ca41cd30e539379f8cb93a96c59fcb1af85ea4c751c9
+725	2026113327	completo	DE-24/xml	1	OK 3e76fa3da2e819ec2ca1263abec8af68d8928d076e9df73ec9aa1c450daabe4a
+726	2026113328	libre	DE-04/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+727	2026113329	completo	DE-22/obj	6	OK 06d9713cc454b440832f412e6d47bb7167fee0c7b7366097fbf9baefd7690ff6
+728	2026113330	libre	DE-05/obj	2	OK 36c96abdc9403a25a8546c0208171753ff5f6b73af43c8bf11dcb72f94b004c9
+729	2026113331	completo	DE-19/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+730	2026113332	libre	DE-06/xml	8	OK e6e5bec37d2d8f7866669a45b09e21380326f76127353b2cf0f913a20b546027
+731	2026113333	completo	DE-05/xml	1	OK d120f65244c3952f5621e05bdee031f80846e6336d7e265bbab66f24e06e56a1
+732	2026113334	libre	DE-07/obj	3	OK 9bf70b021c86006080a50121f43956152c6067ad43e108b954078a326ceb6aba
+733	2026113335	completo	DE-21/xml	5	OK 1e4022555a776a17c53ca1edfe128e48372c9a468845a26926ba1a60e210daf7
+734	2026113336	libre	DE-09/xml	2	OK ea0323c11408fa5c5cb4e3b428ad6e73cca91051e2dfb4d20e331628b22755f2
+735	2026113337	completo	DE-15/xml	1	OK c9e5153b567f3c3af39ebd48f90c52b8519079f9d88bdbb38ecaf91824c401e2
+736	2026113338	libre	DE-10/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+737	2026113339	completo	DE-23/xml	7	OK 3726e25f5a89652562d44508b9770b049ce87ae3bfe3cd4d602fb795799042db
+738	2026113340	libre	DE-11/xml	3	OK ad458dc2c7e8357886b3008072702c870ccf6eefbffda49f7012cc175a16a526
+739	2026113341	completo	DE-18/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+740	2026113342	libre	DE-12/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+741	2026113343	completo	DE-19/obj	1	OK a39639cf80fe53b018045cbf48658aed5065c030164d8d19ece63f32f826b91d
+742	2026113344	libre	DE-31/xml	2	OK 8d7bb29b1803a3897d8e4d877d081824f163493d96c7b4deb4c2f4855f4056c1
+743	2026113345	completo	DE-32/xml	1	OK 9188bbfedf6922f9d61452919a0f456b27d7d9321ea7955a24d9fac2b268989b
+744	2026113346	libre	DE-32/obj	5	OK 5dee6e0136879c68a7d5f5f0aa0d36821a52dcf7e528231589b0c8de2df7fb5c
+745	2026113347	completo	DE-17/obj	1	OK 04541594ff948256956e5729610e317067d4a8e19907f8b1a33845830f4bb1f6
+746	2026113348	libre	DE-05/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+747	2026113349	completo	DE-27/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+748	2026113350	libre	DE-02/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+749	2026113351	completo	DE-19/obj	1	OK 3c2ac9c1a0eda2d50f0c55b0ef01738f0ef8fcd33d4c75918cae9219c0567b2e
+750	2026113352	libre	DE-07/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+751	2026113353	completo	DE-21/xml	5	OK 7e1a27c8221b109d6ffb79b7f1db81bf3d04cca783c6f2d515f56074bf8ff362
+752	2026113354	libre	DE-04/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+753	2026113355	completo	DE-21/obj	5	OK 41b5e0f136b9e5c977b031c1c8e3cac3151cbe9e121fffb2b6e90b99a38a3740
+754	2026113356	libre	DE-09/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+755	2026113357	completo	DE-23/xml	7	OK e594a4ec7684c1378ca2db527707e4b73ba9e48c1050cc7c8977a717aaa43ebf
+756	2026113358	libre	DE-06/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+757	2026113359	completo	DE-22/obj	6	OK 883fff524f3bf6de8b501b185f78814b14cf0eef0535c1e9f48d82f9f50286cf
+758	2026113360	libre	DE-22/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+759	2026113361	completo	DE-23/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+760	2026113362	libre	DE-23/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+761	2026113363	completo	DE-24/xml	1	OK ded3b3976855cbfd88a28d9a2cc09bcca2902bb5ba620f154f80428cb50033fb
+762	2026113364	libre	DE-24/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+763	2026113365	completo	DE-16/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+764	2026113366	libre	DE-25/obj	8	OK f11b9ec24a66f3f82fae73e8604b93cf16c520fbafe7b464b1e1a76d1ceac1c4
+765	2026113367	completo	DE-17/xml	1	OK 0d56305e0ac8d7804f1682facfd2614fd6a74a5d0a98e4dfac4017efc3717a3f
+766	2026113368	libre	DE-26/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+767	2026113369	completo	DE-29/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+768	2026113370	libre	DE-27/obj	2	OK 389ac5a4b9b9fc84d6b03b1b1a45f2569b26a9763af9b07dcbc60c321874de34
+769	2026113371	completo	DE-29/obj	1	OK 573e5ee7f2235f41f0b626406dcff8d7073d238061fb53ca9f3d0041c9040cee
+770	2026113372	libre	DE-28/xml	null	ERROR SifenException[JBS-ENT-07]
+771	2026113373	completo	DE-09/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+772	2026113374	libre	DE-29/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+773	2026113375	completo	DE-15/obj	1	OK ec3dce44419bdf8031cc485063d7d8661c5fbb4bc91e52e79354a1e41093321f
+774	2026113376	libre	DE-20/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+775	2026113377	completo	DE-06/obj	1	OK 01869aff6933572a48cc4c463bb767b48333b45063d2add053eaab051195e862
+776	2026113378	libre	DE-17/xml	2	OK a64a6b77c7d3c2cc5efa809c8d67b8aa1e53c5b642ff3aeda5f13a61d0fed526
+777	2026113379	completo	DE-23/xml	7	OK 90196453b51641b214363d1ec5993f3bd25a99fe5cd56ad00a8e547dfcaafa29
+778	2026113380	libre	DE-22/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+779	2026113381	completo	DE-17/xml	1	OK 54c7465422b49d4b68403ec74100cce04f9c45f6180233c046c653cb26bf5970
+780	2026113382	libre	DE-19/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+781	2026113383	completo	DE-09/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+782	2026113384	libre	DE-25/obj	2	OK f0c383da6aa5dc44dd406c716a2fe6b7b5d21a9cbf50f98a58ea5a79e63a1f38
+783	2026113385	completo	DE-20/xml	4	OK 05bae70b4fd2d75671589ab26db167c017cdfaff4e53989953ef4b2058236c6c
+784	2026113386	libre	DE-22/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+785	2026113387	completo	DE-20/obj	4	OK 378ff5e66a2968eb1a6175bb31dbac1f5dddf447113b92b3bb4b5d3e1c0980c0
+786	2026113388	libre	DE-27/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+787	2026113389	completo	DE-23/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+788	2026113390	libre	DE-24/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+789	2026113391	completo	DE-10/xml	1	OK 331703fb2b645994f993b396656ed3fba035d0ea8b3a221faabde01d60e00d51
+790	2026113392	libre	DE-11/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+791	2026113393	completo	DE-10/xml	1	OK 241c3ccc7ef4638da0a2f941705e8a389be50d742f4bd6867504ac1c8b57c2af
+792	2026113394	libre	DE-08/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+793	2026113395	completo	DE-21/obj	5	OK 7256614db9d72b431f2557363ae6d7c75d7c61546915e8bbda14b80c32c04be8
+794	2026113396	libre	DE-14/obj	2	OK a42e5fae5a4b3280541a68f49cced48b967c98b161822c124a32a765c675336c
+795	2026113397	completo	DE-27/xml	1	OK d9db2280d41db4dee72a9f527cbef4456ae140da8cbef5af9be377cedb1aa122
+796	2026113398	libre	DE-11/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+797	2026113399	completo	DE-20/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+798	2026113400	libre	DE-16/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+799	2026113401	completo	DE-29/xml	1	OK 56973446f4024bc67c2e7b80741827516d5703eb53dca5215799008e54c45cae
+800	2026113402	libre	DE-13/xml	null	ERROR SifenException[JBS-ENT-07]
+801	2026113403	completo	DE-11/xml	1	OK 7e12933bfaeca5467412e3f843871977b193f01ba3040ef6c4b3344cf66bd552
+802	2026113404	libre	DE-18/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+803	2026113405	completo	DE-32/xml	1	OK b6063b7d864e7efbed6e4ae735fc19a19436e5820bbee0f473195720b78be5c0
+804	2026113406	libre	DE-15/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+805	2026113407	completo	DE-23/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+806	2026113408	libre	DE-17/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+807	2026113409	completo	DE-31/xml	1	OK 2e4aa28da1374de6c34a8d5bbdf575fe6150185d6ee69d5417ec5227bb1ad9ac
+808	2026113410	libre	DE-14/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+809	2026113411	completo	DE-32/xml	1	OK e97b398758a3da786cad6144ec1112283b1da492d35f78297afce8d1eb87ff35
+810	2026113412	libre	DE-19/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+811	2026113413	completo	DE-05/obj	1	OK 17bdccdfd90a90356f16ff352befe9171462a994c12b1fd1af4a5b754c3e5c17
+812	2026113414	libre	DE-16/xml	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+813	2026113415	completo	DE-15/obj	1	OK cbe825468d3452c7cfebd3a238b00d0408c98bd3fbc791a7ac45542005b49fd5
+814	2026113416	libre	DE-21/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+815	2026113417	completo	DE-07/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+816	2026113418	libre	DE-18/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+817	2026113419	completo	DE-19/obj	1	OK 0908e89912766c4d36eb715ddb7812bceaa848b188c1f7293e78cbfa756cae48
+818	2026113420	libre	DE-24/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+819	2026113421	completo	DE-09/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+820	2026113422	libre	DE-21/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+821	2026113423	completo	DE-12/obj	1	OK a00700b0a0fe7c6acd30bac6696a69da06f4f647cffc2a54d1516c30dec52d56
+822	2026113424	libre	DE-08/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+823	2026113425	completo	DE-22/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+824	2026113426	libre	DE-05/xml	8	OK 1e300393b7f3b869b91ca969d4627881852a02d5ee84bdc65e9623e6a1ee286f
+825	2026113427	completo	DE-23/obj	7	OK 7b911de589667b2520830ed8e8d63508b171b45a8b0f1fa4eab01988ed821b1b
+826	2026113428	libre	DE-10/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+827	2026113429	completo	DE-15/obj	1	OK 3774467806805193b94431596e20ad192cc47493698a49beca9a979383fd786a
+828	2026113430	libre	DE-07/xml	2	OK 886275ce4c048b43cfe9c1143626025e4a8d2799d20f2b6059c6bfcfc8661400
+829	2026113431	completo	DE-25/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+830	2026113432	libre	DE-13/obj	8	OK c6e39ff2bd2cef2df73021048e4edcc79e6ac936af93f9dbc15a9df7046c3a96
+831	2026113433	completo	DE-21/obj	5	OK 111d9332bd98316c5b753ce6841c52e4c34ecbd9a55112dc66c1353ec80389bd
+832	2026113434	libre	DE-10/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+833	2026113435	completo	DE-08/xml	1	OK 1a42eebf3135939ee0e358b95ae983ac128bcca8200038a4b509740f5d66d689
+834	2026113436	libre	DE-15/obj	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+835	2026113437	completo	DE-22/xml	6	OK 3735cc6198e5b0b8cdddbccef828bbcadf3dd8dee489f33696f740e46c3dff32
+836	2026113438	libre	DE-12/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+837	2026113439	completo	DE-20/xml	4	OK 2cae633e9201e3707f5c709cfa2ebb0b7affbb56a294abb9b93965a3816bb572
+838	2026113440	libre	DE-03/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+839	2026113441	completo	DE-20/obj	4	OK fa02cb10b17b148b6f18155d8dbba2ca5d379b9a2cd3d2067988fe2cfb3f1e60
+840	2026113442	libre	DE-32/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+841	2026113443	completo	DE-17/xml	1	OK 66b6836ec03b5c2eaf5ae8ff4890c82f05f1341fabada302fa64867cd8a0453e
+842	2026113444	libre	DE-05/xml	2	OK 3ba255c40dedfc025bab39248c6de8df4cc52fac62ce84fe4855aab7a2fab936
+843	2026113445	completo	DE-22/obj	6	OK 961338f66e148e1727691e98109eb3fb1e88e58f8afb804b9fddf4c8b722d389
+844	2026113446	libre	DE-06/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+845	2026113447	completo	DE-19/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+846	2026113448	libre	DE-07/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+847	2026113449	completo	DE-12/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+848	2026113450	libre	DE-08/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+849	2026113451	completo	DE-21/xml	5	OK 12d3999d6e47b93da7ffde56efb9afa40f0d9a889081ebced62203e6f358ffe7
+850	2026113452	libre	DE-09/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+851	2026113453	completo	DE-23/obj	7	OK 61b929faddffe83811606f40044f9dc3124b5368541f30b2267f5115c1a78320
+852	2026113454	libre	DE-10/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+853	2026113455	completo	DE-19/xml	1	OK 7921131c03bcb67eafc5e20a2ac1ea43758926d833faf72cd3bda44df1bd9542
+854	2026113456	libre	DE-26/obj	2	OK b7b07ed3b7887671cd41f5f4c6a7a7b477fbaa110064598a7f150848cf3be7a7
+855	2026113457	completo	DE-07/xml	1	OK 420f2038d04ccd13036b0877dad840b6cfb62b2391ecda25570e9f74163f1641
+856	2026113458	libre	DE-23/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+857	2026113459	completo	DE-09/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+858	2026113460	libre	DE-28/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+859	2026113461	completo	DE-23/obj	7	OK 6a5626f825f41860ce2aa90d9b52a021c5ae608ecaf0e7abea59a711d5c17a8e
+860	2026113462	libre	DE-25/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+861	2026113463	completo	DE-20/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+862	2026113464	libre	DE-30/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+863	2026113465	completo	DE-31/xml	1	OK f4c74d3c389e99b6ea06a3b5c52c39afc4e52453f57e91c7b802a3492a8b9158
+864	2026113466	libre	DE-27/xml	1	OK d346e4fad1d1d4381a584be6f79b25a70d09c837d2acf63d88470b71ad64b96b
+865	2026113467	completo	DE-27/xml	1	OK f8952658d2b211662b420d2b629b14d82a354db910c79d106ccd98e9e8c094d5
+866	2026113468	libre	DE-32/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+867	2026113469	completo	DE-14/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+868	2026113470	libre	DE-29/xml	2	OK 5ca88a372a54181129262a7f5ae024426b7467827bd899d7c0db504f56cafa05
+869	2026113471	completo	DE-15/xml	1	OK cdc618407b8f22a88d2e3bfb05e53d19af89a7fb7b5e17610c41d1510b4cfb87
+870	2026113472	libre	DE-20/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+871	2026113473	completo	DE-06/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+872	2026113474	libre	DE-21/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+873	2026113475	completo	DE-11/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+874	2026113476	libre	DE-22/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+875	2026113477	completo	DE-08/xml	1	OK 74459147f855e033a96b6067ac06950a50905b87d4e63b9845685f0a6e233e25
+876	2026113478	libre	DE-23/obj	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+877	2026113479	completo	DE-32/xml	1	OK d60a189d8c5fbca3cd61668535a9577420bc355dc31bebb470fb9b7ac37ddb3f
+878	2026113480	libre	DE-25/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+879	2026113481	completo	DE-02/xml	1	OK 0d83b0d4e391bfc7e07c4b76792aa00c2c32d9b44abe8d453f7318158085f3ad
+880	2026113482	libre	DE-26/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+881	2026113483	completo	DE-22/xml	6	OK c6110106f8ea18c00ef5821c244c663e722bf6a5561b976c451dbc4259d56412
+882	2026113484	libre	DE-27/xml	3	OK 8243ecd7293a97a5923b8d52154f4d748d671f4a7394ed18f208fb417366dba0
+883	2026113485	completo	DE-29/xml	1	OK 57a97ca8bd8e21b0f8dc3e907a362866fac856d545f3e355e0e7baef9d040bbc
+884	2026113486	libre	DE-28/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+885	2026113487	completo	DE-23/xml	7	OK 7a3e47cc878bc69839e3059b1ceaaf173f5d7becbab615551de768a143f223b1
+886	2026113488	libre	DE-11/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+887	2026113489	completo	DE-20/xml	4	OK 411ab8b00044cd4474d3adee9529a57a67317032efc3983a5e5e50aa36adc674
+888	2026113490	libre	DE-12/obj	2	OK 96a3647a914e13300672306b480aa6a38db97c010846a4c53abdc5c4a89a9ea5
+889	2026113491	completo	DE-23/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+890	2026113492	libre	DE-14/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+891	2026113493	completo	DE-12/obj	1	OK 94d6ab5daf2d39db96504ddc4342494d1c8c25fee41c683d0a55b676cdcb2e7d
+892	2026113494	libre	DE-15/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+893	2026113495	completo	DE-06/obj	1	OK 33be733c421d17e75d23d9c67837554c9352334239671f300676c7f9f0e0309b
+894	2026113496	libre	DE-16/xml	3	OK e68171fc9ed1f4c62804dcf155c94e726d57c0d73534821d253c589c05c6b85c
+895	2026113497	completo	DE-01/xml	1	OK f894db9972f17097c4840e3014d7ca9a97ddf7cbfbce9a3f0da4216ad0731a27
+896	2026113498	libre	DE-17/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+897	2026113499	completo	DE-17/obj	1	OK ae29c803a925c45219e74c73d7e1bcb21aa90d927e23753426ce92e2847ee612
+898	2026113500	libre	DE-18/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+899	2026113501	completo	DE-04/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+900	2026113502	libre	DE-19/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+901	2026113503	completo	DE-19/obj	1	OK c518e91422720d259a67aef7e756de35e91724e95e04922bb2233d712952972e
+902	2026113504	libre	DE-10/obj	3	OK 2db8581be31af48a671e0945bc77aa636025a71839bb34ca71f3294b9b17126e
+903	2026113505	completo	DE-23/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+904	2026113506	libre	DE-07/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+905	2026113507	completo	DE-24/obj	1	OK 0f37ba6c86d60a6a991ebf0e2e870e2b97705f7cd5d0969b9f90239cf18e6eff
+906	2026113508	libre	DE-12/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+907	2026113509	completo	DE-05/xml	1	OK b23521ebdaf8fcbc56bca5c141e8f9b8c681517a774d770766b5071c4219a4b1
+908	2026113510	libre	DE-09/xml	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+909	2026113511	completo	DE-05/obj	1	OK cb9cd55d6e73203411be8df09ace44e82ab7238add1141d41e4f2f57966576a9
+910	2026113512	libre	DE-14/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+911	2026113513	completo	DE-19/xml	1	OK ac531ee8dc1441e271148f5f81e06ba777f525b0106020de60969f8d8363270d
+912	2026113514	libre	DE-11/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+913	2026113515	completo	DE-24/obj	1	OK c7d40e4ab3143708a97950ba69c8b7bcd465e59ff66fff15bb63f6c9104fb6a4
+914	2026113516	libre	DE-16/obj	8	OK b3952fdf07433d607a844bf6065d5528af647fe6f0d1e48884f5ac2aa5bc898b
+915	2026113517	completo	DE-30/xml	1	OK 5e04efa42ae9ae65c369a46bd58506c9be2f579fefbec8d9061aae5904ec6f9e
+916	2026113518	libre	DE-13/xml	3	OK 5e19a1a8b105c11895401262fb6dfd5ff1d292b08b8cfa36fea75b441052df79
+917	2026113519	completo	DE-17/obj	1	OK 08cb139fbb0dc2043dcb1154e209164879161196ca53be223258183544fab3fa
+918	2026113520	libre	DE-29/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+919	2026113521	completo	DE-15/xml	1	OK 3d1fde2d1681b9afaaed2eb5bfaddefbd99402c8e15ee65e38b0c028176a398b
+920	2026113522	libre	DE-30/obj	8	OK 577abe6be3ef6dad271127e3ddb3663238cfa88561ed1f5eaa948525eb175e6e
+921	2026113523	completo	DE-15/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+922	2026113524	libre	DE-31/xml	null	ERROR SifenException[JBS-ENT-07]
+923	2026113525	completo	DE-28/xml	1	OK 762964c1bec37a1060bf99bc0455efca07e4d8ef3c1290052efd3e25861552b5
+924	2026113526	libre	DE-32/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+925	2026113527	completo	DE-18/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+926	2026113528	libre	DE-05/obj	8	OK bad89c8b65061a0522593e473d07a12a88c8b08c76014c10422fa9953617bcb5
+927	2026113529	completo	DE-11/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+928	2026113530	libre	DE-02/xml	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+929	2026113531	completo	DE-20/obj	4	OK f4353c5c7bbdcc55b78ffd8db67b4b2c4b802f041c79de36ab8be0fc767bd284
+930	2026113532	libre	DE-08/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+931	2026113533	completo	DE-21/xml	5	OK f630431b44a08bea6222c380272f8b3d3529dfc0ef315078fc38c957915defb2
+932	2026113534	libre	DE-05/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+933	2026113535	completo	DE-22/obj	6	OK 44dd92217972642ae0d0ae74bf5c6d9cd468647bcdb553c030a8a37d8f8480e8
+934	2026113536	libre	DE-30/obj	2	OK 4d0317ac348b5497b67e2cedaf65f1d75ca99abdffb16fe6bc3b00075c13e8fa
+935	2026113537	completo	DE-15/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+936	2026113538	libre	DE-27/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+937	2026113539	completo	DE-25/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+938	2026113540	libre	DE-32/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+939	2026113541	completo	DE-18/obj	1	OK 6a07a7034719c4e7e047cf80a881b077d922babef68c6f86006ff90b8e804e1b
+940	2026113542	libre	DE-29/xml	null	ERROR SifenException[JBS-ENT-07]
+941	2026113543	completo	DE-17/obj	1	OK 916e44453017fc17df9bdbf7b8b73974eea142845c341360dc91f74adc4fa247
+942	2026113544	libre	DE-02/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+943	2026113545	completo	DE-20/obj	4	OK 19ce97d629f8574a884a4fc9196fb709cece69c3230eeef48d28a35fd28cd100
+944	2026113546	libre	DE-31/xml	8	OK 1a92738fb2a8a2e5de696168a474229a988511fb4bdbb754b76f853b6326cc30
+945	2026113547	completo	DE-20/obj	4	OK 8603c4bce382b00bec92c53fc63bbc885d1c1148e5bb33df26fa9a1b80b8e026
+946	2026113548	libre	DE-04/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+947	2026113549	completo	DE-22/obj	6	OK c5835181d36792a7e38539607653e25f385adb7dcf21d3158e35d637649483f9
+948	2026113550	libre	DE-05/obj	2	OK 20103a00471e4b1996d77b9f04891ff58068e342d7a43b271452e167f436b714
+949	2026113551	completo	DE-31/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+950	2026113552	libre	DE-21/obj	3	OK dcc0885bca1a3d3fa5881e1d3376ad36713f50a0d975191749a9500b795fe72a
+951	2026113553	completo	DE-20/xml	4	OK 11ec0898b9c54ae8a74cb66c1337cb821274c2853cf5949c1070247aca591aaa
+952	2026113554	libre	DE-18/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+953	2026113555	completo	DE-03/xml	1	OK 9ba1dbb6ca915018f18503c019a490f6014b95f0b6ce1a310f0c0773470bea78
+954	2026113556	libre	DE-23/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+955	2026113557	completo	DE-20/obj	4	OK f2d511354b2d2cfca61141a82ea8b636570d6e9c053544cd7886fd4ffb0c11e9
+956	2026113558	libre	DE-20/xml	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+957	2026113559	completo	DE-06/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+958	2026113560	libre	DE-25/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+959	2026113561	completo	DE-07/xml	1	OK f010f5a009217f10265cac3c006f37f06bee9de86355766a9a31a253e6e2e5ee
+960	2026113562	libre	DE-22/xml	2	OK 7db7c1b13af6df77073004c4b6a4a16eb06a9325cda122b48247ed138415fccf
+961	2026113563	completo	DE-02/xml	1	OK 32bc2d8d212e473d689602a8c70559207b49cae3140ff3d159348dac226c5a6c
+962	2026113564	libre	DE-28/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+963	2026113565	completo	DE-25/xml	1	OK 268cc01431fa5ef4d60c005d73d4b75585017c0bd81795bc10b4d58e3c330e03
+964	2026113566	libre	DE-24/xml	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+965	2026113567	completo	DE-21/xml	5	OK c9142111bd0cde17b8f855cc751608a37c5d5017bd78451b89874f0ffbb3bd5a
+966	2026113568	libre	DE-15/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+967	2026113569	completo	DE-15/xml	1	OK 33099ba536d2c6e15fd166e1b02b204adbcf600c61c253089f57ec430601ae64
+968	2026113570	libre	DE-16/obj	2	OK 750da1777185b6c6ce66890954eb68079c0ac1242d84a4f6616db49d613468fe
+969	2026113571	completo	DE-30/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+970	2026113572	libre	DE-18/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+971	2026113573	completo	DE-06/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+972	2026113574	libre	DE-18/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+973	2026113575	completo	DE-32/xml	1	OK 5b46fa4bb4db855d6455bbb0b7943d8d1beba8d6d425c187f949f1b3a9ede9e7
+974	2026113576	libre	DE-20/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+975	2026113577	completo	DE-05/obj	1	OK 05149ef368d5d0f1183fbc0372cce8612e7666eaa4ed0ec1f749425526b4d46e
+976	2026113578	libre	DE-21/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+977	2026113579	completo	DE-06/obj	1	OK 1b8ef5809dd3ec19b82d2b7d656636c6c1f3045401105a7a19dbd82551e3ad08
+978	2026113580	libre	DE-22/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+979	2026113581	completo	DE-24/xml	1	OK e9fd5b21395b78ee6fad8012891cfb1f1136cacfb5588e5873ccb6d8ef2133c3
+980	2026113582	libre	DE-23/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+981	2026113583	completo	DE-13/xml	1	OK 4ab06415a6dc71ec359baf50fdadeda8383a34204b1c3ef1840566e4774398ef
+982	2026113584	libre	DE-07/xml	8	OK fb4425207c12f0b1655b33b1166d71ac06879fddfd5b8d79dede6a0bbdc7df97
+983	2026113585	completo	DE-29/obj	1	OK 4bcbf8f0c661a2fa6c908a7d74d0762cae0475be7a67fddd7c35983884705d3a
+984	2026113586	libre	DE-07/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+985	2026113587	completo	DE-21/xml	5	OK c1156948e1f4de03fa6c5feca45af44975be8c179e275181a7a315ac19b63cf5
+986	2026113588	libre	DE-09/xml	2	OK b2f4e1499833adbfe32d212a7c613463b1a0648e7b602e5223b7c63e43700b15
+987	2026113589	completo	DE-23/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+988	2026113590	libre	DE-10/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+989	2026113591	completo	DE-23/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+990	2026113592	libre	DE-11/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+991	2026113593	completo	DE-24/obj	1	OK 4cd108b466681a69651b6b0839430f26e5136910758e8f02b76a57974582bb00
+992	2026113594	libre	DE-12/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+993	2026113595	completo	DE-25/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+994	2026113596	libre	DE-13/xml	null	ERROR SifenException[JBS-ENT-07]
+995	2026113597	completo	DE-08/xml	1	OK 770bcc175a6786e1f8e7698551d95cfc47559a0a7b18b6af15747b651436e716
+996	2026113598	libre	DE-14/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+997	2026113599	completo	DE-28/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+998	2026113600	libre	DE-05/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+999	2026113601	completo	DE-19/xml	1	OK 1707e3ef6365d6cf905e5ef9c32eb37002ee93be190d58b58d69a67a24e83069

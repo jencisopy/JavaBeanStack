@@ -26,6 +26,8 @@ import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TDepartamento;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgCamSalXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -44,29 +46,7 @@ public class TgCamSal extends SifenObjectBase {
     private String dTelSal;
 
     public void setupSOAPElements(SOAPElement gTransp) throws SOAPException {
-        SOAPElement gCamSal = gTransp.addChildElement("gCamSal");
-        gCamSal.addChildElement("dDirLocSal").setTextContent(this.dDirLocSal);
-        gCamSal.addChildElement("dNumCasSal").setTextContent(String.valueOf(this.dNumCasSal));
-
-        if (this.dComp1Sal != null)
-            gCamSal.addChildElement("dComp1Sal").setTextContent(this.dComp1Sal);
-
-        if (this.dComp2Sal != null)
-            gCamSal.addChildElement("dComp2Sal").setTextContent(this.dComp2Sal);
-
-        gCamSal.addChildElement("cDepSal").setTextContent(String.valueOf(this.cDepSal.getVal()));
-        gCamSal.addChildElement("dDesDepSal").setTextContent(this.cDepSal.getDescripcion());
-
-        if (this.cDisSal != 0) {
-            gCamSal.addChildElement("cDisSal").setTextContent(String.valueOf(this.cDisSal));
-            gCamSal.addChildElement("dDesDisSal").setTextContent(this.dDesDisSal);
-        }
-
-        gCamSal.addChildElement("cCiuSal").setTextContent(String.valueOf(this.cCiuSal));
-        gCamSal.addChildElement("dDesCiuSal").setTextContent(this.dDesCiuSal);
-
-        if (this.dTelSal != null)
-            gCamSal.addChildElement("dTelSal").setTextContent(this.dTelSal);
+        TgCamSalXml.write(this, gTransp, new XmlOut());
     }
 
     @Override

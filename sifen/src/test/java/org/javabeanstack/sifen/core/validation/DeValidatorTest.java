@@ -406,6 +406,28 @@ public class DeValidatorTest {
         Assertions.assertTrue(malas.isEmpty(), () -> String.join("\n", malas));
     }
 
+    /**
+     * Control de {@link #laTablaSoloNombraReglasDelCatalogoConSuRutaCanonica} (I7-55, plan JBSSIF, §7.2.3): la
+     * resolución por getter del último segmento no deja pasar una ruta que no existe. Un nombre inventado, el
+     * getter de {@code Object}, un calculado en medio de la ruta y otra caja fallan; los campos y los calculados
+     * reales resuelven. Vale igual con los calculados como campos (antes de (c0)) y en la base (después).
+     */
+    @Test
+    public void laRutaDeUnaAccionNoResuelveUnNombreInventado() {
+        for (String buena : List.of("gDtipDE.gCamItem[0].gValorItem.dPUniProSer", "gTotSub.dComi", "gTotSub.dSubExe",
+                "gTotSub.dTotalGs", "gDtipDE.gCamItem[0].gValorItem.dTotBruOpeItem",
+                "gDtipDE.gCamItem[].gValorItem.gValorRestaItem.dPorcDesIt",
+                "gDtipDE.gCamItem[].gValorItem.gValorRestaItem.dTotOpeGs", "gDtipDE.gCamItem[0].gCamIVA.dTasaIVA")) {
+            Assertions.assertTrue(rutaDelModelo(buena), buena + " tiene que resolver");
+        }
+        for (String mala : List.of("gTotSub.dSubInventado", "gDtipDE.gCamItem[].gValorItem.gValorRestaItem.dNoExiste",
+                "gTotSub.Class", "gTotSub.class", "gTotSub.dsubExe", "gTotSub.dSubExe.dIVA5", "gTotSub.dSubInventado[0]",
+                "gDtipDE.gCamItem[0].gValorItem.dTotBruOpeItem.x", "gInventado.dSubExe", "gTotSub.redondeo.x",
+                "gDtipDE.gCamItem[0].gValorItem.gValorRestaItem.Class")) {
+            Assertions.assertFalse(rutaDelModelo(mala), mala + " no existe en el modelo y no tiene que resolver");
+        }
+    }
+
     /** M3-10: lo que declaran los grupos estándar cubre todas las reglas del catálogo (salvo las del motor). */
     @Test
     public void losGruposEstandarDeclaranTodasLasReglasDelCatalogo() {
@@ -748,6 +770,16 @@ public class DeValidatorTest {
         return f != null && GrafoDe.tieneSetter(f);
     }
 
+    /**
+     * {@code true} si la ruta existe en el modelo: cada segmento es un campo del grupo anterior
+     * ({@link GrafoDe#campoMt}) y, solo el último, también puede ser un dato calculado que el grupo
+     * guarda fuera de sus campos y entrega por su getter público ({@link #calculadoConGetter}).
+     *
+     * <p>I7-55 (plan JBSSIF, §7.2.3, paso (c0)): desde (c0) los 28 calculados sin setter viven en la
+     * base del modelo ({@code SifenObjectBase.internalDerived}) y ya no son campos; las 13 filas de la
+     * tabla que los nombran resuelven por el getter. Un segmento intermedio sigue teniendo que ser un
+     * campo, y el getter tiene que ser de una clase del modelo.</p>
+     */
     private static boolean rutaDelModelo(String ruta) {
         Class<?> c = DocumentoElectronico.class;
         String r = ruta;
@@ -755,18 +787,39 @@ public class DeValidatorTest {
             c = TrGesEve.class;
             r = r.substring(GrafoDe.RAIZ_EVENTO.length() + 1);
         }
-        for (String seg : r.split("\\.")) {
+        String[] segs = r.split("\\.");
+        for (int i = 0; i < segs.length; i++) {
+            String seg = segs[i];
             String nombre = seg.contains("[") ? seg.substring(0, seg.indexOf('[')) : seg;
             if (c == null) {
                 return false;
             }
             Field f = GrafoDe.campoMt(c, nombre);
             if (f == null) {
-                return false;
+                return i == segs.length - 1 && !seg.contains("[") && calculadoConGetter(c, nombre);
             }
             c = elementoDe(f);
         }
         return true;
+    }
+
+    /**
+     * {@code true} si {@code c} tiene el getter público {@code get<nombre>()} de un dato calculado: sin
+     * parámetros, de instancia, que devuelve un dato (no un grupo ni una lista) y declarado en una
+     * clase del modelo ({@link GrafoDe#esModelo}). Así {@code class} no resuelve por
+     * {@code Object.getClass()} ni un nombre inventado por nada. I7-55.
+     */
+    private static boolean calculadoConGetter(Class<?> c, String nombre) {
+        java.lang.reflect.Method g;
+        try {
+            g = c.getMethod("get" + nombre);
+        } catch (NoSuchMethodException e) {
+            return false;
+        }
+        int m = g.getModifiers();
+        return !java.lang.reflect.Modifier.isStatic(m) && g.getReturnType() != void.class
+                && GrafoDe.esModelo(g.getDeclaringClass()) && !GrafoDe.esModelo(g.getReturnType())
+                && !List.class.isAssignableFrom(g.getReturnType());
     }
 
     private static Class<?> elementoDe(Field f) {

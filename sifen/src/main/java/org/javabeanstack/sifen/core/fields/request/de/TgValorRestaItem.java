@@ -27,30 +27,36 @@ import org.javabeanstack.sifen.core.types.TTImp;
 import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.core.types.TdCondTiCam;
 import org.javabeanstack.sifen.core.types.CMondT;
+import org.javabeanstack.sifen.internal.calc.ValorRestaItemAmounts;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgValorRestaItemXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 
 /**
  * Grupo EA001 {@code gValorRestaItem}: descuentos, anticipos y valor total del ítem.
  *
  * <p>Delta del fork 2.0.0-SNAPSHOT (plan JBSSIF, §1.4.6; ficha 6 del informe de línea base):
  * {@code dTotOpeItem} se escribe con escala 2 también en PYG (E0-13). Se porta tal cual (D10).</p>
+ *
+ * <p>Fase 7 (plan JBSSIF, paso (c0) de §7.2.3, D60): {@code dPorcDesIt}, {@code dTotOpeItem} y {@code dTotOpeGs}, que
+ * no tienen setter, no son campos: viven en la base interna ({@code SifenObjectBase.internalDerived}) como un
+ * {@code internal.calc.ValorRestaItemAmounts}, y sus getters leen de ahí. Cada asignación de antes reemplaza ese
+ * objeto en la misma línea, con los otros dos valores que ya tenía.</p>
+ *
+ * <p>Desde que el lote (c) de §7.2.3 delega, el armado es el de {@code internal.xml.de.TgValorRestaItemXml}, que pide
+ * los calculados a {@code internal.calc} y los entrega por la base; acá los reemplaza solo la lectura del XML.</p>
  */
 public class TgValorRestaItem extends SifenObjectBase {
     private BigDecimal dDescItem;
-    private BigDecimal dPorcDesIt;
     private BigDecimal dDescGloItem;
     private BigDecimal dAntPreUniIt;
     private BigDecimal dAntGloPreUniIt;
-    private BigDecimal dTotOpeItem;
-    private BigDecimal dTotOpeGs;
 
     public TgValorRestaItem() {
         this.dDescItem = BigDecimal.ZERO;
@@ -58,42 +64,7 @@ public class TgValorRestaItem extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gValorItem, TTiDE iTiDE, TTImp iTImp, TdCondTiCam dCondTiCam, BigDecimal dTiCamIt,
                                   BigDecimal dPUniProSer, BigDecimal dCantProSer, CMondT cMoneOpe) throws SOAPException {
-        SOAPElement gValorRestaItem = gValorItem.addChildElement("gValorRestaItem");
-
-        if (this.dDescItem != null) {
-            gValorRestaItem.addChildElement("dDescItem").setTextContent(String.valueOf(this.dDescItem));
-
-            // E3-11 (§3.8, ciclo 2): con precio unitario 0 no hay porcentaje que calcular; la línea base
-            // lanzaba ArithmeticException (división por cero) y salía JBS-INT-00. Camino sin XML que preservar.
-            this.dPorcDesIt = dPUniProSer.signum() == 0 ? BigDecimal.ZERO.setScale(2)
-                    : this.dDescItem.multiply(BigDecimal.valueOf(100)).divide(dPUniProSer, 2, RoundingMode.HALF_UP);
-            gValorRestaItem.addChildElement("dPorcDesIt").setTextContent(String.valueOf(this.dPorcDesIt));
-        }
-
-        if (this.dDescGloItem != null)
-            gValorRestaItem.addChildElement("dDescGloItem").setTextContent(String.valueOf(this.dDescGloItem));
-
-        gValorRestaItem.addChildElement("dAntPreUniIt").setTextContent(String.valueOf(SifenUtil.coalesce(this.dAntPreUniIt, BigDecimal.ZERO)));
-        gValorRestaItem.addChildElement("dAntGloPreUniIt").setTextContent(String.valueOf(SifenUtil.coalesce(this.dAntGloPreUniIt, BigDecimal.ZERO)));
-
-        if (iTiDE.getVal() == 4) {
-            this.dTotOpeItem = dPUniProSer.multiply(dCantProSer);
-        } else if (iTImp != null && (iTImp.getVal() == 1 || iTImp.getVal() == 3 || iTImp.getVal() == 4 || iTImp.getVal() == 5)) {
-            this.dTotOpeItem = (dPUniProSer.subtract(SifenUtil.coalesce(this.dDescItem, BigDecimal.ZERO))
-                    .subtract(SifenUtil.coalesce(this.dDescGloItem, BigDecimal.ZERO))
-                    .subtract(SifenUtil.coalesce(this.dAntPreUniIt, BigDecimal.ZERO))
-                    .subtract(SifenUtil.coalesce(this.dAntGloPreUniIt, BigDecimal.ZERO)))
-                    .multiply(dCantProSer);
-        }
-//        gValorRestaItem.addChildElement("dTotOpeItem").setTextContent(String.valueOf(this.dTotOpeItem));
-        //am 22_11
-        int scale = cMoneOpe.name().equals("PYG") ? 2 : 2;
-        gValorRestaItem.addChildElement("dTotOpeItem").setTextContent(String.valueOf(this.dTotOpeItem.setScale(scale, RoundingMode.HALF_UP)));
-
-        if (dCondTiCam != null && dCondTiCam.getVal() == 2) {
-            this.dTotOpeGs = this.dTotOpeItem.multiply(dTiCamIt);
-            gValorRestaItem.addChildElement("dTotOpeGs").setTextContent(String.valueOf(this.dTotOpeGs));
-        }
+        TgValorRestaItemXml.write(this, gValorItem, iTiDE, iTImp, dCondTiCam, dTiCamIt, dPUniProSer, dCantProSer, cMoneOpe, new XmlOut());
     }
 
     @Override
@@ -103,7 +74,7 @@ public class TgValorRestaItem extends SifenObjectBase {
                 this.dDescItem = new BigDecimal(ResponseUtil.getTextValue(value));
                 break;
             case "dPorcDesIt":
-                this.dPorcDesIt = new BigDecimal(ResponseUtil.getTextValue(value));
+                internalDerived(new ValorRestaItemAmounts(new BigDecimal(ResponseUtil.getTextValue(value)), amounts().dTotOpeItem(), amounts().dTotOpeGs()));
                 break;
             case "dDescGloItem":
                 this.dDescGloItem = new BigDecimal(ResponseUtil.getTextValue(value));
@@ -115,10 +86,10 @@ public class TgValorRestaItem extends SifenObjectBase {
                 this.dAntGloPreUniIt = new BigDecimal(ResponseUtil.getTextValue(value));
                 break;
             case "dTotOpeItem":
-                this.dTotOpeItem = new BigDecimal(ResponseUtil.getTextValue(value));
+                internalDerived(new ValorRestaItemAmounts(amounts().dPorcDesIt(), new BigDecimal(ResponseUtil.getTextValue(value)), amounts().dTotOpeGs()));
                 break;
             case "dTotOpeGs":
-                this.dTotOpeGs = new BigDecimal(ResponseUtil.getTextValue(value));
+                internalDerived(new ValorRestaItemAmounts(amounts().dPorcDesIt(), amounts().dTotOpeItem(), new BigDecimal(ResponseUtil.getTextValue(value))));
                 break;
         }
     }
@@ -132,7 +103,7 @@ public class TgValorRestaItem extends SifenObjectBase {
     }
 
     public BigDecimal getdPorcDesIt() {
-        return dPorcDesIt;
+        return amounts().dPorcDesIt();
     }
 
     public BigDecimal getdDescGloItem() {
@@ -160,10 +131,18 @@ public class TgValorRestaItem extends SifenObjectBase {
     }
 
     public BigDecimal getdTotOpeItem() {
-        return dTotOpeItem;
+        return amounts().dTotOpeItem();
     }
 
     public BigDecimal getdTotOpeGs() {
-        return dTotOpeGs;
+        return amounts().dTotOpeGs();
+    }
+
+    /**
+     * Lo calculado que guarda la base; con la base vacía, o con un objeto de otro tipo, lo de un grupo recién creado
+     * (los tres nulos). Nunca lanza.
+     */
+    private ValorRestaItemAmounts amounts() {
+        return internalDerived() instanceof ValorRestaItemAmounts a ? a : new ValorRestaItemAmounts(null, null, null);
     }
 }

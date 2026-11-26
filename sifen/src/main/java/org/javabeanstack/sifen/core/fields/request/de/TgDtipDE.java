@@ -24,10 +24,11 @@ package org.javabeanstack.sifen.core.fields.request.de;
 
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TTiDE;
-import org.javabeanstack.sifen.core.types.TiTiOpe;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgDtipDEXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -46,30 +47,7 @@ public class TgDtipDE extends SifenObjectBase {
     private TgTransp gTransp;
 
     public void setupSOAPElements(GenerationCtx generationCtx, SOAPElement DE, TTiDE iTiDE, TdDatGralOpe gDatGralOpe) throws SOAPException {
-        TiTiOpe iTiOpe = gDatGralOpe.getgDatRec().getiTiOpe();
-
-        SOAPElement gDtipDE = DE.addChildElement("gDtipDE");
-        if (iTiDE.getVal() == 1)
-            this.gCamFE.setupSOAPElements(gDtipDE, iTiOpe);
-        else if (iTiDE.getVal() == 4)
-            this.gCamAE.setupSOAPElements(gDtipDE);
-        else if (iTiDE.getVal() == 5 || iTiDE.getVal() == 6)
-            this.gCamNCDE.setupSOAPElements(gDtipDE);
-        else if (iTiDE.getVal() == 7)
-            this.gCamNRE.setupSOAPElements(gDtipDE);
-
-        if (iTiDE.getVal() == 1 || iTiDE.getVal() == 4)
-            this.gCamCond.setupSOAPElements(gDtipDE);
-
-        for (TgCamItem gCamItem : this.gCamItemList) {
-            gCamItem.setupSOAPElements(generationCtx, gDtipDE, iTiDE, gDatGralOpe);
-        }
-
-        if (this.gCamEsp != null)
-            this.gCamEsp.setupSOAPElements(gDtipDE);
-
-        if (iTiDE.getVal() == 7 || (iTiDE.getVal() == 1 && this.gTransp != null))
-            this.gTransp.setupSOAPElements(gDtipDE, iTiDE, this.gCamNRE != null ? this.gCamNRE.getiMotEmiNR() : null);
+        TgDtipDEXml.write(this, DE, iTiDE, gDatGralOpe, new XmlOut());
     }
 
     @Override

@@ -26,6 +26,8 @@ import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgPagCheqXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -36,9 +38,7 @@ public class TgPagCheq extends SifenObjectBase {
     private String dBcoEmi;
 
     public void setupSOAPElements(SOAPElement gPaConEIni) throws SOAPException {
-        SOAPElement gPagCheq = gPaConEIni.addChildElement("gPagCheq");
-        gPagCheq.addChildElement("dNumCheq").setTextContent(this.dNumCheq);
-        gPagCheq.addChildElement("dBcoEmi").setTextContent(this.dBcoEmi);
+        TgPagCheqXml.write(this, gPaConEIni, new XmlOut());
     }
 
     @Override

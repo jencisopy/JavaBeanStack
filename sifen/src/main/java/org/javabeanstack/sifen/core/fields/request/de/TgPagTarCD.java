@@ -22,12 +22,13 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TiDenTarj;
 import org.javabeanstack.sifen.core.types.TiForProPa;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgPagTarCDXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -45,30 +46,7 @@ public class TgPagTarCD extends SifenObjectBase {
     private short dNumTarj;
 
     public void setupSOAPElements(SOAPElement gPaConEIni) throws SOAPException {
-        SOAPElement gPagTarCD = gPaConEIni.addChildElement("gPagTarCD");
-        gPagTarCD.addChildElement("iDenTarj").setTextContent(String.valueOf(this.iDenTarj.getVal()));
-        // E3-23: con 99 («Otro», E622) el texto libre del consumidor; la línea base lo ignoraba
-        gPagTarCD.addChildElement("dDesDenTarj").setTextContent(SifenUtil.describeWithOther(this.iDenTarj.getVal() == 99, this.iDenTarj.getDescripcion(), this.dDesDenTarj));
-
-        if (this.dRSProTar != null)
-            gPagTarCD.addChildElement("dRSProTar").setTextContent(this.dRSProTar);
-
-        if (this.dRUCProTar != null)
-            gPagTarCD.addChildElement("dRUCProTar").setTextContent(this.dRUCProTar);
-
-        if (this.dDVProTar != 0)
-            gPagTarCD.addChildElement("dDVProTar").setTextContent(String.valueOf(this.dDVProTar));
-
-        gPagTarCD.addChildElement("iForProPa").setTextContent(String.valueOf(this.iForProPa.getVal()));
-
-        if (this.dCodAuOpe != 0)
-            gPagTarCD.addChildElement("dCodAuOpe").setTextContent(String.valueOf(this.dCodAuOpe));
-
-        if (this.dNomTit != null)
-            gPagTarCD.addChildElement("dNomTit").setTextContent(this.dNomTit);
-
-        if (this.dNumTarj != 0)
-            gPagTarCD.addChildElement("dNumTarj").setTextContent(String.valueOf(this.dNumTarj));
+        TgPagTarCDXml.write(this, gPaConEIni, new XmlOut());
     }
 
     @Override

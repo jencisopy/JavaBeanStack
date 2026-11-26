@@ -26,7 +26,8 @@ import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TiTipIDRespDE;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgRespDEXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -40,13 +41,7 @@ public class TgRespDE extends SifenObjectBase {
     private String dCarRespDE;
 
     public void setupSOAPElements(SOAPElement gEmis) throws SOAPException {
-        SOAPElement gRespDE = gEmis.addChildElement("gRespDE");
-        gRespDE.addChildElement("iTipIDRespDE").setTextContent(String.valueOf(this.iTipIDRespDE.getVal()));
-        // E3-23: con 9 («Otro») el texto libre del consumidor
-        gRespDE.addChildElement("dDTipIDRespDE").setTextContent(SifenUtil.describeWithOther(this.iTipIDRespDE.getVal() == 9, this.iTipIDRespDE.getDescripcion(), this.dDTipIDRespDE));
-        gRespDE.addChildElement("dNumIDRespDE").setTextContent(this.dNumIDRespDE);
-        gRespDE.addChildElement("dNomRespDE").setTextContent(this.dNomRespDE);
-        gRespDE.addChildElement("dCarRespDE").setTextContent(this.dCarRespDE);
+        TgRespDEXml.write(this, gEmis, new XmlOut());
     }
 
     @Override

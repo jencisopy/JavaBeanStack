@@ -27,12 +27,13 @@ import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TdDatGralOpeXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 
 public class TdDatGralOpe extends SifenObjectBase {
     private LocalDateTime dFeEmiDE;
@@ -41,14 +42,7 @@ public class TdDatGralOpe extends SifenObjectBase {
     private TgDatRec gDatRec;
 
     public void setupSOAPElements(SOAPElement DE, TTiDE iTiDE) throws SOAPException {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
-
-        SOAPElement gDatGralOpe = DE.addChildElement("gDatGralOpe");
-        gDatGralOpe.addChildElement("dFeEmiDE").setTextContent(this.dFeEmiDE.format(formatter));
-        if (iTiDE.getVal() != 7)
-            this.gOpeCom.setupSOAPElements(gDatGralOpe, iTiDE);
-        this.gEmis.setupSOAPElements(gDatGralOpe);
-        this.gDatRec.setupSOAPElements(gDatGralOpe, iTiDE);
+        TdDatGralOpeXml.write(this, DE, iTiDE, new XmlOut());
     }
 
     @Override

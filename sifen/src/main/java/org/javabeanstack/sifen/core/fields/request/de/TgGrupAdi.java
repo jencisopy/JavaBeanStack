@@ -25,6 +25,8 @@ package org.javabeanstack.sifen.core.fields.request.de;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgGrupAdiXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -55,29 +57,7 @@ public class TgGrupAdi extends SifenObjectBase {
     private BigDecimal dSalAnt;
 
     public void setupSOAPElements(SOAPElement gCamEsp) throws SOAPException {
-        SOAPElement gGrupAdi = gCamEsp.addChildElement("gGrupAdi");
-        if (this.dCiclo != null) {
-            gGrupAdi.addChildElement("dCiclo").setTextContent(this.dCiclo);
-            gGrupAdi.addChildElement("dFecIniC").setTextContent(this.dFecIniC.toString());
-            gGrupAdi.addChildElement("dFecFinC").setTextContent(this.dFecFinC.toString());
-        }
-
-        if (this.dVencPagList != null) {
-            for (LocalDate dVencPag : this.dVencPagList) {
-                if (dVencPag != null) { // sin la validación previa, un nulo no da NPE (JBS-E-195 lo reporta; E12-02)
-                    gGrupAdi.addChildElement("dVencPag").setTextContent(dVencPag.toString());
-                }
-            }
-        }
-
-        if (this.dContrato != null)
-            gGrupAdi.addChildElement("dContrato").setTextContent(this.dContrato);
-
-        if (this.dCodConDncp != null)
-            gGrupAdi.addChildElement("dCodConDncp").setTextContent(this.dCodConDncp);
-
-        if (this.dSalAnt != null)
-            gGrupAdi.addChildElement("dSalAnt").setTextContent(String.valueOf(this.dSalAnt));
+        TgGrupAdiXml.write(this, gCamEsp, new XmlOut());
     }
 
     @Override

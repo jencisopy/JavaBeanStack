@@ -27,13 +27,14 @@ import org.javabeanstack.sifen.core.types.TiCondOpe;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgCamCondXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class TgCamCond extends SifenObjectBase {
     private TiCondOpe iCondOpe;
@@ -41,18 +42,7 @@ public class TgCamCond extends SifenObjectBase {
     private TgPagCred gPagCred;
 
     public void setupSOAPElements(SOAPElement gDtipDE) throws SOAPException {
-        SOAPElement gCamCond = gDtipDE.addChildElement("gCamCond");
-        gCamCond.addChildElement("iCondOpe").setTextContent(String.valueOf(this.iCondOpe.getVal()));
-        gCamCond.addChildElement("dDCondOpe").setTextContent(this.iCondOpe.getDescripcion());
-
-        if (this.iCondOpe.getVal() == 1 || this.gPagCred.getdMonEnt() != null || this.gPaConEIniList != null) {
-            for (TgPaConEIni gPaConEIni : Objects.requireNonNull(this.gPaConEIniList)) {
-                gPaConEIni.setupSOAPElements(gCamCond);
-            }
-        }
-
-        if (this.iCondOpe.getVal() == 2)
-            this.gPagCred.setupSOAPElements(gCamCond);
+        TgCamCondXml.write(this, gDtipDE, new XmlOut());
     }
 
     @Override

@@ -27,6 +27,8 @@ import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgTimbXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -43,16 +45,7 @@ public class TgTimb extends SifenObjectBase {
     private LocalDate dFeIniT;  // fecha de inicio de vigencia del timbrado
 
     public void setupSOAPElements(SOAPElement DE) throws SOAPException {
-        SOAPElement gTimb = DE.addChildElement("gTimb");
-        gTimb.addChildElement("iTiDE").setTextContent(String.valueOf(this.iTiDE.getVal()));
-        gTimb.addChildElement("dDesTiDE").setTextContent(this.iTiDE.getDescripcion());
-        gTimb.addChildElement("dNumTim").setTextContent(String.valueOf(this.dNumTim));
-        gTimb.addChildElement("dEst").setTextContent(this.dEst);
-        gTimb.addChildElement("dPunExp").setTextContent(this.dPunExp);
-        gTimb.addChildElement("dNumDoc").setTextContent(this.dNumDoc);
-        if (this.dSerieNum != null)
-            gTimb.addChildElement("dSerieNum").setTextContent(this.dSerieNum);
-        gTimb.addChildElement("dFeIniT").setTextContent(this.dFeIniT.toString());
+        TgTimbXml.write(this, DE, new XmlOut());
     }
 
     @Override

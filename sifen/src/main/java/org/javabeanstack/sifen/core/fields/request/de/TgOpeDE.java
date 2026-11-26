@@ -28,6 +28,8 @@ import org.javabeanstack.sifen.core.types.TTipEmi;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgOpeDEXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -44,14 +46,7 @@ public class TgOpeDE extends SifenObjectBase {
     }
 
     public void setupSOAPElements(SOAPElement DE, TTiDE iTiDE) throws SOAPException {
-        SOAPElement gOpeDE = DE.addChildElement("gOpeDE");
-        gOpeDE.addChildElement("iTipEmi").setTextContent(String.valueOf(this.iTipEmi.getVal()));
-        gOpeDE.addChildElement("dDesTipEmi").setTextContent(this.iTipEmi.getDescripcion());
-        gOpeDE.addChildElement("dCodSeg").setTextContent(this.dCodSeg);
-        if (this.dInfoEmi != null)
-            gOpeDE.addChildElement("dInfoEmi").setTextContent(this.dInfoEmi);
-        if (this.dInfoFisc != null || iTiDE.getVal() == 7)
-            gOpeDE.addChildElement("dInfoFisc").setTextContent(this.dInfoFisc);
+        TgOpeDEXml.write(this, DE, iTiDE, new XmlOut());
     }
 
     @Override

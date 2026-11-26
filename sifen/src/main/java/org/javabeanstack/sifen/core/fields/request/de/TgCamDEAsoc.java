@@ -30,6 +30,8 @@ import org.javabeanstack.sifen.core.types.TiTipDocAso;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgCamDEAsocXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -55,43 +57,7 @@ public class TgCamDEAsoc extends SifenObjectBase {
     private String dRucFus;
 
     public void setupSOAPElements(SOAPElement DE, TTipTra iTipTra, boolean withholdingExists) throws SOAPException {
-        SOAPElement gCamDEAsoc = DE.addChildElement("gCamDEAsoc");
-        gCamDEAsoc.addChildElement("iTipDocAso").setTextContent(String.valueOf(this.iTipDocAso.getVal()));
-        gCamDEAsoc.addChildElement("dDesTipDocAso").setTextContent(this.iTipDocAso.getDescripcion());
-
-        if (this.iTipDocAso.getVal() == 1)
-            gCamDEAsoc.addChildElement("dCdCDERef").setTextContent(this.dCdCDERef);
-        else if (this.iTipDocAso.getVal() == 2) {
-            gCamDEAsoc.addChildElement("dNTimDI").setTextContent(this.dNTimDI);
-            gCamDEAsoc.addChildElement("dEstDocAso").setTextContent(this.dEstDocAso);
-            gCamDEAsoc.addChildElement("dPExpDocAso").setTextContent(this.dPExpDocAso);
-            gCamDEAsoc.addChildElement("dNumDocAso").setTextContent(this.dNumDocAso);
-            gCamDEAsoc.addChildElement("iTipoDocAso").setTextContent(String.valueOf(this.iTipoDocAso.getVal()));
-            gCamDEAsoc.addChildElement("dDTipoDocAso").setTextContent(this.iTipoDocAso.getDescripcion());
-            gCamDEAsoc.addChildElement("dFecEmiDI").setTextContent(this.dFecEmiDI.toString());
-        }
-
-        // E6-01 (§6.2): orden del XSD v150 —dNumComRet, dNumResCF y después la constancia (iTipCons…)—; la línea
-        // base escribía la constancia primero y dNumResCF antes que dNumComRet
-        if (withholdingExists)
-            gCamDEAsoc.addChildElement("dNumComRet").setTextContent(this.dNumComRet);
-
-        if (iTipTra != null && iTipTra.getVal() == 12)
-            gCamDEAsoc.addChildElement("dNumResCF").setTextContent(this.dNumResCF);
-
-        if (this.iTipDocAso.getVal() == 3) {
-            gCamDEAsoc.addChildElement("iTipCons").setTextContent(String.valueOf(this.iTipCons.getVal()));
-            gCamDEAsoc.addChildElement("dDesTipCons").setTextContent(this.iTipCons.getDescripcion());
-
-            if (this.iTipCons.getVal() == 2) {
-                gCamDEAsoc.addChildElement("dNumCons").setTextContent(String.valueOf(this.dNumCons));
-                gCamDEAsoc.addChildElement("dNumControl").setTextContent(this.dNumControl);
-            }
-        }
-
-        // NT 023 (H018): RUC fusionado, el último del grupo; solo si se cargó (H018a: solo en NC, ND y NR)
-        if (this.dRucFus != null && !this.dRucFus.isBlank())
-            gCamDEAsoc.addChildElement("dRucFus").setTextContent(this.dRucFus);
+        TgCamDEAsocXml.write(this, DE, iTipTra, withholdingExists, new XmlOut());
     }
 
     @Override

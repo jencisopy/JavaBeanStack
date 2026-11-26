@@ -27,7 +27,8 @@ import org.javabeanstack.sifen.core.types.TiTipCom;
 import org.javabeanstack.sifen.core.types.TiTipOpVN;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgVehNuevoXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -52,53 +53,7 @@ public class TgVehNuevo extends SifenObjectBase {
     private String dCilin;
 
     public void setupSOAPElements(SOAPElement gCamItem) throws SOAPException {
-        SOAPElement gVehNuevo = gCamItem.addChildElement("gVehNuevo");
-        if (this.iTipOpVN != null) {
-            gVehNuevo.addChildElement("iTipOpVN").setTextContent(String.valueOf(this.iTipOpVN.getVal()));
-            gVehNuevo.addChildElement("dDesTipOpVN").setTextContent(this.iTipOpVN.getDescripcion());
-        }
-
-        if (this.dChasis != null)
-            gVehNuevo.addChildElement("dChasis").setTextContent(this.dChasis);
-
-        if (this.dColor != null)
-            gVehNuevo.addChildElement("dColor").setTextContent(this.dColor);
-
-        if (this.dPotencia != 0)
-            gVehNuevo.addChildElement("dPotencia").setTextContent(String.valueOf(this.dPotencia));
-
-        if (this.dCapMot != 0)
-            gVehNuevo.addChildElement("dCapMot").setTextContent(String.valueOf(this.dCapMot));
-
-        if (this.dPNet != null)
-            gVehNuevo.addChildElement("dPNet").setTextContent(String.valueOf(this.dPNet));
-
-        if (this.dPBruto != null)
-            gVehNuevo.addChildElement("dPBruto").setTextContent(String.valueOf(this.dPBruto));
-
-        if (this.iTipOpVN != null) {
-            gVehNuevo.addChildElement("iTipCom").setTextContent(String.valueOf(this.iTipCom.getVal()));
-            // E3-23: con 9 («Otro») el texto libre del consumidor
-            gVehNuevo.addChildElement("dDesTipCom").setTextContent(SifenUtil.describeWithOther(this.iTipCom.getVal() == 9, this.iTipCom.getDescripcion(), this.dDesTipCom));
-        }
-
-        if (this.dNroMotor != null)
-            gVehNuevo.addChildElement("dNroMotor").setTextContent(this.dNroMotor);
-
-        if (this.dCapTracc != null)
-            gVehNuevo.addChildElement("dCapTracc").setTextContent(String.valueOf(this.dCapTracc));
-
-        if (this.dAnoFab != 0)
-            gVehNuevo.addChildElement("dAnoFab").setTextContent(String.valueOf(this.dAnoFab));
-
-        if (this.cTipVeh != null)
-            gVehNuevo.addChildElement("cTipVeh").setTextContent(this.cTipVeh);
-
-        if (this.dCapac != 0)
-            gVehNuevo.addChildElement("dCapac").setTextContent(String.valueOf(this.dCapac));
-
-        if (this.dCilin != null)
-            gVehNuevo.addChildElement("dCilin").setTextContent(this.dCilin);
+        TgVehNuevoXml.write(this, gCamItem, new XmlOut());
     }
 
     @Override

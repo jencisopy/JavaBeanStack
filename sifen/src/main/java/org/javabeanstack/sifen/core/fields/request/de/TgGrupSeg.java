@@ -26,6 +26,8 @@ import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgGrupSegXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -38,13 +40,7 @@ public class TgGrupSeg extends SifenObjectBase {
     private List<TgGrupPolSeg> gGrupPolSegList;
 
     public void setupSOAPElements(SOAPElement gCamEsp) throws SOAPException {
-        SOAPElement gGrupSeg = gCamEsp.addChildElement("gGrupSeg");
-        if (this.dCodEmpSeg != null)
-            gGrupSeg.addChildElement("dCodEmpSeg").setTextContent(this.dCodEmpSeg);
-
-        for (TgGrupPolSeg gGrupPolSeg : this.gGrupPolSegList) {
-            gGrupPolSeg.setupSOAPElements(gGrupSeg);
-        }
+        TgGrupSegXml.write(this, gCamEsp, new XmlOut());
     }
 
     @Override

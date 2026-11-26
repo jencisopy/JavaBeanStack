@@ -26,6 +26,8 @@ import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TDepartamento;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgCamEntXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -44,29 +46,7 @@ public class TgCamEnt extends SifenObjectBase {
     private String dTelEnt;
 
     public void setupSOAPElements(SOAPElement gTransp) throws SOAPException {
-        SOAPElement gCamEnt = gTransp.addChildElement("gCamEnt");
-        gCamEnt.addChildElement("dDirLocEnt").setTextContent(this.dDirLocEnt);
-        gCamEnt.addChildElement("dNumCasEnt").setTextContent(String.valueOf(this.dNumCasEnt));
-
-        if (this.dComp1Ent != null)
-            gCamEnt.addChildElement("dComp1Ent").setTextContent(this.dComp1Ent);
-
-        if (this.dComp2Ent != null)
-            gCamEnt.addChildElement("dComp2Ent").setTextContent(this.dComp2Ent);
-
-        gCamEnt.addChildElement("cDepEnt").setTextContent(String.valueOf(this.cDepEnt.getVal()));
-        gCamEnt.addChildElement("dDesDepEnt").setTextContent(this.cDepEnt.getDescripcion());
-
-        if (this.cDisEnt != 0) {
-            gCamEnt.addChildElement("cDisEnt").setTextContent(String.valueOf(this.cDisEnt));
-            gCamEnt.addChildElement("dDesDisEnt").setTextContent(this.dDesDisEnt);
-        }
-
-        gCamEnt.addChildElement("cCiuEnt").setTextContent(String.valueOf(this.cCiuEnt));
-        gCamEnt.addChildElement("dDesCiuEnt").setTextContent(this.dDesCiuEnt);
-
-        if (this.dTelEnt != null)
-            gCamEnt.addChildElement("dTelEnt").setTextContent(this.dTelEnt);
+        TgCamEntXml.write(this, gTransp, new XmlOut());
     }
 
     @Override

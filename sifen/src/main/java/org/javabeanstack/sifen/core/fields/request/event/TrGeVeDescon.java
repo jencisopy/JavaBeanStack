@@ -27,12 +27,13 @@ import org.javabeanstack.sifen.core.types.TiNatRec;
 import org.javabeanstack.sifen.core.types.TiTipDocRec;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.event.TrGeVeDesconXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 
 public class TrGeVeDescon extends SifenObjectBase {
     private String Id;
@@ -47,25 +48,7 @@ public class TrGeVeDescon extends SifenObjectBase {
     private String mOtEve;
 
     public void setupSOAPElements(SOAPElement gGroupTiEvt) throws SOAPException {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
-
-        SOAPElement rGeVeDescon = gGroupTiEvt.addChildElement("rGeVeDescon");
-
-        rGeVeDescon.addChildElement("Id").setTextContent(this.Id);
-        rGeVeDescon.addChildElement("dFecEmi").setTextContent(this.dFecEmi.format(formatter));
-        rGeVeDescon.addChildElement("dFecRecep").setTextContent(this.dFecRecep.format(formatter));
-        rGeVeDescon.addChildElement("iTipRec").setTextContent(String.valueOf(this.iTipRec.getVal()));
-        rGeVeDescon.addChildElement("dNomRec").setTextContent(this.dNomRec);
-
-        if (this.iTipRec.getVal() == 1) {
-            rGeVeDescon.addChildElement("dRucRec").setTextContent(this.dRucRec);
-            rGeVeDescon.addChildElement("dDVRec").setTextContent(this.dDVRec);
-        } else {
-            rGeVeDescon.addChildElement("dTipIDRec").setTextContent(String.valueOf(this.dTipIDRec.getVal()));
-            rGeVeDescon.addChildElement("dNumID").setTextContent(this.dNumID);
-        }
-
-        rGeVeDescon.addChildElement("mOtEve").setTextContent(this.mOtEve);
+        TrGeVeDesconXml.write(this, gGroupTiEvt, new XmlOut());
     }
 
     @Override

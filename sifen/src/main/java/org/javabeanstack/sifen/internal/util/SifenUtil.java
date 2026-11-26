@@ -27,6 +27,7 @@ import org.javabeanstack.sifen.core.exceptions.ErrorCode;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.Constants;
+import org.javabeanstack.sifen.internal.calc.QrLinkCalculator;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -53,8 +54,6 @@ import java.io.StringReader;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -69,35 +68,33 @@ import java.util.zip.ZipOutputStream;
  * Util con propósitos generales.
  */
 public class SifenUtil {
+    /** §7.2.2: delega en {@code internal.calc.QrLinkCalculator.hex}. */
     public static String bytesToHex(byte[] bytes) {
-        char[] HEX_ARRAY = "0123456789abcdef".toCharArray();
-        char[] hexChars = new char[bytes.length * 2];
-        for (int j = 0; j < bytes.length; j++) {
-            int v = bytes[j] & 0xFF;
-            hexChars[j * 2] = HEX_ARRAY[v >>> 4];
-            hexChars[j * 2 + 1] = HEX_ARRAY[v & 0x0F];
-        }
-        return new String(hexChars);
+        return QrLinkCalculator.hex(bytes);
     }
 
+    /** §7.2.2: delega en {@code internal.calc.QrLinkCalculator.sha256Hex}. */
     public static String sha256Hex(String input) {
-        try {
-            MessageDigest md5 = MessageDigest.getInstance("SHA-256");
-            byte[] digest = md5.digest(input.getBytes(StandardCharsets.UTF_8));
-            StringBuilder sb = new StringBuilder();
-            for (byte b : digest) {
-                sb.append(Integer.toHexString((b & 0xFF) | 0x100), 1, 3);
-            }
-            return sb.toString();
-        } catch (NoSuchAlgorithmException e) {
-            return null;
-        }
+        return QrLinkCalculator.sha256Hex(input);
     }
 
     public static String leftPad(String string, char character, int length) {
         return String.format("%" + length + "s", string).replace(' ', character);
     }
 
+    /**
+     * Dígito verificador módulo 11 de un RUC o de los 43 dígitos de un CDC. {@code 88888801} da {@code 5}.
+     *
+     * <p>Es el sexto método transversal de esta clase (plan JBSSIF, Fase 7, Q57 (3), I7-26): lo usan el cálculo del
+     * CDC ({@code internal.calc.CdcCalculator.dv} lo llama), la validación, la fachada y el almacén de certificados
+     * ({@code internal.cert}), y no depende de ninguna capa. Para este método la delegación va al revés que en los
+     * demás de §7.2.2: el cálculo vive acá.</p>
+     *
+     * @param ruc el número, solo dígitos.
+     * @return el dígito verificador.
+     * @throws NumberFormatException si el número tiene algo que no es un dígito.
+     * @throws NullPointerException si el número es nulo.
+     */
     public static String generateDv(String ruc) {
         int baseMax = 11, k = 2, total = 0;
 
@@ -195,14 +192,9 @@ public class SifenUtil {
         return result.toByteArray();
     }
 
+    /** §7.2.2: delega en {@code internal.calc.QrLinkCalculator.urlParams}. */
     public static String buildUrlParams(HashMap<String, String> params) {
-        if (params.isEmpty()) return "";
-
-        StringBuilder paramsString = new StringBuilder();
-        for (Map.Entry<String, String> param : params.entrySet()) {
-            paramsString.append(param.getKey()).append("=").append(param.getValue()).append("&");
-        }
-        return paramsString.substring(0, paramsString.length() - 1);
+        return QrLinkCalculator.urlParams(params);
     }
 
     /**

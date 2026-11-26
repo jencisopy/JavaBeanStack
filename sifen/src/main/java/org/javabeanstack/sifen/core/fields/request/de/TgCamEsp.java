@@ -25,6 +25,8 @@ package org.javabeanstack.sifen.core.fields.request.de;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgCamEspXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -37,18 +39,7 @@ public class TgCamEsp extends SifenObjectBase {
     private TgGrupAdi gGrupAdi;
 
     public void setupSOAPElements(SOAPElement gDtipDE) throws SOAPException {
-        SOAPElement gCamEsp = gDtipDE.addChildElement("gCamEsp");
-        if (this.gGrupEner != null)
-            this.gGrupEner.setupSOAPElements(gCamEsp);
-
-        if (this.gGrupSeg != null)
-            this.gGrupSeg.setupSOAPElements(gCamEsp);
-
-        if (this.gGrupSup != null)
-            this.gGrupSup.setupSOAPElements(gCamEsp);
-
-        if (this.gGrupAdi != null)
-            this.gGrupAdi.setupSOAPElements(gCamEsp);
+        TgCamEspXml.write(this, gDtipDE, new XmlOut());
     }
 
     @Override

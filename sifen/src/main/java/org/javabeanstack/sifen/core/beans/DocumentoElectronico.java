@@ -32,6 +32,8 @@ import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.core.validation.ConfigValidator;
 import org.javabeanstack.sifen.core.validation.DEValidator;
 import org.javabeanstack.sifen.internal.Constants;
+import org.javabeanstack.sifen.internal.calc.CdcCalculator;
+import org.javabeanstack.sifen.internal.calc.QrLinkCalculator;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.helpers.SignatureHelper;
 import org.javabeanstack.sifen.internal.helpers.SoapHelper;
@@ -56,12 +58,9 @@ import jakarta.xml.soap.*;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.StringReader;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Base64;
-import java.util.LinkedHashMap;
 import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -186,60 +185,19 @@ public class DocumentoElectronico extends SifenObjectBase {
         return Operations.execute(Operation.COMPUTE_CDC, null, this::calcularCDC);
     }
 
-    /** Cálculo del CDC, sin el envoltorio de la fachada (lo usan la lectura del XML y {@code setupDE}). */
+    /**
+     * Cálculo del CDC, sin el envoltorio de la fachada (lo usan la lectura del XML y {@code setupDE}). §7.2.2: el
+     * cálculo y la comprobación de los datos que faltan están en {@code internal.calc.CdcCalculator}; acá solo se
+     * guarda el resultado.
+     */
     private String calcularCDC() throws SifenException {
-        // I3-49 (§3.8 ciclo 2): un dato faltante es del documento (JBS-ENT-07, DE_CONTENT, legado i402),
-        // no un error interno; se nombran los que faltan. La línea base concatenaba «null» en el CDC en los
-        // de texto y el cálculo del DV lanzaba NumberFormatException (I3-62); en los demás daba i402.
-        java.util.List<String> faltan = faltantesDelCDC();
-        if (!faltan.isEmpty()) {
-            throw SifenException.of(ErrorCode.JBS_ENT_07, "faltan para el CDC: " + faltan, null, String.join(", ", faltan));
-        }
-        // Se intenta la generación del CDC
-        String CDC;
-        try {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
-            CDC = SifenUtil.leftPad(String.valueOf(this.getgTimb().getiTiDE().getVal()), '0', 2) +
-                    SifenUtil.leftPad(this.getgDatGralOpe().getgEmis().getdRucEm(), '0', 8) +
-                    this.getgDatGralOpe().getgEmis().getdDVEmi() +
-                    this.getgTimb().getdEst() +
-                    this.getgTimb().getdPunExp() +
-                    this.getgTimb().getdNumDoc() +
-                    this.getgDatGralOpe().getgEmis().getiTipCont().getVal() +
-                    this.getgDatGralOpe().getdFeEmiDE().format(formatter) +
-                    this.getgOpeDE().getiTipEmi().getVal() +
-                    this.getgOpeDE().getdCodSeg();
-        } catch (Exception e) {
-            // no debería ocurrir: faltantesDelCDC ya revisó cada dato
-            throw SifenException.of(ErrorCode.JBS_ENT_07, "Se produjo un error al generar el CDC: " + e.getClass().getName(),
-                    null, "un dato del CDC no se pudo leer");
-        }
+        CdcCalculator.Cdc cdc = CdcCalculator.compute(this);
 
         // Se setean los valores generados en sus lugares correspondientes dentro de la clase
-        this.dDVId = SifenUtil.generateDv(CDC);
-        this.Id = CDC + this.dDVId;
+        this.dDVId = cdc.dv();
+        this.Id = cdc.id();
 
         return this.Id;
-    }
-
-    /** Datos del CDC que faltan, con su nombre del MT, en el orden en que forman el CDC (I3-49). */
-    private java.util.List<String> faltantesDelCDC() {
-        java.util.List<String> f = new java.util.ArrayList<>();
-        TgTimb t = this.getgTimb();
-        TdDatGralOpe g = this.getgDatGralOpe();
-        TgEmis em = g == null ? null : g.getgEmis();
-        TgOpeDE o = this.getgOpeDE();
-        if (t == null || t.getiTiDE() == null) f.add("iTiDE (tipo de documento)");
-        if (em == null || em.getdRucEm() == null) f.add("dRucEm (RUC del emisor)");
-        if (em == null || em.getdDVEmi() == null) f.add("dDVEmi (DV del emisor)");
-        if (t == null || t.getdEst() == null) f.add("dEst (establecimiento)");
-        if (t == null || t.getdPunExp() == null) f.add("dPunExp (punto de expedición)");
-        if (t == null || t.getdNumDoc() == null) f.add("dNumDoc (número del documento)");
-        if (em == null || em.getiTipCont() == null) f.add("iTipCont (tipo de contribuyente)");
-        if (g == null || g.getdFeEmiDE() == null) f.add("dFeEmiDE (fecha de emisión)");
-        if (o == null || o.getiTipEmi() == null) f.add("iTipEmi (tipo de emisión)");
-        if (o == null || o.getdCodSeg() == null) f.add("dCodSeg (código de seguridad)");
-        return f;
     }
 
     //    INICIO CAMBIO AM
@@ -558,44 +516,14 @@ public class DocumentoElectronico extends SifenObjectBase {
         }
     }
 
+    /**
+     * Enlace del QR desde esta firma. §7.2.2: el cálculo está en {@code internal.calc.QrLinkCalculator}; acá se
+     * toman el {@code DigestValue} de la firma y los tres valores de la configuración (I7-20).
+     */
     private String generateQRLink(SignedInfo signedInfo, SifenConfig sifenConfig) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
-        LinkedHashMap<String, String> queryParams = new LinkedHashMap<>();
-
-        queryParams.put("nVersion", SIFEN_CURRENT_VERSION);
-        queryParams.put("Id", this.getId());
-        queryParams.put("dFeEmiDE", SifenUtil.bytesToHex(this.getgDatGralOpe().getdFeEmiDE().format(formatter).getBytes(StandardCharsets.UTF_8)));
-
-        if (this.getgDatGralOpe().getgDatRec().getiNatRec().getVal() == 1) {
-            queryParams.put("dRucRec", this.getgDatGralOpe().getgDatRec().getdRucRec());
-        } else if (this.getgDatGralOpe().getgDatRec().getdNumIDRec() != null) {
-            queryParams.put("dNumIDRec", this.getgDatGralOpe().getgDatRec().getdNumIDRec());
-        } else {
-            queryParams.put("dNumIDRec", "0");
-        }
-
-        if (this.getgTimb().getiTiDE().getVal() != 7) {
-            queryParams.put("dTotGralOpe", String.valueOf(this.getgTotSub().getdTotGralOpe()));
-            queryParams.put("dTotIVA",
-                    this.getgDatGralOpe().getgOpeCom().getiTImp().getVal() == 1 || this.getgDatGralOpe().getgOpeCom().getiTImp().getVal() == 5
-                            ? String.valueOf(this.getgTotSub().getdTotIVA())
-                            : "0"
-            );
-        } else {
-            queryParams.put("dTotGralOpe", "0");
-            queryParams.put("dTotIVA", "0");
-        }
-
-        queryParams.put("cItems", String.valueOf(this.getgDtipDE().getgCamItemList().size()));
-
-        byte[] digestValue = Base64.getEncoder().encode(((Reference) signedInfo.getReferences().get(0)).getDigestValue());
-        queryParams.put("DigestValue", SifenUtil.bytesToHex(digestValue));
-        queryParams.put("IdCSC", sifenConfig.getCscId());
-
-        String urlParamsString = SifenUtil.buildUrlParams(queryParams);
-        String hashedParams = SifenUtil.sha256Hex(urlParamsString + sifenConfig.getCsc());
-
-        return sifenConfig.getQRQueryUrl() + urlParamsString + "&cHashQR=" + hashedParams;
+        byte[] digestValue = ((Reference) signedInfo.getReferences().get(0)).getDigestValue();
+        return QrLinkCalculator.link(this, digestValue, sifenConfig.getCscId(), sifenConfig.getCsc(),
+                sifenConfig.getQRQueryUrl());
     }
 
     public String getId() {

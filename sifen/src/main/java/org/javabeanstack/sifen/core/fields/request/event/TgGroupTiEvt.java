@@ -25,6 +25,8 @@ package org.javabeanstack.sifen.core.fields.request.event;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.event.TgGroupTiEvtXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -59,32 +61,7 @@ public class TgGroupTiEvt extends SifenObjectBase {
     private TrGeVeRem rGeVeRem;
 
     public void setupSOAPElements(SOAPElement rEve) throws SOAPException {
-        SOAPElement gGroupTiEvt = rEve.addChildElement("gGroupTiEvt");
-
-        if (this.rGeVeCan != null) {
-            this.rGeVeCan.setupSOAPElements(gGroupTiEvt);
-
-        } else if (this.rGeVeInu != null) {
-            this.rGeVeInu.setupSOAPElements(gGroupTiEvt);
-
-        } else if (this.rGeVeNotRec != null) {
-            this.rGeVeNotRec.setupSOAPElements(gGroupTiEvt);
-
-        } else if (this.rGeVeConf != null) {
-            this.rGeVeConf.setupSOAPElements(gGroupTiEvt);
-
-        } else if (this.rGeVeDisconf != null) {
-            this.rGeVeDisconf.setupSOAPElements(gGroupTiEvt);
-
-        } else if (this.rGeVeDescon != null) {
-            this.rGeVeDescon.setupSOAPElements(gGroupTiEvt);
-
-        } else if (this.rGeVeTr != null) {
-            this.rGeVeTr.setupSOAPElements(gGroupTiEvt);
-
-        } else if (this.rGeVeNom != null) {
-            this.rGeVeNom.setupSOAPElements(gGroupTiEvt);
-        }
+        TgGroupTiEvtXml.write(this, rEve, new XmlOut());
     }
 
     @Override

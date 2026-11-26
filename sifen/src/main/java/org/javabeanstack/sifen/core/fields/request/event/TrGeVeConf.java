@@ -26,12 +26,13 @@ import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TiTipConf;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.event.TrGeVeConfXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 
 public class TrGeVeConf extends SifenObjectBase {
     private String Id;
@@ -39,15 +40,7 @@ public class TrGeVeConf extends SifenObjectBase {
     private LocalDateTime dFecRecep;
 
     public void setupSOAPElements(SOAPElement gGroupTiEvt) throws SOAPException {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
-
-        SOAPElement rGeVeConf = gGroupTiEvt.addChildElement("rGeVeConf");
-
-        rGeVeConf.addChildElement("Id").setTextContent(this.Id);
-        rGeVeConf.addChildElement("iTipConf").setTextContent(String.valueOf(this.iTipConf.getVal()));
-
-        if (this.dFecRecep != null || this.iTipConf.getVal() == 2)
-            rGeVeConf.addChildElement("dFecRecep").setTextContent(this.dFecRecep.format(formatter));
+        TrGeVeConfXml.write(this, gGroupTiEvt, new XmlOut());
     }
 
     @Override

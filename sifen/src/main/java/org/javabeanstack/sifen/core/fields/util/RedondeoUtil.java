@@ -23,11 +23,14 @@
 package org.javabeanstack.sifen.core.fields.util;
 
 import org.javabeanstack.sifen.core.types.CMondT;
+import org.javabeanstack.sifen.internal.calc.SedecoRounding;
 
 import java.math.BigDecimal;
-import java.math.MathContext;
-import java.math.RoundingMode;
 
+/**
+ * Redondeo oficial de la SEDECO. Desde la Fase 7 (plan JBSSIF, §7.2.2) delega en
+ * {@code internal.calc.SedecoRounding}, con las mismas firmas y el mismo resultado.
+ */
 public class RedondeoUtil {
 
 
@@ -49,16 +52,12 @@ public class RedondeoUtil {
      * @return
      */
     public static BigDecimal redondeoOficialSET(CMondT cMondT, BigDecimal valor) {
-
-        if (cMondT == CMondT.PYG) {
-            return redondeoOficialGuaranies(valor);
-        } else {
-            return redondeoOficialOtrasMonedas(valor);
-        }
+        // §7.2.2: delega en internal.calc
+        return SedecoRounding.rounding(cMondT, valor);
     }
 
     public static BigDecimal redondeoOficialGuaranies(BigDecimal valor) {
-        return valor.remainder(BigDecimal.valueOf(50));
+        return SedecoRounding.guaranies(valor);
     }
 
     /**
@@ -74,9 +73,6 @@ public class RedondeoUtil {
      * @return el redondeo con signo, escala 2 (positivo: se resta del total).
      */
     public static BigDecimal redondeoOficialOtrasMonedas(BigDecimal value) {
-        BigDecimal fiftyCents = new BigDecimal("0.5");
-        BigDecimal dividedValue = value.divide(fiftyCents, 0, RoundingMode.HALF_UP);
-        BigDecimal roundedValue = dividedValue.multiply(fiftyCents);
-        return roundedValue.subtract(value).negate().setScale(2, RoundingMode.HALF_UP);
+        return SedecoRounding.otherCurrencies(value);
     }
 }

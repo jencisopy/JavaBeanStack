@@ -26,6 +26,8 @@ import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TiModTrans;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgVehTrasXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -41,22 +43,7 @@ public class TgVehTras extends SifenObjectBase {
     private String dNroVuelo;
 
     public void setupSOAPElements(SOAPElement gTransp, TiModTrans iModTrans) throws SOAPException {
-        SOAPElement gVehTras = gTransp.addChildElement("gVehTras");
-        gVehTras.addChildElement("dTiVehTras").setTextContent(this.dTiVehTras);
-        gVehTras.addChildElement("dMarVeh").setTextContent(this.dMarVeh);
-        gVehTras.addChildElement("dTipIdenVeh").setTextContent(String.valueOf(this.dTipIdenVeh));
-
-        if (this.dTipIdenVeh == 1)
-            gVehTras.addChildElement("dNroIDVeh").setTextContent(this.dNroIDVeh);
-
-        if (this.dAdicVeh != null)
-            gVehTras.addChildElement("dAdicVeh").setTextContent(this.dAdicVeh);
-
-        if (this.dTipIdenVeh == 2)
-            gVehTras.addChildElement("dNroMatVeh").setTextContent(this.dNroMatVeh);
-
-        if (iModTrans.getVal() == 3)
-            gVehTras.addChildElement("dNroVuelo").setTextContent(this.dNroVuelo);
+        TgVehTrasXml.write(this, gTransp, iModTrans, new XmlOut());
     }
 
     @Override

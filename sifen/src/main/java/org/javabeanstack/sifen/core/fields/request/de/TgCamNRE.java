@@ -27,7 +27,8 @@ import org.javabeanstack.sifen.core.types.TiMotivTras;
 import org.javabeanstack.sifen.core.types.TiRespEmiNR;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgCamNREXml;
 import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
@@ -48,19 +49,7 @@ public class TgCamNRE extends SifenObjectBase {
     private LocalDate dFecEm;
 
     public void setupSOAPElements(SOAPElement gDtipDE) throws SOAPException {
-        SOAPElement gCamNRE = gDtipDE.addChildElement("gCamNRE");
-        gCamNRE.addChildElement("iMotEmiNR").setTextContent(String.valueOf(this.iMotEmiNR.getVal()));
-        // I3-17: con 99 («Otro») va el texto libre; la línea base escribía siempre «Otro» (4 caracteres < 5)
-        gCamNRE.addChildElement("dDesMotEmiNR").setTextContent(SifenUtil.describeWithOther(this.iMotEmiNR.getVal() == 99,
-                this.iMotEmiNR.getDescripcion(), this.dDesMotEmiNR));
-        gCamNRE.addChildElement("iRespEmiNR").setTextContent(String.valueOf(this.iRespEmiNR.getVal()));
-        gCamNRE.addChildElement("dDesRespEmiNR").setTextContent(this.iRespEmiNR.getDescripcion());
-
-        if (this.dKmR != 0)
-            gCamNRE.addChildElement("dKmR").setTextContent(String.valueOf(this.dKmR));
-
-        if (this.dFecEm != null)
-            gCamNRE.addChildElement("dFecEm").setTextContent(this.dFecEm.toString());
+        TgCamNREXml.write(this, gDtipDE, new XmlOut());
     }
 
     @Override
