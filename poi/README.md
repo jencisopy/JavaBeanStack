@@ -10,7 +10,7 @@ las plantillas Word — XSSF (Excel) y XWPF (Word) viven en el mismo artefacto
 ### `org.javabeanstack.poi.excel` — planillas
 - **`ExcelUtil`** — apertura de libros, exportación de datos de consulta a un libro y descarga.
 - **`ExcelDataSource`** — fuente del subsistema de salida (`org.javabeanstack.outputs`): planilla tabular como documento en memoria. Único camino del subsistema para el formato de planilla.
-- **`ExcelSheetWriter`** — escritor **incremental** de una hoja `xlsx` (SXSSF): recibe las filas de a una y no necesita la lista completa (ver «Escritura incremental»).
+- **`ExcelSheetWriter`** — escritor **incremental** de un libro `xlsx` (SXSSF) de una o varias hojas abiertas a la vez: recibe las filas de a una y no necesita la lista completa (ver «Escritura incremental»).
 - **`ExcelImportSrv`** / **`ExcelRowProcessor`** — importación de datos, con sus contratos `IExcelImportSrv` / `IExcelRowProcessor`.
 - **`ExcelColumns`** / **`ExcelColumnSpec`** / **`ColumnRequirement`** — especificación de las columnas de la planilla que consume `ExcelRowProcessor` (ver más abajo).
 - **`ExcelColumnsXml`** — arma un `ExcelColumns` desde un bloque XML (nodo DOM, recurso `IXmlDom`, texto o archivo + ruta del tag); ver «Columnas desde XML».
@@ -202,6 +202,33 @@ try (ExcelSheetWriter writer = new ExcelSheetWriter("Clientes",
   los cambia. El nombre de la hoja se sanea con la regla de `ExcelUtil` (31 caracteres, sin `[]:*?/\`).
 - Comparte con `ExcelUtil` los estilos de texto, fecha y cabecera; la salida de `ExcelUtil`
   (asistente de informes, `ExcelExportSrv`) no cambia.
+- **Varias hojas en el mismo libro** (2026-11-29): `addSheet(hoja, encabezados, tipos[, headerRowIndex])`
+  abre otra hoja y devuelve su `ExcelSheetWriter.SheetWriter`, con sus encabezados, tipos, fila de
+  encabezados, contadores y tope propios. Las hojas quedan **abiertas a la vez**, cada una con su
+  ventana de 100 filas: se puede escribir un maestro y su detalle alternados sin guardar listas. Los
+  métodos de siempre (`writeRow`, `getRowCount`, `setColumnFormat`…) trabajan sobre la primera hoja
+  (`getFirstSheet()`), así que el uso de una sola hoja no cambia (la planilla sale igual, byte a byte
+  salvo la fecha de creación). Un nombre de hoja ya usado en el libro (sin distinguir mayúsculas,
+  después de sanearlo) es error: no se renombra, porque una importación busca la hoja por su nombre.
+  `SheetWriter.setRowLimit(n)` fija el tope de filas de una hoja: la fila que lo supera no se escribe y
+  sale `RowLimitExceededException` con el nombre de la hoja. Una hoja sin filas queda con sus
+  encabezados. `getSheetResults()` da el resultado por hoja (`SheetResult`: filas, columnas, recortes,
+  fechas fuera de rango, números inválidos).
+
+```java
+try (ExcelSheetWriter writer = new ExcelSheetWriter("Monedas", encMonedas, tiposMonedas);
+     OutputStream out = Files.newOutputStream(archivo)) {
+    ExcelSheetWriter.SheetWriter cotizaciones = writer.addSheet("Cotizaciones", encCot, tiposCot);
+    cotizaciones.setRowLimit(100_000);
+    for (Object[] moneda : monedas) {
+        writer.writeRow(moneda);
+        for (Object[] cotizacion : cotizacionesDe(moneda)) {
+            cotizaciones.writeRow(cotizacion);
+        }
+    }
+    writer.writeTo(out);
+}
+```
 
 Para entregar el archivo sin cargarlo en memoria, el subsistema de salida tiene
 `FileOutputDocument` (módulo `outputs`): un `IOutputDocument` respaldado por un archivo, cuyo

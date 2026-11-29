@@ -31,9 +31,12 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -41,6 +44,7 @@ import org.apache.poi.ss.SpreadsheetVersion;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.util.WorkbookUtil;
 import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 
@@ -159,7 +163,34 @@ import org.apache.poi.xssf.streaming.SXSSFWorkbook;
  * }
  * </pre>
  *
- * <p>No es seguro para hilos: una instancia escribe una hoja desde un solo
+ * <p><b>Varias hojas.</b> El constructor abre el libro con su primera hoja, y
+ * los métodos de la clase ({@link #writeRow(Object[])}, los contadores...)
+ * trabajan sobre ella, así que el uso de una sola hoja no cambia.
+ * {@link #addSheet(String, String[], Class[], int)} abre otra hoja en el
+ * mismo libro y devuelve su {@link SheetWriter}, con sus propios
+ * encabezados, tipos, fila de encabezados, contadores y tope
+ * ({@link SheetWriter#setRowLimit(int)}). Las hojas quedan <b>abiertas a la
+ * vez</b>: se puede escribir una fila del maestro y después las de su
+ * detalle, cada una en su hoja, sin guardar ninguna lista; cada hoja tiene su
+ * propia ventana de {@value #ROW_WINDOW} filas, de modo que la memoria no
+ * crece con las filas de ninguna. Una hoja sin filas queda con sus
+ * encabezados. {@link #getSheetResults()} da el resultado por hoja.</p>
+ * <pre>
+ * try (ExcelSheetWriter writer = new ExcelSheetWriter("Monedas", encMonedas, tiposMonedas);
+ *      OutputStream out = Files.newOutputStream(archivo)) {
+ *     ExcelSheetWriter.SheetWriter cotizaciones = writer.addSheet("Cotizaciones", encCot, tiposCot);
+ *     cotizaciones.setRowLimit(100_000);
+ *     for (Object[] moneda : monedas) {
+ *         writer.writeRow(moneda);
+ *         for (Object[] cotizacion : cotizacionesDe(moneda)) {
+ *             cotizaciones.writeRow(cotizacion);
+ *         }
+ *     }
+ *     writer.writeTo(out);
+ * }
+ * </pre>
+ *
+ * <p>No es seguro para hilos: una instancia escribe un libro desde un solo
  * hilo.</p>
  *
  * @author Jorge Enciso
@@ -180,6 +211,9 @@ public class ExcelSheetWriter implements Closeable {
      * {@code SpreadsheetVersion.EXCEL2007.getMaxTextLength()}).
      */
     public static final int MAX_TEXT_LENGTH = 32767;
+
+    /** Nombre de una hoja sin nombre (el mismo que usa {@link ExcelUtil}). */
+    private static final String DEFAULT_SHEET_NAME = "DATOS";
 
     /** Primer instante que el calendario de Excel (sistema 1900) representa. */
     private static final LocalDateTime EXCEL_MIN_DATE = LocalDateTime.of(1900, 1, 1, 0, 0);
@@ -215,22 +249,18 @@ public class ExcelSheetWriter implements Closeable {
     }
 
     private final SXSSFWorkbook workBook;
-    private final SXSSFSheet sheet;
     private final ExcelUtil.SheetStyles styles;
     private final CellStyle integerStyle;
     private final CellStyle decimalStyle;
     private final CellStyle textStyle;
     private final CellStyle timeStyle;
-    private final String[] headers;
-    private final Kind[] kinds;
-    private final CellStyle[] columnFormats;
+    // Los estilos son del libro: se crean una vez por formato distinto,
+    // compartidos por todas las hojas.
     private final Map<String, CellStyle> formatCache = new HashMap<>();
-    private final int headerRowIndex;
-    private int nextRow;
-    private int rowCount;
-    private int truncatedCells;
-    private int outOfRangeDates;
-    private int invalidNumbers;
+    /** Hoja que abre el constructor; los métodos de una sola hoja la usan. */
+    private final SheetWriter first;
+    /** Hojas del libro, en el orden en que se abrieron. */
+    private final List<SheetWriter> sheets = new ArrayList<>();
     private boolean written;
     private boolean closed;
 
@@ -270,13 +300,7 @@ public class ExcelSheetWriter implements Closeable {
      * válidos (ver el otro constructor) o el índice está fuera de la hoja.
      */
     public ExcelSheetWriter(String sheetName, String[] headers, Class<?>[] types, int headerRowIndex) {
-        this.kinds = validate(headers, types, headerRowIndex);
-        this.headers = new String[headers.length];
-        for (int j = 0; j < headers.length; j++) {
-            this.headers[j] = headers[j].trim();
-        }
-        this.headerRowIndex = headerRowIndex;
-        this.columnFormats = new CellStyle[headers.length];
+        Kind[] kinds = validate(headers, types, headerRowIndex);
         this.workBook = new SXSSFWorkbook(ROW_WINDOW);
         this.workBook.setCompressTempFiles(true);
         this.styles = new ExcelUtil.SheetStyles(workBook);
@@ -284,18 +308,108 @@ public class ExcelSheetWriter implements Closeable {
         this.decimalStyle = createFormatStyle("General");
         this.textStyle = createFormatStyle("@");
         this.timeStyle = createFormatStyle("hh:mm:ss");
-        // Sin autoSizeColumn -> no hace falta trackAllColumnsForAutoSizing()
-        this.sheet = workBook.createSheet(ExcelUtil.sheetName(workBook, sheetName));
-        for (int j = 0; j < this.headers.length; j++) {
-            sheet.setColumnWidth(j, ExcelUtil.charsToWidthUnits(initialWidth(this.headers[j], kinds[j])));
+        this.first = new SheetWriter(ExcelUtil.sheetName(workBook, sheetName), headers, kinds, headerRowIndex);
+        this.sheets.add(first);
+    }
+
+    /**
+     * Abre otra hoja en el mismo libro, con los encabezados en la primera
+     * fila. Ver {@link #addSheet(String, String[], Class[], int)}.
+     *
+     * @param sheetName nombre de la hoja.
+     * @param headers encabezados de las columnas, en orden.
+     * @param types tipo Java de cada columna, o {@code null}.
+     * @return el escritor de la hoja nueva.
+     * @throws IllegalArgumentException si los encabezados o los tipos no son
+     * válidos o el nombre ya lo usa otra hoja del libro.
+     * @throws IllegalStateException si el libro ya se escribió o el escritor
+     * se cerró.
+     */
+    public SheetWriter addSheet(String sheetName, String[] headers, Class<?>[] types) {
+        return addSheet(sheetName, headers, types, 0);
+    }
+
+    /**
+     * Abre otra hoja en el mismo libro. Las hojas quedan <b>abiertas a la
+     * vez</b>: se puede escribir en cualquiera, en cualquier orden, y cada una
+     * tiene su propia ventana de {@value #ROW_WINDOW} filas en memoria, sus
+     * contadores y su tope ({@link SheetWriter#setRowLimit(int)}). Una hoja
+     * sin filas queda con sus encabezados.
+     *
+     * <p>El nombre se sanea con la misma regla que el de la primera hoja, pero
+     * <b>no se renombra</b> si ya lo usa otra hoja (sin distinguir
+     * mayúsculas, como Excel): una importación busca cada hoja por su nombre,
+     * y un {@code " (2)"} agregado en silencio la dejaría sin encontrarla.</p>
+     *
+     * @param sheetName nombre de la hoja; ver
+     * {@link #ExcelSheetWriter(String, String[], Class[])}.
+     * @param headers encabezados de las columnas, en orden.
+     * @param types tipo Java de cada columna, o {@code null}.
+     * @param headerRowIndex índice (base 0) de la fila de encabezados.
+     * @return el escritor de la hoja nueva.
+     * @throws IllegalArgumentException si los encabezados, los tipos o el
+     * índice no son válidos (ver el constructor) o el nombre ya lo usa otra
+     * hoja del libro.
+     * @throws IllegalStateException si el libro ya se escribió o el escritor
+     * se cerró.
+     */
+    public SheetWriter addSheet(String sheetName, String[] headers, Class<?>[] types, int headerRowIndex) {
+        checkOpen();
+        if (written) {
+            throw new IllegalStateException("El libro ya se escribió: no admite más hojas");
         }
-        Row row = sheet.createRow(headerRowIndex);
-        for (int j = 0; j < this.headers.length; j++) {
-            Cell cell = row.createCell(j);
-            cell.setCellStyle(styles.header);
-            cell.setCellValue(this.headers[j]);
+        Kind[] kinds = validate(headers, types, headerRowIndex);
+        String name = safeSheetName(sheetName);
+        if (workBook.getSheet(name) != null) {
+            throw new IllegalArgumentException("Hoja repetida: «" + name + "»");
         }
-        this.nextRow = headerRowIndex + 1;
+        SheetWriter sheet = new SheetWriter(name, headers, kinds, headerRowIndex);
+        sheets.add(sheet);
+        return sheet;
+    }
+
+    /**
+     * Nombre de hoja saneado con la regla de {@link ExcelUtil}, sin el sufijo
+     * que esa regla agrega cuando el nombre ya existe.
+     *
+     * @param sheetName nombre pedido.
+     * @return nombre saneado.
+     */
+    private static String safeSheetName(String sheetName) {
+        String name = WorkbookUtil.createSafeSheetName(sheetName == null ? DEFAULT_SHEET_NAME : sheetName);
+        return name.trim().isEmpty() ? DEFAULT_SHEET_NAME : name;
+    }
+
+    /**
+     * Devuelve la primera hoja, la que abrió el constructor.
+     *
+     * @return el escritor de la primera hoja.
+     */
+    public SheetWriter getFirstSheet() {
+        return first;
+    }
+
+    /**
+     * Devuelve las hojas del libro, en el orden en que se abrieron.
+     *
+     * @return escritores de las hojas.
+     */
+    public List<SheetWriter> getSheets() {
+        return Collections.unmodifiableList(sheets);
+    }
+
+    /**
+     * Devuelve el resultado de cada hoja (filas, columnas y celdas
+     * afectadas), en el orden del libro, para informarlo por hoja.
+     *
+     * @return resultado por hoja.
+     */
+    public List<SheetResult> getSheetResults() {
+        List<SheetResult> results = new ArrayList<>(sheets.size());
+        for (SheetWriter sheet : sheets) {
+            results.add(sheet.getResult());
+        }
+        return results;
     }
 
     /**
@@ -430,130 +544,6 @@ public class ExcelSheetWriter implements Closeable {
     }
 
     /**
-     * Fija la máscara de presentación de una columna numérica, de fecha o de
-     * hora (por
-     * ejemplo {@code #,##0.00} o {@code dd/mm/yyyy}). Rige para las filas que
-     * se escriban después; en las columnas de texto o booleanas no tiene
-     * efecto. Solo cambia cómo se ve el número: el valor de la celda es el
-     * mismo.
-     *
-     * <p>Los estilos se crean una vez por formato distinto, no por columna:
-     * Excel admite un número limitado de estilos por libro.</p>
-     *
-     * @param column índice de la columna (base 0).
-     * @param format formato de Excel; {@code null} o vacío vuelve al formato
-     * por omisión del tipo.
-     * @throws IllegalArgumentException si la columna no existe.
-     * @throws IllegalStateException si el escritor ya se cerró.
-     */
-    public void setColumnFormat(int column, String format) {
-        checkOpen();
-        checkColumn(column);
-        if (format == null || format.trim().isEmpty()) {
-            columnFormats[column] = null;
-            return;
-        }
-        columnFormats[column] = formatCache.computeIfAbsent(format, this::createFormatStyle);
-    }
-
-    /**
-     * Cambia el ancho de una columna. Se puede llamar en cualquier momento
-     * antes de {@link #writeTo(OutputStream)}.
-     *
-     * @param column índice de la columna (base 0).
-     * @param chars ancho en caracteres; se acota como en {@link ExcelUtil}.
-     * @throws IllegalArgumentException si la columna no existe.
-     * @throws IllegalStateException si el escritor ya se cerró.
-     */
-    public void setColumnWidth(int column, int chars) {
-        checkOpen();
-        checkColumn(column);
-        sheet.setColumnWidth(column, ExcelUtil.charsToWidthUnits(ExcelUtil.clampWidth(chars)));
-    }
-
-    /**
-     * Escribe una fila de datos a continuación de la anterior.
-     *
-     * @param values valores de la fila, en el orden de los encabezados. Puede
-     * traer menos valores que columnas (las que faltan quedan vacías), pero no
-     * más. Un valor que Excel no puede guardar (texto demasiado largo, fecha
-     * fuera de su calendario, {@code NaN}) no rechaza la fila: se aplica la
-     * regla de «Lo que Excel no puede guardar» y se cuenta.
-     * @throws IllegalArgumentException si {@code values} es nulo, trae más
-     * valores que columnas o un valor es {@code byte[]}.
-     * @throws IllegalStateException si ya se escribió el libro, el escritor
-     * se cerró o la hoja llegó al máximo de filas de Excel.
-     */
-    public void writeRow(Object[] values) {
-        checkOpen();
-        if (written) {
-            throw new IllegalStateException("El libro ya se escribió: no admite más filas");
-        }
-        if (values == null) {
-            throw new IllegalArgumentException("La fila es nula");
-        }
-        if (values.length > headers.length) {
-            throw new IllegalArgumentException("La fila trae " + values.length + " valores para "
-                    + headers.length + " columnas");
-        }
-        if (nextRow > SpreadsheetVersion.EXCEL2007.getLastRowIndex()) {
-            throw new IllegalStateException("La hoja llegó al máximo de filas de Excel ("
-                    + SpreadsheetVersion.EXCEL2007.getMaxRows() + ")");
-        }
-        // Se revisa antes de crear la fila: una fila a medio escribir dejaría
-        // ocupado su número en la hoja.
-        for (int j = 0; j < values.length; j++) {
-            if (values[j] instanceof byte[]) {
-                throw new IllegalArgumentException("La columna «" + headers[j]
-                        + "» recibió un valor binario (byte[])");
-            }
-        }
-        Row row = sheet.createRow(nextRow);
-        for (int j = 0; j < values.length; j++) {
-            Object value = values[j];
-            if (value != null) {
-                writeCell(row.createCell(j), value, j);
-            }
-        }
-        nextRow++;
-        rowCount++;
-    }
-
-    /**
-     * Escribe el valor de una celda según el tipo declarado de su columna.
-     *
-     * <p>Si el valor no corresponde al tipo declarado (un texto en una columna
-     * entera) se escribe según su propio tipo: no se descarta ni se
-     * convierte.</p>
-     *
-     * @param cell celda destino.
-     * @param value valor, no nulo.
-     * @param column índice de la columna.
-     */
-    private void writeCell(Cell cell, Object value, int column) {
-        Kind kind = kinds[column];
-        if (kind == Kind.AUTO || !accepts(kind, value)) {
-            kind = kindOf(value.getClass());
-        }
-        switch (kind) {
-            case INTEGER:
-            case DECIMAL:
-                writeNumber(cell, (Number) value, kind, column);
-                return;
-            case DATETIME:
-            case DATE:
-                writeDate(cell, value, column);
-                return;
-            case TIME:
-                writeTime(cell, value, column);
-                return;
-            default:
-                // Texto, booleano o cualquier otro tipo: su texto.
-                writeText(cell, String.valueOf(value));
-        }
-    }
-
-    /**
      * Indica si el valor corresponde a la clase de celda declarada.
      *
      * @param kind clase de celda declarada.
@@ -578,128 +568,6 @@ public class ExcelSheetWriter implements Closeable {
                 return value instanceof Boolean;
             default:
                 return false;
-        }
-    }
-
-    /**
-     * Escribe un texto con formato de texto, recortado al largo máximo de una
-     * celda (y contado, si se recortó).
-     *
-     * @param cell celda destino.
-     * @param text texto.
-     */
-    private void writeText(Cell cell, String text) {
-        if (text.length() > MAX_TEXT_LENGTH) {
-            int end = MAX_TEXT_LENGTH;
-            // No partir un carácter de dos unidades (fuera del plano básico).
-            if (Character.isHighSurrogate(text.charAt(end - 1))) {
-                end--;
-            }
-            text = text.substring(0, end);
-            truncatedCells++;
-        }
-        cell.setCellStyle(textStyle);
-        cell.setCellValue(text);
-    }
-
-    /**
-     * Escribe un número: como número, salvo un entero de más de 15 dígitos
-     * significativos (texto) o un {@code NaN} o infinito (celda vacía).
-     *
-     * @param cell celda destino.
-     * @param number número.
-     * @param kind clase de celda (entera o decimal).
-     * @param column índice de la columna.
-     */
-    private void writeNumber(Cell cell, Number number, Kind kind, int column) {
-        if ((number instanceof Double && !Double.isFinite(number.doubleValue()))
-                || (number instanceof Float && !Float.isFinite(number.floatValue()))) {
-            // Excel no representa NaN ni infinito: celda vacía.
-            invalidNumbers++;
-            return;
-        }
-        if (exceedsNumericPrecision(number)) {
-            // Entero de más de 15 dígitos significativos: como número Excel lo
-            // redondearía (ver «Precisión»).
-            writeText(cell, number.toString());
-            return;
-        }
-        CellStyle style = columnFormats[column];
-        if (style == null) {
-            style = (kind == Kind.INTEGER) ? integerStyle : decimalStyle;
-        }
-        cell.setCellStyle(style);
-        // El único tipo numérico de una celda es double (ver la nota de
-        // precisión de la clase).
-        cell.setCellValue(number.doubleValue());
-    }
-
-    /**
-     * Escribe una hora sola como lo guarda Excel: la fracción del día (0 a 1),
-     * con formato {@code hh:mm:ss}, o con la máscara fijada para la columna.
-     *
-     * @param cell celda destino.
-     * @param value {@code java.sql.Time} o {@code LocalTime}.
-     * @param column índice de la columna.
-     */
-    private void writeTime(Cell cell, Object value, int column) {
-        // java.sql.Time no admite toInstant(): se pasa por su LocalTime.
-        LocalTime time = (value instanceof java.sql.Time)
-                ? ((java.sql.Time) value).toLocalTime()
-                : (LocalTime) value;
-        cell.setCellStyle(columnFormats[column] != null ? columnFormats[column] : timeStyle);
-        cell.setCellValue(time.toNanoOfDay() / (double) NANOS_PER_DAY);
-    }
-
-    /**
-     * Escribe una fecha con el estilo de {@link ExcelUtil}, o como texto en el
-     * formato que lee la importación
-     * si cae fuera del calendario de Excel (y la cuenta).
-     *
-     * @param cell celda destino.
-     * @param value {@code Date}, {@code LocalDateTime} o {@code LocalDate}.
-     * @param column índice de la columna.
-     */
-    private void writeDate(Cell cell, Object value, int column) {
-        LocalDateTime instant;
-        String text;
-        if (value instanceof LocalDate) {
-            instant = ((LocalDate) value).atStartOfDay();
-            text = TEXT_DATE.format((LocalDate) value);
-        } else if (value instanceof java.sql.Date) {
-            // java.sql.Date no admite toInstant(): se pasa por su LocalDate.
-            LocalDate date = ((java.sql.Date) value).toLocalDate();
-            instant = date.atStartOfDay();
-            text = TEXT_DATE.format(date);
-        } else if (value instanceof java.sql.Timestamp) {
-            instant = ((java.sql.Timestamp) value).toLocalDateTime();
-            text = TEXT_DATE_TIME.format(instant);
-        } else if (value instanceof Date) {
-            // Misma zona que usa POI para escribir un Date.
-            instant = LocalDateTime.ofInstant(((Date) value).toInstant(), ZoneId.systemDefault());
-            text = TEXT_DATE_TIME.format(instant);
-        } else {
-            instant = (LocalDateTime) value;
-            text = TEXT_DATE_TIME.format(instant);
-        }
-        if (instant.isBefore(EXCEL_MIN_DATE) || !instant.isBefore(EXCEL_END_DATE)) {
-            outOfRangeDates++;
-            if (text.length() != 10 && (value instanceof LocalDate || value instanceof java.sql.Date)) {
-                // La importación completa con 00:00:00 solo un texto de diez
-                // caracteres: un año de cinco cifras va con la hora explícita.
-                text = TEXT_DATE_TIME.format(instant);
-            }
-            writeText(cell, text);
-            return;
-        }
-        if (value instanceof java.sql.Date) {
-            cell.setCellStyle(styles.date);
-            cell.setCellValue(((java.sql.Date) value).toLocalDate());
-        } else {
-            ExcelUtil.writeCell(cell, value, styles);
-        }
-        if (columnFormats[column] != null) {
-            cell.setCellStyle(columnFormats[column]);
         }
     }
 
@@ -769,82 +637,6 @@ public class ExcelSheetWriter implements Closeable {
     }
 
     /**
-     * Devuelve la cantidad de filas de datos escritas (sin la de encabezados).
-     *
-     * @return filas de datos escritas.
-     */
-    public int getRowCount() {
-        return rowCount;
-    }
-
-    /**
-     * Devuelve la cantidad de celdas de texto que se recortaron a
-     * {@value #MAX_TEXT_LENGTH} caracteres.
-     *
-     * @return celdas recortadas.
-     */
-    public int getTruncatedCellCount() {
-        return truncatedCells;
-    }
-
-    /**
-     * Devuelve la cantidad de fechas que caían fuera del calendario de Excel y
-     * se escribieron como texto.
-     *
-     * @return fechas escritas como texto.
-     */
-    public int getOutOfRangeDateCount() {
-        return outOfRangeDates;
-    }
-
-    /**
-     * Devuelve la cantidad de números {@code NaN} o infinitos que quedaron
-     * como celda vacía.
-     *
-     * @return números no representables.
-     */
-    public int getInvalidNumberCount() {
-        return invalidNumbers;
-    }
-
-    /**
-     * Devuelve la cantidad de columnas de la hoja.
-     *
-     * @return cantidad de columnas.
-     */
-    public int getColumnCount() {
-        return headers.length;
-    }
-
-    /**
-     * Devuelve el nombre con que quedó la hoja, ya saneado.
-     *
-     * @return nombre de la hoja.
-     */
-    public String getSheetName() {
-        return sheet.getSheetName();
-    }
-
-    /**
-     * Devuelve el índice (base 0) de la fila de encabezados.
-     *
-     * @return índice de la fila de encabezados.
-     */
-    public int getHeaderRowIndex() {
-        return headerRowIndex;
-    }
-
-    /**
-     * Devuelve una copia de los encabezados, tal como se escribieron (sin los
-     * espacios de los extremos).
-     *
-     * @return encabezados, en orden.
-     */
-    public String[] getHeaders() {
-        return headers.clone();
-    }
-
-    /**
      * Verifica que el escritor no esté cerrado.
      */
     private void checkOpen() {
@@ -853,14 +645,629 @@ public class ExcelSheetWriter implements Closeable {
         }
     }
 
+    // ----------------------------------------------------------------------
+    // Uso de una sola hoja: los métodos de siempre, sobre la primera hoja
+    // ----------------------------------------------------------------------
+
     /**
-     * Verifica que el índice de columna exista.
+     * Fija la máscara de presentación de una columna de la primera hoja. Ver
+     * {@link SheetWriter#setColumnFormat(int, String)}.
      *
-     * @param column índice de la columna.
+     * @param column índice de la columna (base 0).
+     * @param format formato de Excel; {@code null} o vacío vuelve al formato
+     * por omisión del tipo.
+     * @throws IllegalArgumentException si la columna no existe.
+     * @throws IllegalStateException si el escritor ya se cerró.
      */
-    private void checkColumn(int column) {
-        if (column < 0 || column >= headers.length) {
-            throw new IllegalArgumentException("Columna inexistente: " + column);
+    public void setColumnFormat(int column, String format) {
+        first.setColumnFormat(column, format);
+    }
+
+    /**
+     * Cambia el ancho de una columna de la primera hoja. Ver
+     * {@link SheetWriter#setColumnWidth(int, int)}.
+     *
+     * @param column índice de la columna (base 0).
+     * @param chars ancho en caracteres; se acota como en {@link ExcelUtil}.
+     * @throws IllegalArgumentException si la columna no existe.
+     * @throws IllegalStateException si el escritor ya se cerró.
+     */
+    public void setColumnWidth(int column, int chars) {
+        first.setColumnWidth(column, chars);
+    }
+
+    /**
+     * Escribe una fila de datos en la primera hoja. Ver
+     * {@link SheetWriter#writeRow(Object[])}.
+     *
+     * @param values valores de la fila, en el orden de los encabezados.
+     * @throws IllegalArgumentException si {@code values} es nulo, trae más
+     * valores que columnas o un valor es {@code byte[]}.
+     * @throws IllegalStateException si ya se escribió el libro, el escritor
+     * se cerró o la hoja llegó al máximo de filas de Excel o a su tope
+     * ({@link RowLimitExceededException}).
+     */
+    public void writeRow(Object[] values) {
+        first.writeRow(values);
+    }
+
+    /**
+     * Fija el tope de filas de datos de la primera hoja. Ver
+     * {@link SheetWriter#setRowLimit(int)}.
+     *
+     * @param limit tope de filas; {@code 0} o negativo, sin tope.
+     */
+    public void setRowLimit(int limit) {
+        first.setRowLimit(limit);
+    }
+
+    /**
+     * Devuelve la cantidad de filas de datos escritas en la primera hoja (sin
+     * la de encabezados).
+     *
+     * @return filas de datos escritas.
+     */
+    public int getRowCount() {
+        return first.getRowCount();
+    }
+
+    /**
+     * Devuelve la cantidad de celdas de texto de la primera hoja que se
+     * recortaron a {@value #MAX_TEXT_LENGTH} caracteres.
+     *
+     * @return celdas recortadas.
+     */
+    public int getTruncatedCellCount() {
+        return first.getTruncatedCellCount();
+    }
+
+    /**
+     * Devuelve la cantidad de fechas de la primera hoja que caían fuera del
+     * calendario de Excel y se escribieron como texto.
+     *
+     * @return fechas escritas como texto.
+     */
+    public int getOutOfRangeDateCount() {
+        return first.getOutOfRangeDateCount();
+    }
+
+    /**
+     * Devuelve la cantidad de números {@code NaN} o infinitos de la primera
+     * hoja que quedaron como celda vacía.
+     *
+     * @return números no representables.
+     */
+    public int getInvalidNumberCount() {
+        return first.getInvalidNumberCount();
+    }
+
+    /**
+     * Devuelve la cantidad de columnas de la primera hoja.
+     *
+     * @return cantidad de columnas.
+     */
+    public int getColumnCount() {
+        return first.getColumnCount();
+    }
+
+    /**
+     * Devuelve el nombre con que quedó la primera hoja, ya saneado.
+     *
+     * @return nombre de la hoja.
+     */
+    public String getSheetName() {
+        return first.getSheetName();
+    }
+
+    /**
+     * Devuelve el índice (base 0) de la fila de encabezados de la primera
+     * hoja.
+     *
+     * @return índice de la fila de encabezados.
+     */
+    public int getHeaderRowIndex() {
+        return first.getHeaderRowIndex();
+    }
+
+    /**
+     * Devuelve una copia de los encabezados de la primera hoja, tal como se
+     * escribieron (sin los espacios de los extremos).
+     *
+     * @return encabezados, en orden.
+     */
+    public String[] getHeaders() {
+        return first.getHeaders();
+    }
+
+    // ----------------------------------------------------------------------
+    // Una hoja del libro
+    // ----------------------------------------------------------------------
+
+    /**
+     * Escritor de <b>una hoja</b> del libro: sus encabezados, sus tipos, su
+     * fila de encabezados, sus contadores y su tope. La primera la abre el
+     * constructor de {@link ExcelSheetWriter}; las siguientes,
+     * {@link ExcelSheetWriter#addSheet(String, String[], Class[], int)}. Todas
+     * comparten el libro: {@link ExcelSheetWriter#writeTo(OutputStream)} lo
+     * escribe entero y {@link ExcelSheetWriter#close()} lo libera.
+     */
+    public final class SheetWriter {
+        private final SXSSFSheet sheet;
+        private final String[] headers;
+        private final Kind[] kinds;
+        private final CellStyle[] columnFormats;
+        private final int headerRowIndex;
+        private int nextRow;
+        private int rowCount;
+        private int rowLimit;
+        private int truncatedCells;
+        private int outOfRangeDates;
+        private int invalidNumbers;
+
+        /**
+         * Crea la hoja en el libro con su fila de encabezados.
+         *
+         * @param sheetName nombre ya saneado.
+         * @param headers encabezados ya validados.
+         * @param kinds clase de celda de cada columna.
+         * @param headerRowIndex índice de la fila de encabezados.
+         */
+        private SheetWriter(String sheetName, String[] headers, Kind[] kinds, int headerRowIndex) {
+            this.kinds = kinds;
+            this.headers = new String[headers.length];
+            for (int j = 0; j < headers.length; j++) {
+                this.headers[j] = headers[j].trim();
+            }
+            this.headerRowIndex = headerRowIndex;
+            this.columnFormats = new CellStyle[headers.length];
+            // Sin autoSizeColumn -> no hace falta trackAllColumnsForAutoSizing()
+            this.sheet = workBook.createSheet(sheetName);
+            for (int j = 0; j < this.headers.length; j++) {
+                sheet.setColumnWidth(j, ExcelUtil.charsToWidthUnits(initialWidth(this.headers[j], kinds[j])));
+            }
+            Row row = sheet.createRow(headerRowIndex);
+            for (int j = 0; j < this.headers.length; j++) {
+                Cell cell = row.createCell(j);
+                cell.setCellStyle(styles.header);
+                cell.setCellValue(this.headers[j]);
+            }
+            this.nextRow = headerRowIndex + 1;
+        }
+
+        /**
+         * Fija el tope de filas de datos de la hoja: la fila que lo superaría
+         * no se escribe y {@link #writeRow(Object[])} lanza
+         * {@link RowLimitExceededException}. Quien exporta decide qué hacer;
+         * lo esperable es no entregar el libro.
+         *
+         * @param limit tope de filas; {@code 0} o negativo, sin tope (el de
+         * Excel sigue valiendo).
+         */
+        public void setRowLimit(int limit) {
+            this.rowLimit = Math.max(limit, 0);
+        }
+
+        /**
+         * Devuelve el tope de filas de datos de la hoja.
+         *
+         * @return tope; {@code 0} si no tiene.
+         */
+        public int getRowLimit() {
+            return rowLimit;
+        }
+
+        /**
+         * Devuelve el resultado de la hoja hasta ahora.
+         *
+         * @return nombre, columnas, filas y celdas afectadas.
+         */
+        public SheetResult getResult() {
+            return new SheetResult(getSheetName(), headers.length, rowCount, truncatedCells, outOfRangeDates,
+                    invalidNumbers);
+        }
+
+        /**
+         * Fija la máscara de presentación de una columna numérica, de fecha o de
+         * hora (por
+         * ejemplo {@code #,##0.00} o {@code dd/mm/yyyy}). Rige para las filas que
+         * se escriban después; en las columnas de texto o booleanas no tiene
+         * efecto. Solo cambia cómo se ve el número: el valor de la celda es el
+         * mismo.
+         *
+         * <p>Los estilos se crean una vez por formato distinto, no por columna:
+         * Excel admite un número limitado de estilos por libro.</p>
+         *
+         * @param column índice de la columna (base 0).
+         * @param format formato de Excel; {@code null} o vacío vuelve al formato
+         * por omisión del tipo.
+         * @throws IllegalArgumentException si la columna no existe.
+         * @throws IllegalStateException si el escritor ya se cerró.
+         */
+        public void setColumnFormat(int column, String format) {
+            checkOpen();
+            checkColumn(column);
+            if (format == null || format.trim().isEmpty()) {
+                columnFormats[column] = null;
+                return;
+            }
+            columnFormats[column] = formatCache.computeIfAbsent(format, ExcelSheetWriter.this::createFormatStyle);
+        }
+
+        /**
+         * Cambia el ancho de una columna. Se puede llamar en cualquier momento
+         * antes de {@link #writeTo(OutputStream)}.
+         *
+         * @param column índice de la columna (base 0).
+         * @param chars ancho en caracteres; se acota como en {@link ExcelUtil}.
+         * @throws IllegalArgumentException si la columna no existe.
+         * @throws IllegalStateException si el escritor ya se cerró.
+         */
+        public void setColumnWidth(int column, int chars) {
+            checkOpen();
+            checkColumn(column);
+            sheet.setColumnWidth(column, ExcelUtil.charsToWidthUnits(ExcelUtil.clampWidth(chars)));
+        }
+
+        /**
+         * Escribe una fila de datos a continuación de la anterior.
+         *
+         * @param values valores de la fila, en el orden de los encabezados. Puede
+         * traer menos valores que columnas (las que faltan quedan vacías), pero no
+         * más. Un valor que Excel no puede guardar (texto demasiado largo, fecha
+         * fuera de su calendario, {@code NaN}) no rechaza la fila: se aplica la
+         * regla de «Lo que Excel no puede guardar» y se cuenta.
+         * @throws IllegalArgumentException si {@code values} es nulo, trae más
+         * valores que columnas o un valor es {@code byte[]}.
+         * @throws IllegalStateException si ya se escribió el libro, el escritor
+         * se cerró o la hoja llegó al máximo de filas de Excel o a su tope
+         * ({@link RowLimitExceededException}).
+         */
+        public void writeRow(Object[] values) {
+            checkOpen();
+            if (written) {
+                throw new IllegalStateException("El libro ya se escribió: no admite más filas");
+            }
+            if (values == null) {
+                throw new IllegalArgumentException("La fila es nula");
+            }
+            if (values.length > headers.length) {
+                throw new IllegalArgumentException("La fila trae " + values.length + " valores para "
+                        + headers.length + " columnas");
+            }
+            if (nextRow > SpreadsheetVersion.EXCEL2007.getLastRowIndex()) {
+                throw new IllegalStateException("La hoja llegó al máximo de filas de Excel ("
+                        + SpreadsheetVersion.EXCEL2007.getMaxRows() + ")");
+            }
+            if (rowLimit > 0 && rowCount >= rowLimit) {
+                throw new RowLimitExceededException(getSheetName(), rowLimit);
+            }
+            // Se revisa antes de crear la fila: una fila a medio escribir dejaría
+            // ocupado su número en la hoja.
+            for (int j = 0; j < values.length; j++) {
+                if (values[j] instanceof byte[]) {
+                    throw new IllegalArgumentException("La columna «" + headers[j]
+                            + "» recibió un valor binario (byte[])");
+                }
+            }
+            Row row = sheet.createRow(nextRow);
+            for (int j = 0; j < values.length; j++) {
+                Object value = values[j];
+                if (value != null) {
+                    writeCell(row.createCell(j), value, j);
+                }
+            }
+            nextRow++;
+            rowCount++;
+        }
+
+        /**
+         * Escribe el valor de una celda según el tipo declarado de su columna.
+         *
+         * <p>Si el valor no corresponde al tipo declarado (un texto en una columna
+         * entera) se escribe según su propio tipo: no se descarta ni se
+         * convierte.</p>
+         *
+         * @param cell celda destino.
+         * @param value valor, no nulo.
+         * @param column índice de la columna.
+         */
+        private void writeCell(Cell cell, Object value, int column) {
+            Kind kind = kinds[column];
+            if (kind == Kind.AUTO || !accepts(kind, value)) {
+                kind = kindOf(value.getClass());
+            }
+            switch (kind) {
+                case INTEGER:
+                case DECIMAL:
+                    writeNumber(cell, (Number) value, kind, column);
+                    return;
+                case DATETIME:
+                case DATE:
+                    writeDate(cell, value, column);
+                    return;
+                case TIME:
+                    writeTime(cell, value, column);
+                    return;
+                default:
+                    // Texto, booleano o cualquier otro tipo: su texto.
+                    writeText(cell, String.valueOf(value));
+            }
+        }
+
+        /**
+         * Escribe un texto con formato de texto, recortado al largo máximo de una
+         * celda (y contado, si se recortó).
+         *
+         * @param cell celda destino.
+         * @param text texto.
+         */
+        private void writeText(Cell cell, String text) {
+            if (text.length() > MAX_TEXT_LENGTH) {
+                int end = MAX_TEXT_LENGTH;
+                // No partir un carácter de dos unidades (fuera del plano básico).
+                if (Character.isHighSurrogate(text.charAt(end - 1))) {
+                    end--;
+                }
+                text = text.substring(0, end);
+                truncatedCells++;
+            }
+            cell.setCellStyle(textStyle);
+            cell.setCellValue(text);
+        }
+
+        /**
+         * Escribe un número: como número, salvo un entero de más de 15 dígitos
+         * significativos (texto) o un {@code NaN} o infinito (celda vacía).
+         *
+         * @param cell celda destino.
+         * @param number número.
+         * @param kind clase de celda (entera o decimal).
+         * @param column índice de la columna.
+         */
+        private void writeNumber(Cell cell, Number number, Kind kind, int column) {
+            if ((number instanceof Double && !Double.isFinite(number.doubleValue()))
+                    || (number instanceof Float && !Float.isFinite(number.floatValue()))) {
+                // Excel no representa NaN ni infinito: celda vacía.
+                invalidNumbers++;
+                return;
+            }
+            if (exceedsNumericPrecision(number)) {
+                // Entero de más de 15 dígitos significativos: como número Excel lo
+                // redondearía (ver «Precisión»).
+                writeText(cell, number.toString());
+                return;
+            }
+            CellStyle style = columnFormats[column];
+            if (style == null) {
+                style = (kind == Kind.INTEGER) ? integerStyle : decimalStyle;
+            }
+            cell.setCellStyle(style);
+            // El único tipo numérico de una celda es double (ver la nota de
+            // precisión de la clase).
+            cell.setCellValue(number.doubleValue());
+        }
+
+        /**
+         * Escribe una hora sola como lo guarda Excel: la fracción del día (0 a 1),
+         * con formato {@code hh:mm:ss}, o con la máscara fijada para la columna.
+         *
+         * @param cell celda destino.
+         * @param value {@code java.sql.Time} o {@code LocalTime}.
+         * @param column índice de la columna.
+         */
+        private void writeTime(Cell cell, Object value, int column) {
+            // java.sql.Time no admite toInstant(): se pasa por su LocalTime.
+            LocalTime time = (value instanceof java.sql.Time)
+                    ? ((java.sql.Time) value).toLocalTime()
+                    : (LocalTime) value;
+            cell.setCellStyle(columnFormats[column] != null ? columnFormats[column] : timeStyle);
+            cell.setCellValue(time.toNanoOfDay() / (double) NANOS_PER_DAY);
+        }
+
+        /**
+         * Escribe una fecha con el estilo de {@link ExcelUtil}, o como texto en el
+         * formato que lee la importación
+         * si cae fuera del calendario de Excel (y la cuenta).
+         *
+         * @param cell celda destino.
+         * @param value {@code Date}, {@code LocalDateTime} o {@code LocalDate}.
+         * @param column índice de la columna.
+         */
+        private void writeDate(Cell cell, Object value, int column) {
+            LocalDateTime instant;
+            String text;
+            if (value instanceof LocalDate) {
+                instant = ((LocalDate) value).atStartOfDay();
+                text = TEXT_DATE.format((LocalDate) value);
+            } else if (value instanceof java.sql.Date) {
+                // java.sql.Date no admite toInstant(): se pasa por su LocalDate.
+                LocalDate date = ((java.sql.Date) value).toLocalDate();
+                instant = date.atStartOfDay();
+                text = TEXT_DATE.format(date);
+            } else if (value instanceof java.sql.Timestamp) {
+                instant = ((java.sql.Timestamp) value).toLocalDateTime();
+                text = TEXT_DATE_TIME.format(instant);
+            } else if (value instanceof Date) {
+                // Misma zona que usa POI para escribir un Date.
+                instant = LocalDateTime.ofInstant(((Date) value).toInstant(), ZoneId.systemDefault());
+                text = TEXT_DATE_TIME.format(instant);
+            } else {
+                instant = (LocalDateTime) value;
+                text = TEXT_DATE_TIME.format(instant);
+            }
+            if (instant.isBefore(EXCEL_MIN_DATE) || !instant.isBefore(EXCEL_END_DATE)) {
+                outOfRangeDates++;
+                if (text.length() != 10 && (value instanceof LocalDate || value instanceof java.sql.Date)) {
+                    // La importación completa con 00:00:00 solo un texto de diez
+                    // caracteres: un año de cinco cifras va con la hora explícita.
+                    text = TEXT_DATE_TIME.format(instant);
+                }
+                writeText(cell, text);
+                return;
+            }
+            if (value instanceof java.sql.Date) {
+                cell.setCellStyle(styles.date);
+                cell.setCellValue(((java.sql.Date) value).toLocalDate());
+            } else {
+                ExcelUtil.writeCell(cell, value, styles);
+            }
+            if (columnFormats[column] != null) {
+                cell.setCellStyle(columnFormats[column]);
+            }
+        }
+
+        /**
+         * Devuelve la cantidad de filas de datos escritas (sin la de encabezados).
+         *
+         * @return filas de datos escritas.
+         */
+        public int getRowCount() {
+            return rowCount;
+        }
+
+        /**
+         * Devuelve la cantidad de celdas de texto que se recortaron a
+         * {@value #MAX_TEXT_LENGTH} caracteres.
+         *
+         * @return celdas recortadas.
+         */
+        public int getTruncatedCellCount() {
+            return truncatedCells;
+        }
+
+        /**
+         * Devuelve la cantidad de fechas que caían fuera del calendario de Excel y
+         * se escribieron como texto.
+         *
+         * @return fechas escritas como texto.
+         */
+        public int getOutOfRangeDateCount() {
+            return outOfRangeDates;
+        }
+
+        /**
+         * Devuelve la cantidad de números {@code NaN} o infinitos que quedaron
+         * como celda vacía.
+         *
+         * @return números no representables.
+         */
+        public int getInvalidNumberCount() {
+            return invalidNumbers;
+        }
+
+        /**
+         * Devuelve la cantidad de columnas de la hoja.
+         *
+         * @return cantidad de columnas.
+         */
+        public int getColumnCount() {
+            return headers.length;
+        }
+
+        /**
+         * Devuelve el nombre con que quedó la hoja, ya saneado.
+         *
+         * @return nombre de la hoja.
+         */
+        public String getSheetName() {
+            return sheet.getSheetName();
+        }
+
+        /**
+         * Devuelve el índice (base 0) de la fila de encabezados.
+         *
+         * @return índice de la fila de encabezados.
+         */
+        public int getHeaderRowIndex() {
+            return headerRowIndex;
+        }
+
+        /**
+         * Devuelve una copia de los encabezados, tal como se escribieron (sin los
+         * espacios de los extremos).
+         *
+         * @return encabezados, en orden.
+         */
+        public String[] getHeaders() {
+            return headers.clone();
+        }
+
+        /**
+         * Indica si una fila de la hoja sigue en la ventana de memoria de
+         * SXSSF (las que salieron ya están en el temporal). Solo para las
+         * pruebas.
+         *
+         * @param rowIndex índice (base 0) de la fila en la hoja.
+         * @return {@code true} si la fila está en memoria.
+         */
+        boolean isRowInMemory(int rowIndex) {
+            return sheet.getRow(rowIndex) != null;
+        }
+
+        /**
+         * Verifica que el índice de columna exista.
+         *
+         * @param column índice de la columna.
+         */
+        private void checkColumn(int column) {
+            if (column < 0 || column >= headers.length) {
+                throw new IllegalArgumentException("Columna inexistente: " + column);
+            }
+        }
+    }
+
+    /**
+     * Resultado de una hoja: lo que quien exporta informa por hoja.
+     *
+     * @param sheetName nombre de la hoja, ya saneado.
+     * @param columnCount cantidad de columnas.
+     * @param rowCount filas de datos escritas (sin la de encabezados).
+     * @param truncatedCells celdas de texto recortadas.
+     * @param outOfRangeDates fechas fuera del calendario de Excel, escritas
+     * como texto.
+     * @param invalidNumbers números {@code NaN} o infinitos, dejados vacíos.
+     */
+    public record SheetResult(String sheetName, int columnCount, int rowCount, int truncatedCells,
+            int outOfRangeDates, int invalidNumbers) {
+    }
+
+    /**
+     * La hoja llegó a su tope de filas ({@link SheetWriter#setRowLimit(int)}):
+     * la fila que lo superaba no se escribió.
+     */
+    public static class RowLimitExceededException extends IllegalStateException {
+        private static final long serialVersionUID = 1L;
+        private final String sheetName;
+        private final int rowLimit;
+
+        /**
+         * Crea la excepción.
+         *
+         * @param sheetName nombre de la hoja.
+         * @param rowLimit tope de filas de la hoja.
+         */
+        public RowLimitExceededException(String sheetName, int rowLimit) {
+            super("La hoja «" + sheetName + "» supera el tope de " + rowLimit + " filas");
+            this.sheetName = sheetName;
+            this.rowLimit = rowLimit;
+        }
+
+        /**
+         * Devuelve el nombre de la hoja que superó el tope.
+         *
+         * @return nombre de la hoja.
+         */
+        public String getSheetName() {
+            return sheetName;
+        }
+
+        /**
+         * Devuelve el tope de filas que se superó.
+         *
+         * @return tope de filas.
+         */
+        public int getRowLimit() {
+            return rowLimit;
         }
     }
 }

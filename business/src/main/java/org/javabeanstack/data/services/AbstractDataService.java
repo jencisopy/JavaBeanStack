@@ -64,6 +64,7 @@ import org.javabeanstack.data.IDBManager;
 import org.javabeanstack.datactrl.IDataObject;
 import org.javabeanstack.data.IDataSet;
 import org.javabeanstack.data.IGenericDAO;
+import org.javabeanstack.data.IRowConsumer;
 import org.javabeanstack.data.model.DataSet;
 import org.javabeanstack.error.ErrorInfo;
 import org.javabeanstack.exceptions.CheckException;
@@ -1879,6 +1880,37 @@ public abstract class AbstractDataService implements IDataService {
     @Override
     public List<Object[]> findListObjsByQuery(String sessionId, String queryString, Map<String, Object> parameters, int first, int max) throws Exception {
         return dao.findListObjsByQuery(sessionId, queryString, parameters, first, max);
+    }
+
+    /**
+     * Ejecuta una consulta JPQL en una sola sentencia y recorre su resultado con
+     * un cursor, entregando cada fila al consumidor. Delega en el DAO del
+     * servicio: el consumidor corre dentro de esa invocación y lo que lance
+     * llega como {@code org.javabeanstack.data.RowConsumerException}, con la
+     * original como causa ({@code AbstractDataLink} la desenvuelve). Una
+     * lectura anidada desde el consumidor requiere una transacción del que
+     * llama, abierta antes de este recorrido (el porqué, en
+     * {@code org.javabeanstack.data.IRowConsumer}).
+     *
+     * <p>Hace falta aquí porque la conexión de datos de una pantalla suele
+     * tener al servicio como DAO ({@code IDataService} extiende
+     * {@code IGenericDAO}): sin esta delegación regiría la implementación de
+     * la interfaz, que lanza {@code UnsupportedOperationException}.</p>
+     *
+     * @param sessionId identificador de la sesión del usuario.
+     * @param queryString sentencia JPQL.
+     * @param parameters parámetros nombrados de la consulta.
+     * @param maxRows cantidad máxima de filas; {@code <= 0} es sin tope.
+     * @param fetchSize filas por viaje del driver; {@code <= 0} no lo indica.
+     * @param consumer receptor de cada fila.
+     * @return cantidad de filas entregadas al consumidor.
+     * @throws Exception si el consumidor lanzó una excepción (envuelta) o si
+     * ocurre un error de acceso a datos.
+     */
+    @Override
+    public long forEachObjsByQuery(String sessionId, String queryString, Map<String, Object> parameters,
+            int maxRows, int fetchSize, IRowConsumer consumer) throws Exception {
+        return dao.forEachObjsByQuery(sessionId, queryString, parameters, maxRows, fetchSize, consumer);
     }
 
     /**

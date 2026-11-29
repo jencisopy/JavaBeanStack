@@ -650,5 +650,55 @@ public interface IGenericDAO extends Serializable {
             String queryString,
             Map<String, Object> parameters,
             int first, int max) throws Exception;
-    
+
+    /**
+     * Ejecuta una consulta JPQL en <b>una sola sentencia</b> y recorre su
+     * resultado con un cursor, entregando cada fila al consumidor, sin paginar
+     * con {@code offset}.
+     *
+     * <p>El cursor no sale del método: se abre, se recorre y se cierra dentro de
+     * esta invocación, al terminar, cuando el consumidor devuelve
+     * {@code false}, al llegar a {@code maxRows} y ante cualquier excepción. El
+     * consumidor corre <b>dentro</b> de la invocación (ver las reglas en
+     * {@link IRowConsumer}); por eso el método solo tiene sentido por la
+     * interfaz local: por la remota el consumidor viajaría serializado y
+     * correría en el servidor.</p>
+     *
+     * <p>El atributo de transacción es {@code SUPPORTS}, como el de las demás
+     * lecturas: sin transacción del que llama, la sesión de persistencia y la
+     * conexión son las de esta invocación. Una lectura anidada desde el
+     * consumidor requiere una transacción del que llama, abierta antes de este
+     * recorrido: sin ella, al volver de la lectura anidada el cursor queda sin
+     * conexión administrada (el porqué, en {@link IRowConsumer}). Lo que eso
+     * implica por motor (lectura incremental o resultado entero en memoria)
+     * está en el {@code README} de {@code jbs-business}.</p>
+     *
+     * <p>La implementación de la interfaz lanza
+     * {@link UnsupportedOperationException}; la sobrescriben
+     * {@code AbstractDAO} y {@code AbstractDataService}. Es {@code default} para
+     * no obligar a los dobles de prueba a implementarla.</p>
+     *
+     * @param sessionId identificador de la sesión del usuario.
+     * @param queryString sentencia JPQL; una proyección de una sola columna
+     * llega como escalar y se entrega envuelta en un arreglo de un elemento.
+     * @param parameters parámetros nombrados de la consulta.
+     * @param maxRows cantidad máxima de filas a entregar; {@code <= 0} es sin
+     * tope.
+     * @param fetchSize filas que el driver trae por viaje (hint
+     * {@code org.hibernate.fetchSize}); {@code <= 0} no lo indica.
+     * @param consumer receptor de cada fila.
+     * @return cantidad de filas entregadas al consumidor (incluida la fila en
+     * la que devolvió {@code false}).
+     * @throws RowConsumerException si el consumidor lanzó una excepción; la
+     * original es la causa.
+     * @throws Exception si ocurre un error de acceso a datos.
+     */
+    default long forEachObjsByQuery(String sessionId,
+            String queryString,
+            Map<String, Object> parameters,
+            int maxRows, int fetchSize,
+            IRowConsumer consumer) throws Exception {
+        throw new UnsupportedOperationException("forEachObjsByQuery");
+    }
+
 }

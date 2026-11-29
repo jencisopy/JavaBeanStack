@@ -487,6 +487,68 @@ public abstract class AbstractDataLink implements IDataLink, Serializable {
     }
 
     /**
+     * Ejecuta una consulta JPQL en una sola sentencia y recorre su resultado con
+     * un cursor, entregando cada fila al consumidor. Delega en el DAO con la
+     * sesión de esta conexión; el consumidor corre dentro de esa invocación.
+     *
+     * <p>Si el consumidor lanza una excepción, el DAO la transporta en una
+     * {@code org.javabeanstack.data.RowConsumerException} (comprobada, para
+     * que no cruce el EJB como excepción de sistema) y acá se desenvuelve:
+     * quien llama recibe la excepción original.</p>
+     *
+     * <p>Una lectura anidada desde el consumidor (otra lectura por esta
+     * conexión de datos) requiere una transacción del que llama, abierta antes
+     * de este recorrido: sin ella, al volver de la lectura anidada el cursor de
+     * afuera queda sin conexión administrada (el porqué, en
+     * {@code org.javabeanstack.data.IRowConsumer}).</p>
+     *
+     * <p>Igual que {@link #findListObjsByQuery(String, Map, int, int)}, no pasa
+     * por {@code addParams}: los valores de la sesión ({@code :idempresa},
+     * {@code :idperiodo}, ...) los pasa quien llama.</p>
+     *
+     * @param queryString sentencia JPQL.
+     * @param parameters parámetros nombrados.
+     * @param maxRows cantidad máxima de filas; {@code <= 0} es sin tope.
+     * @param fetchSize filas por viaje del driver; {@code <= 0} no lo indica.
+     * @param consumer receptor de cada fila.
+     * @return cantidad de filas entregadas al consumidor.
+     * @throws Exception la que lanzó el consumidor, o un error de acceso a
+     * datos.
+     */
+    @Override
+    public long forEachObjsByQuery(String queryString, Map<String, Object> parameters,
+            int maxRows, int fetchSize, IRowConsumer consumer) throws Exception {
+        // Verificar si la sesión es válida
+        checkUserSession();
+        try {
+            return getDao().forEachObjsByQuery(getSessionId(), queryString, parameters,
+                    maxRows, fetchSize, consumer);
+        } catch (RowConsumerException ex) {
+            throw unwrap(ex);
+        }
+    }
+
+    /**
+     * Devuelve la excepción original que transporta una
+     * {@code org.javabeanstack.data.RowConsumerException}; un {@code Error}
+     * se relanza.
+     *
+     * @param ex excepción de transporte.
+     * @return la causa si es una {@code Exception}; si no hay causa, la misma
+     * {@code ex}.
+     */
+    static Exception unwrap(RowConsumerException ex) {
+        Throwable cause = ex.getCause();
+        if (cause instanceof Exception original) {
+            return original;
+        }
+        if (cause instanceof Error error) {
+            throw error;
+        }
+        return ex;
+    }
+
+    /**
      * Refresca los datos de un registro en la base de datos.
      *
      * @param <T>

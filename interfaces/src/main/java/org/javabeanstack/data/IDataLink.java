@@ -249,6 +249,49 @@ public interface IDataLink  {
     List<Object[]> findListObjsByQuery(String queryString, Map<String, Object> parameters,int first, int max) throws Exception;
 
     /**
+     * Ejecuta una consulta JPQL en una sola sentencia y recorre su resultado con
+     * un cursor, entregando cada fila al consumidor, sin paginar con
+     * {@code offset}. Delega en
+     * {@link IGenericDAO#forEachObjsByQuery(String, String, Map, int, int, IRowConsumer)}
+     * con la sesión de esta conexión.
+     *
+     * <p>El consumidor corre dentro de la invocación del DAO (ver
+     * {@link IRowConsumer}). Si lanza una excepción, la lectura se corta, el
+     * cursor se cierra y quien llama recibe <b>esa misma excepción</b>, no la
+     * {@link RowConsumerException} que la transporta fuera del DAO.</p>
+     *
+     * <p>Una lectura anidada desde el consumidor (otra lectura por esta
+     * conexión de datos) requiere una transacción del que llama, abierta antes
+     * de este recorrido: sin ella, al volver de la lectura anidada el cursor de
+     * afuera queda sin conexión administrada (el porqué, en
+     * {@link IRowConsumer}).</p>
+     *
+     * <p>No agrega a los parámetros los valores de la sesión ({@code :idempresa},
+     * {@code :idperiodo}, etc.), igual que
+     * {@link #findListObjsByQuery(String, Map, int, int)}: los pasa quien
+     * llama. El DAO resuelve solo {@code :true}, {@code :false}, {@code :today}
+     * y {@code :now}.</p>
+     *
+     * <p>La implementación de la interfaz lanza
+     * {@link UnsupportedOperationException}; la sobrescribe
+     * {@code AbstractDataLink}. Es {@code default} para no obligar a los dobles
+     * de prueba a implementarla.</p>
+     *
+     * @param queryString sentencia JPQL.
+     * @param parameters parámetros nombrados.
+     * @param maxRows cantidad máxima de filas; {@code <= 0} es sin tope.
+     * @param fetchSize filas por viaje del driver; {@code <= 0} no lo indica.
+     * @param consumer receptor de cada fila.
+     * @return cantidad de filas entregadas al consumidor.
+     * @throws Exception la que lanzó el consumidor, o un error de acceso a
+     * datos.
+     */
+    default long forEachObjsByQuery(String queryString, Map<String, Object> parameters,
+            int maxRows, int fetchSize, IRowConsumer consumer) throws Exception {
+        throw new UnsupportedOperationException("forEachObjsByQuery");
+    }
+
+    /**
      * Refresca el estado de una entidad desde la base de datos.
      *
      * @param <T> tipo de la entidad.

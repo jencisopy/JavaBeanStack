@@ -30,8 +30,10 @@ import java.lang.reflect.Field;
 import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import jakarta.annotation.Resource;
 import jakarta.ejb.EJB;
 import jakarta.ejb.TransactionAttribute;
@@ -2267,5 +2269,115 @@ public abstract class AbstractDAO implements IGenericDAO {
             query.setMaxResults(max);
         }
         return query.getResultList();
+    }
+
+    /**
+     * Nombre del hint de JPA con el que Hibernate fija las filas que el driver
+     * trae por viaje. Va como texto para no depender del proveedor.
+     */
+    static final String HINT_FETCH_SIZE = "org.hibernate.fetchSize";
+
+    /**
+     * Ejecuta una consulta JPQL en una sola sentencia y recorre su resultado con
+     * un cursor, entregando cada fila al consumidor, sin paginar con
+     * {@code offset}. El consumidor corre dentro de esta invocación y no debe
+     * guardar la fila ni llamar a escrituras (ver
+     * {@code org.javabeanstack.data.IRowConsumer}).
+     *
+     * <p>Arma la consulta con {@link #createQuery(String, String, Map)} (los
+     * mismos parámetros y constantes que las demás lecturas JPQL), le aplica
+     * {@code setMaxResults} si {@code maxRows > 0} y el hint
+     * {@value #HINT_FETCH_SIZE} si {@code fetchSize > 0}, y recorre
+     * {@code Query.getResultStream()} con
+     * {@link #forEachRow(Stream, int, IRowConsumer)}, que lo cierra en todos los
+     * casos. No se usa {@code ScrollableResults} ni ninguna clase de Hibernate:
+     * el proveedor resuelve el {@code Stream} con un cursor solo hacia adelante.</p>
+     *
+     * <p>Sin transacción del que llama (atributo {@code SUPPORTS}), la sesión
+     * de persistencia vive mientras dura esta invocación; el recorrido entero
+     * ocurre dentro de ella. Una lectura anidada desde el consumidor requiere
+     * una transacción del que llama, abierta antes de este recorrido: sin
+     * ella, al volver de la invocación anidada el cursor queda sin conexión
+     * administrada ({@code IJ031040} en WildFly; el porqué, en
+     * {@code org.javabeanstack.data.IRowConsumer}). Con transacción, este
+     * método se une a ella y las dos lecturas usan la misma conexión.</p>
+     *
+     * @param sessionId identificador de la sesión del usuario.
+     * @param queryString sentencia JPQL.
+     * @param parameters parámetros nombrados de la consulta.
+     * @param maxRows cantidad máxima de filas; {@code <= 0} es sin tope.
+     * @param fetchSize filas por viaje del driver; {@code <= 0} no pone el hint.
+     * @param consumer receptor de cada fila.
+     * @return cantidad de filas entregadas al consumidor.
+     * @throws RowConsumerException si el consumidor lanzó una excepción; la
+     * original es la causa.
+     * @throws Exception si ocurre un error de acceso a datos.
+     */
+    @Override
+    @TransactionAttribute(TransactionAttributeType.SUPPORTS)
+    public long forEachObjsByQuery(String sessionId,
+            String queryString,
+            Map<String, Object> parameters,
+            int maxRows, int fetchSize,
+            IRowConsumer consumer) throws Exception {
+        LOGGER.debug(Strings.replicate("-", 50));
+        LOGGER.debug("forEachObjsByQuery");
+        LOGGER.debug(queryString);
+        if (consumer == null) {
+            throw new IllegalArgumentException("forEachObjsByQuery: consumer es nulo");
+        }
+        Query query = createQuery(sessionId, queryString, parameters);
+        if (maxRows > 0) {
+            query.setMaxResults(maxRows);
+        }
+        if (fetchSize > 0) {
+            query.setHint(HINT_FETCH_SIZE, fetchSize);
+        }
+        return forEachRow(query.getResultStream(), maxRows, consumer);
+    }
+
+    /**
+     * Recorre un resultado y entrega cada fila al consumidor; separado del DAO
+     * para probarlo sin base ni servidor.
+     *
+     * <ul>
+     * <li>Una fila que no es {@code Object[]} (proyección de una sola columna)
+     * se envuelve en un arreglo de un elemento.</li>
+     * <li>Corta cuando el consumidor devuelve {@code false} o se entregaron
+     * {@code maxRows} filas ({@code maxRows > 0}); la fila en la que el
+     * consumidor devolvió {@code false} cuenta como entregada.</li>
+     * <li>El {@code Stream} se cierra siempre (try-with-resources): al
+     * terminar, al cortar y ante cualquier excepción.</li>
+     * <li>Solo lo que lanza el consumidor se envuelve en
+     * {@code org.javabeanstack.data.RowConsumerException}; un error al
+     * avanzar el cursor (base, driver) sale tal cual.</li>
+     * </ul>
+     *
+     * @param rows resultado a recorrer; se cierra al salir.
+     * @param maxRows tope de filas; {@code <= 0} es sin tope.
+     * @param consumer receptor de cada fila.
+     * @return cantidad de filas entregadas.
+     * @throws RowConsumerException si el consumidor lanzó una excepción.
+     */
+    static long forEachRow(Stream<?> rows, int maxRows, IRowConsumer consumer) throws RowConsumerException {
+        long delivered = 0;
+        try (Stream<?> stream = rows) {
+            Iterator<?> iterator = stream.iterator();
+            while (iterator.hasNext()) {
+                Object item = iterator.next();
+                Object[] row = item instanceof Object[] array ? array : new Object[]{item};
+                boolean next;
+                try {
+                    next = consumer.accept(row);
+                } catch (Exception ex) {
+                    throw new RowConsumerException(ex);
+                }
+                delivered++;
+                if (!next || (maxRows > 0 && delivered >= maxRows)) {
+                    break;
+                }
+            }
+        }
+        return delivered;
     }
 }

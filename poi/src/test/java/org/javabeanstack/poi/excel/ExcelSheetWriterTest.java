@@ -40,6 +40,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.javabeanstack.util.Strings;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 
@@ -592,5 +593,255 @@ public class ExcelSheetWriterTest {
         writer.close();
         writer.close();
         assertThrows(IllegalStateException.class, () -> writer.setColumnWidth(0, 10));
+    }
+
+    // ----------------------------------------------------------------------
+    // Varias hojas en un libro (XLSEXP §8.1, D80, D91)
+    // ----------------------------------------------------------------------
+
+    /**
+     * Dos hojas abiertas a la vez: se escribe un maestro y su detalle
+     * alternados, y cada hoja vuelve con sus encabezados, sus filas y sus
+     * contadores.
+     */
+    @Test
+    public void testTwoSheetsOpenAtTheSameTime() throws Exception {
+        ExcelSheetWriter writer = new ExcelSheetWriter("Monedas", new String[]{"codigo", "nombre"},
+                new Class<?>[]{String.class, String.class});
+        ExcelSheetWriter.SheetWriter cotizaciones = writer.addSheet("Cotizaciones",
+                new String[]{"moneda", "fecha", "tcompra"},
+                new Class<?>[]{String.class, LocalDateTime.class, BigDecimal.class});
+        assertSame(writer.getFirstSheet(), writer.getSheets().get(0));
+        assertSame(cotizaciones, writer.getSheets().get(1));
+        writer.writeRow(new Object[]{"USD", "Dólar"});
+        cotizaciones.writeRow(new Object[]{"USD", FECHA, new BigDecimal("7350.5")});
+        cotizaciones.writeRow(new Object[]{"USD", FECHA.plusDays(1), new BigDecimal("7360")});
+        writer.writeRow(new Object[]{"EUR", Strings.replicate("x", ExcelSheetWriter.MAX_TEXT_LENGTH + 1)});
+        cotizaciones.writeRow(new Object[]{"EUR", LocalDateTime.of(1800, 1, 1, 0, 0), new BigDecimal("8000")});
+        assertEquals(2, writer.getRowCount());
+        assertEquals(1, writer.getTruncatedCellCount());
+        assertEquals(0, writer.getOutOfRangeDateCount());
+        assertEquals(3, cotizaciones.getRowCount());
+        assertEquals(0, cotizaciones.getTruncatedCellCount());
+        assertEquals(1, cotizaciones.getOutOfRangeDateCount());
+        assertEquals(Arrays.asList(new ExcelSheetWriter.SheetResult("Monedas", 2, 2, 1, 0, 0),
+                new ExcelSheetWriter.SheetResult("Cotizaciones", 3, 3, 0, 1, 0)), writer.getSheetResults());
+        try (Workbook wb = reread(writer)) {
+            assertEquals(2, wb.getNumberOfSheets());
+            assertEquals("Monedas", wb.getSheetName(0));
+            assertEquals("Cotizaciones", wb.getSheetName(1));
+            Sheet monedas = wb.getSheet("Monedas");
+            assertEquals(Arrays.asList("codigo", "nombre"), ExcelUtil.getHeaderNames(monedas));
+            assertEquals(2, monedas.getLastRowNum());
+            assertEquals("EUR", monedas.getRow(2).getCell(0).getStringCellValue());
+            Sheet hoja = wb.getSheet("Cotizaciones");
+            assertEquals(Arrays.asList("moneda", "fecha", "tcompra"), ExcelUtil.getHeaderNames(hoja));
+            assertEquals(3, hoja.getLastRowNum());
+            assertEquals("USD", hoja.getRow(2).getCell(0).getStringCellValue());
+            assertEquals(7360d, hoja.getRow(2).getCell(2).getNumericCellValue());
+            assertEquals("dd/mm/yyyy hh:mm:ss", hoja.getRow(1).getCell(1).getCellStyle().getDataFormatString());
+            assertEquals("01/01/1800 00:00:00", hoja.getRow(3).getCell(1).getStringCellValue());
+        }
+    }
+
+    /**
+     * Tres hojas, la tercera vacía y con su fila de encabezados propia: queda
+     * con sus encabezados, que es lo que necesita una importación en
+     * secuencia.
+     */
+    @Test
+    public void testThreeSheetsWithAnEmptyOne() throws Exception {
+        ExcelSheetWriter writer = new ExcelSheetWriter("uno", new String[]{"a"}, new Class<?>[]{Integer.class});
+        ExcelSheetWriter.SheetWriter dos = writer.addSheet("dos", new String[]{"b", "c"}, null);
+        ExcelSheetWriter.SheetWriter tres = writer.addSheet("tres", new String[]{" d "}, null, 2);
+        writer.writeRow(new Object[]{1});
+        dos.writeRow(new Object[]{"x", 2});
+        assertEquals("tres", tres.getSheetName());
+        assertEquals(2, tres.getHeaderRowIndex());
+        assertArrayEquals(new String[]{"d"}, tres.getHeaders());
+        assertEquals(0, tres.getRowCount());
+        try (Workbook wb = reread(writer)) {
+            assertEquals(3, wb.getNumberOfSheets());
+            Sheet vacia = wb.getSheet("tres");
+            assertEquals(2, vacia.getLastRowNum(), "solo la fila de encabezados");
+            assertNull(vacia.getRow(0));
+            assertEquals("d", vacia.getRow(2).getCell(0).getStringCellValue());
+            assertEquals(CellType.NUMERIC, wb.getSheet("dos").getRow(1).getCell(1).getCellType());
+        }
+    }
+
+    /**
+     * Cada hoja se lee por su nombre con {@link ExcelRowProcessor}, como lo
+     * hace la importación en secuencia.
+     */
+    @Test
+    public void testEachSheetReadsBackByName() throws Exception {
+        String[] headers = {"code", "fullName", "idcompany"};
+        Class<?>[] types = {String.class, String.class, Long.class};
+        ExcelSheetWriter writer = new ExcelSheetWriter("primera", headers, types);
+        ExcelSheetWriter.SheetWriter segunda = writer.addSheet("segunda", headers, types, 1);
+        writer.writeRow(new Object[]{"001", "Uno", 6L});
+        segunda.writeRow(new Object[]{"002", "Dos", 7L});
+        try (Workbook wb = reread(writer)) {
+            DefaultProcessor first = new DefaultProcessor(wb.getSheet("primera").getRow(1), 0);
+            assertEquals("", first.checkMetaData());
+            assertEquals("Uno", first.process().getFullName());
+            DefaultProcessor second = new DefaultProcessor(wb.getSheet("segunda").getRow(2), 1);
+            assertEquals("", second.checkMetaData());
+            AppUser user = second.process();
+            assertEquals("002", user.getCode());
+            assertEquals(Long.valueOf(7L), user.getIdcompany());
+        }
+    }
+
+    /**
+     * Un nombre de hoja repetido es error, sin distinguir mayúsculas y después
+     * de sanearlo: la importación busca la hoja por su nombre y un sufijo
+     * agregado en silencio la dejaría sin encontrarla.
+     */
+    @Test
+    public void testDuplicateSheetNameIsAnError() throws Exception {
+        try (ExcelSheetWriter writer = new ExcelSheetWriter("Monedas", new String[]{"a"}, null)) {
+            assertThrows(IllegalArgumentException.class, () -> writer.addSheet("MONEDAS", new String[]{"b"}, null));
+            writer.addSheet("Cotiza:ciones", new String[]{"b"}, null);
+            assertThrows(IllegalArgumentException.class,
+                    () -> writer.addSheet("Cotiza ciones", new String[]{"b"}, null));
+            assertThrows(IllegalArgumentException.class, () -> writer.addSheet("otra", new String[]{}, null));
+            assertEquals(2, writer.getSheets().size(), "una hoja inválida no queda en el libro");
+            assertThrows(UnsupportedOperationException.class, () -> writer.getSheets().clear());
+        }
+    }
+
+    /**
+     * El tope rige por hoja: la fila que lo supera no se escribe, la
+     * excepción nombra la hoja y las otras hojas siguen sin tope.
+     */
+    @Test
+    public void testRowLimitPerSheet() throws Exception {
+        ExcelSheetWriter writer = new ExcelSheetWriter("padres", new String[]{"a"}, null);
+        ExcelSheetWriter.SheetWriter hijos = writer.addSheet("hijos", new String[]{"b"}, null);
+        hijos.setRowLimit(2);
+        assertEquals(2, hijos.getRowLimit());
+        hijos.writeRow(new Object[]{1});
+        hijos.writeRow(new Object[]{2});
+        ExcelSheetWriter.RowLimitExceededException error = assertThrows(
+                ExcelSheetWriter.RowLimitExceededException.class, () -> hijos.writeRow(new Object[]{3}));
+        assertEquals("hijos", error.getSheetName());
+        assertEquals(2, error.getRowLimit());
+        assertEquals(2, hijos.getRowCount());
+        for (int i = 0; i < 5; i++) {
+            writer.writeRow(new Object[]{i});
+        }
+        writer.setRowLimit(5);
+        assertThrows(ExcelSheetWriter.RowLimitExceededException.class, () -> writer.writeRow(new Object[]{9}));
+        hijos.setRowLimit(0);
+        hijos.writeRow(new Object[]{3});
+        try (Workbook wb = reread(writer)) {
+            assertEquals(5, wb.getSheet("padres").getLastRowNum());
+            assertEquals(3, wb.getSheet("hijos").getLastRowNum());
+        }
+    }
+
+    /**
+     * Cada hoja tiene su propia ventana de filas: con 100.000 filas en la
+     * primera y el detalle intercalado en la segunda, en memoria quedan solo
+     * las últimas de cada una.
+     */
+    @Test
+    public void testEachSheetKeepsItsOwnWindow() throws Exception {
+        int total = 100_000;
+        ExcelSheetWriter writer = new ExcelSheetWriter("grande", new String[]{"n"}, new Class<?>[]{Integer.class});
+        ExcelSheetWriter.SheetWriter detalle = writer.addSheet("detalle", new String[]{"n"},
+                new Class<?>[]{Integer.class});
+        for (int i = 0; i < total; i++) {
+            writer.writeRow(new Object[]{i});
+            if (i % 100 == 0) {
+                detalle.writeRow(new Object[]{i});
+            }
+        }
+        ExcelSheetWriter.SheetWriter grande = writer.getFirstSheet();
+        assertFalse(grande.isRowInMemory(1), "la primera fila de datos ya bajó al temporal");
+        assertTrue(grande.isRowInMemory(total), "la última sigue en la ventana");
+        assertFalse(grande.isRowInMemory(total - ExcelSheetWriter.ROW_WINDOW));
+        assertFalse(detalle.isRowInMemory(1));
+        assertTrue(detalle.isRowInMemory(total / 100));
+        assertEquals(total, writer.getRowCount());
+        assertEquals(total / 100, detalle.getRowCount());
+        try (Workbook wb = reread(writer)) {
+            assertEquals(total, wb.getSheet("grande").getLastRowNum());
+            assertEquals(total - 1, (int) wb.getSheet("grande").getRow(total).getCell(0).getNumericCellValue());
+            assertEquals(total / 100, wb.getSheet("detalle").getLastRowNum());
+            assertEquals(99_900, (int) wb.getSheet("detalle").getRow(total / 100).getCell(0).getNumericCellValue());
+        }
+    }
+
+    /** Las guardas de estado valen para todas las hojas del libro. */
+    @Test
+    public void testSheetStateGuards() throws Exception {
+        ExcelSheetWriter writer = new ExcelSheetWriter("h", new String[]{"a"}, null);
+        ExcelSheetWriter.SheetWriter otra = writer.addSheet("otra", new String[]{"b"}, null);
+        assertThrows(IllegalArgumentException.class, () -> otra.writeRow(new Object[]{1, 2}));
+        assertThrows(IllegalArgumentException.class, () -> otra.setColumnFormat(3, "0"));
+        writer.writeTo(new ByteArrayOutputStream());
+        assertThrows(IllegalStateException.class, () -> otra.writeRow(new Object[]{"x"}));
+        assertThrows(IllegalStateException.class, () -> writer.addSheet("tercera", new String[]{"c"}, null));
+        writer.close();
+        assertThrows(IllegalStateException.class, () -> otra.setColumnWidth(0, 10));
+    }
+
+    /**
+     * Los lógicos salen como texto {@code true} / {@code false}, con formato
+     * de texto, en cualquier hoja del libro: es lo que la línea de base A de
+     * XLSEXP (§8.0.2) registró para «Columnas completas» y lo que el motor
+     * nuevo tiene que conservar.
+     */
+    @Test
+    public void testBooleansAreTextInEverySheet() throws Exception {
+        ExcelSheetWriter writer = new ExcelSheetWriter("uno", new String[]{"b"}, new Class<?>[]{Boolean.class});
+        ExcelSheetWriter.SheetWriter dos = writer.addSheet("dos", new String[]{"b"}, new Class<?>[]{Boolean.class});
+        writer.writeRow(new Object[]{Boolean.TRUE});
+        dos.writeRow(new Object[]{Boolean.FALSE});
+        try (Workbook wb = reread(writer)) {
+            Cell uno = wb.getSheet("uno").getRow(1).getCell(0);
+            Cell otra = wb.getSheet("dos").getRow(1).getCell(0);
+            assertEquals(CellType.STRING, uno.getCellType());
+            assertEquals("true", uno.getStringCellValue());
+            assertEquals("@", uno.getCellStyle().getDataFormatString());
+            assertEquals(CellType.STRING, otra.getCellType());
+            assertEquals("false", otra.getStringCellValue());
+            assertEquals("@", otra.getCellStyle().getDataFormatString());
+        }
+    }
+
+    /**
+     * La medianoche del día en que empieza el horario de verano no existe en
+     * America/Asuncion (2014-10-05 00:00). El escritor escribe el
+     * {@code LocalDateTime} tal como llega, sin zona: la hora no se corre acá.
+     * La que se corre es la conversión a {@code java.sql.Timestamp} (la que
+     * hace la lectura JDBC por omisión), que la pasa a la 01:00: ese es el
+     * origen de la diferencia de la línea de base A de XLSEXP (§8.0.2), antes
+     * del escritor.
+     */
+    @Test
+    public void testDaylightSavingMidnightIsWrittenAsItArrives() throws Exception {
+        java.util.TimeZone original = java.util.TimeZone.getDefault();
+        try {
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("America/Asuncion"));
+            LocalDateTime midnight = LocalDateTime.of(2014, 10, 5, 0, 0);
+            LocalDateTime viaTimestamp = java.sql.Timestamp.valueOf(midnight).toLocalDateTime();
+            assertEquals(LocalDateTime.of(2014, 10, 5, 1, 0), viaTimestamp,
+                    "por Timestamp la hora inexistente pasa a la 01:00");
+            ExcelSheetWriter writer = new ExcelSheetWriter("dst", new String[]{"fecha", "porTimestamp"},
+                    new Class<?>[]{LocalDateTime.class, LocalDateTime.class});
+            writer.writeRow(new Object[]{midnight, java.sql.Timestamp.valueOf(midnight)});
+            try (Workbook wb = reread(writer)) {
+                Row row = wb.getSheet("dst").getRow(1);
+                assertEquals(midnight, row.getCell(0).getLocalDateTimeCellValue(), "el LocalDateTime no se corre");
+                assertEquals(viaTimestamp, row.getCell(1).getLocalDateTimeCellValue(),
+                        "un Timestamp ya corrido se escribe como llega");
+            }
+        } finally {
+            java.util.TimeZone.setDefault(original);
+        }
     }
 }

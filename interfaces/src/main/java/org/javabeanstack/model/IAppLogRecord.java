@@ -49,6 +49,12 @@ public interface IAppLogRecord extends IDataRow{
     public static final String EVENT_UPDATEDB = "UPDATEDB";
     /** Evento: salida de un documento generado (descarga, correo, carpeta, impresión). */
     public static final String EVENT_DOCUMENT_OUTPUT = "DOCUMENTOUTPUT";
+    /**
+     * Evento: exportación a Excel de una grilla. Es propio, distinto de
+     * {@link #EVENT_DOCUMENT_OUTPUT}, para que la bitácora separe las
+     * planillas de los informes.
+     */
+    public static final String EVENT_EXCEL_EXPORT = "EXCELEXPORT";
 
     /** Nivel: error. */
     public static final String LEVEL_ERROR = "E";
