@@ -74,7 +74,7 @@ import org.javabeanstack.sifen.internal.Constants;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.facade.Inputs;
 import org.javabeanstack.sifen.internal.facade.Operations;
-import org.javabeanstack.sifen.internal.helpers.SignatureHelper;
+import org.javabeanstack.sifen.internal.facade.SignatureVerdicts;
 import org.javabeanstack.sifen.internal.http.BatchChecks;
 import org.javabeanstack.sifen.internal.http.ConnectionProbe;
 import org.javabeanstack.sifen.internal.http.OperationContext;
@@ -558,7 +558,7 @@ public final class SifenClient implements ISifenClient {
     public SignatureVerification verifySignature(String xml) {
         try {
             ValidezFirmaDigital v = operation(Operation.VERIFY_SIGNATURE, null,
-                    (id, start) -> SignatureHelper.validateSignatureOrThrow(xml, "XML"));
+                    (id, start) -> SignatureVerdicts.verify(xml, "XML"));
             return SifenClientResults.signature(v);
         } catch (SifenException e) {
             return SifenClientResults.signature(ValidezFirmaDigital.ofError(e));

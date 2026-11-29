@@ -67,10 +67,14 @@ import org.javabeanstack.sifen.core.validation.support.LoadedCertificate.Cause;
  *
  * <p>Fase 5 (plan JBSSIF, §5.2; M3-64, M0-04): el almacén es una <b>instancia</b>. Cada conexión de
  * transporte ({@code internal.http.SifenConnection}) tiene la suya, que olvida ante una falla de
- * transporte sin tocar la de otro cliente. Los métodos estáticos ({@link #get}, {@link #material},
- * {@link #invalidate}, {@link #clear}) siguen trabajando sobre un almacén compartido ({@link #shared()}),
- * que usan la validación de la configuración y la firma: esos llamadores no son del carril de
- * conexión y pasan a una instancia por cliente con la fachada (F, I5-02).</p>
+ * transporte sin tocar la de otro cliente; desde §7.2.5 se la pasa al TLS quien crea la conexión.</p>
+ *
+ * <p>Plan JBSSIF, §7.2.5 (I7-96, I7-97, E7-06, E7-08): la validación y la firma usan el almacén compartido
+ * ({@link #shared()}) como instancia. {@code ConfigValidator}, {@code DEValidator} y {@code EventValidator} lo toman en
+ * cada llamada y lo pasan a la corrida, de donde lo leen las reglas del certificado; la firma lo lee con
+ * {@code SSLContextHelper}. Los dos pasan a una instancia por cliente en §7.2.7 (I5-02). Los dos métodos estáticos que
+ * quedan ({@link #get} y {@link #clear}) trabajan sobre ese almacén compartido y ya no los llama nadie en
+ * {@code src/main}: solo los usan las pruebas.</p>
  */
 public final class CertificateStore {
     private static final Logger LOGGER = LogManager.getLogger(CertificateStore.class);
@@ -127,26 +131,6 @@ public final class CertificateStore {
         return SHARED.loaded(cfg);
     }
 
-    /**
-     * Devuelve el material para firmar o armar el TLS.
-     *
-     * @param cfg configuración.
-     * @return el material, o {@code null} si el certificado no se pudo cargar (la causa está en
-     *         {@link #get(SifenConfig)}).
-     */
-    public static Material material(SifenConfig cfg) {
-        return SHARED.materialOf(cfg);
-    }
-
-    /**
-     * Olvida la carga del certificado de la configuración: el próximo pedido lo relee.
-     *
-     * @param cfg configuración; {@code null} no hace nada.
-     */
-    public static void invalidate(SifenConfig cfg) {
-        SHARED.forget(cfg);
-    }
-
     /** Olvida todas las cargas del almacén compartido (pruebas). */
     public static void clear() {
         SHARED.forgetAll();
@@ -163,7 +147,7 @@ public final class CertificateStore {
     }
 
     /**
-     * Devuelve el material de la configuración en este almacén (como {@link #material(SifenConfig)}).
+     * Devuelve el material de la configuración en este almacén, para firmar o armar el TLS.
      *
      * @param cfg configuración.
      * @return el material, o {@code null} si el certificado no se pudo cargar.

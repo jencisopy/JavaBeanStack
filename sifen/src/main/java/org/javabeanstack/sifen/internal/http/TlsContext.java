@@ -63,10 +63,19 @@ public final class TlsContext {
     record Holder(SSLContext context, LoadedCertificate certificate) {
     }
 
-    private final CertificateStore store = new CertificateStore();
+    private final CertificateStore store;
     private final AtomicReference<Holder> current = new AtomicReference<>();
 
-    TlsContext() {
+    /**
+     * Crea el contexto de una conexión con el almacén de certificados que recibe (plan JBSSIF, §7.2.5; I7-96).
+     *
+     * <p>Quien crea la conexión le pasa un almacén nuevo, propio de ella: es el mismo que antes creaba este contexto.
+     * {@link #invalidate(Holder)} y {@link #clear()} lo vacían.</p>
+     *
+     * @param store el almacén de la conexión.
+     */
+    TlsContext(CertificateStore store) {
+        this.store = store;
     }
 
     /**

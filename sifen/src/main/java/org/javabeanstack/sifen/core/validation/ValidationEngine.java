@@ -36,6 +36,7 @@ import java.util.Objects;
 import java.util.Set;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.javabeanstack.sifen.internal.cert.CertificateStore;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 
 /**
@@ -249,9 +250,27 @@ final class ValidationEngine<T> {
      */
     ValidationResult validar(T raizValidada, GenerationCtx generationCtx, LocalDateTime fechaFirmaPorOmision,
             String idEventoPorOmision) {
+        return validar(raizValidada, generationCtx, fechaFirmaPorOmision, idEventoPorOmision, null);
+    }
+
+    /**
+     * Valida una raíz con el almacén de certificados del que leen las reglas del certificado (plan JBSSIF, §7.2.5;
+     * I7-97, E7-06, E7-08). La usan {@code ConfigValidator}, {@link DEValidator} y {@link EventValidator}.
+     *
+     * @param raizValidada         raíz a validar; puede ser {@code null}.
+     * @param generationCtx        contexto de generación; puede ser {@code null}.
+     * @param fechaFirmaPorOmision {@link ValidationContext#getDefaultSignatureDate()}; {@code null} = ninguna.
+     * @param idEventoPorOmision   {@link ValidationContext#getDefaultEventId()}; {@code null} = ninguno.
+     * @param almacen              {@link ValidationContext#loadedCertificate(org.javabeanstack.sifen.core.SifenConfig)}
+     *                             lee de acá; {@code null} = ninguno.
+     * @return el resultado; nunca {@code null}.
+     * @throws IllegalStateException como {@link #validar(Object, GenerationCtx)}.
+     */
+    ValidationResult validar(T raizValidada, GenerationCtx generationCtx, LocalDateTime fechaFirmaPorOmision,
+            String idEventoPorOmision, CertificateStore almacen) {
         T raiz = raizValidada;
         ValidationContext ctx = new ValidationContext(generationCtx, reloj, desactivadas, fechaReglas, this.raiz,
-                fechaFirmaPorOmision, idEventoPorOmision);
+                fechaFirmaPorOmision, idEventoPorOmision, almacen);
         if (raiz == null) {
             ctx.report(ValidationRule.JBS_VAL_01, this.raiz, null);
             return ctx.resultado();

@@ -38,7 +38,7 @@ import javax.xml.parsers.ParserConfigurationException;
  * rechaza exactamente lo mismo.
  *
  * <p>Desde el renglón 5 de §7.2.4 (I7-76), los cinco lugares que parsean XML lo hacen con esta clase: la lectura de la
- * raíz ({@code DEXml}), {@link XmlText#parseRDE}, los dos parseos de {@code SignatureHelper} y la relectura de
+ * raíz ({@code DEXml}), {@link XmlText#parseRDE}, los dos parseos de {@code SignatureVerifier} y la relectura de
  * {@code SifenClientResults}. {@code SifenUtil.newSecureDocumentBuilder} delega acá hasta §7.2.9; lo que acepta y
  * rechaza lo fija {@code XmlSecurityParityTest} (M7-38). Esta clase no reúne ningún otro parser: ni el de SAAJ de las
  * respuestas ni el de {@code ResponseUtil} (eso es §7.2.8).</p>

@@ -56,6 +56,11 @@ import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
  *
  * <p>Inmutable y seguro entre hilos; los códigos desactivados salen de la configuración
  * ({@code sifen.validacion_reglas_desactivadas}).</p>
+ *
+ * <p>Almacén de certificados (plan JBSSIF, §7.2.5; I7-96, I7-97): cada llamada toma el almacén compartido
+ * ({@link CertificateStore#shared()}) y se lo pasa a la corrida, de donde lo leen las reglas del certificado. No lo
+ * guarda en ningún campo, ni en el validador estándar ni en el de {@link #withClock(Clock)}. La recarga forzada, la
+ * validación y {@link #certificate(SifenConfig)} usan ese mismo almacén.</p>
  */
 public final class ConfigValidator {
     private static final ConfigValidator ESTANDAR = new ConfigValidator(null);
@@ -119,10 +124,11 @@ public final class ConfigValidator {
             ctx.report(JBS_CFG_01, ValidationRule.CONFIG_ROOT, null);
             return ctx.resultado();
         }
+        CertificateStore almacen = CertificateStore.shared();
         if (recargarCertificado) {
-            CertificateStore.invalidate(cfg);
+            almacen.forget(cfg);
         }
-        return motor.validar(cfg, GenerationCtx.getDefaultFromConfig(cfg));
+        return motor.validar(cfg, GenerationCtx.getDefaultFromConfig(cfg), null, null, almacen);
     }
 
     /**
@@ -147,7 +153,8 @@ public final class ConfigValidator {
      * @return el resultado; nunca {@code null} ni lanza.
      */
     public ValidationResult validateConsistency(DocumentoElectronico de, SifenConfig cfg) {
-        return coherencia.validar(de, cfg == null ? null : GenerationCtx.getDefaultFromConfig(cfg));
+        return coherencia.validar(de, cfg == null ? null : GenerationCtx.getDefaultFromConfig(cfg), null, null,
+                CertificateStore.shared());
     }
 
     /**
@@ -170,7 +177,7 @@ public final class ConfigValidator {
      * @return el resultado de la carga (de la caché si el archivo no cambió).
      */
     public static LoadedCertificate certificate(SifenConfig cfg) {
-        return cfg == null ? null : CertificateStore.get(cfg);
+        return cfg == null ? null : CertificateStore.shared().loaded(cfg);
     }
 
     /**

@@ -44,7 +44,9 @@ import org.javabeanstack.sifen.internal.cert.CertificateStore;
  * lanza, cada causa de falla es una regla.
  *
  * <p>Se evalúan con {@code usarCertificadoCliente = true}; si no, ya rige {@code JBS-CFG-12}. El
- * certificado lo da {@link CertificateStore}: una carga por archivo mientras no cambie su huella.
+ * certificado lo da {@link CertificateStore}: una carga por archivo mientras no cambie su huella. Desde §7.2.5 (I7-97)
+ * se lee del almacén de la corrida, por {@link ValidationContext#loadedCertificate(SifenConfig)}: una vez por corrida y
+ * solo con {@code usarCertificadoCliente = true}, como antes.
  * Ruta base {@code sifenConfig} (no {@code sifenConfig.certificadoCliente}, como decía el diseño):
  * la contraseña y el tipo son campos hermanos del certificado.</p>
  */
@@ -91,9 +93,29 @@ final class CertificateRules extends RuleSet<SifenConfig, LoadedCertificate> {
                 passes(s -> !s.e().consumeChange()));
     }
 
+    /**
+     * El certificado de la configuración, leído del almacén de la corrida; ningún sujeto si la configuración no usa
+     * certificado de cliente (§7.2.5, I7-97).
+     *
+     * @param raiz configuración.
+     * @param ctx  contexto de la corrida, con el almacén.
+     * @return un sujeto con el resultado de la carga, o ninguno.
+     */
+    @Override
+    protected List<Subject<SifenConfig, LoadedCertificate>> subjects(SifenConfig raiz, ValidationContext ctx) {
+        return raiz.isUseClientCertificate() ? unique(ctx.loadedCertificate(raiz)) : none();
+    }
+
+    /**
+     * No se usa: {@link #validate(Object, ValidationContext)} llama a {@link #subjects(SifenConfig, ValidationContext)},
+     * que necesita el almacén de la corrida (§7.2.5, I7-97). Se conserva porque la base lo declara abstracto.
+     *
+     * @param raiz configuración.
+     * @return ningún sujeto.
+     */
     @Override
     protected List<Subject<SifenConfig, LoadedCertificate>> subjects(SifenConfig raiz) {
-        return raiz.isUseClientCertificate() ? unique(CertificateStore.get(raiz)) : none();
+        return none();
     }
 
     private static boolean causa(Subject<SifenConfig, LoadedCertificate> s, Cause... causas) {

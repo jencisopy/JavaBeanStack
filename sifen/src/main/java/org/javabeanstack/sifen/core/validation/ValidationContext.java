@@ -34,6 +34,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import org.javabeanstack.sifen.core.SifenConfig;
+import org.javabeanstack.sifen.core.validation.support.LoadedCertificate;
+import org.javabeanstack.sifen.internal.cert.CertificateStore;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 
 /**
@@ -49,6 +51,11 @@ import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
  * {@link SifenConfig} en vez de fallar. Los ayudantes {@link #present(Object)} y
  * {@link #checkPresent(ValidationRule, String, Object, Object...)} son la forma recomendada de comprobar
  * obligatorios sin tocar un nulo.</p>
+ *
+ * <p><b>Certificado</b> (plan JBSSIF, §7.2.5; I7-96, I7-97, E7-06, E7-08): las corridas de {@code ConfigValidator}, de
+ * {@link DEValidator} y de {@link EventValidator} llevan el almacén de certificados que les entrega el validador, y las
+ * reglas lo leen con {@link #loadedCertificate(SifenConfig)}. El contexto no guarda el resultado: cada lectura consulta
+ * el almacén.</p>
  */
 public final class ValidationContext {
     /** Zona de las reglas de plazo cuando no se inyecta un reloj (M3-23): la hora de SIFEN es la de Asunción. */
@@ -61,6 +68,8 @@ public final class ValidationContext {
     private final String raiz;
     private final LocalDateTime fechaFirmaPorOmision;
     private final String idEventoPorOmision;
+    /** Almacén de certificados de la corrida; {@code null} = ninguno (I7-97). */
+    private final CertificateStore almacen;
     private final List<ValidationError> reportados = new ArrayList<>();
 
     /**
@@ -118,6 +127,19 @@ public final class ValidationContext {
      */
     ValidationContext(GenerationCtx generationCtx, Clock reloj, Set<String> desactivadas, LocalDate fechaReglas,
             String raiz, LocalDateTime fechaFirmaPorOmision, String idEventoPorOmision) {
+        this(generationCtx, reloj, desactivadas, fechaReglas, raiz, fechaFirmaPorOmision, idEventoPorOmision, null);
+    }
+
+    /**
+     * Crea el contexto de una corrida con el almacén de certificados del que leen las reglas del certificado
+     * (plan JBSSIF, §7.2.5; I7-97, E7-06). Lo usan las corridas de {@code ConfigValidator} y de {@link DEValidator}.
+     *
+     * @param almacen almacén de la corrida; {@code null} = ninguno, y {@link #loadedCertificate(SifenConfig)}
+     *                devuelve {@code null}.
+     */
+    ValidationContext(GenerationCtx generationCtx, Clock reloj, Set<String> desactivadas, LocalDate fechaReglas,
+            String raiz, LocalDateTime fechaFirmaPorOmision, String idEventoPorOmision, CertificateStore almacen) {
+        this.almacen = almacen;
         this.fechaFirmaPorOmision = fechaFirmaPorOmision;
         this.idEventoPorOmision = idEventoPorOmision;
         this.raiz = raiz == null ? ValidationRule.DE_ROOT : raiz;
@@ -242,6 +264,20 @@ public final class ValidationContext {
      */
     public SifenConfig getSifenConfig() {
         return generationCtx == null ? null : generationCtx.getSifenConfig();
+    }
+
+    /**
+     * Devuelve el certificado de la configuración en el almacén de esta corrida, cargándolo si hace falta o si el
+     * archivo cambió (plan JBSSIF, §7.2.5; I7-97). No guarda el resultado: cada llamada consulta el almacén.
+     *
+     * <p>Lo leen las reglas {@code JBS-CERT-*}. Es el mismo dato que da {@link ConfigValidator#certificate(SifenConfig)}.</p>
+     *
+     * @param cfg configuración.
+     * @return el resultado de la carga, que no lanza; o {@code null} si la corrida no tiene almacén (solo una que
+     *         arme el paquete sin validador: los tres validadores públicos le pasan el compartido).
+     */
+    public LoadedCertificate loadedCertificate(SifenConfig cfg) {
+        return almacen == null ? null : almacen.loaded(cfg);
     }
 
     /**

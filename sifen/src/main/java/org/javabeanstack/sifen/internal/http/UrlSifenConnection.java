@@ -51,6 +51,7 @@ import org.javabeanstack.sifen.core.exceptions.ErrorCode;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.validation.ValidationMessages;
 import org.javabeanstack.sifen.internal.SOAPResponse;
+import org.javabeanstack.sifen.internal.cert.CertificateStore;
 import org.javabeanstack.sifen.internal.facade.ExceptionTranslator;
 import org.javabeanstack.sifen.internal.helpers.SoapHelper;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
@@ -97,7 +98,8 @@ import org.javabeanstack.sifen.internal.util.SifenUtil;
 final class UrlSifenConnection implements SifenConnection {
     private static final Logger LOGGER = LogManager.getLogger(UrlSifenConnection.class);
 
-    private final TlsContext tls = new TlsContext();
+    // §7.2.5 (I7-96): un almacén de certificados nuevo por conexión, como el que antes creaba TlsContext.
+    private final TlsContext tls = new TlsContext(new CertificateStore());
     private final ExchangeTrace.State trace = new ExchangeTrace.State();
 
     UrlSifenConnection() {

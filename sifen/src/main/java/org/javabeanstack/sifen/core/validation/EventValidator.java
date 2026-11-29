@@ -34,6 +34,7 @@ import java.util.Set;
 import org.javabeanstack.sifen.core.beans.EventosDE;
 import org.javabeanstack.sifen.core.fields.request.event.TrGesEve;
 import org.javabeanstack.sifen.core.validation.rules.event.EventRuleSets;
+import org.javabeanstack.sifen.internal.cert.CertificateStore;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 
 /**
@@ -93,7 +94,7 @@ public final class EventValidator {
      * @return el resultado; nunca {@code null}.
      */
     public ValidationResult validate(TrGesEve evento, GenerationCtx generationCtx) {
-        return motor.validar(evento, generationCtx);
+        return motor.validar(evento, generationCtx, null, null, CertificateStore.shared());
     }
 
     /**
@@ -131,8 +132,8 @@ public final class EventValidator {
         List<ValidationResult> resultados = new ArrayList<>();
         List<TrGesEve> lista = eventos.getrGesEveList();
         for (int i = 0; i < lista.size(); i++) {
-            resultados.add(motor.validar(lista.get(i), generationCtx, defaultSignatureDate, defaultEventId)
-                    .withPrefix("rGesEve[" + i + "]"));
+            resultados.add(motor.validar(lista.get(i), generationCtx, defaultSignatureDate, defaultEventId,
+                    CertificateStore.shared()).withPrefix("rGesEve[" + i + "]"));
         }
         return ValidationResult.combine(resultados);
     }

@@ -37,7 +37,7 @@ import org.javabeanstack.sifen.core.validation.ValidationResult;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.facade.Inputs;
 import org.javabeanstack.sifen.internal.facade.Operations;
-import org.javabeanstack.sifen.internal.helpers.SignatureHelper;
+import org.javabeanstack.sifen.internal.facade.SignatureVerdicts;
 import org.javabeanstack.sifen.internal.request.*;
 
 import java.io.File;
@@ -431,7 +431,7 @@ public class Sifen {
      * motivo en caso de que no lo sea, y los datos del sujeto encontrados en el certificado.
      */
     public static ValidezFirmaDigital validarFirmaDEDesdeXml(String xml) {
-        return Operations.evaluate(Operation.VERIFY_SIGNATURE, null, () -> SignatureHelper.validateSignatureOrThrow(xml, "XML"),
+        return Operations.evaluate(Operation.VERIFY_SIGNATURE, null, () -> SignatureVerdicts.verify(xml, "XML"),
                 ValidezFirmaDigital::ofError);
     }
 
@@ -443,7 +443,7 @@ public class Sifen {
      * motivo en caso de que no lo sea, y los datos del sujeto encontrados en el certificado.
      */
     public static ValidezFirmaDigital validarFirmaDE(String rutaArchivo) {
-        return Operations.evaluate(Operation.VERIFY_SIGNATURE, null, () -> SignatureHelper.validateSignatureOrThrow(rutaArchivo, "PATH"),
+        return Operations.evaluate(Operation.VERIFY_SIGNATURE, null, () -> SignatureVerdicts.verify(rutaArchivo, "PATH"),
                 ValidezFirmaDigital::ofError);
     }
 
@@ -455,7 +455,7 @@ public class Sifen {
      * motivo en caso de que no lo sea, y los datos del sujeto encontrados en el certificado.
      */
     public static ValidezFirmaDigital validarFirmaDE(File archivoXml) {
-        return Operations.evaluate(Operation.VERIFY_SIGNATURE, null, () -> SignatureHelper.validateSignatureOrThrow(archivoXml),
+        return Operations.evaluate(Operation.VERIFY_SIGNATURE, null, () -> SignatureVerdicts.verify(archivoXml),
                 ValidezFirmaDigital::ofError);
     }
 

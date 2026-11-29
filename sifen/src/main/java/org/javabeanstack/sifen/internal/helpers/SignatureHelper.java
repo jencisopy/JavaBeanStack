@@ -23,34 +23,26 @@
 package org.javabeanstack.sifen.internal.helpers;
 
 import org.javabeanstack.sifen.core.SifenConfig;
-import org.javabeanstack.sifen.internal.cert.CertificateStore;
 import org.javabeanstack.sifen.internal.cert.CertificateSubjects;
 import org.javabeanstack.sifen.core.beans.ValidezFirmaDigital;
 import org.javabeanstack.sifen.core.exceptions.ErrorCode;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.Constants;
+import org.javabeanstack.sifen.internal.facade.SignatureVerdicts;
+import org.javabeanstack.sifen.internal.signature.XmlSigner;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
-import org.javabeanstack.sifen.internal.xml.XmlSecurity;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
-import org.xml.sax.InputSource;
-import org.xml.sax.SAXException;
 
 import javax.xml.crypto.*;
 import javax.xml.crypto.dsig.*;
-import javax.xml.crypto.dsig.dom.DOMSignContext;
 import javax.xml.crypto.dsig.dom.DOMValidateContext;
 import javax.xml.crypto.dsig.keyinfo.KeyInfo;
-import javax.xml.crypto.dsig.keyinfo.KeyInfoFactory;
 import javax.xml.crypto.dsig.keyinfo.X509Data;
-import javax.xml.crypto.dsig.spec.C14NMethodParameterSpec;
 import javax.xml.crypto.dsig.spec.TransformParameterSpec;
-import javax.xml.parsers.ParserConfigurationException;
 import jakarta.xml.soap.SOAPElement;
 import java.io.File;
-import java.io.IOException;
-import java.io.StringReader;
 import java.security.*;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
@@ -85,6 +77,14 @@ import org.apache.logging.log4j.Logger;
  * {@code JBS-XML-01}/{@code JBS-XML-03}/{@code JBS-FIRMA-01} cuando la validación no se puede hacer
  * (los {@code validateSignature*} de siempre devuelven esa falla en la {@link ValidezFirmaDigital}) y
  * un certificado sin número de documento del titular da el veredicto {@code JBS-FIRMA-05}.</p>
+ *
+ * <p>§7.2.5 (I7-98, I7-100): la firma y la verificación ya no tienen cuerpo acá. {@code signDocument} delega en
+ * {@link XmlSigner#sign} con una fuente del material que hace las dos búsquedas de siempre, en el mismo orden:
+ * {@link SSLContextHelper#getCertificateKeyStore(SifenConfig)} y después
+ * {@link SSLContextHelper#material(SifenConfig)}. Los dos {@code validateSignatureOrThrow} delegan en {@link SignatureVerdicts}, y los dos {@code validateSignature}
+ * siguen llamando a esos dos. Los registros de la firma y de su verificación salen con la categoría de
+ * {@code XmlSigner} y de {@code SignatureVerifier}. La clase se elimina en §7.2.6, cuando se van sus llamadores del
+ * modelo; hasta entonces quedan aquí, sin llamador, los métodos privados de la verificación de antes.</p>
  */
 public class SignatureHelper {
     private static final Logger LOGGER = LogManager.getLogger(SignatureHelper.class);
@@ -108,49 +108,12 @@ public class SignatureHelper {
     }
 
     public static SignedInfo signDocument(SifenConfig sifenConfig, SOAPElement signatureParentNode, String signedNodeId) throws SifenException {
-        XMLSignatureFactory _xmlSignatureFactory = factory();
-        List<Transform> transforms;
-        try {
-            transforms = transforms(_xmlSignatureFactory);
-        } catch (NoSuchAlgorithmException | InvalidAlgorithmParameterException e) {
-            // E3-17: no se imprime a stderr ni se firma con transformaciones incompletas.
-            LOGGER.error("{} No se pueden crear las transformaciones de la firma: {}", ErrorCode.JBS_FIRMA_02.getCode(),
-                    e.getClass().getName());
-            throw SifenException.of(ErrorCode.JBS_FIRMA_02, "transformaciones de la firma: " + e.getClass().getName(), e);
-        }
-        try {
-            Reference ref = _xmlSignatureFactory.newReference("#" + signedNodeId,
-                    _xmlSignatureFactory.newDigestMethod(DigestMethod.SHA256, null),
-                    transforms, null, null);
-
-            SignedInfo signedInfo = _xmlSignatureFactory.newSignedInfo(
-                    _xmlSignatureFactory.newCanonicalizationMethod(CanonicalizationMethod.EXCLUSIVE, (C14NMethodParameterSpec) null),
-                    _xmlSignatureFactory.newSignatureMethod(Constants.RSA_SHA256, null),
-                    Collections.singletonList(ref)
-            );
-
-            // §3.7 (M0-13, E3-15): el certificado lo carga una vez el almacén, con la primera entrada
-            // que tiene clave privada (la línea base tomaba el primer alias aunque no la tuviera).
+        // §7.2.5 (I7-98): la fuente hace las dos búsquedas del material de siempre, en el mismo orden; la primera da el
+        // aviso de la configuración, corre la validación y lanza sus códigos, y la segunda entrega el material.
+        return XmlSigner.sign(signatureParentNode, signedNodeId, () -> {
             SSLContextHelper.getCertificateKeyStore(sifenConfig);
-            CertificateStore.Material material = SSLContextHelper.material(sifenConfig);
-            X509Certificate certificate = material.certificate();
-
-            KeyInfoFactory keyInfoFactory = _xmlSignatureFactory.getKeyInfoFactory();
-            X509Data x509Data = keyInfoFactory.newX509Data(Collections.singletonList(certificate));
-            KeyInfo keyInfo = keyInfoFactory.newKeyInfo(Collections.singletonList(x509Data));
-
-            XMLSignature signature = _xmlSignatureFactory.newXMLSignature(signedInfo, keyInfo);
-            PrivateKey privateKey = material.privateKey();
-
-            DOMSignContext signatureContext = new DOMSignContext(privateKey, signatureParentNode);
-            signature.sign(signatureContext);
-
-            return signedInfo;
-        } catch (NoSuchAlgorithmException | InvalidAlgorithmParameterException e) {
-            throw SifenException.of(ErrorCode.JBS_FIRMA_02, e.getClass().getName() + ": " + e.getMessage(), e);
-        } catch (XMLSignatureException | MarshalException e) {
-            throw SifenException.of(ErrorCode.JBS_FIRMA_03, e.getClass().getName() + ": " + e.getMessage(), e);
-        }
+            return SSLContextHelper.material(sifenConfig);
+        });
     }
 
     public static ValidezFirmaDigital validateSignature(String xml, String type) {
@@ -180,29 +143,9 @@ public class SignatureHelper {
      *                        sirve, {@code JBS-XML-03} si el XML está mal formado.
      */
     public static ValidezFirmaDigital validateSignatureOrThrow(String xml, String type) throws SifenException {
-        boolean esTexto = "XML".equals(type);
-        if (xml == null || xml.isBlank()) {
-            throw SifenException.of(esTexto ? ErrorCode.JBS_XML_01 : ErrorCode.JBS_FIRMA_01,
-                    esTexto ? "XML vacío" : "ruta vacía", null);
-        }
-        if (!esTexto) {
-            return validateSignatureOrThrow(new File(xml));
-        }
-        // §4.7 (E4-01): el XML se valida en memoria. La línea base lo escribía —con los datos del
-        // documento— en un <uuid>.xml de java.io.tmpdir que nunca borraba.
-        try {
-            return validateParsed(XmlSecurity.newDocumentBuilder().parse(new InputSource(new StringReader(xml))));
-        } catch (SAXException e) {
-            throw SifenException.of(ErrorCode.JBS_XML_03, e.getClass().getName() + ": " + e.getMessage(), e);
-        } catch (IOException e) {
-            throw SifenException.of(ErrorCode.JBS_INT_00, e.getClass().getName() + ": " + e.getMessage(), e);
-        } catch (ParserConfigurationException e) {
-            throw SifenException.of(ErrorCode.JBS_INT_00, e.getClass().getName() + ": " + e.getMessage(), e);
-        }
+        // §7.2.5 (I7-100): la verificación es la de SignatureVerifier, y el veredicto lo arma SignatureVerdicts.
+        return SignatureVerdicts.verify(xml, type);
     }
-
-    // E4-02 (= F:E10-03, E0-09): el texto y el archivo se leen con el parser endurecido único,
-    // XmlSecurity.newDocumentBuilder(); la línea base resolvía entidades externas (XXE) en el XML de un tercero.
 
     /**
      * Valida la firma del XML de un archivo y lanza cuando la validación no se puede hacer (§3.8).
@@ -213,20 +156,8 @@ public class SignatureHelper {
      *                        {@code JBS-XML-03} si está mal formado.
      */
     public static ValidezFirmaDigital validateSignatureOrThrow(File xml) throws SifenException {
-        if (xml == null || !xml.isFile() || !xml.canRead()) {
-            throw SifenException.of(ErrorCode.JBS_FIRMA_01, xml == null ? "archivo nulo" : "archivo: " + xml, null);
-        }
-        Document document;
-        try {
-            document = XmlSecurity.newDocumentBuilder().parse(xml);
-        } catch (SAXException e) {
-            throw SifenException.of(ErrorCode.JBS_XML_03, e.getClass().getName() + ": " + e.getMessage(), e);
-        } catch (IOException e) {
-            throw SifenException.of(ErrorCode.JBS_FIRMA_01, e.getClass().getName() + ": " + e.getMessage(), e);
-        } catch (ParserConfigurationException e) {
-            throw SifenException.of(ErrorCode.JBS_INT_00, e.getClass().getName() + ": " + e.getMessage(), e);
-        }
-        return validateParsed(document);
+        // §7.2.5 (I7-100): la misma delegación que la entrada por texto o ruta.
+        return SignatureVerdicts.verify(xml);
     }
 
     /** Valida la firma de un documento ya leído (§4.7: el mismo camino para el texto y para el archivo). */

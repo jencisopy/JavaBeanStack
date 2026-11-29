@@ -104,6 +104,21 @@ public abstract class RuleSet<T, E> implements GroupValidator<T> {
      */
     protected abstract List<Subject<T, E>> subjects(T raiz);
 
+    /**
+     * Cómo llegar al elemento del subgrupo desde la raíz, con el contexto de la corrida (plan JBSSIF, §7.2.5; I7-97).
+     * Es lo que llama {@link #validate(Object, ValidationContext)}, una vez por corrida.
+     *
+     * <p>Por omisión devuelve {@link #subjects(Object)}. Lo redefine el conjunto que necesita algo de la corrida para
+     * armar sus sujetos, como el certificado ({@link ValidationContext#loadedCertificate}).</p>
+     *
+     * @param raiz raíz validada (no nula).
+     * @param ctx  contexto de la corrida.
+     * @return los sujetos; vacío si falta el padre.
+     */
+    protected List<Subject<T, E>> subjects(T raiz, ValidationContext ctx) {
+        return subjects(raiz);
+    }
+
     // ---------------------------------------------------------------- declaración
 
     /**
@@ -176,7 +191,7 @@ public abstract class RuleSet<T, E> implements GroupValidator<T> {
 
     @Override
     public final void validate(T raiz, ValidationContext ctx) {
-        for (Subject<T, E> parcial : subjects(raiz)) {
+        for (Subject<T, E> parcial : subjects(raiz, ctx)) {
             Subject<T, E> s = parcial.with(raiz, ctx);
             for (Declaracion<T, E> d : declaraciones) {
                 if (d.chequeo() == null || !ctx.isRuleActive(d.ficha())) {

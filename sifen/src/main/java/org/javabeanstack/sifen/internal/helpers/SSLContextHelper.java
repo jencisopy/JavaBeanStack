@@ -46,9 +46,11 @@ import org.javabeanstack.sifen.internal.http.TlsContext;
  * <p>Fase 5 (§5.2; E0-05, M3-64, E3-31): el contexto TLS ya no es estático ni se arma bajo
  * {@code synchronized}: es de cada {@link SifenConnection} ({@link TlsContext}), se rearma cuando cambia
  * el certificado y se descarta ante una falla de transporte. {@link #getContextFromConfig(SifenConfig)}
- * devuelve el de la conexión de esa configuración. El material para <b>firmar</b> sigue saliendo del
- * almacén compartido ({@link CertificateStore#shared()}): la firma no es del carril de conexión
- * (I5-02).</p>
+ * devuelve el de la conexión de esa configuración. El material para <b>firmar</b> lo entregan
+ * {@link #getCertificateKeyStore(SifenConfig)} y {@link #material(SifenConfig)} desde el almacén compartido
+ * ({@link CertificateStore#shared()}), el mismo que desde §7.2.5 {@code ConfigValidator}, {@code DEValidator} y
+ * {@code EventValidator} le pasan a la validación de la configuración, del DE y de los eventos: la firma no es del
+ * carril de conexión. Los dos pasan al almacén de cada cliente en §7.2.7, cuando se elimina esta clase (I5-02).</p>
  */
 public class SSLContextHelper {
     // §10.3 (carril F, I10-14): el campo estático _sslContext, sin uso desde §5.2 (el contexto TLS es de
