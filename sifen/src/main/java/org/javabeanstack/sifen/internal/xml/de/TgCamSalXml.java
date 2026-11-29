@@ -22,8 +22,12 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamSal;
+import org.javabeanstack.sifen.core.types.TDepartamento;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.util.Objects;
 
@@ -87,5 +91,61 @@ public final class TgCamSalXml {
 
         if (gCamSal.getdTelSal() != null)
             out.text(out.add(g, D_TEL_SAL), gCamSal.getdTelSal());
+    }
+
+    /**
+     * Lee {@code gCamSal} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgCamSal.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gCamSal}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgCamSal read(Node node) throws SifenException {
+        return XmlIn.read(node, TgCamSal::new, TgCamSalXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gCamSal}: era el cuerpo de {@code TgCamSal.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gCamSal el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgCamSal gCamSal, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case D_DIR_LOC_SAL:
+                gCamSal.setdDirLocSal(XmlIn.text(value));
+                break;
+            case D_NUM_CAS_SAL:
+                gCamSal.setdNumCasSal(Short.parseShort(XmlIn.text(value)));
+                break;
+            case D_COMP1_SAL:
+                gCamSal.setdComp1Sal(XmlIn.text(value));
+                break;
+            case D_COMP2_SAL:
+                gCamSal.setdComp2Sal(XmlIn.text(value));
+                break;
+            case C_DEP_SAL:
+                gCamSal.setcDepSal(TDepartamento.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case C_DIS_SAL:
+                gCamSal.setcDisSal(Short.parseShort(XmlIn.text(value)));
+                break;
+            case D_DES_DIS_SAL:
+                gCamSal.setdDesDisSal(XmlIn.text(value));
+                break;
+            case C_CIU_SAL:
+                gCamSal.setcCiuSal(Integer.parseInt(XmlIn.text(value)));
+                break;
+            case D_DES_CIU_SAL:
+                gCamSal.setdDesCiuSal(XmlIn.text(value));
+                break;
+            case D_TEL_SAL:
+                gCamSal.setdTelSal(XmlIn.text(value));
+                break;
+        }
     }
 }

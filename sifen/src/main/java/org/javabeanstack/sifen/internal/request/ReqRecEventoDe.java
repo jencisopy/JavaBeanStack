@@ -37,8 +37,8 @@ import org.javabeanstack.sifen.internal.SOAPResponse;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.helpers.SoapHelper;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.response.RespuestaRecepcionEventoXml;
 import org.w3c.dom.Node;
 
 import javax.xml.namespace.QName;
@@ -92,7 +92,7 @@ public class ReqRecEventoDe extends BaseRequest {
 
         RespuestaRecepcionEvento respuestaRecepcionEvento = new RespuestaRecepcionEvento();
         if (rRetEnviEventoDe != null) {
-            respuestaRecepcionEvento = SifenObjectFactory.getFromNode(rRetEnviEventoDe, RespuestaRecepcionEvento.class);
+            respuestaRecepcionEvento = RespuestaRecepcionEventoXml.read(rRetEnviEventoDe);
         }
 
         respuestaRecepcionEvento.setCodigoEstado(soapResponse.getStatus());

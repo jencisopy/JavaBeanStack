@@ -22,6 +22,7 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgDtipDE;
 import org.javabeanstack.sifen.core.fields.request.de.TgOpeCom;
 import org.javabeanstack.sifen.core.fields.request.de.TgTotSub;
@@ -31,7 +32,9 @@ import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.core.types.TdCondTiCam;
 import org.javabeanstack.sifen.internal.calc.DETotals;
 import org.javabeanstack.sifen.internal.calc.TotalsCalculator;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.math.BigDecimal;
 import java.util.Objects;
@@ -183,5 +186,148 @@ public final class TgTotSubXml {
             if (!cMoneOpe.name().equals("PYG"))
                 out.value(out.add(g, D_TOTAL_GS), gTotSub.getdTotalGs());
         }
+    }
+
+    /**
+     * Lee {@code gTotSub} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor vacío
+     * (con el redondeo por omisión) y le carga cada hijo con {@link #readChild}. Era
+     * {@code SifenObjectFactory.getFromNode(node, TgTotSub.class)}, sin reflexión (E0-11) y con la misma ruta en el error
+     * de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gTotSub}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgTotSub read(Node node) throws SifenException {
+        return XmlIn.read(node, TgTotSub::new, TgTotSubXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gTotSub}: era el cuerpo de {@code TgTotSub.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Los 24 calculados, que no tienen setter, van a la base interna como un
+     * {@code DETotals} que reemplaza al anterior, como desde el paso (c0) de §7.2.3: el valor leído cambia su
+     * componente y los otros 23 se toman de los getters del grupo, que leen la base ({@link #totals}). {@code dComi} va
+     * por su setter. Después de {@code dRedon}, el flag {@code redondeo} se fija por su setter con el mismo valor que
+     * asignaba la lectura vieja: nunca es nulo, así que el setter no aplica su valor por omisión. Un hijo que no
+     * reconoce se ignora, como hoy.
+     *
+     * @param gTotSub el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgTotSub gTotSub, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case D_SUB_EXE:
+                gTotSub.internalDerived(totals(gTotSub).dSubExe(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_SUB_EXO:
+                gTotSub.internalDerived(totals(gTotSub).dSubExo(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_SUB5:
+                gTotSub.internalDerived(totals(gTotSub).dSub5(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_SUB10:
+                gTotSub.internalDerived(totals(gTotSub).dSub10(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_TOT_OPE:
+                gTotSub.internalDerived(totals(gTotSub).dTotOpe(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_TOT_DESC:
+                gTotSub.internalDerived(totals(gTotSub).dTotDesc(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_TOT_DESC_GLOTEM:
+                gTotSub.internalDerived(totals(gTotSub).dTotDescGlotem(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_TOT_ANT_ITEM:
+                gTotSub.internalDerived(totals(gTotSub).dTotAntItem(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_TOT_ANT:
+                gTotSub.internalDerived(totals(gTotSub).dTotAnt(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_PORC_DESC_TOTAL:
+                gTotSub.internalDerived(totals(gTotSub).dPorcDescTotal(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_DESC_TOTAL:
+                gTotSub.internalDerived(totals(gTotSub).dDescTotal(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_ANTICIPO:
+                gTotSub.internalDerived(totals(gTotSub).dAnticipo(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_REDON:
+                gTotSub.internalDerived(totals(gTotSub).dRedon(new BigDecimal(XmlIn.text(value))).build());
+                // §4.2 (E0-01): el flag sobrevive a la lectura; antes quedaba en true y el DE releído
+                // salía redondeado (y firmado de nuevo con otros totales)
+                gTotSub.setRedondeo(gTotSub.getdRedon().signum() != 0);
+                break;
+            case D_COMI:
+                gTotSub.setdComi(new BigDecimal(XmlIn.text(value)));
+                break;
+            case D_TOT_GRAL_OPE:
+                gTotSub.internalDerived(totals(gTotSub).dTotGralOpe(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_IVA5:
+                gTotSub.internalDerived(totals(gTotSub).dIVA5(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_IVA10:
+                gTotSub.internalDerived(totals(gTotSub).dIVA10(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_LIQ_TOT_IVA5:
+                gTotSub.internalDerived(totals(gTotSub).dLiqTotIVA5(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_LIQ_TOT_IVA10:
+                gTotSub.internalDerived(totals(gTotSub).dLiqTotIVA10(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_IVA_COMI:
+                gTotSub.internalDerived(totals(gTotSub).dIVAComi(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_TOT_IVA:
+                gTotSub.internalDerived(totals(gTotSub).dTotIVA(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_BASE_GRAV5:
+                gTotSub.internalDerived(totals(gTotSub).dBaseGrav5(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_BASE_GRAV10:
+                gTotSub.internalDerived(totals(gTotSub).dBaseGrav10(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_T_BAS_GRA_IVA:
+                gTotSub.internalDerived(totals(gTotSub).dTBasGraIVA(new BigDecimal(XmlIn.text(value))).build());
+                break;
+            case D_TOTAL_GS:
+                gTotSub.internalDerived(totals(gTotSub).dTotalGs(new BigDecimal(XmlIn.text(value))).build());
+                break;
+        }
+    }
+
+    /**
+     * Los totales que tiene el grupo, leídos por sus 24 getters, en un armador para cambiar uno. Es lo que la lectura
+     * vieja tomaba de la base ({@code TgTotSub.totals()}): los getters leen la base y, si está vacía o tiene otro
+     * tipo, contestan cero, como ese método. El orden de los 24 argumentos sigue solo en {@code DETotals.Builder.build}.
+     */
+    private static DETotals.Builder totals(TgTotSub gTotSub) {
+        return new DETotals.Builder()
+                .dSubExe(gTotSub.getdSubExe())
+                .dSubExo(gTotSub.getdSubExo())
+                .dSub5(gTotSub.getdSub5())
+                .dSub10(gTotSub.getdSub10())
+                .dTotOpe(gTotSub.getdTotOpe())
+                .dTotDesc(gTotSub.getdTotDesc())
+                .dTotDescGlotem(gTotSub.getdTotDescGlotem())
+                .dTotAntItem(gTotSub.getdTotAntItem())
+                .dTotAnt(gTotSub.getdTotAnt())
+                .dPorcDescTotal(gTotSub.getdPorcDescTotal())
+                .dDescTotal(gTotSub.getdDescTotal())
+                .dAnticipo(gTotSub.getdAnticipo())
+                .dRedon(gTotSub.getdRedon())
+                .dTotGralOpe(gTotSub.getdTotGralOpe())
+                .dIVA5(gTotSub.getdIVA5())
+                .dIVA10(gTotSub.getdIVA10())
+                .dLiqTotIVA5(gTotSub.getdLiqTotIVA5())
+                .dLiqTotIVA10(gTotSub.getdLiqTotIVA10())
+                .dIVAComi(gTotSub.getdIVAComi())
+                .dTotIVA(gTotSub.getdTotIVA())
+                .dBaseGrav5(gTotSub.getdBaseGrav5())
+                .dBaseGrav10(gTotSub.getdBaseGrav10())
+                .dTBasGraIVA(gTotSub.getdTBasGraIVA())
+                .dTotalGs(gTotSub.getdTotalGs());
     }
 }

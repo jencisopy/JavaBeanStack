@@ -31,8 +31,8 @@ import org.javabeanstack.sifen.internal.SOAPResponse;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.helpers.SoapHelper;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.response.RespuestaConsultaDEXml;
 import org.w3c.dom.Node;
 
 import javax.xml.namespace.QName;
@@ -82,7 +82,7 @@ public class ReqConsDe extends BaseRequest {
 
         RespuestaConsultaDE respuestaConsultaDE = new RespuestaConsultaDE();
         if (rEnviConsDe != null) {
-            respuestaConsultaDE = SifenObjectFactory.getFromNode(rEnviConsDe, RespuestaConsultaDE.class);
+            respuestaConsultaDE = RespuestaConsultaDEXml.read(rEnviConsDe);
         }
 
         respuestaConsultaDE.setCodigoEstado(soapResponse.getStatus());

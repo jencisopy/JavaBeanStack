@@ -22,9 +22,13 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgRespDE;
+import org.javabeanstack.sifen.core.types.TiTipIDRespDE;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.util.Objects;
 
@@ -67,5 +71,46 @@ public final class TgRespDEXml {
         out.text(out.add(g, D_NUM_ID_RESP_DE), gRespDE.getdNumIDRespDE());
         out.text(out.add(g, D_NOM_RESP_DE), gRespDE.getdNomRespDE());
         out.text(out.add(g, D_CAR_RESP_DE), gRespDE.getdCarRespDE());
+    }
+
+    /**
+     * Lee {@code gRespDE} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgRespDE.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gRespDE}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgRespDE read(Node node) throws SifenException {
+        return XmlIn.read(node, TgRespDE::new, TgRespDEXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gRespDE}: era el cuerpo de {@code TgRespDE.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gRespDE el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgRespDE gRespDE, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case I_TIP_ID_RESP_DE:
+                gRespDE.setiTipIDRespDE(TiTipIDRespDE.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_D_TIP_ID_RESP_DE:
+                gRespDE.setdDTipIDRespDE(XmlIn.text(value));
+                break;
+            case D_NUM_ID_RESP_DE:
+                gRespDE.setdNumIDRespDE(XmlIn.text(value));
+                break;
+            case D_NOM_RESP_DE:
+                gRespDE.setdNomRespDE(XmlIn.text(value));
+                break;
+            case D_CAR_RESP_DE:
+                gRespDE.setdCarRespDE(XmlIn.text(value));
+                break;
+        }
     }
 }

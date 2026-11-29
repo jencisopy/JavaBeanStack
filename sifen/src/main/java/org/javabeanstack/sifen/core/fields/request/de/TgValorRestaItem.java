@@ -22,17 +22,14 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TTImp;
 import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.core.types.TdCondTiCam;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.internal.calc.ValorRestaItemAmounts;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgValorRestaItemXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -65,33 +62,6 @@ public class TgValorRestaItem extends SifenObjectBase {
     public void setupSOAPElements(SOAPElement gValorItem, TTiDE iTiDE, TTImp iTImp, TdCondTiCam dCondTiCam, BigDecimal dTiCamIt,
                                   BigDecimal dPUniProSer, BigDecimal dCantProSer, CMondT cMoneOpe) throws SOAPException {
         TgValorRestaItemXml.write(this, gValorItem, iTiDE, iTImp, dCondTiCam, dTiCamIt, dPUniProSer, dCantProSer, cMoneOpe, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dDescItem":
-                this.dDescItem = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dPorcDesIt":
-                internalDerived(new ValorRestaItemAmounts(new BigDecimal(ResponseUtil.getTextValue(value)), amounts().dTotOpeItem(), amounts().dTotOpeGs()));
-                break;
-            case "dDescGloItem":
-                this.dDescGloItem = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dAntPreUniIt":
-                this.dAntPreUniIt = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dAntGloPreUniIt":
-                this.dAntGloPreUniIt = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dTotOpeItem":
-                internalDerived(new ValorRestaItemAmounts(amounts().dPorcDesIt(), new BigDecimal(ResponseUtil.getTextValue(value)), amounts().dTotOpeGs()));
-                break;
-            case "dTotOpeGs":
-                internalDerived(new ValorRestaItemAmounts(amounts().dPorcDesIt(), amounts().dTotOpeItem(), new BigDecimal(ResponseUtil.getTextValue(value))));
-                break;
-        }
     }
 
     public BigDecimal getdDescItem() {

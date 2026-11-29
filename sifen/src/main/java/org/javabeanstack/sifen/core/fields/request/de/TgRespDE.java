@@ -22,13 +22,10 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TiTipIDRespDE;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgRespDEXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -42,27 +39,6 @@ public class TgRespDE extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gEmis) throws SOAPException {
         TgRespDEXml.write(this, gEmis, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iTipIDRespDE":
-                this.iTipIDRespDE = TiTipIDRespDE.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dDTipIDRespDE":
-                this.dDTipIDRespDE = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumIDRespDE":
-                this.dNumIDRespDE = ResponseUtil.getTextValue(value);
-                break;
-            case "dNomRespDE":
-                this.dNomRespDE = ResponseUtil.getTextValue(value);
-                break;
-            case "dCarRespDE":
-                this.dCarRespDE = ResponseUtil.getTextValue(value);
-                break;
-        }
     }
 
     public TiTipIDRespDE getiTipIDRespDE() {

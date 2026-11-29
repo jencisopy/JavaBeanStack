@@ -22,13 +22,10 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgPagCheqXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -41,21 +38,12 @@ public class TgPagCheq extends SifenObjectBase {
         TgPagCheqXml.write(this, gPaConEIni, new XmlOut());
     }
 
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        if (value.getLocalName().equals("dNumCheq")) {
-            this.dNumCheq = ResponseUtil.getTextValue(value);
-        } else if (value.getLocalName().equals("dBcoEmi")) {
-            this.dBcoEmi = ResponseUtil.getTextValue(value);
-        }
-    }
-
     public String getdNumCheq() {
         return dNumCheq;
     }
 
     public void setdNumCheq(String dNumCheq) {
-        this.dNumCheq = SifenUtil.leftPad(dNumCheq, '0', 8);
+        this.dNumCheq = internalRawOr(String.class, SifenUtil.leftPad(dNumCheq, '0', 8));
     }
 
     public String getdBcoEmi() {

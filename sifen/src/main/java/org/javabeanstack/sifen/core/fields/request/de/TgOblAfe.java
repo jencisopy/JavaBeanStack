@@ -22,13 +22,10 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.*;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgOblAfeXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -79,14 +76,6 @@ public class TgOblAfe extends SifenObjectBase {
      */
     public void setupSOAPElements(SOAPElement gOpeCom) throws SOAPException {
         TgOblAfeXml.write(this, gOpeCom, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        // dDesOblAfe se deriva del código (D032)
-        if ("cOblAfe".equals(value.getLocalName())) {
-            this.cOblAfe = TcOblAfe.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-        }
     }
 
     /**

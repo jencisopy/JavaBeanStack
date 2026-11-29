@@ -22,9 +22,13 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgGrupEner;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
+import java.math.BigDecimal;
 import java.util.Objects;
 
 import jakarta.xml.soap.SOAPElement;
@@ -75,5 +79,49 @@ public final class TgGrupEnerXml {
 
         if (gGrupEner.getdConKwh() != null)
             out.value(out.add(g, D_CON_KWH), gGrupEner.getdConKwh());
+    }
+
+    /**
+     * Lee {@code gGrupEner} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgGrupEner.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gGrupEner}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgGrupEner read(Node node) throws SifenException {
+        return XmlIn.read(node, TgGrupEner::new, TgGrupEnerXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gGrupEner}: era el cuerpo de {@code TgGrupEner.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gGrupEner el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgGrupEner gGrupEner, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case D_NRO_MED:
+                gGrupEner.setdNroMed(XmlIn.text(value));
+                break;
+            case D_ACTIV:
+                gGrupEner.setdActiv(Short.parseShort(XmlIn.text(value)));
+                break;
+            case D_CATEG:
+                gGrupEner.setdCateg(XmlIn.text(value));
+                break;
+            case D_LEC_ANT:
+                gGrupEner.setdLecAnt(new BigDecimal(XmlIn.text(value)));
+                break;
+            case D_LEC_ACT:
+                gGrupEner.setdLecAct(new BigDecimal(XmlIn.text(value)));
+                break;
+            case D_CON_KWH:
+                gGrupEner.setdConKwh(new BigDecimal(XmlIn.text(value)));
+                break;
+        }
     }
 }

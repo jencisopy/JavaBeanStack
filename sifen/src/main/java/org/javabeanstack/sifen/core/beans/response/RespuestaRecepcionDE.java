@@ -22,11 +22,8 @@
  */
 package org.javabeanstack.sifen.core.beans.response;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.response.TxProtDe;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.w3c.dom.Node;
 
 /**
  * Clase principal que contiene la respuesta de Sifen al envío para aprobación de un Documento Electrónico.
@@ -36,19 +33,10 @@ import org.w3c.dom.Node;
  * org.javabeanstack.sifen.api.SendResult}.</p>
  */
 public class RespuestaRecepcionDE extends BaseResponse {
-    private TxProtDe xProtDE;
-
-    /**
-     * Método interno, no usar.
-     */
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        if (value.getLocalName().equals("rProtDe")) {
-            xProtDE = SifenObjectFactory.getFromNode(value, TxProtDe.class);
-        }
-    }
+    // Los datos sin setter de esta respuesta los carga la lectura y se guardan en la base (plan JBSSIF, §7.2.4,
+    // I7-74, paso (r0)); los getters leen de ahí.
 
     public TxProtDe getxProtDE() {
-        return xProtDE;
+        return internalRead("xProtDE", TxProtDe.class);
     }
 }

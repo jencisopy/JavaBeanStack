@@ -22,13 +22,10 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgCuotasXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -42,21 +39,6 @@ public class TgCuotas extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gPagCred) throws SOAPException {
         TgCuotasXml.write(this, gPagCred, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "cMoneCuo":
-                this.cMoneCuo = CMondT.getByName(ResponseUtil.getTextValue(value));
-                break;
-            case "dMonCuota":
-                this.dMonCuota = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dVencCuo":
-                this.dVencCuo = ResponseUtil.getDateValue(value);
-                break;
-        }
     }
 
     public CMondT getcMoneCuo() {

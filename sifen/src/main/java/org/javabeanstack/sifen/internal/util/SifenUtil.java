@@ -22,38 +22,20 @@
  */
 package org.javabeanstack.sifen.internal.util;
 
-import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
-import org.javabeanstack.sifen.core.exceptions.ErrorCode;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
-import org.javabeanstack.sifen.core.types.TTiDE;
-import org.javabeanstack.sifen.internal.Constants;
 import org.javabeanstack.sifen.internal.calc.QrLinkCalculator;
-import org.w3c.dom.Document;
+import org.javabeanstack.sifen.internal.xml.SignedRDE;
+import org.javabeanstack.sifen.internal.xml.SignedRDEReader;
+import org.javabeanstack.sifen.internal.xml.XmlSecurity;
+import org.javabeanstack.sifen.internal.xml.XmlText;
 import org.w3c.dom.Element;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
-import org.xml.sax.ErrorHandler;
-import org.xml.sax.InputSource;
-import org.xml.sax.SAXException;
-import org.xml.sax.SAXParseException;
 
-import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
-import javax.xml.transform.OutputKeys;
-import javax.xml.transform.Transformer;
-import javax.xml.transform.TransformerException;
-import javax.xml.transform.TransformerFactory;
-import javax.xml.transform.dom.DOMSource;
-import javax.xml.transform.stream.StreamResult;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.StringReader;
-import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -221,238 +203,24 @@ public class SifenUtil {
 
     // ------------------------------------------------------------------ rDE firmado (plan JBSSIF, §4.1, §4.4)
 
-    /** Espacio de nombres de XML-DSig. */
-    private static final String NS_DSIG = "http://www.w3.org/2000/09/xmldsig#";
-
-    /**
-     * Datos de un {@code rDE} firmado leídos de su XML (plan JBSSIF, §4.1, §4.4): lo que necesita
-     * {@code ISifenClient.sign}/{@code readSigned} para armar el {@code SignedDocument} sin volver a firmar.
-     * Interno: no es contrato.
-     *
-     * @param xml           el {@code rDE} firmado; si el XML recibido tenía el {@code rDE} como raíz, es ese
-     *                      texto sin tocar, y si venía dentro de otro (el sobre de {@code generarXml}), el
-     *                      {@code rDE} serializado solo.
-     * @param cdc           el {@code Id} del {@code DE}.
-     * @param qrLink        el {@code dCarQR} de {@code gCamFuFD}.
-     * @param digestValue   el {@code DigestValue} de la firma (Base64).
-     * @param signatureDate el {@code dFecFirma}.
-     * @param documentType  el {@code iTiDE}.
-     * @param number        {@code EST-PTO-NUMERO}.
-     * @param issuerRuc     RUC del emisor con DV ({@code dRucEm-dDVEmi}).
-     */
-    public record SignedRDE(String xml, String cdc, String qrLink, String digestValue, LocalDateTime signatureDate,
-                            TTiDE documentType, String number, String issuerRuc) {
-    }
-
-    /**
-     * Lee un {@code rDE} firmado sin recalcular, redondear ni firmar (plan JBSSIF, §4.1, §4.4): comprueba que
-     * esté bien formado, que tenga {@code DE}, firma y QR, que el CDC sea coherente con sus datos y que el QR
-     * lleve el CDC y el {@code DigestValue} de la firma (E0-02: un QR de otra firma no corresponde al DE). No
-     * verifica la firma criptográficamente (eso es {@code verifySignature}).
-     *
-     * <p>Acepta el {@code rDE} como raíz —lo que devuelve {@link DocumentoElectronico#generateSignedXml}— o
-     * dentro de otro XML, como el sobre {@code rEnviDe} de {@code generarXml} o un {@code rLoteDE}
-     * (toma el primero).</p>
-     *
-     * <p>Códigos: vacío ⇒ {@code JBS-XML-01}; mal formado o con DOCTYPE ⇒ {@code JBS-XML-03}; sin
-     * {@code DE} ⇒ {@code JBS-XML-02}; sin {@code Id}, firma, QR o {@code dFecFirma} ⇒ {@code JBS-XML-06};
-     * un CDC o un QR que no corresponden a los datos o a la firma ⇒ {@code JBS-XML-07} (I4-05, §10.3,
-     * carril F); un dato del documento que no se puede leer ⇒ el código de
-     * {@code new DocumentoElectronico(xml)}.</p>
-     *
-     * @param xml el XML firmado.
-     * @return los datos del {@code rDE}.
-     * @throws SifenException si el XML no es un {@code rDE} firmado utilizable.
-     */
+    /** §7.2.4 (I7-76): delega en {@code internal.xml.SignedRDEReader}; el record es {@code internal.xml.SignedRDE}. */
     public static SignedRDE readSignedRDE(String xml) throws SifenException {
-        Element rDE = parseRDE(xml);
-        Element de = child(rDE, Constants.SIFEN_NS_URI, "DE");
-        if (de == null) {
-            throw SifenException.of(ErrorCode.JBS_XML_02, "rDE sin DE", null);
-        }
-        String cdc = de.getAttribute("Id");
-        if (cdc.isBlank()) {
-            throw SifenException.of(ErrorCode.JBS_XML_06, "DE sin Id", null, "el Id del DE");
-        }
-        Element signature = child(rDE, NS_DSIG, "Signature");
-        String digest = signature == null ? null : firstText(signature, NS_DSIG, "DigestValue");
-        if (digest == null || digest.isBlank()) {
-            throw SifenException.of(ErrorCode.JBS_XML_06, "rDE sin firma (Signature/DigestValue)", null, "la firma (Signature)");
-        }
-        Element gCamFuFD = child(rDE, Constants.SIFEN_NS_URI, "gCamFuFD");
-        String qr = gCamFuFD == null ? null : firstText(gCamFuFD, Constants.SIFEN_NS_URI, "dCarQR");
-        if (qr == null || qr.isBlank()) {
-            throw SifenException.of(ErrorCode.JBS_XML_06, "rDE sin gCamFuFD/dCarQR", null, "el QR (dCarQR)");
-        }
-        if (!cdc.equals(qrParam(qr, "Id")) || !bytesToHex(digest.trim().getBytes(StandardCharsets.US_ASCII)).equals(qrParam(qr, "DigestValue"))) {
-            throw SifenException.of(ErrorCode.JBS_XML_07, "el QR no lleva el CDC o el DigestValue de la firma (E0-02)", null, "QR (dCarQR)");
-        }
-
-        // CDC coherente con los datos: lo recalcula la lectura del modelo (sus códigos JBS-XML-04/05)
-        DocumentoElectronico leido = new DocumentoElectronico(xml);
-        if (!cdc.equals(leido.getId())) {
-            throw SifenException.of(ErrorCode.JBS_XML_07, "el CDC del DE (" + cdc + ") no corresponde a sus datos ("
-                    + leido.getId() + ")", null, "CDC");
-        }
-        if (leido.getdFecFirma() == null) {
-            throw SifenException.of(ErrorCode.JBS_XML_06, "DE sin dFecFirma", null, "la fecha de firma (dFecFirma)");
-        }
-        String number = leido.getgTimb().getdEst() + "-" + leido.getgTimb().getdPunExp() + "-" + leido.getgTimb().getdNumDoc();
-        String ruc = leido.getgDatGralOpe().getgEmis().getdRucEm() + "-" + leido.getgDatGralOpe().getgEmis().getdDVEmi();
-        String rdeXml = rDE == rDE.getOwnerDocument().getDocumentElement() ? xml : serialize(rDE);
-        return new SignedRDE(rdeXml, cdc, qr, digest.trim(), leido.getdFecFirma(), leido.getgTimb().getiTiDE(), number, ruc);
+        return SignedRDEReader.readSignedRDE(xml);
     }
 
-    /**
-     * Lee el {@code rDE} de un XML con un parser endurecido (sin DOCTYPE ni entidades externas) para
-     * insertarlo tal cual en un pedido (plan JBSSIF, §4.1): devuelve el elemento {@code rDE} —la raíz o el
-     * primero que encuentre— de un documento nuevo; quien lo usa lo importa con {@code importNode}.
-     *
-     * @param xml el XML que contiene el {@code rDE}.
-     * @return el elemento {@code rDE}.
-     * @throws SifenException {@code JBS-XML-01} vacío, {@code JBS-XML-03} mal formado, {@code JBS-XML-02}
-     *                        sin {@code rDE} ni {@code DE}.
-     */
+    /** §7.2.4 (I7-76): delega en {@code internal.xml.XmlText.parseRDE}. */
     public static Element parseRDE(String xml) throws SifenException {
-        if (xml == null || xml.isBlank()) {
-            throw SifenException.of(ErrorCode.JBS_XML_01, "XML " + (xml == null ? "nulo" : "en blanco"), null);
-        }
-        Document doc;
-        try {
-            doc = newSecureDocumentBuilder().parse(new InputSource(new StringReader(xml)));
-        } catch (ParserConfigurationException | IOException | SAXException e) {
-            throw SifenException.of(ErrorCode.JBS_XML_03, e.getClass().getName() + ": " + e.getMessage(), e);
-        }
-        Element root = doc.getDocumentElement();
-        if ("rDE".equals(root.getLocalName()) && Constants.SIFEN_NS_URI.equals(root.getNamespaceURI())) {
-            return root;
-        }
-        NodeList l = doc.getElementsByTagNameNS(Constants.SIFEN_NS_URI, "rDE");
-        if (l.getLength() == 0) {
-            throw SifenException.of(ErrorCode.JBS_XML_02, "sin nodo rDE", null);
-        }
-        return (Element) l.item(0);
+        return XmlText.parseRDE(xml);
     }
 
-    /**
-     * Parser XML endurecido, el único de la librería para leer XML (plan JBSSIF, E4-02 = F:E10-03, E0-09): sin
-     * DOCTYPE ({@code disallow-doctype-decl}: corta las entidades externas, la DTD externa y el «billion
-     * laughs»), {@code FEATURE_SECURE_PROCESSING}, sin entidades generales ni de parámetro externas, sin DTD
-     * externa, sin XInclude ni expansión de entidades y con {@code ACCESS_EXTERNAL_DTD}/{@code SCHEMA} vacíos;
-     * si algo igual llega a pedir un recurso, el {@code EntityResolver} lo niega. Con espacios de nombres.
-     *
-     * <p>El {@code ErrorHandler} es silencioso (M4-02): el parser no escribe {@code [Fatal Error]} en
-     * {@code System.err}; el error llega como {@code SAXException} y lo traduce quien llama. Un
-     * {@code DocumentBuilder} no es seguro entre hilos: uno nuevo por lectura.</p>
-     *
-     * @return un parser nuevo.
-     * @throws ParserConfigurationException si la implementación de JAXP no admite {@code disallow-doctype-decl}
-     *                                      (no se lee XML con un parser sin endurecer).
-     */
+    /** §7.2.4 (I7-76, M7-38): delega en {@code internal.xml.XmlSecurity.newDocumentBuilder}. */
     public static DocumentBuilder newSecureDocumentBuilder() throws ParserConfigurationException {
-        DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
-        f.setNamespaceAware(true);
-        f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-        f.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-        optionalFeature(f, "http://xml.org/sax/features/external-general-entities", false);
-        optionalFeature(f, "http://xml.org/sax/features/external-parameter-entities", false);
-        optionalFeature(f, "http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
-        f.setXIncludeAware(false);
-        f.setExpandEntityReferences(false);
-        optionalAttribute(f, XMLConstants.ACCESS_EXTERNAL_DTD);
-        optionalAttribute(f, XMLConstants.ACCESS_EXTERNAL_SCHEMA);
-        DocumentBuilder b = f.newDocumentBuilder();
-        b.setEntityResolver((publicId, systemId) -> {
-            throw new SAXException("recurso externo no permitido: " + systemId);
-        });
-        b.setErrorHandler(SILENT);
-        return b;
+        return XmlSecurity.newDocumentBuilder();
     }
 
-    /** {@code ErrorHandler} que no escribe en {@code System.err}: los errores fatales y los de validación lanzan. */
-    private static final ErrorHandler SILENT = new ErrorHandler() {
-        @Override
-        public void warning(SAXParseException e) {
-            // sin salida: un aviso del parser no interrumpe la lectura
-        }
-
-        @Override
-        public void error(SAXParseException e) throws SAXException {
-            throw e;
-        }
-
-        @Override
-        public void fatalError(SAXParseException e) throws SAXException {
-            throw e;
-        }
-    };
-
-    /** Rasgo que no todas las implementaciones de JAXP conocen: si no lo admite, lo cubre {@code disallow-doctype-decl}. */
-    private static void optionalFeature(DocumentBuilderFactory f, String feature, boolean value) {
-        try {
-            f.setFeature(feature, value);
-        } catch (ParserConfigurationException e) {
-            // cubierto por disallow-doctype-decl, que es obligatorio
-        }
-    }
-
-    /** Atributo JAXP 1.5 que un Xerces viejo no conoce: si no lo admite, lo cubre {@code disallow-doctype-decl}. */
-    private static void optionalAttribute(DocumentBuilderFactory f, String attribute) {
-        try {
-            f.setAttribute(attribute, "");
-        } catch (IllegalArgumentException e) {
-            // cubierto por disallow-doctype-decl, que es obligatorio
-        }
-    }
-
-    /**
-     * Serializa un elemento sin declaración XML ni sangría: el texto que se guarda es el que se firmó (los
-     * espacios de nombres que usa se declaran en él).
-     *
-     * @param element elemento.
-     * @return el XML del elemento.
-     * @throws SifenException {@code JBS-INT-02} si falla la serialización.
-     */
+    /** §7.2.4 (I7-76): delega en {@code internal.xml.XmlText.serialize}. */
     public static String serialize(Element element) throws SifenException {
-        try {
-            Transformer t = TransformerFactory.newInstance().newTransformer();
-            t.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
-            t.setOutputProperty(OutputKeys.INDENT, "no");
-            t.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
-            StringWriter sw = new StringWriter();
-            t.transform(new DOMSource(element), new StreamResult(sw));
-            return sw.toString();
-        } catch (TransformerException e) {
-            throw SifenException.of(ErrorCode.JBS_INT_02, "serialización del rDE: " + e.getClass().getName(), e);
-        }
-    }
-
-    /** Primer hijo directo con ese nombre, o {@code null}. */
-    private static Element child(Element parent, String ns, String localName) {
-        for (Node n = parent.getFirstChild(); n != null; n = n.getNextSibling()) {
-            if (n instanceof Element e && localName.equals(e.getLocalName()) && ns.equals(e.getNamespaceURI())) {
-                return e;
-            }
-        }
-        return null;
-    }
-
-    /** Texto del primer descendiente con ese nombre, o {@code null}. */
-    private static String firstText(Element parent, String ns, String localName) {
-        NodeList l = parent.getElementsByTagNameNS(ns, localName);
-        return l.getLength() == 0 ? null : l.item(0).getTextContent();
-    }
-
-    /** Valor de un parámetro de la URL del QR, o {@code null}. */
-    private static String qrParam(String qr, String name) {
-        int q = qr.indexOf('?');
-        for (String p : qr.substring(q + 1).split("&")) {
-            int i = p.indexOf('=');
-            if (i > 0 && p.substring(0, i).equals(name)) {
-                return p.substring(i + 1);
-            }
-        }
-        return null;
+        return XmlText.serialize(element);
     }
 
     public static boolean isBlank(String str) {

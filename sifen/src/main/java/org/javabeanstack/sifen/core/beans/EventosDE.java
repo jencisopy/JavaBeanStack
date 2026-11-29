@@ -27,12 +27,9 @@ import org.javabeanstack.sifen.core.SifenConfig;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.event.TrGesEve;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -56,21 +53,6 @@ public class EventosDE extends SifenObjectBase {
     public void setupSOAPElements(SOAPElement gGroupGesEve, SifenConfig sifenConfig) throws SOAPException, SifenException {
         for (TrGesEve trGesEve : this.rGesEveList) {
             trGesEve.setupSOAPElements(gGroupGesEve, sifenConfig);
-        }
-    }
-
-    /**
-     * Método interno, no usar.
-     * @param value -
-     * @throws SifenException -
-     */
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        if (value.getLocalName().equals("rGesEve")) {
-            if (this.rGesEveList == null) {
-                this.rGesEveList = new ArrayList<>();
-            }
-            this.rGesEveList.add(SifenObjectFactory.getFromNode(value, TrGesEve.class));
         }
     }
 

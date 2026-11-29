@@ -22,10 +22,15 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgGrupPolSeg;
 import org.javabeanstack.sifen.core.fields.request.de.TgGrupSeg;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import jakarta.xml.soap.SOAPElement;
@@ -39,6 +44,7 @@ public final class TgGrupSegXml {
 
     private static final String G_GRUP_SEG = "gGrupSeg";
     private static final String D_COD_EMP_SEG = "dCodEmpSeg";
+    private static final String G_GRUP_POL_SEG = "gGrupPolSeg";
 
     private TgGrupSegXml() {
     }
@@ -61,6 +67,43 @@ public final class TgGrupSegXml {
 
         for (TgGrupPolSeg gGrupPolSeg : gGrupSeg.getgGrupPolSegList()) {
             TgGrupPolSegXml.write(gGrupPolSeg, g, out);
+        }
+    }
+
+    /**
+     * Lee {@code gGrupSeg} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgGrupSeg.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gGrupSeg}.
+     * @return el grupo leído.
+     * @throws SifenException lo que lanza la lectura de un grupo hijo, como hoy.
+     */
+    public static TgGrupSeg read(Node node) throws SifenException {
+        return XmlIn.read(node, TgGrupSeg::new, TgGrupSegXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gGrupSeg}: era el cuerpo de {@code TgGrupSeg.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo y lee los grupos hijos con su
+     * clase {@code Xml}. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gGrupSeg el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException lo que lanza la lectura de un grupo hijo, como hoy.
+     */
+    public static void readChild(TgGrupSeg gGrupSeg, Node value) throws SifenException {
+        if (value.getLocalName().equals(D_COD_EMP_SEG)) {
+            gGrupSeg.setdCodEmpSeg(XmlIn.text(value));
+        } else if (value.getLocalName().equals(G_GRUP_POL_SEG)) {
+            {
+                List<TgGrupPolSeg> gGrupPolSegList = gGrupSeg.getgGrupPolSegList();
+                if (gGrupPolSegList == null) {
+                    gGrupPolSegList = new ArrayList<>();
+                    gGrupSeg.setgGrupPolSegList(gGrupPolSegList);
+                }
+                gGrupPolSegList.add(TgGrupPolSegXml.read(value));
+            }
         }
     }
 }

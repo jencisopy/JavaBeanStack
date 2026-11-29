@@ -25,6 +25,7 @@ package org.javabeanstack.sifen.internal.util;
 import org.javabeanstack.sifen.core.exceptions.ErrorCode;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.helpers.SoapHelper;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -44,8 +45,6 @@ import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -210,46 +209,18 @@ public class ResponseUtil {
         return xml;
     }
 
+    /** §7.2.4 (I7-77): delega en {@code internal.xml.XmlIn.text}; el aviso sale con la categoría de {@code XmlIn}. */
     public static String getTextValue(Node node) {
-        if (node == null)
-            return null;
-
-        Node firstChild = node.getFirstChild();
-        if (firstChild == null) {
-            LOGGER.warn("El nodo " + node.getNodeName() + " no contiene nodos hijos. Retornando");
-            return null;
-        }
-
-        if (firstChild.getNodeType() != Node.TEXT_NODE) {
-            LOGGER.warn("El primer nodo hijo del nodo " + node.getNodeName() + "no es un nodo de texto. Retornando null.");
-            return null;
-        }
-
-        return firstChild.getTextContent();
+        return XmlIn.text(node);
     }
 
+    /** §7.2.4 (I7-77): delega en {@code internal.xml.XmlIn.date}. */
     public static LocalDate getDateValue(Node node) {
-        String date = getTextValue(node);
-        if (date != null) {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-            return LocalDate.parse(date, formatter);
-        }
-        return null;
+        return XmlIn.date(node);
     }
 
+    /** §7.2.4 (I7-77): delega en {@code internal.xml.XmlIn.dateTime}. */
     public static LocalDateTime getDateTimeValue(Node node) {
-        String date = getTextValue(node);
-        LocalDateTime parsedDate = null;
-
-        if (date != null) {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
-            try {
-                parsedDate = LocalDateTime.parse(date, formatter);
-            } catch (DateTimeParseException e) {
-                formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssXXX");
-                parsedDate = LocalDateTime.parse(date, formatter);
-            }
-        }
-        return parsedDate;
+        return XmlIn.dateTime(node);
     }
 }

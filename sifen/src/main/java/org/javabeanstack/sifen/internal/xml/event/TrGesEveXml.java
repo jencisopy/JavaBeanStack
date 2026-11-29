@@ -22,9 +22,14 @@
  */
 package org.javabeanstack.sifen.internal.xml.event;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.event.TrGesEve;
 import org.javabeanstack.sifen.internal.Constants;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 
 import java.util.Objects;
 
@@ -50,6 +55,7 @@ public final class TrGesEveXml {
     private static final String R_EVE = "rEve";
     private static final String D_FEC_FIRMA = "dFecFirma";
     private static final String D_VER_FOR = "dVerFor";
+    private static final String G_GROUP_TI_EVT = "gGroupTiEvt";
 
     /** Atributo {@code Id} de {@code rEve}, la referencia de la firma. */
     private static final String ID_ATTRIBUTE = "Id";
@@ -78,5 +84,49 @@ public final class TrGesEveXml {
         out.text(out.add(rEve, D_VER_FOR), Constants.SIFEN_CURRENT_VERSION);
         TgGroupTiEvtXml.write(rGesEve.getgGroupTiEvt(), rEve, out);
         return g;
+    }
+
+    /**
+     * Lee {@code rGesEve} desde su elemento (plan JBSSIF, Fase 7, §7.2.4, renglón 3): crea el evento con su
+     * constructor y le carga cada hijo con {@link #readChild}. Era
+     * {@code SifenObjectFactory.getFromNode(node, TrGesEve.class)}, sin reflexión (E0-11) y con la misma ruta en el
+     * error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code rGesEve}.
+     * @return el evento leído.
+     * @throws SifenException lo que lanza la lectura de {@code gGroupTiEvt}, como hoy.
+     */
+    public static TrGesEve read(Node node) throws SifenException {
+        return XmlIn.read(node, TrGesEve::new, TrGesEveXml::readChild);
+    }
+
+    /**
+     * Carga en el evento un hijo de {@code rGesEve}: era el cuerpo de {@code TrGesEve.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Solo reconoce {@code rEve}: toma su atributo {@code Id} y recorre sus hijos
+     * directamente, sin {@link XmlIn#children}, como hoy. Por eso un hijo de {@code rEve} que no es un elemento (el
+     * espacio entre elementos) da {@code NullPointerException}, una fecha que no se puede convertir sale con la ruta
+     * {@code rGesEve.rEve} y un dato de {@code gGroupTiEvt}, con {@code rGesEve.gGroupTiEvt.<dato>}. Carga los datos
+     * por los setters públicos del evento y lee {@code gGroupTiEvt} con {@link TgGroupTiEvtXml#read}. Un hijo que no
+     * reconoce se ignora, como hoy.
+     *
+     * @param rGesEve el evento que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException lo que lanza la lectura de {@code gGroupTiEvt}, como hoy.
+     */
+    public static void readChild(TrGesEve rGesEve, Node value) throws SifenException {
+        if (value.getLocalName().equals(R_EVE)) {
+            Element rEve = (Element) value;
+            rGesEve.setId(rEve.getAttribute(ID_ATTRIBUTE));
+
+            NodeList childNodes = value.getChildNodes();
+            for (int i = 0; i < childNodes.getLength(); i++) {
+                Node node = childNodes.item(i);
+                if (node.getLocalName().equals(D_FEC_FIRMA)) {
+                    rGesEve.setdFecFirma(XmlIn.dateTime(node));
+                } else if (node.getLocalName().equals(G_GROUP_TI_EVT)) {
+                    rGesEve.setgGroupTiEvt(TgGroupTiEvtXml.read(node));
+                }
+            }
+        }
     }
 }

@@ -22,12 +22,9 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgGrupSupXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -42,27 +39,6 @@ public class TgGrupSup extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gCamEsp) throws SOAPException {
         TgGrupSupXml.write(this, gCamEsp, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dNomCaj":
-                this.dNomCaj = ResponseUtil.getTextValue(value);
-                break;
-            case "dEfectivo":
-                this.dEfectivo = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dVuelto":
-                this.dVuelto = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dDonac":
-                this.dDonac = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesDonac":
-                this.dDesDonac = ResponseUtil.getTextValue(value);
-                break;
-        }
     }
 
     public String getdNomCaj() {

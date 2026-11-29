@@ -22,14 +22,11 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.calc.DETotals;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgTotSubXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -120,90 +117,6 @@ public class TgTotSub extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement DE, TTiDE iTiDE, TgDtipDE gDtipDE, TgOpeCom gOpeCom) throws SOAPException {
         TgTotSubXml.write(this, DE, iTiDE, gDtipDE, gOpeCom, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dSubExe":
-                internalDerived(totals().toBuilder().dSubExe(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dSubExo":
-                internalDerived(totals().toBuilder().dSubExo(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dSub5":
-                internalDerived(totals().toBuilder().dSub5(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dSub10":
-                internalDerived(totals().toBuilder().dSub10(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dTotOpe":
-                internalDerived(totals().toBuilder().dTotOpe(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dTotDesc":
-                internalDerived(totals().toBuilder().dTotDesc(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dTotDescGlotem":
-                internalDerived(totals().toBuilder().dTotDescGlotem(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dTotAntItem":
-                internalDerived(totals().toBuilder().dTotAntItem(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dTotAnt":
-                internalDerived(totals().toBuilder().dTotAnt(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dPorcDescTotal":
-                internalDerived(totals().toBuilder().dPorcDescTotal(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dDescTotal":
-                internalDerived(totals().toBuilder().dDescTotal(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dAnticipo":
-                internalDerived(totals().toBuilder().dAnticipo(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dRedon":
-                internalDerived(totals().toBuilder().dRedon(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                // §4.2 (E0-01): el flag sobrevive a la lectura; antes quedaba en true y el DE releído
-                // salía redondeado (y firmado de nuevo con otros totales)
-                this.redondeo = totals().dRedon().signum() != 0;
-                break;
-            case "dComi":
-                this.dComi = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dTotGralOpe":
-                internalDerived(totals().toBuilder().dTotGralOpe(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dIVA5":
-                internalDerived(totals().toBuilder().dIVA5(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dIVA10":
-                internalDerived(totals().toBuilder().dIVA10(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dLiqTotIVA5":
-                internalDerived(totals().toBuilder().dLiqTotIVA5(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dLiqTotIVA10":
-                internalDerived(totals().toBuilder().dLiqTotIVA10(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dIVAComi":
-                internalDerived(totals().toBuilder().dIVAComi(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dTotIVA":
-                internalDerived(totals().toBuilder().dTotIVA(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dBaseGrav5":
-                internalDerived(totals().toBuilder().dBaseGrav5(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dBaseGrav10":
-                internalDerived(totals().toBuilder().dBaseGrav10(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dTBasGraIVA":
-                internalDerived(totals().toBuilder().dTBasGraIVA(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-            case "dTotalGs":
-                internalDerived(totals().toBuilder().dTotalGs(new BigDecimal(ResponseUtil.getTextValue(value))).build());
-                break;
-        }
     }
 
     private void resetValues() {

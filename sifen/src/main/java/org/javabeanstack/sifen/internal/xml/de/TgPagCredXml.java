@@ -22,10 +22,17 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgCuotas;
 import org.javabeanstack.sifen.core.fields.request.de.TgPagCred;
+import org.javabeanstack.sifen.core.types.TiCondCred;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import jakarta.xml.soap.SOAPElement;
@@ -43,6 +50,7 @@ public final class TgPagCredXml {
     private static final String D_PLAZO_CRE = "dPlazoCre";
     private static final String D_CUOTAS = "dCuotas";
     private static final String D_MON_ENT = "dMonEnt";
+    private static final String G_CUOTAS = "gCuotas";
 
     private TgPagCredXml() {
     }
@@ -78,6 +86,55 @@ public final class TgPagCredXml {
             for (TgCuotas gCuotas : gPagCred.getgCuotasList()) {
                 TgCuotasXml.write(gCuotas, g, out);
             }
+        }
+    }
+
+    /**
+     * Lee {@code gPagCred} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgPagCred.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gPagCred}.
+     * @return el grupo leído.
+     * @throws SifenException lo que lanza la lectura de un grupo hijo, como hoy.
+     */
+    public static TgPagCred read(Node node) throws SifenException {
+        return XmlIn.read(node, TgPagCred::new, TgPagCredXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gPagCred}: era el cuerpo de {@code TgPagCred.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo y lee los grupos hijos con su
+     * clase {@code Xml}. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gPagCred el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException lo que lanza la lectura de un grupo hijo, como hoy.
+     */
+    public static void readChild(TgPagCred gPagCred, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case I_COND_CRED:
+                gPagCred.setiCondCred(TiCondCred.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_PLAZO_CRE:
+                gPagCred.setdPlazoCre(XmlIn.text(value));
+                break;
+            case D_CUOTAS:
+                gPagCred.setdCuotas(Short.parseShort(XmlIn.text(value)));
+                break;
+            case D_MON_ENT:
+                gPagCred.setdMonEnt(new BigDecimal(XmlIn.text(value)));
+                break;
+            case G_CUOTAS:
+                {
+                    List<TgCuotas> gCuotasList = gPagCred.getgCuotasList();
+                    if (gCuotasList == null) {
+                        gCuotasList = new ArrayList<>();
+                        gPagCred.setgCuotasList(gCuotasList);
+                    }
+                    gCuotasList.add(TgCuotasXml.read(value));
+                }
+                break;
         }
     }
 }

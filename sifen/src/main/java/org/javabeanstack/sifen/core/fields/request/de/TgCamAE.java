@@ -22,15 +22,12 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TDepartamento;
 import org.javabeanstack.sifen.core.types.TiNatVen;
 import org.javabeanstack.sifen.core.types.TiTipDoc;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgCamAEXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -59,63 +56,6 @@ public class TgCamAE extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gDtipDE) throws SOAPException {
         TgCamAEXml.write(this, gDtipDE, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iNatVen":
-                this.iNatVen = TiNatVen.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "iTipIDVen":
-                this.iTipIDVen = TiTipDoc.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dNumIDVen":
-                this.dNumIDVen = ResponseUtil.getTextValue(value);
-                break;
-            case "dNomVen":
-                this.dNomVen = ResponseUtil.getTextValue(value);
-                break;
-            case "dDirVen":
-                this.dDirVen = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumCasVen":
-                this.dNumCasVen = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "cDepVen":
-                this.cDepVen = TDepartamento.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "cDisVen":
-                this.cDisVen = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesDisVen":
-                this.dDesDisVen = ResponseUtil.getTextValue(value);
-                break;
-            case "cCiuVen":
-                this.cCiuVen = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesCiuVen":
-                this.dDesCiuVen = ResponseUtil.getTextValue(value);
-                break;
-            case "dDirProv":
-                this.dDirProv = ResponseUtil.getTextValue(value);
-                break;
-            case "cDepProv":
-                this.cDepProv = TDepartamento.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "cDisProv":
-                this.cDisProv = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesDisProv":
-                this.dDesDisProv = ResponseUtil.getTextValue(value);
-                break;
-            case "cCiuProv":
-                this.cCiuProv = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesCiuProv":
-                this.dDesCiuProv = ResponseUtil.getTextValue(value);
-                break;
-        }
     }
 
     public TiNatVen getiNatVen() {

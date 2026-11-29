@@ -22,6 +22,7 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgValorRestaItem;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TTImp;
@@ -31,7 +32,9 @@ import org.javabeanstack.sifen.internal.calc.ItemCalculator;
 import org.javabeanstack.sifen.internal.calc.Scales;
 import org.javabeanstack.sifen.internal.calc.ValorRestaItemAmounts;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -126,6 +129,60 @@ public final class TgValorRestaItemXml {
             gValorRestaItem.internalDerived(new ValorRestaItemAmounts(gValorRestaItem.getdPorcDesIt(),
                     gValorRestaItem.getdTotOpeItem(), ItemCalculator.totOpeGs(gValorRestaItem.getdTotOpeItem(), dTiCamIt)));
             out.value(out.add(g, D_TOT_OPE_GS), gValorRestaItem.getdTotOpeGs());
+        }
+    }
+
+    /**
+     * Lee {@code gValorRestaItem} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y
+     * le carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgValorRestaItem.class)},
+     * sin reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gValorRestaItem}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgValorRestaItem read(Node node) throws SifenException {
+        return XmlIn.read(node, TgValorRestaItem::new, TgValorRestaItemXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gValorRestaItem}: era el cuerpo de
+     * {@code TgValorRestaItem.setValueFromChildNode}, con la misma forma y el mismo orden. Los datos van por los setters
+     * públicos. {@code dPorcDesIt}, {@code dTotOpeItem} y {@code dTotOpeGs}, que no tienen setter, van a la base
+     * interna como un {@code ValorRestaItemAmounts} que reemplaza al anterior, como desde el paso (c0) de §7.2.3: el
+     * valor leído cambia su componente y los otros dos se toman de los getters del grupo, que leen la base. Un hijo que
+     * no reconoce se ignora, como hoy.
+     *
+     * @param gValorRestaItem el grupo que se está leyendo.
+     * @param value           el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgValorRestaItem gValorRestaItem, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case D_DESC_ITEM:
+                gValorRestaItem.setdDescItem(new BigDecimal(XmlIn.text(value)));
+                break;
+            case D_PORC_DES_IT:
+                gValorRestaItem.internalDerived(new ValorRestaItemAmounts(new BigDecimal(XmlIn.text(value)),
+                        gValorRestaItem.getdTotOpeItem(), gValorRestaItem.getdTotOpeGs()));
+                break;
+            case D_DESC_GLO_ITEM:
+                gValorRestaItem.setdDescGloItem(new BigDecimal(XmlIn.text(value)));
+                break;
+            case D_ANT_PRE_UNI_IT:
+                gValorRestaItem.setdAntPreUniIt(new BigDecimal(XmlIn.text(value)));
+                break;
+            case D_ANT_GLO_PRE_UNI_IT:
+                gValorRestaItem.setdAntGloPreUniIt(new BigDecimal(XmlIn.text(value)));
+                break;
+            case D_TOT_OPE_ITEM:
+                gValorRestaItem.internalDerived(new ValorRestaItemAmounts(gValorRestaItem.getdPorcDesIt(),
+                        new BigDecimal(XmlIn.text(value)), gValorRestaItem.getdTotOpeGs()));
+                break;
+            case D_TOT_OPE_GS:
+                gValorRestaItem.internalDerived(new ValorRestaItemAmounts(gValorRestaItem.getdPorcDesIt(),
+                        gValorRestaItem.getdTotOpeItem(), new BigDecimal(XmlIn.text(value))));
+                break;
         }
     }
 }

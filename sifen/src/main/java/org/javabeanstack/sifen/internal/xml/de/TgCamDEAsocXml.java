@@ -22,10 +22,17 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamDEAsoc;
 import org.javabeanstack.sifen.core.types.TTipTra;
+import org.javabeanstack.sifen.core.types.TdTipCons;
+import org.javabeanstack.sifen.core.types.TiTIpoDoc;
+import org.javabeanstack.sifen.core.types.TiTipDocAso;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
+import java.math.BigInteger;
 import java.util.Objects;
 
 import jakarta.xml.soap.SOAPElement;
@@ -112,5 +119,84 @@ public final class TgCamDEAsocXml {
         // NT 023 (H018): RUC fusionado, el último del grupo; solo si se cargó (H018a: solo en NC, ND y NR)
         if (gCamDEAsoc.getdRucFus() != null && !gCamDEAsoc.getdRucFus().isBlank())
             out.text(out.add(g, D_RUC_FUS), gCamDEAsoc.getdRucFus());
+    }
+
+    /**
+     * Lee {@code gCamDEAsoc} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgCamDEAsoc.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gCamDEAsoc}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgCamDEAsoc read(Node node) throws SifenException {
+        return XmlIn.read(node, TgCamDEAsoc::new, TgCamDEAsocXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gCamDEAsoc}: era el cuerpo de {@code TgCamDEAsoc.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo; los que el setter
+     * rellena con ceros o no admite, con el valor tal como vino del XML, por la carga cruda de la base
+     * ({@code internalRaw}, I7-73). Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gCamDEAsoc el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgCamDEAsoc gCamDEAsoc, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case D_RUC_FUS:
+                gCamDEAsoc.setdRucFus(XmlIn.text(value));
+                break;
+            case I_TIP_DOC_ASO:
+                gCamDEAsoc.setiTipDocAso(TiTipDocAso.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_CD_CDE_REF:
+                gCamDEAsoc.setdCdCDERef(XmlIn.text(value));
+                break;
+            case D_N_TIM_DI:
+                gCamDEAsoc.setdNTimDI(XmlIn.text(value));
+                break;
+            case D_EST_DOC_ASO:
+                {
+                    String raw = XmlIn.text(value);
+                    gCamDEAsoc.internalRaw(raw, () -> gCamDEAsoc.setdEstDocAso(raw));
+                }
+                break;
+            case D_P_EXP_DOC_ASO:
+                {
+                    String raw = XmlIn.text(value);
+                    gCamDEAsoc.internalRaw(raw, () -> gCamDEAsoc.setdPExpDocAso(raw));
+                }
+                break;
+            case D_NUM_DOC_ASO:
+                {
+                    String raw = XmlIn.text(value);
+                    gCamDEAsoc.internalRaw(raw, () -> gCamDEAsoc.setdNumDocAso(raw));
+                }
+                break;
+            case I_TIPO_DOC_ASO:
+                gCamDEAsoc.setiTipoDocAso(TiTIpoDoc.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_FEC_EMI_DI:
+                gCamDEAsoc.setdFecEmiDI(XmlIn.date(value));
+                break;
+            case I_TIP_CONS:
+                gCamDEAsoc.setiTipCons(TdTipCons.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_NUM_CONS:
+                gCamDEAsoc.setdNumCons(new BigInteger(XmlIn.text(value)));
+                break;
+            case D_NUM_CONTROL:
+                gCamDEAsoc.setdNumControl(XmlIn.text(value));
+                break;
+            case D_NUM_RES_CF:
+                gCamDEAsoc.setdNumResCF(XmlIn.text(value));
+                break;
+            case D_NUM_COM_RET:
+                gCamDEAsoc.setdNumComRet(XmlIn.text(value));
+                break;
+        }
     }
 }

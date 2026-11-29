@@ -24,11 +24,7 @@ package org.javabeanstack.sifen.core.fields.response.de;
 
 import org.javabeanstack.sifen.core.beans.EventosDE;
 import org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento;
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
 
 /**
  * Un evento del DE consultado ({@code rContEv}: el evento y la respuesta a su recepción).
@@ -41,32 +37,14 @@ import org.w3c.dom.NodeList;
  * org.javabeanstack.sifen.api.DEQueryResult#getEvents()}.</p>
  */
 public class TrContEv extends SifenObjectBase {
-    private EventosDE xEvento;
-    private RespuestaRecepcionEvento rResEnviEventoDe;
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "xEvento":
-                xEvento = SifenObjectFactory.getFromNode(value, EventosDE.class);
-                break;
-            case "rResEnviEventoDe":
-                NodeList childNodes = value.getChildNodes();
-                for (int i = 0; i < childNodes.getLength(); i++) {
-                    Node node = childNodes.item(i);
-                    if (node.getLocalName().equals("rRetEnviEventoDe")) {
-                        rResEnviEventoDe = SifenObjectFactory.getFromNode(node, RespuestaRecepcionEvento.class);
-                    }
-                }
-                break;
-        }
-    }
+    // Los datos sin setter de esta respuesta los carga la lectura y se guardan en la base (plan JBSSIF, §7.2.4,
+    // I7-74, paso (r0)); los getters leen de ahí.
 
     public EventosDE getxEvento() {
-        return xEvento;
+        return internalRead("xEvento", EventosDE.class);
     }
 
     public RespuestaRecepcionEvento getrResEnviEventoDe() {
-        return rResEnviEventoDe;
+        return internalRead("rResEnviEventoDe", RespuestaRecepcionEvento.class);
     }
 }

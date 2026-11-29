@@ -22,74 +22,40 @@
  */
 package org.javabeanstack.sifen.core.fields.request.event;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
 
 import java.time.LocalDateTime;
 
 public class TrGeVeRetAce extends SifenObjectBase {
-    private String Id;
-    private int dNumTimRet;
-    private String dEstRet;
-    private String dPunExpRet;
-    private String dNumDocRet;
-    private String dCodConRet;
-    private LocalDateTime dFeEmiRet;
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "Id":
-                this.Id = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumTimRet":
-                this.dNumTimRet = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "dEstRet":
-                this.dEstRet = ResponseUtil.getTextValue(value);
-                break;
-            case "dPunExpRet":
-                this.dPunExpRet = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumDocRet":
-                this.dNumDocRet = ResponseUtil.getTextValue(value);
-                break;
-            case "dCodConRet":
-                this.dCodConRet = ResponseUtil.getTextValue(value);
-                break;
-            case "dFeEmiRet":
-                this.dFeEmiRet = ResponseUtil.getDateTimeValue(value);
-                break;
-        }
-    }
+    // Los datos de este evento no tienen setter: los carga la lectura y se guardan en la base (plan JBSSIF, §7.2.4,
+    // I7-74, paso (r0)); los getters leen de ahí.
 
     public String getId() {
-        return Id;
+        return internalRead("Id", String.class);
     }
 
     public int getdNumTimRet() {
-        return dNumTimRet;
+        Integer v = internalRead("dNumTimRet", Integer.class);
+        return v == null ? 0 : v;
     }
 
     public String getdEstRet() {
-        return dEstRet;
+        return internalRead("dEstRet", String.class);
     }
 
     public String getdPunExpRet() {
-        return dPunExpRet;
+        return internalRead("dPunExpRet", String.class);
     }
 
     public String getdNumDocRet() {
-        return dNumDocRet;
+        return internalRead("dNumDocRet", String.class);
     }
 
     public String getdCodConRet() {
-        return dCodConRet;
+        return internalRead("dCodConRet", String.class);
     }
 
     public LocalDateTime getdFeEmiRet() {
-        return dFeEmiRet;
+        return internalRead("dFeEmiRet", LocalDateTime.class);
     }
 }

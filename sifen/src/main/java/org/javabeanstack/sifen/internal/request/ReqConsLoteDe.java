@@ -31,8 +31,8 @@ import org.javabeanstack.sifen.internal.SOAPResponse;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.helpers.SoapHelper;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.response.RespuestaConsultaLoteDEXml;
 import org.w3c.dom.Node;
 
 import javax.xml.namespace.QName;
@@ -81,7 +81,7 @@ public class ReqConsLoteDe extends BaseRequest {
 
         RespuestaConsultaLoteDE respuestaConsultaLoteDE = new RespuestaConsultaLoteDE();
         if (rResEnviConsLoteDe != null) {
-            respuestaConsultaLoteDE = SifenObjectFactory.getFromNode(rResEnviConsLoteDe, RespuestaConsultaLoteDE.class);
+            respuestaConsultaLoteDE = RespuestaConsultaLoteDEXml.read(rResEnviConsLoteDe);
         }
 
         respuestaConsultaLoteDE.setCodigoEstado(soapResponse.getStatus());

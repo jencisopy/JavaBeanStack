@@ -22,16 +22,12 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.*;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgCamItemXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -70,72 +66,6 @@ public class TgCamItem extends SifenObjectBase {
         TgCamItemXml.write(this, gDtipDE, iTiDE, gDatGralOpe, new XmlOut());
     }
 
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dCodInt":
-                this.dCodInt = ResponseUtil.getTextValue(value);
-                break;
-            case "dParAranc":
-                this.dParAranc = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dNCM":
-                this.dNCM = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "dDncpG":
-                this.dDncpG = ResponseUtil.getTextValue(value);
-                break;
-            case "dDncpE":
-                this.dDncpE = ResponseUtil.getTextValue(value);
-                break;
-            case "dGtin":
-                this.dGtin = Long.parseLong(ResponseUtil.getTextValue(value));
-                break;
-            case "dGtinPq":
-                this.dGtinPq = Long.parseLong(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesProSer":
-                this.dDesProSer = ResponseUtil.getTextValue(value);
-                break;
-            case "cUniMed":
-                this.cUniMed = TcUniMed.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dCantProSer":
-                this.dCantProSer = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "cPaisOrig":
-                this.cPaisOrig = PaisType.getByName(ResponseUtil.getTextValue(value));
-                break;
-            case "dInfItem":
-                this.dInfItem = ResponseUtil.getTextValue(value);
-                break;
-            case "cRelMerc":
-                this.cRelMerc = TcRelMerc.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dCanQuiMer":
-                this.dCanQuiMer = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dPorQuiMer":
-                this.dPorQuiMer = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dCDCAnticipo":
-                this.dCDCAnticipo = ResponseUtil.getTextValue(value);
-                break;
-            case "gValorItem":
-                this.gValorItem = SifenObjectFactory.getFromNode(value, TgValorItem.class);
-                break;
-            case "gCamIVA":
-                this.gCamIVA = SifenObjectFactory.getFromNode(value, TgCamIVA.class);
-                break;
-            case "gRasMerc":
-                this.gRasMerc = SifenObjectFactory.getFromNode(value, TgRasMerc.class);
-                break;
-            case "gVehNuevo":
-                this.gVehNuevo = SifenObjectFactory.getFromNode(value, TgVehNuevo.class);
-                break;
-        }
-    }
-
     public String getdCodInt() {
         return dCodInt;
     }
@@ -166,7 +96,7 @@ public class TgCamItem extends SifenObjectBase {
 
     public void setdDncpG(String dDncpG) {
         // I6-09: null queda null (la línea base escribía «0000null» y el ítem salía con un código DNCP inválido)
-        this.dDncpG = dDncpG == null ? null : SifenUtil.leftPad(dDncpG, '0', 8);
+        this.dDncpG = internalRawOr(String.class, dDncpG == null ? null : SifenUtil.leftPad(dDncpG, '0', 8));
     }
 
     public String getdDncpE() {

@@ -32,9 +32,10 @@ import org.javabeanstack.sifen.internal.SOAPResponse;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.helpers.SoapHelper;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlText;
+import org.javabeanstack.sifen.internal.xml.response.RespuestaRecepcionLoteDEXml;
 import org.w3c.dom.Node;
 
 import javax.xml.namespace.QName;
@@ -89,7 +90,7 @@ public class ReqRecLoteDe extends BaseRequest {
             if (this.signedXmlList != null) {
                 // §4.1: cada rDE firmado tal cual, sin regenerarlo
                 for (String signedXml : this.signedXmlList) {
-                    rLoteDE.appendChild(contenedor.getSOAPPart().importNode(SifenUtil.parseRDE(signedXml), true));
+                    rLoteDE.appendChild(contenedor.getSOAPPart().importNode(XmlText.parseRDE(signedXml), true));
                 }
             } else {
                 for (DocumentoElectronico DE : DEList) {
@@ -126,7 +127,7 @@ public class ReqRecLoteDe extends BaseRequest {
 
         RespuestaRecepcionLoteDE respuestaRecepcionLoteDE = new RespuestaRecepcionLoteDE();
         if (rResEnviLoteDe != null) {
-            respuestaRecepcionLoteDE = SifenObjectFactory.getFromNode(rResEnviLoteDe, RespuestaRecepcionLoteDE.class);
+            respuestaRecepcionLoteDE = RespuestaRecepcionLoteDEXml.read(rResEnviLoteDe);
         }
 
         respuestaRecepcionLoteDE.setCodigoEstado(soapResponse.getStatus());

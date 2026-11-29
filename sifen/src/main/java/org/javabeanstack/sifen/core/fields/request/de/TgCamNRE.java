@@ -22,14 +22,11 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TiMotivTras;
 import org.javabeanstack.sifen.core.types.TiRespEmiNR;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgCamNREXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -50,27 +47,6 @@ public class TgCamNRE extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gDtipDE) throws SOAPException {
         TgCamNREXml.write(this, gDtipDE, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iMotEmiNR":
-                this.iMotEmiNR = TiMotivTras.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dDesMotEmiNR":
-                this.dDesMotEmiNR = ResponseUtil.getTextValue(value);
-                break;
-            case "iRespEmiNR":
-                this.iRespEmiNR = TiRespEmiNR.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dKmR":
-                this.dKmR = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "dFecEm":
-                this.dFecEm = ResponseUtil.getDateValue(value);
-                break;
-        }
     }
 
     public TiMotivTras getiMotEmiNR() {

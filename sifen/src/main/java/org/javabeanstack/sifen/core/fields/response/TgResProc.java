@@ -22,8 +22,8 @@
  */
 package org.javabeanstack.sifen.core.fields.response;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.w3c.dom.Node;
 
 /**
@@ -38,23 +38,23 @@ import org.w3c.dom.Node;
  * {@code api}.</p>
  */
 public class TgResProc extends SifenObjectBase {
-    private String dCodRes;
-    private String dMsgRes;
+    // Los datos sin setter de esta respuesta los carga la lectura y se guardan en la base (plan JBSSIF, §7.2.4,
+    // I7-74, paso (r0)); los getters leen de ahí.
 
     @Override
     public void setValueFromChildNode(Node value) {
-        if (value.getLocalName().equals("dCodRes")) {
-            dCodRes = ResponseUtil.getTextValue(value);
-        } else if (value.getLocalName().equals("dMsgRes")) {
-            dMsgRes = ResponseUtil.getTextValue(value);
+        try {
+            super.setValueFromChildNode(value);
+        } catch (SifenException e) {            // la lectura de este tipo solo toma textos: no llega acá
+            throw new IllegalStateException(e);
         }
     }
 
     public String getdCodRes() {
-        return dCodRes;
+        return internalRead("dCodRes", String.class);
     }
 
     public String getdMsgRes() {
-        return dMsgRes;
+        return internalRead("dMsgRes", String.class);
     }
 }

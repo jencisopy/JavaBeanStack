@@ -22,12 +22,8 @@
  */
 package org.javabeanstack.sifen.core.fields.response.batch;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.response.TgResProc;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,39 +39,20 @@ import java.util.List;
  * reemplazo es {@link org.javabeanstack.sifen.api.BatchQueryResult}.</p>
  */
 public class TgResProcLote extends SifenObjectBase {
-    private String id;
-    private String dEstRes;
-    private String dProtAut;
+    // Los datos sin setter de esta respuesta los carga la lectura y se guardan en la base (plan JBSSIF, §7.2.4,
+    // I7-74, paso (r0)); los getters leen de ahí.
     private final List<TgResProc> gResProc = new ArrayList<>();
 
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "id":
-                id = ResponseUtil.getTextValue(value);
-                break;
-            case "dEstRes":
-                dEstRes = ResponseUtil.getTextValue(value);
-                break;
-            case "dProtAut":
-                dProtAut = ResponseUtil.getTextValue(value);
-                break;
-            case "gResProc":
-                gResProc.add(SifenObjectFactory.getFromNode(value, TgResProc.class));
-                break;
-        }
-    }
-
     public String getdEstRes() {
-        return dEstRes;
+        return internalRead("dEstRes", String.class);
     }
 
     public String getdProtAut() {
-        return dProtAut;
+        return internalRead("dProtAut", String.class);
     }
 
     public String getId() {
-        return id;
+        return internalRead("id", String.class);
     }
 
     public List<TgResProc> getgResProc() {

@@ -22,13 +22,10 @@
  */
 package org.javabeanstack.sifen.core.fields.request.event;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.*;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.event.TrGeVeTrXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -62,87 +59,6 @@ public class TrGeVeTr extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gGroupTiEvt) throws SOAPException {
         TrGeVeTrXml.write(this, gGroupTiEvt, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "Id":
-                this.Id = ResponseUtil.getTextValue(value);
-                break;
-            case "dMotEv":
-                this.dMotEv = TdMotEv.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "cDepEnt":
-                this.cDepEnt = TDepartamento.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "cDisEnt":
-                this.cDisEnt = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesDisEnt":
-                this.dDesDisEnt = ResponseUtil.getTextValue(value);
-                break;
-            case "cCiuEnt":
-                this.cCiuEnt = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesCiuEnt":
-                this.dDesCiuEnt = ResponseUtil.getTextValue(value);
-                break;
-            case "dDirEnt":
-                this.dDirEnt = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumCas":
-                this.dNumCas = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "dCompDir1":
-                this.dCompDir1 = ResponseUtil.getTextValue(value);
-                break;
-            case "dNomChof":
-                this.dNomChof = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumIDChof":
-                this.dNumIDChof = ResponseUtil.getTextValue(value);
-                break;
-            case "iNatTrans":
-                this.iNatTrans = TiNatRec.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));;
-                break;
-            case "dRucTrans":
-                this.dRucTrans = ResponseUtil.getTextValue(value);
-                break;
-            case "dDVTrans":
-                this.dDVTrans = ResponseUtil.getTextValue(value);
-                break;
-            case "dNomTrans":
-                this.dNomTrans = ResponseUtil.getTextValue(value);
-                break;
-            case "iTipIDTrans":
-                this.iTipIDTrans = TiTipDocRec.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));;
-                break;
-            case "dNumIDTrans":
-                this.dNumIDTrans = ResponseUtil.getTextValue(value);
-                break;
-            case "iTipTrans":
-                this.iTipTrans = TiTTrans.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));;
-                break;
-            case "iModTrans":
-                this.iModTrans = TiModTrans.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));;
-                break;
-            case "dTiVehTras":
-                this.dTiVehTras = ResponseUtil.getTextValue(value);
-                break;
-            case "dMarVeh":
-                this.dMarVeh = ResponseUtil.getTextValue(value);
-                break;
-            case "dTipIdenVeh":
-                this.dTipIdenVeh = TdTipIdenVeh.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));;
-                break;
-            case "dNroIDVeh":
-                this.dNroIDVeh = ResponseUtil.getTextValue(value);
-                break;
-            case "dNroMatVeh":
-                this.dNroMatVeh = ResponseUtil.getTextValue(value);
-                break;
-        }
     }
 
     public String getId() {

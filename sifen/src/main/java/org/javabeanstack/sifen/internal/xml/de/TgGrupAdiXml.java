@@ -22,10 +22,16 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgGrupAdi;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import jakarta.xml.soap.SOAPElement;
@@ -84,5 +90,59 @@ public final class TgGrupAdiXml {
 
         if (gGrupAdi.getdSalAnt() != null)
             out.value(out.add(g, D_SAL_ANT), gGrupAdi.getdSalAnt());
+    }
+
+    /**
+     * Lee {@code gGrupAdi} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgGrupAdi.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gGrupAdi}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgGrupAdi read(Node node) throws SifenException {
+        return XmlIn.read(node, TgGrupAdi::new, TgGrupAdiXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gGrupAdi}: era el cuerpo de {@code TgGrupAdi.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gGrupAdi el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgGrupAdi gGrupAdi, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case D_CICLO:
+                gGrupAdi.setdCiclo(XmlIn.text(value));
+                break;
+            case D_FEC_INI_C:
+                gGrupAdi.setdFecIniC(XmlIn.date(value));
+                break;
+            case D_FEC_FIN_C:
+                gGrupAdi.setdFecFinC(XmlIn.date(value));
+                break;
+            case D_VENC_PAG:
+                {
+                    List<LocalDate> dVencPagList = gGrupAdi.getdVencPagList();
+                    if (dVencPagList == null) {
+                        dVencPagList = new ArrayList<>();
+                        gGrupAdi.setdVencPagList(dVencPagList);
+                    }
+                    dVencPagList.add(XmlIn.date(value));
+                }
+                break;
+            case D_CONTRATO:
+                gGrupAdi.setdContrato(XmlIn.text(value));
+                break;
+            case D_COD_CON_DNCP:
+                gGrupAdi.setdCodConDncp(XmlIn.text(value));
+                break;
+            case D_SAL_ANT:
+                gGrupAdi.setdSalAnt(new BigDecimal(XmlIn.text(value)));
+                break;
+        }
     }
 }

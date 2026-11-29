@@ -22,10 +22,7 @@
  */
 package org.javabeanstack.sifen.core.beans.response;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
 
 import java.time.LocalDateTime;
 
@@ -37,39 +34,19 @@ import java.time.LocalDateTime;
  * org.javabeanstack.sifen.api.BatchSendResult}.</p>
  */
 public class RespuestaRecepcionLoteDE extends BaseResponse {
-    private LocalDateTime dFecProc;
-    private String dProtConsLote;
-    private int dTpoProces;
-
-    /**
-     * Método interno, no usar.
-     */
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dFecProc":
-                dFecProc = ResponseUtil.getDateTimeValue(value);
-                break;
-            case "dProtConsLote":
-                dProtConsLote = ResponseUtil.getTextValue(value);
-                break;
-            case "dTpoProces":
-                dTpoProces = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            default:
-                super.setValueFromChildNode(value);
-        }
-    }
+    // Los datos sin setter de esta respuesta los carga la lectura y se guardan en la base (plan JBSSIF, §7.2.4,
+    // I7-74, paso (r0)); los getters leen de ahí.
 
     public LocalDateTime getdFecProc() {
-        return dFecProc;
+        return internalRead("dFecProc", LocalDateTime.class);
     }
 
     public String getdProtConsLote() {
-        return dProtConsLote;
+        return internalRead("dProtConsLote", String.class);
     }
 
     public int getdTpoProces() {
-        return dTpoProces;
+        Integer v = internalRead("dTpoProces", Integer.class);
+        return v == null ? 0 : v;
     }
 }

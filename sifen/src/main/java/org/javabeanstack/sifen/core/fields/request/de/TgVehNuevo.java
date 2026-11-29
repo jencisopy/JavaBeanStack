@@ -22,14 +22,11 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TiTipCom;
 import org.javabeanstack.sifen.core.types.TiTipOpVN;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgVehNuevoXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -54,57 +51,6 @@ public class TgVehNuevo extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gCamItem) throws SOAPException {
         TgVehNuevoXml.write(this, gCamItem, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iTipOpVN":
-                this.iTipOpVN = TiTipOpVN.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dChasis":
-                this.dChasis = ResponseUtil.getTextValue(value);
-                break;
-            case "dColor":
-                this.dColor = ResponseUtil.getTextValue(value);
-                break;
-            case "dPotencia":
-                this.dPotencia = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dCapMot":
-                this.dCapMot = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dPNet":
-                this.dPNet = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dPBruto":
-                this.dPBruto = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "iTipCom":
-                this.iTipCom = TiTipCom.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dDesTipCom":
-                this.dDesTipCom = ResponseUtil.getTextValue(value);
-                break;
-            case "dNroMotor":
-                this.dNroMotor = ResponseUtil.getTextValue(value);
-                break;
-            case "dCapTracc":
-                this.dCapTracc = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dAnoFab":
-                this.dAnoFab = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "cTipVeh":
-                this.cTipVeh = ResponseUtil.getTextValue(value);
-                break;
-            case "dCapac":
-                this.dCapac = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dCilin":
-                this.dCilin = ResponseUtil.getTextValue(value);
-                break;
-        }
     }
 
     public TiTipOpVN getiTipOpVN() {

@@ -22,10 +22,19 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgDatRec;
+import org.javabeanstack.sifen.core.types.PaisType;
+import org.javabeanstack.sifen.core.types.TDepartamento;
 import org.javabeanstack.sifen.core.types.TTiDE;
+import org.javabeanstack.sifen.core.types.TiNatRec;
+import org.javabeanstack.sifen.core.types.TiTiOpe;
+import org.javabeanstack.sifen.core.types.TiTipCont;
+import org.javabeanstack.sifen.core.types.TiTipDocRec;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.util.Objects;
 
@@ -148,5 +157,102 @@ public final class TgDatRecXml {
             out.text(out.add(g, D_EMAIL_REC), gDatRec.getdEmailRec());
         if (gDatRec.getdCodCliente() != null)
             out.text(out.add(g, D_COD_CLIENTE), gDatRec.getdCodCliente());
+    }
+
+    /**
+     * Lee {@code gDatRec} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgDatRec.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gDatRec}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgDatRec read(Node node) throws SifenException {
+        return XmlIn.read(node, TgDatRec::new, TgDatRecXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gDatRec}: era el cuerpo de {@code TgDatRec.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo; los que el setter
+     * rellena con ceros o no admite, con el valor tal como vino del XML, por la carga cruda de la base
+     * ({@code internalRaw}, I7-73). Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gDatRec el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgDatRec gDatRec, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case I_NAT_REC:
+                gDatRec.setiNatRec(TiNatRec.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case I_TI_OPE:
+                gDatRec.setiTiOpe(TiTiOpe.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case C_PAIS_REC:
+                gDatRec.setcPaisRec(PaisType.getByName(XmlIn.text(value)));
+                break;
+            case I_TI_CONT_REC:
+                gDatRec.setiTiContRec(TiTipCont.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_RUC_REC:
+                gDatRec.setdRucRec(XmlIn.text(value));
+                break;
+            case D_DV_REC:
+                gDatRec.setdDVRec(Short.parseShort(XmlIn.text(value)));
+                break;
+            case I_TIP_ID_REC:
+                gDatRec.setiTipIDRec(TiTipDocRec.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_D_TIP_ID_REC:
+                gDatRec.setdDTipIDRec(XmlIn.text(value));
+                break;
+            case D_NUM_ID_REC:
+                gDatRec.setdNumIDRec(XmlIn.text(value));
+                break;
+            case D_NOM_REC:
+                gDatRec.setdNomRec(XmlIn.text(value));
+                break;
+            case D_NOM_FAN_REC:
+                gDatRec.setdNomFanRec(XmlIn.text(value));
+                break;
+            case D_DIR_REC:
+                gDatRec.setdDirRec(XmlIn.text(value));
+                break;
+            case D_NUM_CAS_REC:
+                gDatRec.setdNumCasRec(Integer.parseInt(XmlIn.text(value)));
+                break;
+            case C_DEP_REC:
+                gDatRec.setcDepRec(TDepartamento.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case C_DIS_REC:
+                gDatRec.setcDisRec(Short.parseShort(XmlIn.text(value)));
+                break;
+            case D_DES_DIS_REC:
+                gDatRec.setdDesDisRec(XmlIn.text(value));
+                break;
+            case C_CIU_REC:
+                gDatRec.setcCiuRec(Integer.parseInt(XmlIn.text(value)));
+                break;
+            case D_DES_CIU_REC:
+                gDatRec.setdDesCiuRec(XmlIn.text(value));
+                break;
+            case D_TEL_REC:
+                gDatRec.setdTelRec(XmlIn.text(value));
+                break;
+            case D_CEL_REC:
+                gDatRec.setdCelRec(XmlIn.text(value));
+                break;
+            case D_EMAIL_REC:
+                gDatRec.setdEmailRec(XmlIn.text(value));
+                break;
+            case D_COD_CLIENTE:
+                {
+                    String raw = XmlIn.text(value);
+                    gDatRec.internalRaw(raw, () -> gDatRec.setdCodCliente(raw));
+                }
+                break;
+        }
     }
 }

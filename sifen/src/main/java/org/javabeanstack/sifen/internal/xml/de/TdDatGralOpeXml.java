@@ -22,9 +22,12 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TdDatGralOpe;
 import org.javabeanstack.sifen.core.types.TTiDE;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.util.Objects;
 
@@ -40,6 +43,9 @@ public final class TdDatGralOpeXml {
 
     private static final String G_DAT_GRAL_OPE = "gDatGralOpe";
     private static final String D_FE_EMI_DE = "dFeEmiDE";
+    private static final String G_OPE_COM = "gOpeCom";
+    private static final String G_EMIS = "gEmis";
+    private static final String G_DAT_REC = "gDatRec";
 
     private TdDatGralOpeXml() {
     }
@@ -64,5 +70,44 @@ public final class TdDatGralOpeXml {
             TgOpeComXml.write(gDatGralOpe.getgOpeCom(), g, iTiDE, out);
         TgEmisXml.write(gDatGralOpe.getgEmis(), g, out);
         TgDatRecXml.write(gDatGralOpe.getgDatRec(), g, iTiDE, out);
+    }
+
+    /**
+     * Lee {@code gDatGralOpe} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TdDatGralOpe.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gDatGralOpe}.
+     * @return el grupo leído.
+     * @throws SifenException lo que lanza la lectura de un grupo hijo, como hoy.
+     */
+    public static TdDatGralOpe read(Node node) throws SifenException {
+        return XmlIn.read(node, TdDatGralOpe::new, TdDatGralOpeXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gDatGralOpe}: era el cuerpo de {@code TdDatGralOpe.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo y lee los grupos hijos con su
+     * clase {@code Xml}. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gDatGralOpe el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException lo que lanza la lectura de un grupo hijo, como hoy.
+     */
+    public static void readChild(TdDatGralOpe gDatGralOpe, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case D_FE_EMI_DE:
+                gDatGralOpe.setdFeEmiDE(XmlIn.dateTime(value));
+                break;
+            case G_OPE_COM:
+                gDatGralOpe.setgOpeCom(TgOpeComXml.read(value));
+                break;
+            case G_EMIS:
+                gDatGralOpe.setgEmis(TgEmisXml.read(value));
+                break;
+            case G_DAT_REC:
+                gDatGralOpe.setgDatRec(TgDatRecXml.read(value));
+                break;
+        }
     }
 }

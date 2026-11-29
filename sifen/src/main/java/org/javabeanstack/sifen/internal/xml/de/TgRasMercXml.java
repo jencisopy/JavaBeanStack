@@ -22,8 +22,11 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgRasMerc;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.util.Objects;
 
@@ -45,6 +48,9 @@ public final class TgRasMercXml {
     private static final String D_NUM_SEGUI = "dNumSegui";
     private static final String D_NUM_REG = "dNumReg";
     private static final String D_NUM_REG_ENT_COM = "dNumRegEntCom";
+    private static final String D_NOM_IMP = "dNomImp";
+    private static final String D_DIR_IMP = "dDirImp";
+    private static final String D_NUM_FIR = "dNumFir";
 
     private TgRasMercXml() {
     }
@@ -83,5 +89,61 @@ public final class TgRasMercXml {
 
         if (gRasMerc.getdNumRegEntCom() != null)
             out.text(out.add(g, D_NUM_REG_ENT_COM), gRasMerc.getdNumRegEntCom());
+    }
+
+    /**
+     * Lee {@code gRasMerc} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgRasMerc.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gRasMerc}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgRasMerc read(Node node) throws SifenException {
+        return XmlIn.read(node, TgRasMerc::new, TgRasMercXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gRasMerc}: era el cuerpo de {@code TgRasMerc.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gRasMerc el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgRasMerc gRasMerc, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case D_NUM_LOTE:
+                gRasMerc.setdNumLote(XmlIn.text(value));
+                break;
+            case D_VENC_MERC:
+                gRasMerc.setdVencMerc(XmlIn.date(value));
+                break;
+            case D_N_SERIE:
+                gRasMerc.setdNSerie(XmlIn.text(value));
+                break;
+            case D_NUM_PEDI:
+                gRasMerc.setdNumPedi(XmlIn.text(value));
+                break;
+            case D_NUM_SEGUI:
+                gRasMerc.setdNumSegui(XmlIn.text(value));
+                break;
+            case D_NOM_IMP:
+                gRasMerc.setdNomImp(XmlIn.text(value));
+                break;
+            case D_DIR_IMP:
+                gRasMerc.setdDirImp(XmlIn.text(value));
+                break;
+            case D_NUM_FIR:
+                gRasMerc.setdNumFir(XmlIn.text(value));
+                break;
+            case D_NUM_REG:
+                gRasMerc.setdNumReg(XmlIn.text(value));
+                break;
+            case D_NUM_REG_ENT_COM:
+                gRasMerc.setdNumRegEntCom(XmlIn.text(value));
+                break;
+        }
     }
 }

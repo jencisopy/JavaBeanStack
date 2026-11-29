@@ -22,20 +22,15 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TDepartamento;
 import org.javabeanstack.sifen.core.types.TTipReg;
 import org.javabeanstack.sifen.core.types.TiTipCont;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgEmisXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
-import java.util.ArrayList;
 import java.util.List;
 
 public class TgEmis extends SifenObjectBase {
@@ -62,75 +57,6 @@ public class TgEmis extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gDatGralOpe) throws SOAPException {
         TgEmisXml.write(this, gDatGralOpe, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dRucEm":
-                this.dRucEm = ResponseUtil.getTextValue(value);
-                break;
-            case "dDVEmi":
-                this.dDVEmi = ResponseUtil.getTextValue(value);
-                break;
-            case "iTipCont":
-                this.iTipCont = TiTipCont.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "cTipReg":
-                this.cTipReg = TTipReg.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dNomEmi":
-                this.dNomEmi = ResponseUtil.getTextValue(value);
-                break;
-            case "dNomFanEmi":
-                this.dNomFanEmi = ResponseUtil.getTextValue(value);
-                break;
-            case "dDirEmi":
-                this.dDirEmi = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumCas":
-                this.dNumCas = ResponseUtil.getTextValue(value);
-                break;
-            case "dCompDir1":
-                this.dCompDir1 = ResponseUtil.getTextValue(value);
-                break;
-            case "dCompDir2":
-                this.dCompDir2 = ResponseUtil.getTextValue(value);
-                break;
-            case "cDepEmi":
-                this.cDepEmi = TDepartamento.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "cDisEmi":
-                this.cDisEmi = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesDisEmi":
-                this.dDesDisEmi = ResponseUtil.getTextValue(value);
-                break;
-            case "cCiuEmi":
-                this.cCiuEmi = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesCiuEmi":
-                this.dDesCiuEmi = ResponseUtil.getTextValue(value);
-                break;
-            case "dTelEmi":
-                this.dTelEmi = ResponseUtil.getTextValue(value);
-                break;
-            case "dEmailE":
-                this.dEmailE = ResponseUtil.getTextValue(value);
-                break;
-            case "dDenSuc":
-                this.dDenSuc = ResponseUtil.getTextValue(value);
-                break;
-            case "gActEco":
-                if (this.gActEcoList == null) {
-                    this.gActEcoList = new ArrayList<>();
-                }
-                this.gActEcoList.add(SifenObjectFactory.getFromNode(value, TgActEco.class));
-                break;
-            case "gRespDE":
-                this.gRespDE = SifenObjectFactory.getFromNode(value, TgRespDE.class);
-                break;
-        }
     }
 
     public String getdRucEm() {

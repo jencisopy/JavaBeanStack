@@ -22,8 +22,18 @@
  */
 package org.javabeanstack.sifen.internal.xml.event;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.event.TrGeVeTr;
+import org.javabeanstack.sifen.core.types.TDepartamento;
+import org.javabeanstack.sifen.core.types.TdMotEv;
+import org.javabeanstack.sifen.core.types.TdTipIdenVeh;
+import org.javabeanstack.sifen.core.types.TiModTrans;
+import org.javabeanstack.sifen.core.types.TiNatRec;
+import org.javabeanstack.sifen.core.types.TiTTrans;
+import org.javabeanstack.sifen.core.types.TiTipDocRec;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.util.Objects;
 
@@ -153,6 +163,107 @@ public final class TrGeVeTrXml {
             } else {
                 out.text(out.add(g, D_NRO_MAT_VEH), rGeVeTr.getdNroMatVeh());
             }
+        }
+    }
+
+    /**
+     * Lee {@code rGeVeTr} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TrGeVeTr.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code rGeVeTr}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TrGeVeTr read(Node node) throws SifenException {
+        return XmlIn.read(node, TrGeVeTr::new, TrGeVeTrXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code rGeVeTr}: era el cuerpo de {@code TrGeVeTr.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param rGeVeTr el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TrGeVeTr rGeVeTr, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case ID:
+                rGeVeTr.setId(XmlIn.text(value));
+                break;
+            case D_MOT_EV:
+                rGeVeTr.setdMotEv(TdMotEv.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case C_DEP_ENT:
+                rGeVeTr.setcDepEnt(TDepartamento.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case C_DIS_ENT:
+                rGeVeTr.setcDisEnt(Short.parseShort(XmlIn.text(value)));
+                break;
+            case D_DES_DIS_ENT:
+                rGeVeTr.setdDesDisEnt(XmlIn.text(value));
+                break;
+            case C_CIU_ENT:
+                rGeVeTr.setcCiuEnt(Short.parseShort(XmlIn.text(value)));
+                break;
+            case D_DES_CIU_ENT:
+                rGeVeTr.setdDesCiuEnt(XmlIn.text(value));
+                break;
+            case D_DIR_ENT:
+                rGeVeTr.setdDirEnt(XmlIn.text(value));
+                break;
+            case D_NUM_CAS:
+                rGeVeTr.setdNumCas(Integer.parseInt(XmlIn.text(value)));
+                break;
+            case D_COMP_DIR1:
+                rGeVeTr.setdCompDir1(XmlIn.text(value));
+                break;
+            case D_NOM_CHOF:
+                rGeVeTr.setdNomChof(XmlIn.text(value));
+                break;
+            case D_NUM_ID_CHOF:
+                rGeVeTr.setdNumIDChof(XmlIn.text(value));
+                break;
+            case I_NAT_TRANS:
+                rGeVeTr.setiNatTrans(TiNatRec.getByVal(Short.parseShort(XmlIn.text(value))));;
+                break;
+            case D_RUC_TRANS:
+                rGeVeTr.setdRucTrans(XmlIn.text(value));
+                break;
+            case D_DV_TRANS:
+                rGeVeTr.setdDVTrans(XmlIn.text(value));
+                break;
+            case D_NOM_TRANS:
+                rGeVeTr.setdNomTrans(XmlIn.text(value));
+                break;
+            case I_TIP_ID_TRANS:
+                rGeVeTr.setiTipIDTrans(TiTipDocRec.getByVal(Short.parseShort(XmlIn.text(value))));;
+                break;
+            case D_NUM_ID_TRANS:
+                rGeVeTr.setdNumIDTrans(XmlIn.text(value));
+                break;
+            case I_TIP_TRANS:
+                rGeVeTr.setiTipTrans(TiTTrans.getByVal(Short.parseShort(XmlIn.text(value))));;
+                break;
+            case I_MOD_TRANS:
+                rGeVeTr.setiModTrans(TiModTrans.getByVal(Short.parseShort(XmlIn.text(value))));;
+                break;
+            case D_TI_VEH_TRAS:
+                rGeVeTr.setdTiVehTras(XmlIn.text(value));
+                break;
+            case D_MAR_VEH:
+                rGeVeTr.setdMarVeh(XmlIn.text(value));
+                break;
+            case D_TIP_IDEN_VEH:
+                rGeVeTr.setdTipIdenVeh(TdTipIdenVeh.getByVal(Short.parseShort(XmlIn.text(value))));;
+                break;
+            case D_NRO_ID_VEH:
+                rGeVeTr.setdNroIDVeh(XmlIn.text(value));
+                break;
+            case D_NRO_MAT_VEH:
+                rGeVeTr.setdNroMatVeh(XmlIn.text(value));
+                break;
         }
     }
 }

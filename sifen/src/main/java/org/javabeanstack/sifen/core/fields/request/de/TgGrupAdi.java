@@ -22,18 +22,14 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgGrupAdiXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -58,36 +54,6 @@ public class TgGrupAdi extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gCamEsp) throws SOAPException {
         TgGrupAdiXml.write(this, gCamEsp, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dCiclo":
-                this.dCiclo = ResponseUtil.getTextValue(value);
-                break;
-            case "dFecIniC":
-                this.dFecIniC = ResponseUtil.getDateValue(value);
-                break;
-            case "dFecFinC":
-                this.dFecFinC = ResponseUtil.getDateValue(value);
-                break;
-            case "dVencPag":
-                if (this.dVencPagList == null) {
-                    this.dVencPagList = new ArrayList<>();
-                }
-                this.dVencPagList.add(ResponseUtil.getDateValue(value));
-                break;
-            case "dContrato":
-                this.dContrato = ResponseUtil.getTextValue(value);
-                break;
-            case "dCodConDncp":
-                this.dCodConDncp = ResponseUtil.getTextValue(value);
-                break;
-            case "dSalAnt":
-                this.dSalAnt = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-        }
     }
 
     public String getdCiclo() {

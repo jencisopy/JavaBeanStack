@@ -22,14 +22,11 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TcUniMed;
 import org.javabeanstack.sifen.core.types.TiCarCarga;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgCamCargXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -45,30 +42,6 @@ public class TgCamCarg extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gCamGen) throws SOAPException {
         TgCamCargXml.write(this, gCamGen, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "cUniMedTotVol":
-                this.cUniMedTotVol = TcUniMed.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dTotVolMerc":
-                this.dTotVolMerc = new BigInteger(ResponseUtil.getTextValue(value));
-                break;
-            case "cUniMedTotPes":
-                this.cUniMedTotPes = TcUniMed.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dTotPesMerc":
-                this.dTotPesMerc = new BigInteger(ResponseUtil.getTextValue(value));
-                break;
-            case "iCarCarga":
-                this.iCarCarga = TiCarCarga.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dDesCarCarga":
-                this.dDesCarCarga = ResponseUtil.getTextValue(value);
-                break;
-        }
     }
 
     public TcUniMed getcUniMedTotVol() {

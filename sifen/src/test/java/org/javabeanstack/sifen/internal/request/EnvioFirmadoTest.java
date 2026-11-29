@@ -31,6 +31,7 @@ import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.helpers.SignatureHelper;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.SignedRDE;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
 import org.javabeanstack.sifen.test.casos.XmlCanonico;
@@ -124,7 +125,7 @@ public class EnvioFirmadoTest {
     public void leerElFirmadoNoRecalcula() throws Exception {
         DocumentoElectronico de = doc("DE-05");
         String xml = de.generateSignedXml(cfg);
-        SifenUtil.SignedRDE r = SifenUtil.readSignedRDE(xml);
+        SignedRDE r = SifenUtil.readSignedRDE(xml);
         Assertions.assertSame(xml, r.xml(), "con el rDE como raíz, el mismo texto");
         Assertions.assertEquals(de.getId(), r.cdc());
         Assertions.assertEquals(de.getEnlaceQR(), r.qrLink());
@@ -152,7 +153,7 @@ public class EnvioFirmadoTest {
     @Test
     public void leeElRdeDentroDelSobreHeredado() throws Exception {
         String sobre = doc("DE-01").generarXml(ctx, cfg);
-        SifenUtil.SignedRDE r = SifenUtil.readSignedRDE(sobre);
+        SignedRDE r = SifenUtil.readSignedRDE(sobre);
         Assertions.assertTrue(r.xml().startsWith("<rDE"));
         Assertions.assertTrue(SignatureHelper.validateSignature(r.xml(), "XML").isValido());
         Assertions.assertArrayEquals(canonicoRde(sobre), XmlCanonico.canonico(r.xml()));
@@ -198,7 +199,7 @@ public class EnvioFirmadoTest {
     @Test
     public void elAprobadoUsdConRedondeoSeEnviaSinRegenerar() throws Exception {
         String aprobado = FixturesSifen.recurso("casos/caso-usd-con-redondeo-aprobado.xml");
-        SifenUtil.SignedRDE r = SifenUtil.readSignedRDE(aprobado);
+        SignedRDE r = SifenUtil.readSignedRDE(aprobado);
         ReqRecDe req = new ReqRecDe(1L, cfg);
         req.setSignedXml(r.xml());
         String body = cuerpo(req.setupSoapMessage(ctx));

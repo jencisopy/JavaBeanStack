@@ -22,8 +22,11 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamEsp;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.util.Objects;
 
@@ -39,6 +42,10 @@ import jakarta.xml.soap.SOAPException;
 public final class TgCamEspXml {
 
     private static final String G_CAM_ESP = "gCamEsp";
+    private static final String G_GRUP_ENER = "gGrupEner";
+    private static final String G_GRUP_SEG = "gGrupSeg";
+    private static final String G_GRUP_SUP = "gGrupSup";
+    private static final String G_GRUP_ADI = "gGrupAdi";
 
     private TgCamEspXml() {
     }
@@ -66,5 +73,44 @@ public final class TgCamEspXml {
 
         if (gCamEsp.getgGrupAdi() != null)
             TgGrupAdiXml.write(gCamEsp.getgGrupAdi(), g, out);
+    }
+
+    /**
+     * Lee {@code gCamEsp} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgCamEsp.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gCamEsp}.
+     * @return el grupo leído.
+     * @throws SifenException lo que lanza la lectura de un grupo hijo, como hoy.
+     */
+    public static TgCamEsp read(Node node) throws SifenException {
+        return XmlIn.read(node, TgCamEsp::new, TgCamEspXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gCamEsp}: era el cuerpo de {@code TgCamEsp.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo y lee los grupos hijos con su
+     * clase {@code Xml}. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gCamEsp el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException lo que lanza la lectura de un grupo hijo, como hoy.
+     */
+    public static void readChild(TgCamEsp gCamEsp, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case G_GRUP_ENER:
+                gCamEsp.setgGrupEner(TgGrupEnerXml.read(value));
+                break;
+            case G_GRUP_SEG:
+                gCamEsp.setgGrupSeg(TgGrupSegXml.read(value));
+                break;
+            case G_GRUP_SUP:
+                gCamEsp.setgGrupSup(TgGrupSupXml.read(value));
+                break;
+            case G_GRUP_ADI:
+                gCamEsp.setgGrupAdi(TgGrupAdiXml.read(value));
+                break;
+        }
     }
 }

@@ -22,9 +22,14 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgPagTarCD;
+import org.javabeanstack.sifen.core.types.TiDenTarj;
+import org.javabeanstack.sifen.core.types.TiForProPa;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.util.Objects;
 
@@ -89,5 +94,63 @@ public final class TgPagTarCDXml {
 
         if (gPagTarCD.getdNumTarj() != 0)
             out.value(out.add(g, D_NUM_TARJ), gPagTarCD.getdNumTarj());
+    }
+
+    /**
+     * Lee {@code gPagTarCD} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgPagTarCD.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gPagTarCD}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgPagTarCD read(Node node) throws SifenException {
+        return XmlIn.read(node, TgPagTarCD::new, TgPagTarCDXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gPagTarCD}: era el cuerpo de {@code TgPagTarCD.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo; los que el setter
+     * rellena con ceros o no admite, con el valor tal como vino del XML, por la carga cruda de la base
+     * ({@code internalRaw}, I7-73). Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gPagTarCD el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgPagTarCD gPagTarCD, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case I_DEN_TARJ:
+                gPagTarCD.setiDenTarj(TiDenTarj.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_DES_DEN_TARJ:
+                gPagTarCD.setdDesDenTarj(XmlIn.text(value));
+                break;
+            case D_RS_PRO_TAR:
+                gPagTarCD.setdRSProTar(XmlIn.text(value));
+                break;
+            case D_RUC_PRO_TAR:
+                gPagTarCD.setdRUCProTar(XmlIn.text(value));
+                break;
+            case D_DV_PRO_TAR:
+                gPagTarCD.setdDVProTar(Short.parseShort(XmlIn.text(value)));
+                break;
+            case I_FOR_PRO_PA:
+                gPagTarCD.setiForProPa(TiForProPa.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_COD_AU_OPE:
+                {
+                    long raw = Long.parseLong(XmlIn.text(value)); // lanza acá, como hoy, antes de abrir la carga
+                    gPagTarCD.internalRaw(raw, () -> gPagTarCD.setdCodAuOpe(0)); // en carga cruda el setter no usa su argumento
+                }
+                break;
+            case D_NOM_TIT:
+                gPagTarCD.setdNomTit(XmlIn.text(value));
+                break;
+            case D_NUM_TARJ:
+                gPagTarCD.setdNumTarj(Short.parseShort(XmlIn.text(value)));
+                break;
+        }
     }
 }

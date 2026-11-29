@@ -22,15 +22,12 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.PaisType;
 import org.javabeanstack.sifen.core.types.TiNatRec;
 import org.javabeanstack.sifen.core.types.TiTipDoc;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgCamTransXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -54,57 +51,6 @@ public class TgCamTrans extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gTransp) throws SOAPException {
         TgCamTransXml.write(this, gTransp, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iNatTrans":
-                this.iNatTrans = TiNatRec.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dNomTrans":
-                this.dNomTrans = ResponseUtil.getTextValue(value);
-                break;
-            case "dRucTrans":
-                this.dRucTrans = ResponseUtil.getTextValue(value);
-                break;
-            case "dDVTrans":
-                this.dDVTrans = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "iTipIDTrans":
-                this.iTipIDTrans = TiTipDoc.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dNumIDTrans":
-                this.dNumIDTrans = ResponseUtil.getTextValue(value);
-                break;
-            case "cNacTrans":
-                this.cNacTrans = PaisType.getByName(ResponseUtil.getTextValue(value));
-                break;
-            case "dNumIDChof":
-                this.dNumIDChof = ResponseUtil.getTextValue(value);
-                break;
-            case "dNomChof":
-                this.dNomChof = ResponseUtil.getTextValue(value);
-                break;
-            case "dDomFisc":
-                this.dDomFisc = ResponseUtil.getTextValue(value);
-                break;
-            case "dDirChof":
-                this.dDirChof = ResponseUtil.getTextValue(value);
-                break;
-            case "dNombAg":
-                this.dNombAg = ResponseUtil.getTextValue(value);
-                break;
-            case "dRucAg":
-                this.dRucAg = ResponseUtil.getTextValue(value);
-                break;
-            case "dDVAg":
-                this.dDVAg = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dDirAge":
-                this.dDirAge = ResponseUtil.getTextValue(value);
-                break;
-        }
     }
 
     public TiNatRec getiNatTrans() {

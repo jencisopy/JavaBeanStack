@@ -22,15 +22,11 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TiIndPres;
 import org.javabeanstack.sifen.core.types.TiTiOpe;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgCamFEXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -51,24 +47,6 @@ public class TgCamFE extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gDtipDE, TiTiOpe iTiOpe) throws SOAPException {
         TgCamFEXml.write(this, gDtipDE, iTiOpe, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iIndPres":
-                this.iIndPres = TiIndPres.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dDesIndPres":
-                this.dDesIndPres = ResponseUtil.getTextValue(value);
-                break;
-            case "dFecEmNR":
-                this.dFecEmNR = ResponseUtil.getDateValue(value);
-                break;
-            case "gCompPub":
-                this.gCompPub = SifenObjectFactory.getFromNode(value, TgCompPub.class);
-                break;
-        }
     }
 
     public TiIndPres getiIndPres() {

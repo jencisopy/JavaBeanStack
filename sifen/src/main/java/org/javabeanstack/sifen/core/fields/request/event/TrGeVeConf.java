@@ -22,13 +22,10 @@
  */
 package org.javabeanstack.sifen.core.fields.request.event;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TiTipConf;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.event.TrGeVeConfXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -41,21 +38,6 @@ public class TrGeVeConf extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gGroupTiEvt) throws SOAPException {
         TrGeVeConfXml.write(this, gGroupTiEvt, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "Id":
-                this.Id = ResponseUtil.getTextValue(value);
-                break;
-            case "iTipConf":
-                this.iTipConf = TiTipConf.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dFecRecep":
-                this.dFecRecep = ResponseUtil.getDateTimeValue(value);
-                break;
-        }
     }
 
     public String getId() {

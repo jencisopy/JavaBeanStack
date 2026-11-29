@@ -22,12 +22,9 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgGrupPolSegXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -45,33 +42,6 @@ public class TgGrupPolSeg extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gGrupSeg) throws SOAPException {
         TgGrupPolSegXml.write(this, gGrupSeg, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dPoliza":
-                this.dPoliza = ResponseUtil.getTextValue(value);
-                break;
-            case "dUnidVig":
-                this.dUnidVig = ResponseUtil.getTextValue(value);
-                break;
-            case "dVigencia":
-                this.dVigencia = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dNumPoliza":
-                this.dNumPoliza = ResponseUtil.getTextValue(value);
-                break;
-            case "dFecIniVig":
-                this.dFecIniVig = ResponseUtil.getDateTimeValue(value);
-                break;
-            case "dFecFinVig":
-                this.dFecFinVig = ResponseUtil.getDateTimeValue(value);
-                break;
-            case "dCodInt":
-                this.dCodInt = ResponseUtil.getTextValue(value);
-                break;
-        }
     }
 
     public String getdPoliza() {

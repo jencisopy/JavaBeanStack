@@ -22,15 +22,12 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TiAfecIVA;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgCamIVAXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -64,30 +61,6 @@ public class TgCamIVA extends SifenObjectBase {
 
     public void setupSOAPElements(GenerationCtx generationCtx, SOAPElement gCamItem, CMondT cMoneOpe, BigDecimal dTotOpeItem) throws SOAPException {
         TgCamIVAXml.write(this, gCamItem, cMoneOpe, dTotOpeItem, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iAfecIVA":
-                this.iAfecIVA = TiAfecIVA.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dPropIVA":
-                this.dPropIVA = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dTasaIVA":
-                this.dTasaIVA = integral(new BigDecimal(ResponseUtil.getTextValue(value)));
-                break;
-            case "dBasGravIVA":
-                this.dBasGravIVA = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dLiqIVAItem":
-                this.dLiqIVAItem = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dBasExe":
-                this.dBasExe = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-        }
     }
 
     public TiAfecIVA getiAfecIVA() {

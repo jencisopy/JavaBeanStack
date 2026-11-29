@@ -26,7 +26,7 @@ import org.javabeanstack.sifen.Sifen;
 import org.javabeanstack.sifen.core.SifenConfig;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgEmis;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
+import org.javabeanstack.sifen.internal.xml.de.TgEmisXml;
 import org.javabeanstack.sifen.test.SifenTestEnv;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -87,7 +87,7 @@ public class DETestBase {
         Assertions.assertEquals(1, gEmis.getLength());
         Node node = gEmis.item(0);
         Assertions.assertNotNull(node);
-        TgEmis tgEmis = SifenObjectFactory.getFromNode(node, TgEmis.class);
+        TgEmis tgEmis = TgEmisXml.read(node);
         return tgEmis;
     }
 

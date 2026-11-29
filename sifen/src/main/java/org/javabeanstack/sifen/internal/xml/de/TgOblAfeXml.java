@@ -22,8 +22,12 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgOblAfe;
+import org.javabeanstack.sifen.core.types.TcOblAfe;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.util.Objects;
 
@@ -58,5 +62,33 @@ public final class TgOblAfeXml {
         SOAPElement g = out.add(gOpeCom, G_OBL_AFE);
         out.value(out.add(g, C_OBL_AFE), gOblAfe.getcOblAfe().getVal());
         out.text(out.add(g, D_DES_OBL_AFE), gOblAfe.getcOblAfe().getDescripcion());
+    }
+
+    /**
+     * Lee {@code gOblAfe} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgOblAfe.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gOblAfe}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgOblAfe read(Node node) throws SifenException {
+        return XmlIn.read(node, TgOblAfe::new, TgOblAfeXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gOblAfe}: era el cuerpo de {@code TgOblAfe.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gOblAfe el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgOblAfe gOblAfe, Node value) throws SifenException {
+        // dDesOblAfe se deriva del código (D032)
+        if (C_OBL_AFE.equals(value.getLocalName())) {
+            gOblAfe.setcOblAfe(TcOblAfe.getByVal(Short.parseShort(XmlIn.text(value))));
+        }
     }
 }

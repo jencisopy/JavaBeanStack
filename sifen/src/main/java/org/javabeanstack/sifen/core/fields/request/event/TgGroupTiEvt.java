@@ -22,12 +22,9 @@
  */
 package org.javabeanstack.sifen.core.fields.request.event;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.event.TgGroupTiEvtXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -51,68 +48,11 @@ public class TgGroupTiEvt extends SifenObjectBase {
     private TrGeVeDescon rGeVeDescon;
     private TrGeVeTr rGeVeTr;
 
-    // Automáticos
-    private TrGeVeRetAce rGeVeRetAce;
-    private TrGeVeRetAnu rGeVeRetAnu;
-    private TrGeVeCCFF rGeVeCCFF;
-    private TrGeDevCCFFCue rGeDevCCFFCue;
-    private TrGeDevCCFFDev rGeDevCCFFDev;
-    private TrGeVeAnt rGeVeAnt;
-    private TrGeVeRem rGeVeRem;
+    // Automáticos: no tienen setter; los carga la lectura y se guardan en la base (plan JBSSIF, §7.2.4, I7-74,
+    // paso (r0)). Los getters leen de ahí.
 
     public void setupSOAPElements(SOAPElement rEve) throws SOAPException {
         TgGroupTiEvtXml.write(this, rEve, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "rGeVeCan":
-                this.rGeVeCan = SifenObjectFactory.getFromNode(value, TrGeVeCan.class);
-                break;
-            case "rGEveNom":
-                this.rGeVeNom = SifenObjectFactory.getFromNode(value, TrGeVeNom.class);
-                break;
-            case "rGeVeInu":
-                this.rGeVeInu = SifenObjectFactory.getFromNode(value, TrGeVeInu.class);
-                break;
-            case "rGeVeNotRec":
-                this.rGeVeNotRec = SifenObjectFactory.getFromNode(value, TrGeVeNotRec.class);
-                break;
-            case "rGeVeConf":
-                this.rGeVeConf = SifenObjectFactory.getFromNode(value, TrGeVeConf.class);
-                break;
-            case "rGeVeDisconf":
-                this.rGeVeDisconf = SifenObjectFactory.getFromNode(value, TrGeVeDisconf.class);
-                break;
-            case "rGeVeDescon":
-                this.rGeVeDescon = SifenObjectFactory.getFromNode(value, TrGeVeDescon.class);
-                break;
-            case "rGeVeTr":
-                this.rGeVeTr = SifenObjectFactory.getFromNode(value, TrGeVeTr.class);
-                break;
-            case "rGeVeRetAce":
-                this.rGeVeRetAce = SifenObjectFactory.getFromNode(value, TrGeVeRetAce.class);
-                break;
-            case "rGeVeRetAnu":
-                this.rGeVeRetAnu = SifenObjectFactory.getFromNode(value, TrGeVeRetAnu.class);
-                break;
-            case "rGeVeCCFF":
-                this.rGeVeCCFF = SifenObjectFactory.getFromNode(value, TrGeVeCCFF.class);
-                break;
-            case "rGeDevCCFFCue":
-                this.rGeDevCCFFCue = SifenObjectFactory.getFromNode(value, TrGeDevCCFFCue.class);
-                break;
-            case "rGeDevCCFFDev":
-                this.rGeDevCCFFDev = SifenObjectFactory.getFromNode(value, TrGeDevCCFFDev.class);
-                break;
-            case "rGeVeAnt":
-                this.rGeVeAnt = SifenObjectFactory.getFromNode(value, TrGeVeAnt.class);
-                break;
-            case "rGeVeRem":
-                this.rGeVeRem = SifenObjectFactory.getFromNode(value, TrGeVeRem.class);
-                break;
-        }
     }
 
     public TrGeVeCan getrGeVeCan() {
@@ -180,30 +120,30 @@ public class TgGroupTiEvt extends SifenObjectBase {
     }
 
     public TrGeVeRetAce getrGeVeRetAce() {
-        return rGeVeRetAce;
+        return internalRead("rGeVeRetAce", TrGeVeRetAce.class);
     }
 
     public TrGeVeRetAnu getrGeVeRetAnu() {
-        return rGeVeRetAnu;
+        return internalRead("rGeVeRetAnu", TrGeVeRetAnu.class);
     }
 
     public TrGeVeCCFF getrGeVeCCFF() {
-        return rGeVeCCFF;
+        return internalRead("rGeVeCCFF", TrGeVeCCFF.class);
     }
 
     public TrGeDevCCFFCue getrGeDevCCFFCue() {
-        return rGeDevCCFFCue;
+        return internalRead("rGeDevCCFFCue", TrGeDevCCFFCue.class);
     }
 
     public TrGeDevCCFFDev getrGeDevCCFFDev() {
-        return rGeDevCCFFDev;
+        return internalRead("rGeDevCCFFDev", TrGeDevCCFFDev.class);
     }
 
     public TrGeVeAnt getrGeVeAnt() {
-        return rGeVeAnt;
+        return internalRead("rGeVeAnt", TrGeVeAnt.class);
     }
 
     public TrGeVeRem getrGeVeRem() {
-        return rGeVeRem;
+        return internalRead("rGeVeRem", TrGeVeRem.class);
     }
 }

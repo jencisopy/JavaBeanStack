@@ -22,13 +22,10 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TDepartamento;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgCamSalXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -47,42 +44,6 @@ public class TgCamSal extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gTransp) throws SOAPException {
         TgCamSalXml.write(this, gTransp, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dDirLocSal":
-                this.dDirLocSal = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumCasSal":
-                this.dNumCasSal = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dComp1Sal":
-                this.dComp1Sal = ResponseUtil.getTextValue(value);
-                break;
-            case "dComp2Sal":
-                this.dComp2Sal = ResponseUtil.getTextValue(value);
-                break;
-            case "cDepSal":
-                this.cDepSal = TDepartamento.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "cDisSal":
-                this.cDisSal = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesDisSal":
-                this.dDesDisSal = ResponseUtil.getTextValue(value);
-                break;
-            case "cCiuSal":
-                this.cCiuSal = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesCiuSal":
-                this.dDesCiuSal = ResponseUtil.getTextValue(value);
-                break;
-            case "dTelSal":
-                this.dTelSal = ResponseUtil.getTextValue(value);
-                break;
-        }
     }
 
     public String getdDirLocSal() {

@@ -22,11 +22,22 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgOblAfe;
 import org.javabeanstack.sifen.core.fields.request.de.TgOpeCom;
+import org.javabeanstack.sifen.core.types.CMondT;
+import org.javabeanstack.sifen.core.types.TTImp;
 import org.javabeanstack.sifen.core.types.TTiDE;
+import org.javabeanstack.sifen.core.types.TTipTra;
+import org.javabeanstack.sifen.core.types.TdCondTiCam;
+import org.javabeanstack.sifen.core.types.TiCondAnt;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import jakarta.xml.soap.SOAPElement;
@@ -50,6 +61,7 @@ public final class TgOpeComXml {
     private static final String D_TI_CAM = "dTiCam";
     private static final String I_COND_ANT = "iCondAnt";
     private static final String D_DES_COND_ANT = "dDesCondAnt";
+    private static final String G_OBL_AFE = "gOblAfe";
 
     private TgOpeComXml() {
     }
@@ -101,6 +113,61 @@ public final class TgOpeComXml {
                     TgOblAfeXml.write(gOblAfe, g, out);
                 }
             }
+        }
+    }
+
+    /**
+     * Lee {@code gOpeCom} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgOpeCom.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gOpeCom}.
+     * @return el grupo leído.
+     * @throws SifenException lo que lanza la lectura de un grupo hijo, como hoy.
+     */
+    public static TgOpeCom read(Node node) throws SifenException {
+        return XmlIn.read(node, TgOpeCom::new, TgOpeComXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gOpeCom}: era el cuerpo de {@code TgOpeCom.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo y lee los grupos hijos con su
+     * clase {@code Xml}. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gOpeCom el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException lo que lanza la lectura de un grupo hijo, como hoy.
+     */
+    public static void readChild(TgOpeCom gOpeCom, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case I_TIP_TRA:
+                gOpeCom.setiTipTra(TTipTra.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case I_T_IMP:
+                gOpeCom.setiTImp(TTImp.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case C_MONE_OPE:
+                gOpeCom.setcMoneOpe(CMondT.getByName(XmlIn.text(value)));
+                break;
+            case D_COND_TI_CAM:
+                gOpeCom.setdCondTiCam(TdCondTiCam.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_TI_CAM:
+                gOpeCom.setdTiCam(new BigDecimal(XmlIn.text(value)));
+                break;
+            case I_COND_ANT:
+                gOpeCom.setiCondAnt(TiCondAnt.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case G_OBL_AFE:
+                {
+                    List<TgOblAfe> gOblAfeList = gOpeCom.getgOblAfeList();
+                    if (gOblAfeList == null) {
+                        gOblAfeList = new ArrayList<>();
+                        gOpeCom.setgOblAfeList(gOblAfeList);
+                    }
+                    gOblAfeList.add(TgOblAfeXml.read(value));
+                }
+                break;
         }
     }
 }

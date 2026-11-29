@@ -22,18 +22,13 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TiCondOpe;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgCamCondXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
-import java.util.ArrayList;
 import java.util.List;
 
 public class TgCamCond extends SifenObjectBase {
@@ -43,24 +38,6 @@ public class TgCamCond extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gDtipDE) throws SOAPException {
         TgCamCondXml.write(this, gDtipDE, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iCondOpe":
-                this.iCondOpe = TiCondOpe.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "gPaConEIni":
-                if (this.gPaConEIniList == null) {
-                    this.gPaConEIniList = new ArrayList<>();
-                }
-                this.gPaConEIniList.add(SifenObjectFactory.getFromNode(value, TgPaConEIni.class));
-                break;
-            case "gPagCred":
-                this.gPagCred = SifenObjectFactory.getFromNode(value, TgPagCred.class);
-                break;
-        }
     }
 
     public TiCondOpe getiCondOpe() {

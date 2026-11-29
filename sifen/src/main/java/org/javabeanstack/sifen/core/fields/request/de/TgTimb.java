@@ -22,14 +22,11 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgTimbXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -46,33 +43,6 @@ public class TgTimb extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement DE) throws SOAPException {
         TgTimbXml.write(this, DE, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iTiDE":
-                this.iTiDE = TTiDE.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dNumTim":
-                this.dNumTim = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "dEst":
-                this.dEst = ResponseUtil.getTextValue(value);
-                break;
-            case "dPunExp":
-                this.dPunExp = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumDoc":
-                this.dNumDoc = ResponseUtil.getTextValue(value);
-                break;
-            case "dSerieNum":
-                this.dSerieNum = ResponseUtil.getTextValue(value);
-                break;
-            case "dFeIniT":
-                this.dFeIniT = ResponseUtil.getDateValue(value);
-                break;
-        }
     }
 
     public TTiDE getiTiDE() {
@@ -96,7 +66,7 @@ public class TgTimb extends SifenObjectBase {
     }
 
     public void setdEst(String dEst) {
-        this.dEst = SifenUtil.leftPad(String.valueOf(dEst), '0', 3);
+        this.dEst = internalRawOr(String.class, SifenUtil.leftPad(String.valueOf(dEst), '0', 3));
     }
 
     public String getdPunExp() {
@@ -104,7 +74,7 @@ public class TgTimb extends SifenObjectBase {
     }
 
     public void setdPunExp(String dPunExp) {
-        this.dPunExp = SifenUtil.leftPad(String.valueOf(dPunExp), '0', 3);
+        this.dPunExp = internalRawOr(String.class, SifenUtil.leftPad(String.valueOf(dPunExp), '0', 3));
     }
 
     public String getdNumDoc() {
@@ -112,7 +82,7 @@ public class TgTimb extends SifenObjectBase {
     }
 
     public void setdNumDoc(String dNumDoc) {
-        this.dNumDoc = SifenUtil.leftPad(String.valueOf(dNumDoc), '0', 7);
+        this.dNumDoc = internalRawOr(String.class, SifenUtil.leftPad(String.valueOf(dNumDoc), '0', 7));
     }
 
     public String getdSerieNum() {

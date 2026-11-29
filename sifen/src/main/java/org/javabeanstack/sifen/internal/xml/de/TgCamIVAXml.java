@@ -22,10 +22,14 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamIVA;
 import org.javabeanstack.sifen.core.types.CMondT;
+import org.javabeanstack.sifen.core.types.TiAfecIVA;
 import org.javabeanstack.sifen.internal.calc.VatCalculator;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.math.BigDecimal;
 import java.util.Objects;
@@ -98,5 +102,49 @@ public final class TgCamIVAXml {
         gCamIVA.setdBasExe(VatCalculator.exemptBase(gCamIVA.getiAfecIVA(), gCamIVA.getdPropIVA(),
                 gCamIVA.getdTasaIVA(), dTotOpeItem));
         out.value(out.add(g, D_BAS_EXE), gCamIVA.getdBasExe());
+    }
+
+    /**
+     * Lee {@code gCamIVA} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgCamIVA.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gCamIVA}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgCamIVA read(Node node) throws SifenException {
+        return XmlIn.read(node, TgCamIVA::new, TgCamIVAXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gCamIVA}: era el cuerpo de {@code TgCamIVA.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gCamIVA el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgCamIVA gCamIVA, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case I_AFEC_IVA:
+                gCamIVA.setiAfecIVA(TiAfecIVA.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_PROP_IVA:
+                gCamIVA.setdPropIVA(new BigDecimal(XmlIn.text(value)));
+                break;
+            case D_TASA_IVA:
+                gCamIVA.setdTasaIVA(new BigDecimal(XmlIn.text(value))); // el setter aplica integral(), como la asignación vieja
+                break;
+            case D_BAS_GRAV_IVA:
+                gCamIVA.setdBasGravIVA(new BigDecimal(XmlIn.text(value)));
+                break;
+            case D_LIQ_IVA_ITEM:
+                gCamIVA.setdLiqIVAItem(new BigDecimal(XmlIn.text(value)));
+                break;
+            case D_BAS_EXE:
+                gCamIVA.setdBasExe(new BigDecimal(XmlIn.text(value)));
+                break;
+        }
     }
 }

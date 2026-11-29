@@ -22,9 +22,13 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgGrupPolSeg;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
+import java.math.BigDecimal;
 import java.util.Objects;
 
 import jakarta.xml.soap.SOAPElement;
@@ -74,5 +78,52 @@ public final class TgGrupPolSegXml {
 
         if (gGrupPolSeg.getdCodInt() != null)
             out.text(out.add(g, D_COD_INT), gGrupPolSeg.getdCodInt());
+    }
+
+    /**
+     * Lee {@code gGrupPolSeg} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgGrupPolSeg.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gGrupPolSeg}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgGrupPolSeg read(Node node) throws SifenException {
+        return XmlIn.read(node, TgGrupPolSeg::new, TgGrupPolSegXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gGrupPolSeg}: era el cuerpo de {@code TgGrupPolSeg.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gGrupPolSeg el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgGrupPolSeg gGrupPolSeg, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case D_POLIZA:
+                gGrupPolSeg.setdPoliza(XmlIn.text(value));
+                break;
+            case D_UNID_VIG:
+                gGrupPolSeg.setdUnidVig(XmlIn.text(value));
+                break;
+            case D_VIGENCIA:
+                gGrupPolSeg.setdVigencia(new BigDecimal(XmlIn.text(value)));
+                break;
+            case D_NUM_POLIZA:
+                gGrupPolSeg.setdNumPoliza(XmlIn.text(value));
+                break;
+            case D_FEC_INI_VIG:
+                gGrupPolSeg.setdFecIniVig(XmlIn.dateTime(value));
+                break;
+            case D_FEC_FIN_VIG:
+                gGrupPolSeg.setdFecFinVig(XmlIn.dateTime(value));
+                break;
+            case D_COD_INT:
+                gGrupPolSeg.setdCodInt(XmlIn.text(value));
+                break;
+        }
     }
 }

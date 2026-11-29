@@ -22,19 +22,14 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.*;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgOpeComXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 
 public class TgOpeCom extends SifenObjectBase {
@@ -49,36 +44,6 @@ public class TgOpeCom extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gDatGralOpe, TTiDE iTiDE) throws SOAPException {
         TgOpeComXml.write(this, gDatGralOpe, iTiDE, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iTipTra":
-                this.iTipTra = TTipTra.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "iTImp":
-                this.iTImp = TTImp.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "cMoneOpe":
-                this.cMoneOpe = CMondT.getByName(ResponseUtil.getTextValue(value));
-                break;
-            case "dCondTiCam":
-                this.dCondTiCam = TdCondTiCam.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dTiCam":
-                this.dTiCam = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "iCondAnt":
-                this.iCondAnt = TiCondAnt.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "gOblAfe":
-                if (this.gOblAfeList == null) {
-                    this.gOblAfeList = new ArrayList<>();
-                }
-                this.gOblAfeList.add(SifenObjectFactory.getFromNode(value, TgOblAfe.class));
-                break;
-        }
     }
 
     public TTipTra getiTipTra() {

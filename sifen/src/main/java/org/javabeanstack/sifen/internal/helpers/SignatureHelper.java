@@ -30,6 +30,7 @@ import org.javabeanstack.sifen.core.exceptions.ErrorCode;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.Constants;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlSecurity;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -190,7 +191,7 @@ public class SignatureHelper {
         // §4.7 (E4-01): el XML se valida en memoria. La línea base lo escribía —con los datos del
         // documento— en un <uuid>.xml de java.io.tmpdir que nunca borraba.
         try {
-            return validateParsed(SifenUtil.newSecureDocumentBuilder().parse(new InputSource(new StringReader(xml))));
+            return validateParsed(XmlSecurity.newDocumentBuilder().parse(new InputSource(new StringReader(xml))));
         } catch (SAXException e) {
             throw SifenException.of(ErrorCode.JBS_XML_03, e.getClass().getName() + ": " + e.getMessage(), e);
         } catch (IOException e) {
@@ -201,7 +202,7 @@ public class SignatureHelper {
     }
 
     // E4-02 (= F:E10-03, E0-09): el texto y el archivo se leen con el parser endurecido único,
-    // SifenUtil.newSecureDocumentBuilder(); la línea base resolvía entidades externas (XXE) en el XML de un tercero.
+    // XmlSecurity.newDocumentBuilder(); la línea base resolvía entidades externas (XXE) en el XML de un tercero.
 
     /**
      * Valida la firma del XML de un archivo y lanza cuando la validación no se puede hacer (§3.8).
@@ -217,7 +218,7 @@ public class SignatureHelper {
         }
         Document document;
         try {
-            document = SifenUtil.newSecureDocumentBuilder().parse(xml);
+            document = XmlSecurity.newDocumentBuilder().parse(xml);
         } catch (SAXException e) {
             throw SifenException.of(ErrorCode.JBS_XML_03, e.getClass().getName() + ": " + e.getMessage(), e);
         } catch (IOException e) {

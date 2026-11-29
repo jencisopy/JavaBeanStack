@@ -22,14 +22,11 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TiDenTarj;
 import org.javabeanstack.sifen.core.types.TiForProPa;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgPagTarCDXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -47,39 +44,6 @@ public class TgPagTarCD extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gPaConEIni) throws SOAPException {
         TgPagTarCDXml.write(this, gPaConEIni, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iDenTarj":
-                this.iDenTarj = TiDenTarj.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dDesDenTarj":
-                this.dDesDenTarj = ResponseUtil.getTextValue(value);
-                break;
-            case "dRSProTar":
-                this.dRSProTar = ResponseUtil.getTextValue(value);
-                break;
-            case "dRUCProTar":
-                this.dRUCProTar = ResponseUtil.getTextValue(value);
-                break;
-            case "dDVProTar":
-                this.dDVProTar = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "iForProPa":
-                this.iForProPa = TiForProPa.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dCodAuOpe":
-                this.dCodAuOpe = Long.parseLong(ResponseUtil.getTextValue(value));
-                break;
-            case "dNomTit":
-                this.dNomTit = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumTarj":
-                this.dNumTarj = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-        }
     }
 
     public TiDenTarj getiDenTarj() {
@@ -135,7 +99,7 @@ public class TgPagTarCD extends SifenObjectBase {
     }
 
     public void setdCodAuOpe(int dCodAuOpe) {
-        this.dCodAuOpe = dCodAuOpe;
+        this.dCodAuOpe = internalRawOr(Long.class, (long) dCodAuOpe);
     }
 
     public String getdNomTit() {

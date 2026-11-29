@@ -22,9 +22,14 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgCuotas;
+import org.javabeanstack.sifen.core.types.CMondT;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
+import java.math.BigDecimal;
 import java.util.Objects;
 
 import jakarta.xml.soap.SOAPElement;
@@ -64,5 +69,40 @@ public final class TgCuotasXml {
 
         if (gCuotas.getdVencCuo() != null)
             out.date(out.add(g, D_VENC_CUO), gCuotas.getdVencCuo());
+    }
+
+    /**
+     * Lee {@code gCuotas} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgCuotas.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gCuotas}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgCuotas read(Node node) throws SifenException {
+        return XmlIn.read(node, TgCuotas::new, TgCuotasXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gCuotas}: era el cuerpo de {@code TgCuotas.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gCuotas el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgCuotas gCuotas, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case C_MONE_CUO:
+                gCuotas.setcMoneCuo(CMondT.getByName(XmlIn.text(value)));
+                break;
+            case D_MON_CUOTA:
+                gCuotas.setdMonCuota(new BigDecimal(XmlIn.text(value)));
+                break;
+            case D_VENC_CUO:
+                gCuotas.setdVencCuo(XmlIn.date(value));
+                break;
+        }
     }
 }

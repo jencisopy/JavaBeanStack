@@ -67,7 +67,7 @@ import org.javabeanstack.sifen.core.fields.response.batch.TgResProcLote;
 import org.javabeanstack.sifen.core.fields.response.de.TxContenDE;
 import org.javabeanstack.sifen.core.fields.response.ruc.TxContRuc;
 import org.javabeanstack.sifen.core.validation.support.LoadedCertificate;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlSecurity;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -520,7 +520,7 @@ final class SifenClientResults {
     private static Document parse(String xml) throws SifenException {
         try {
             // E4-02: la fábrica XML única y endurecida de la librería (sin DOCTYPE ni entidades externas)
-            return SifenUtil.newSecureDocumentBuilder().parse(new InputSource(new StringReader(xml)));
+            return XmlSecurity.newDocumentBuilder().parse(new InputSource(new StringReader(xml)));
         } catch (ParserConfigurationException | SAXException | IOException e) {
             throw SifenException.of(ErrorCode.JBS_RESP_03, "relectura de la respuesta: " + e.getClass().getName(), e);
         }

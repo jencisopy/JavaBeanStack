@@ -22,8 +22,14 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamTrans;
+import org.javabeanstack.sifen.core.types.PaisType;
+import org.javabeanstack.sifen.core.types.TiNatRec;
+import org.javabeanstack.sifen.core.types.TiTipDoc;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.util.Objects;
 
@@ -110,5 +116,76 @@ public final class TgCamTransXml {
 
         if (gCamTrans.getdNombAg() != null) // como hoy: la condición es dNombAg, no dDirAge
             out.text(out.add(g, D_DIR_AGE), gCamTrans.getdDirAge());
+    }
+
+    /**
+     * Lee {@code gCamTrans} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgCamTrans.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gCamTrans}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgCamTrans read(Node node) throws SifenException {
+        return XmlIn.read(node, TgCamTrans::new, TgCamTransXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gCamTrans}: era el cuerpo de {@code TgCamTrans.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gCamTrans el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgCamTrans gCamTrans, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case I_NAT_TRANS:
+                gCamTrans.setiNatTrans(TiNatRec.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_NOM_TRANS:
+                gCamTrans.setdNomTrans(XmlIn.text(value));
+                break;
+            case D_RUC_TRANS:
+                gCamTrans.setdRucTrans(XmlIn.text(value));
+                break;
+            case D_DV_TRANS:
+                gCamTrans.setdDVTrans(Short.parseShort(XmlIn.text(value)));
+                break;
+            case I_TIP_ID_TRANS:
+                gCamTrans.setiTipIDTrans(TiTipDoc.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_NUM_ID_TRANS:
+                gCamTrans.setdNumIDTrans(XmlIn.text(value));
+                break;
+            case C_NAC_TRANS:
+                gCamTrans.setcNacTrans(PaisType.getByName(XmlIn.text(value)));
+                break;
+            case D_NUM_ID_CHOF:
+                gCamTrans.setdNumIDChof(XmlIn.text(value));
+                break;
+            case D_NOM_CHOF:
+                gCamTrans.setdNomChof(XmlIn.text(value));
+                break;
+            case D_DOM_FISC:
+                gCamTrans.setdDomFisc(XmlIn.text(value));
+                break;
+            case D_DIR_CHOF:
+                gCamTrans.setdDirChof(XmlIn.text(value));
+                break;
+            case D_NOMB_AG:
+                gCamTrans.setdNombAg(XmlIn.text(value));
+                break;
+            case D_RUC_AG:
+                gCamTrans.setdRucAg(XmlIn.text(value));
+                break;
+            case D_DV_AG:
+                gCamTrans.setdDVAg(Short.parseShort(XmlIn.text(value)));
+                break;
+            case D_DIR_AGE:
+                gCamTrans.setdDirAge(XmlIn.text(value));
+                break;
+        }
     }
 }

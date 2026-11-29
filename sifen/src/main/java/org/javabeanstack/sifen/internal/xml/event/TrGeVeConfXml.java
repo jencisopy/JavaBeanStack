@@ -22,8 +22,12 @@
  */
 package org.javabeanstack.sifen.internal.xml.event;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.event.TrGeVeConf;
+import org.javabeanstack.sifen.core.types.TiTipConf;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.util.Objects;
 
@@ -62,5 +66,40 @@ public final class TrGeVeConfXml {
 
         if (rGeVeConf.getdFecRecep() != null || rGeVeConf.getiTipConf().getVal() == 2)
             out.dateTime(out.add(g, D_FEC_RECEP), rGeVeConf.getdFecRecep());
+    }
+
+    /**
+     * Lee {@code rGeVeConf} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TrGeVeConf.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code rGeVeConf}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TrGeVeConf read(Node node) throws SifenException {
+        return XmlIn.read(node, TrGeVeConf::new, TrGeVeConfXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code rGeVeConf}: era el cuerpo de {@code TrGeVeConf.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param rGeVeConf el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TrGeVeConf rGeVeConf, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case ID:
+                rGeVeConf.setId(XmlIn.text(value));
+                break;
+            case I_TIP_CONF:
+                rGeVeConf.setiTipConf(TiTipConf.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_FEC_RECEP:
+                rGeVeConf.setdFecRecep(XmlIn.dateTime(value));
+                break;
+        }
     }
 }

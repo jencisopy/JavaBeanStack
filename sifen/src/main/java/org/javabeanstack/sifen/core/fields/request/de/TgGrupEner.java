@@ -22,12 +22,9 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgGrupEnerXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -43,30 +40,6 @@ public class TgGrupEner extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gCamEsp) throws SOAPException {
         TgGrupEnerXml.write(this, gCamEsp, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dNroMed":
-                this.dNroMed = ResponseUtil.getTextValue(value);
-                break;
-            case "dActiv":
-                this.dActiv = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dCateg":
-                this.dCateg = ResponseUtil.getTextValue(value);
-                break;
-            case "dLecAnt":
-                this.dLecAnt = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dLecAct":
-                this.dLecAct = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dConKwh":
-                this.dConKwh = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-        }
     }
 
     public String getdNroMed() {

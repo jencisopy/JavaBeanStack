@@ -22,6 +22,7 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgValorItem;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TTImp;
@@ -29,7 +30,9 @@ import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.core.types.TdCondTiCam;
 import org.javabeanstack.sifen.internal.calc.ItemCalculator;
 import org.javabeanstack.sifen.internal.calc.ValorItemAmounts;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.math.BigDecimal;
 import java.util.Objects;
@@ -54,6 +57,7 @@ public final class TgValorItemXml {
     private static final String D_P_UNI_PRO_SER = "dPUniProSer";
     private static final String D_TI_CAM_IT = "dTiCamIt";
     private static final String D_TOT_BRU_OPE_ITEM = "dTotBruOpeItem";
+    private static final String G_VALOR_RESTA_ITEM = "gValorRestaItem";
 
     private TgValorItemXml() {
     }
@@ -92,5 +96,45 @@ public final class TgValorItemXml {
 
         TgValorRestaItemXml.write(gValorItem.getgValorRestaItem(), g, iTiDE, iTImp, dCondTiCam, gValorItem.getdTiCamIt(),
                 gValorItem.getdPUniProSer(), dCantProSer, cMoneOpe, out);
+    }
+
+    /**
+     * Lee {@code gValorItem} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgValorItem.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gValorItem}.
+     * @return el grupo leído.
+     * @throws SifenException lo que lanza la lectura de {@code gValorRestaItem}, como hoy.
+     */
+    public static TgValorItem read(Node node) throws SifenException {
+        return XmlIn.read(node, TgValorItem::new, TgValorItemXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gValorItem}: era el cuerpo de {@code TgValorItem.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Los datos van por los setters públicos; {@code dTotBruOpeItem}, que no tiene setter,
+     * va a la base interna como un {@code ValorItemAmounts}, como desde el paso (c0) de §7.2.3; {@code gValorRestaItem}
+     * se lee con {@link TgValorRestaItemXml}. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gValorItem el grupo que se está leyendo.
+     * @param value      el elemento hijo.
+     * @throws SifenException lo que lanza la lectura de {@code gValorRestaItem}, como hoy.
+     */
+    public static void readChild(TgValorItem gValorItem, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case D_P_UNI_PRO_SER:
+                gValorItem.setdPUniProSer(new BigDecimal(XmlIn.text(value)));
+                break;
+            case D_TI_CAM_IT:
+                gValorItem.setdTiCamIt(new BigDecimal(XmlIn.text(value)));
+                break;
+            case D_TOT_BRU_OPE_ITEM:
+                gValorItem.internalDerived(new ValorItemAmounts(new BigDecimal(XmlIn.text(value))));
+                break;
+            case G_VALOR_RESTA_ITEM:
+                gValorItem.setgValorRestaItem(TgValorRestaItemXml.read(value));
+                break;
+        }
     }
 }

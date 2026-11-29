@@ -31,8 +31,8 @@ import org.javabeanstack.sifen.internal.SOAPResponse;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.helpers.SoapHelper;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.response.RespuestaConsultaRUCXml;
 import org.w3c.dom.Node;
 
 import javax.xml.namespace.QName;
@@ -80,7 +80,7 @@ public class ReqConsRuc extends BaseRequest {
 
         RespuestaConsultaRUC respuestaConsultaRUC = new RespuestaConsultaRUC();
         if (rResEnviConsRuc != null) {
-            respuestaConsultaRUC = SifenObjectFactory.getFromNode(rResEnviConsRuc, RespuestaConsultaRUC.class);
+            respuestaConsultaRUC = RespuestaConsultaRUCXml.read(rResEnviConsRuc);
         }
 
         respuestaConsultaRUC.setCodigoEstado(soapResponse.getStatus());

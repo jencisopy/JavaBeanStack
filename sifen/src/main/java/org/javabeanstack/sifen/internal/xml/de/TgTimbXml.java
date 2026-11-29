@@ -22,8 +22,12 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgTimb;
+import org.javabeanstack.sifen.core.types.TTiDE;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.util.Objects;
 
@@ -70,5 +74,63 @@ public final class TgTimbXml {
         if (gTimb.getdSerieNum() != null)
             out.text(out.add(g, D_SERIE_NUM), gTimb.getdSerieNum());
         out.date(out.add(g, D_FE_INI_T), gTimb.getdFeIniT());
+    }
+
+    /**
+     * Lee {@code gTimb} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgTimb.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gTimb}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgTimb read(Node node) throws SifenException {
+        return XmlIn.read(node, TgTimb::new, TgTimbXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gTimb}: era el cuerpo de {@code TgTimb.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo; los que el setter
+     * rellena con ceros o no admite, con el valor tal como vino del XML, por la carga cruda de la base
+     * ({@code internalRaw}, I7-73). Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gTimb el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgTimb gTimb, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case I_TI_DE:
+                gTimb.setiTiDE(TTiDE.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_NUM_TIM:
+                gTimb.setdNumTim(Integer.parseInt(XmlIn.text(value)));
+                break;
+            case D_EST:
+                {
+                    String raw = XmlIn.text(value);
+                    gTimb.internalRaw(raw, () -> gTimb.setdEst(raw));
+                }
+                break;
+            case D_PUN_EXP:
+                {
+                    String raw = XmlIn.text(value);
+                    gTimb.internalRaw(raw, () -> gTimb.setdPunExp(raw));
+                }
+                break;
+            case D_NUM_DOC:
+                {
+                    String raw = XmlIn.text(value);
+                    gTimb.internalRaw(raw, () -> gTimb.setdNumDoc(raw));
+                }
+                break;
+            case D_SERIE_NUM:
+                gTimb.setdSerieNum(XmlIn.text(value));
+                break;
+            case D_FE_INI_T:
+                gTimb.setdFeIniT(XmlIn.date(value));
+                break;
+        }
     }
 }

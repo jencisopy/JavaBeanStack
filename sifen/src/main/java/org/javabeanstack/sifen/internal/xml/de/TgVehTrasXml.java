@@ -22,9 +22,12 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgVehTras;
 import org.javabeanstack.sifen.core.types.TiModTrans;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.util.Objects;
 
@@ -80,5 +83,52 @@ public final class TgVehTrasXml {
 
         if (iModTrans.getVal() == 3)
             out.text(out.add(g, D_NRO_VUELO), gVehTras.getdNroVuelo());
+    }
+
+    /**
+     * Lee {@code gVehTras} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgVehTras.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gVehTras}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgVehTras read(Node node) throws SifenException {
+        return XmlIn.read(node, TgVehTras::new, TgVehTrasXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gVehTras}: era el cuerpo de {@code TgVehTras.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gVehTras el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgVehTras gVehTras, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case D_TI_VEH_TRAS:
+                gVehTras.setdTiVehTras(XmlIn.text(value));
+                break;
+            case D_MAR_VEH:
+                gVehTras.setdMarVeh(XmlIn.text(value));
+                break;
+            case D_TIP_IDEN_VEH:
+                gVehTras.setdTipIdenVeh(Short.parseShort(XmlIn.text(value)));
+                break;
+            case D_NRO_ID_VEH:
+                gVehTras.setdNroIDVeh(XmlIn.text(value));
+                break;
+            case D_ADIC_VEH:
+                gVehTras.setdAdicVeh(XmlIn.text(value));
+                break;
+            case D_NRO_MAT_VEH:
+                gVehTras.setdNroMatVeh(XmlIn.text(value));
+                break;
+            case D_NRO_VUELO:
+                gVehTras.setdNroVuelo(XmlIn.text(value));
+                break;
+        }
     }
 }

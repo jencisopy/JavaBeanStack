@@ -22,11 +22,19 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgActEco;
 import org.javabeanstack.sifen.core.fields.request.de.TgEmis;
+import org.javabeanstack.sifen.core.types.TDepartamento;
+import org.javabeanstack.sifen.core.types.TTipReg;
+import org.javabeanstack.sifen.core.types.TiTipCont;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import jakarta.xml.soap.SOAPElement;
@@ -65,6 +73,7 @@ public final class TgEmisXml {
     private static final String G_ACT_ECO = "gActEco";
     private static final String C_ACT_ECO = "cActEco";
     private static final String D_DES_ACT_ECO = "dDesActEco";
+    private static final String G_RESP_DE = "gRespDE";
 
     private TgEmisXml() {
     }
@@ -121,5 +130,99 @@ public final class TgEmisXml {
 
         if (gEmis.getgRespDE() != null)
             TgRespDEXml.write(gEmis.getgRespDE(), g, out);
+    }
+
+    /**
+     * Lee {@code gEmis} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgEmis.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gEmis}.
+     * @return el grupo leído.
+     * @throws SifenException lo que lanza la lectura de un grupo hijo, como hoy.
+     */
+    public static TgEmis read(Node node) throws SifenException {
+        return XmlIn.read(node, TgEmis::new, TgEmisXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gEmis}: era el cuerpo de {@code TgEmis.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo y lee los grupos hijos con su
+     * clase {@code Xml}. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gEmis el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException lo que lanza la lectura de un grupo hijo, como hoy.
+     */
+    public static void readChild(TgEmis gEmis, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case D_RUC_EM:
+                gEmis.setdRucEm(XmlIn.text(value));
+                break;
+            case D_DV_EMI:
+                gEmis.setdDVEmi(XmlIn.text(value));
+                break;
+            case I_TIP_CONT:
+                gEmis.setiTipCont(TiTipCont.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case C_TIP_REG:
+                gEmis.setcTipReg(TTipReg.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_NOM_EMI:
+                gEmis.setdNomEmi(XmlIn.text(value));
+                break;
+            case D_NOM_FAN_EMI:
+                gEmis.setdNomFanEmi(XmlIn.text(value));
+                break;
+            case D_DIR_EMI:
+                gEmis.setdDirEmi(XmlIn.text(value));
+                break;
+            case D_NUM_CAS:
+                gEmis.setdNumCas(XmlIn.text(value));
+                break;
+            case D_COMP_DIR1:
+                gEmis.setdCompDir1(XmlIn.text(value));
+                break;
+            case D_COMP_DIR2:
+                gEmis.setdCompDir2(XmlIn.text(value));
+                break;
+            case C_DEP_EMI:
+                gEmis.setcDepEmi(TDepartamento.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case C_DIS_EMI:
+                gEmis.setcDisEmi(Short.parseShort(XmlIn.text(value)));
+                break;
+            case D_DES_DIS_EMI:
+                gEmis.setdDesDisEmi(XmlIn.text(value));
+                break;
+            case C_CIU_EMI:
+                gEmis.setcCiuEmi(Integer.parseInt(XmlIn.text(value)));
+                break;
+            case D_DES_CIU_EMI:
+                gEmis.setdDesCiuEmi(XmlIn.text(value));
+                break;
+            case D_TEL_EMI:
+                gEmis.setdTelEmi(XmlIn.text(value));
+                break;
+            case D_EMAIL_E:
+                gEmis.setdEmailE(XmlIn.text(value));
+                break;
+            case D_DEN_SUC:
+                gEmis.setdDenSuc(XmlIn.text(value));
+                break;
+            case G_ACT_ECO:
+                {
+                    List<TgActEco> gActEcoList = gEmis.getgActEcoList();
+                    if (gActEcoList == null) {
+                        gActEcoList = new ArrayList<>();
+                        gEmis.setgActEcoList(gActEcoList);
+                    }
+                    gActEcoList.add(TgActEcoXml.read(value));
+                }
+                break;
+            case G_RESP_DE:
+                gEmis.setgRespDE(TgRespDEXml.read(value));
+                break;
+        }
     }
 }

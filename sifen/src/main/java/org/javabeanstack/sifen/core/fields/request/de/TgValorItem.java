@@ -22,18 +22,14 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TTImp;
 import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.core.types.TdCondTiCam;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.internal.calc.ValorItemAmounts;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgValorItemXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -56,24 +52,6 @@ public class TgValorItem extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gCamItem, TTiDE iTiDE, TdCondTiCam dCondTiCam, TTImp iTImp, BigDecimal dCantProSer, CMondT cMoneOpe) throws SOAPException {
         TgValorItemXml.write(this, gCamItem, iTiDE, dCondTiCam, iTImp, dCantProSer, cMoneOpe, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dPUniProSer":
-                this.dPUniProSer = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dTiCamIt":
-                this.dTiCamIt = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dTotBruOpeItem":
-                internalDerived(new ValorItemAmounts(new BigDecimal(ResponseUtil.getTextValue(value))));
-                break;
-            case "gValorRestaItem":
-                this.gValorRestaItem = SifenObjectFactory.getFromNode(value, TgValorRestaItem.class);
-                break;
-        }
     }
 
     public BigDecimal getdPUniProSer() {

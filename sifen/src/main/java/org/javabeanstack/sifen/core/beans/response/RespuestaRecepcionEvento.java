@@ -22,12 +22,8 @@
  */
 package org.javabeanstack.sifen.core.beans.response;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.response.event.TgResProcEVe;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -41,23 +37,12 @@ import java.util.List;
  * org.javabeanstack.sifen.api.EventResult}.</p>
  */
 public class RespuestaRecepcionEvento extends BaseResponse {
-    private LocalDateTime dFecProc;
+    // Los datos sin setter de esta respuesta los carga la lectura y se guardan en la base (plan JBSSIF, §7.2.4,
+    // I7-74, paso (r0)); los getters leen de ahí.
     private final List<TgResProcEVe> gResProcEVe = new ArrayList<>();
 
-    /**
-     * Método interno, no usar.
-     */
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        if (value.getLocalName().equals("dFecProc")) {
-            dFecProc = ResponseUtil.getDateTimeValue(value);
-        } else if (value.getLocalName().equals("gResProcEVe")) {
-            gResProcEVe.add(SifenObjectFactory.getFromNode(value, TgResProcEVe.class));
-        }
-    }
-
     public LocalDateTime getdFecProc() {
-        return dFecProc;
+        return internalRead("dFecProc", LocalDateTime.class);
     }
 
     public List<TgResProcEVe> getgResProcEVe() {

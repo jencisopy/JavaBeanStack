@@ -22,12 +22,9 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgCamEspXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -40,24 +37,6 @@ public class TgCamEsp extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gDtipDE) throws SOAPException {
         TgCamEspXml.write(this, gDtipDE, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "gGrupEner":
-                this.gGrupEner = SifenObjectFactory.getFromNode(value, TgGrupEner.class);
-                break;
-            case "gGrupSeg":
-                this.gGrupSeg = SifenObjectFactory.getFromNode(value, TgGrupSeg.class);
-                break;
-            case "gGrupSup":
-                this.gGrupSup = SifenObjectFactory.getFromNode(value, TgGrupSup.class);
-                break;
-            case "gGrupAdi":
-                this.gGrupAdi = SifenObjectFactory.getFromNode(value, TgGrupAdi.class);
-                break;
-        }
     }
 
     public TgGrupEner getgGrupEner() {

@@ -22,8 +22,12 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamNCDE;
+import org.javabeanstack.sifen.core.types.TiMotEmi;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.util.Objects;
 
@@ -57,5 +61,32 @@ public final class TgCamNCDEXml {
         SOAPElement g = out.add(gDtipDE, G_CAM_NCDE);
         out.value(out.add(g, I_MOT_EMI), gCamNCDE.getiMotEmi().getVal());
         out.text(out.add(g, D_DES_MOT_EMI), gCamNCDE.getiMotEmi().getDescripcion());
+    }
+
+    /**
+     * Lee {@code gCamNCDE} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgCamNCDE.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gCamNCDE}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgCamNCDE read(Node node) throws SifenException {
+        return XmlIn.read(node, TgCamNCDE::new, TgCamNCDEXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gCamNCDE}: era el cuerpo de {@code TgCamNCDE.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gCamNCDE el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgCamNCDE gCamNCDE, Node value) throws SifenException {
+        if (value.getLocalName().equals(I_MOT_EMI)) {
+            gCamNCDE.setiMotEmi(TiMotEmi.getByVal(Short.parseShort(XmlIn.text(value))));
+        }
     }
 }

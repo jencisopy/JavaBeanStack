@@ -22,8 +22,11 @@
  */
 package org.javabeanstack.sifen.internal.xml.event;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.event.TrGeVeNom;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.util.Objects;
 
@@ -131,6 +134,110 @@ public final class TrGeVeNomXml {
         }
         if (rGEveNom.getdCodCliente() != null) {
             out.text(out.add(g, D_COD_CLIENTE), rGEveNom.getdCodCliente());
+        }
+    }
+
+    /**
+     * Lee {@code rGEveNom} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TrGeVeNom.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code rGEveNom}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TrGeVeNom read(Node node) throws SifenException {
+        return XmlIn.read(node, TrGeVeNom::new, TrGeVeNomXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code rGEveNom}: era el cuerpo de {@code TrGeVeNom.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param rGEveNom el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TrGeVeNom rGEveNom, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case ID:
+                rGEveNom.setId(XmlIn.text(value));
+                break;
+            case M_OT_EVE:
+                rGEveNom.setmOtEve(XmlIn.text(value));
+                break;
+            case I_NAT_REC:
+                rGEveNom.setiNatRec(Short.parseShort(XmlIn.text(value)));
+                break;
+            case I_TI_OPE:
+                rGEveNom.setiTiOpe(Short.parseShort(XmlIn.text(value)));
+                break;
+            case C_PAIS_REC:
+                rGEveNom.setcPaisRec(XmlIn.text(value));
+                break;
+            case D_DES_PAIS_RE:
+                rGEveNom.setdDesPaisRe(XmlIn.text(value));
+                break;
+            case I_TI_CONT_REC:
+                rGEveNom.setiTiContRec(Short.parseShort(XmlIn.text(value)));
+                break;
+            case D_RUC_REC:
+                rGEveNom.setdRucRec(XmlIn.text(value));
+                break;
+            case D_DV_REC:
+                rGEveNom.setdDVRec(Short.parseShort(XmlIn.text(value)));
+                break;
+            case I_TIP_ID_REC:
+                rGEveNom.setiTipIDRec(Short.parseShort(XmlIn.text(value)));
+                break;
+            case D_D_TIP_ID_REC:
+                rGEveNom.setdDTipIDRec(XmlIn.text(value));
+                break;
+            case D_NUM_ID_REC:
+                rGEveNom.setdNumIDRec(XmlIn.text(value));
+                break;
+            case D_NOM_REC:
+                rGEveNom.setdNomRec(XmlIn.text(value));
+                break;
+            case D_NOM_FAN_REC:
+                rGEveNom.setdNomFanRec(XmlIn.text(value));
+                break;
+            case D_DIR_REC:
+                rGEveNom.setdDirRec(XmlIn.text(value));
+                break;
+            case D_NUM_CAS_REC:
+                rGEveNom.setdNumCasRec(Integer.parseInt(XmlIn.text(value)));
+                break;
+            case C_CIU_REC:
+                rGEveNom.setcCiuRec(Short.parseShort(XmlIn.text(value)));
+                break;
+            case D_DES_CIU_REC:
+                rGEveNom.setdDesCiuRec(XmlIn.text(value));
+                break;
+            case C_DEP_REC:
+                rGEveNom.setcDepRec(Short.valueOf(XmlIn.text(value)));
+                break;
+            case D_DES_DEP_REC:
+                rGEveNom.setdDesDepRec(XmlIn.text(value));
+                break;
+            case C_DIS_REC:
+                rGEveNom.setcDisRec(Short.valueOf(XmlIn.text(value)));
+                break;
+            case D_DES_DIS_REC:
+                rGEveNom.setdDesDisRec(XmlIn.text(value));
+                break;
+            case D_TEL_REC:
+                rGEveNom.setdTelRec(XmlIn.text(value));
+                break;
+            case D_CEL_REC:
+                rGEveNom.setdCelRec(XmlIn.text(value));
+                break;
+            case D_EMAIL_REC:
+                rGEveNom.setdEmailRec(XmlIn.text(value));
+                break;
+            case D_COD_CLIENTE:
+                rGEveNom.setdCodCliente(XmlIn.text(value));
+                break;
         }
     }
 }

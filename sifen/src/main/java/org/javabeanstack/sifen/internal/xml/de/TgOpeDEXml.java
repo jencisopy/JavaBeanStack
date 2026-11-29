@@ -22,9 +22,13 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgOpeDE;
 import org.javabeanstack.sifen.core.types.TTiDE;
+import org.javabeanstack.sifen.core.types.TTipEmi;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.util.Objects;
 
@@ -69,5 +73,43 @@ public final class TgOpeDEXml {
             out.text(out.add(g, D_INFO_EMI), gOpeDE.getdInfoEmi());
         if (gOpeDE.getdInfoFisc() != null || iTiDE.getVal() == 7)
             out.text(out.add(g, D_INFO_FISC), gOpeDE.getdInfoFisc());
+    }
+
+    /**
+     * Lee {@code gOpeDE} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgOpeDE.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gOpeDE}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgOpeDE read(Node node) throws SifenException {
+        return XmlIn.read(node, TgOpeDE::new, TgOpeDEXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gOpeDE}: era el cuerpo de {@code TgOpeDE.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gOpeDE el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgOpeDE gOpeDE, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case I_TIP_EMI:
+                gOpeDE.setiTipEmi(TTipEmi.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_COD_SEG:
+                gOpeDE.setdCodSeg(XmlIn.text(value));
+                break;
+            case D_INFO_EMI:
+                gOpeDE.setdInfoEmi(XmlIn.text(value));
+                break;
+            case D_INFO_FISC:
+                gOpeDE.setdInfoFisc(XmlIn.text(value));
+                break;
+        }
     }
 }

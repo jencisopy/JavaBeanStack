@@ -22,15 +22,11 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TiTiPago;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgPaConEIniXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -47,33 +43,6 @@ public class TgPaConEIni extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gCamCond) throws SOAPException {
         TgPaConEIniXml.write(this, gCamCond, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iTiPago":
-                this.iTiPago = TiTiPago.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dDesTiPag":
-                this.dDesTiPag = ResponseUtil.getTextValue(value);
-                break;
-            case "dMonTiPag":
-                this.dMonTiPag = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "cMoneTiPag":
-                this.cMoneTiPag = CMondT.getByName(ResponseUtil.getTextValue(value));
-                break;
-            case "dTiCamTiPag":
-                this.dTiCamTiPag = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "gPagTarCD":
-                this.gPagTarCD = SifenObjectFactory.getFromNode(value, TgPagTarCD.class);
-                break;
-            case "gPagCheq":
-                this.gPagCheq = SifenObjectFactory.getFromNode(value, TgPagCheq.class);
-                break;
-        }
     }
 
     public TiTiPago getiTiPago() {

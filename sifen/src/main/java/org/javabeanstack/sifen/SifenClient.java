@@ -85,7 +85,8 @@ import org.javabeanstack.sifen.internal.request.ReqConsRuc;
 import org.javabeanstack.sifen.internal.request.ReqRecDe;
 import org.javabeanstack.sifen.internal.request.ReqRecEventoDe;
 import org.javabeanstack.sifen.internal.request.ReqRecLoteDe;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.SignedRDE;
+import org.javabeanstack.sifen.internal.xml.SignedRDEReader;
 import org.javabeanstack.sifen.spi.ISendRegistry;
 
 /**
@@ -303,7 +304,7 @@ public final class SifenClient implements ISifenClient {
                     de.getgOpeDE().setdCodSeg(String.format("%09d", 1 + random.nextInt(999_999_999)));
                 }
                 String xml = de.generateSignedXml(config);
-                SignedDocument doc = signed(SifenUtil.readSignedRDE(xml), config.getEnvironment());
+                SignedDocument doc = signed(SignedRDEReader.readSignedRDE(xml), config.getEnvironment());
                 LOGGER.info("[{}] DE firmado (CDC {})", id, doc.getCdc());
                 ok = true;
                 return doc;
@@ -327,7 +328,7 @@ public final class SifenClient implements ISifenClient {
     @Override
     public SignedDocument readSigned(String signedXml) throws SifenException {
         return operation(Operation.READ_XML, null, (id, start) -> {
-            SifenUtil.SignedRDE r = SifenUtil.readSignedRDE(signedXml);
+            SignedRDE r = SignedRDEReader.readSignedRDE(signedXml);
             SifenConfig.Environment env = environmentOf(r.qrLink());
             return signed(r, env != null ? env : config.getEnvironment());
         });
@@ -338,7 +339,7 @@ public final class SifenClient implements ISifenClient {
     public SendResult send(SignedDocument document) throws SifenException {
         return operation(Operation.SEND_DE, cdcOf(document), (id, start) -> {
             ConfigValidator.standard().require(config);
-            SifenUtil.SignedRDE r = readForSend(document);
+            SignedRDE r = readForSend(document);
             acquire(List.of(r.cdc()), id);
             try {
                 authorize(r.cdc(), id);
@@ -360,7 +361,7 @@ public final class SifenClient implements ISifenClient {
         return operation(Operation.SEND_DE, cdcOf(document), (id, start) -> {
             try {
                 ConfigValidator.standard().require(config);
-                SifenUtil.SignedRDE r = readForSend(document);
+                SignedRDE r = readForSend(document);
                 acquire(List.of(r.cdc()), id);
                 try {
                     DEQueryResult q = queryDEOnce(r.cdc(), id, start);
@@ -413,7 +414,7 @@ public final class SifenClient implements ISifenClient {
             List<String> xmls = new ArrayList<>();
             Map<String, Integer> seen = new HashMap<>();
             for (int i = 0; i < docs.size(); i++) {
-                SifenUtil.SignedRDE r = readForSend(docs.get(i));
+                SignedRDE r = readForSend(docs.get(i));
                 Integer before = seen.putIfAbsent(r.cdc(), i);
                 if (before != null) {
                     throw SifenException.of(ErrorCode.JBS_ENT_02, "posiciones " + before + " y " + i, null,
@@ -601,8 +602,8 @@ public final class SifenClient implements ISifenClient {
      * ambiente del cliente: lo que se transmite es lo que se lee del XML, nunca los campos del
      * {@code SignedDocument}.
      */
-    private SifenUtil.SignedRDE readForSend(SignedDocument document) throws SifenException {
-        SifenUtil.SignedRDE r = SifenUtil.readSignedRDE(document == null ? null : document.getXml());
+    private SignedRDE readForSend(SignedDocument document) throws SifenException {
+        SignedRDE r = SignedRDEReader.readSignedRDE(document == null ? null : document.getXml());
         if (!document.getCdc().isEmpty() && !document.getCdc().equals(r.cdc())) {
             throw SifenException.of(ErrorCode.JBS_XML_07, "getCdc() distinto del Id del XML", null, "CDC");
         }
@@ -627,7 +628,7 @@ public final class SifenClient implements ISifenClient {
      * <b>una</b> consulta: con 0422 es el estado real; si no, {@code JBS-RESP-08} con resultado desconocido
      * (D43). Lo que falla después de transmitir sale marcado como enviado (E10-06).
      */
-    private SendResult transmitDE(SifenUtil.SignedRDE r, String id, long start) throws SifenException {
+    private SendResult transmitDE(SignedRDE r, String id, long start) throws SifenException {
         long dId = requestCounter.getAndIncrement();
         LOGGER.info("[{}] Envío de DE (pedido {}, CDC {})", id, dId, r.cdc());
         ReqRecDe request = new ReqRecDe(dId, config);
@@ -716,7 +717,7 @@ public final class SifenClient implements ISifenClient {
         }
     }
 
-    private SignedDocument signed(SifenUtil.SignedRDE r, SifenConfig.Environment environment) {
+    private SignedDocument signed(SignedRDE r, SifenConfig.Environment environment) {
         return SignedDocument.builder()
                 .xml(r.xml())
                 .cdc(r.cdc())

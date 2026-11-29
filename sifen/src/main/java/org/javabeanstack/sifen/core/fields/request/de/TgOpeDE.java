@@ -22,15 +22,12 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.core.types.TTipEmi;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgOpeDEXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -47,24 +44,6 @@ public class TgOpeDE extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement DE, TTiDE iTiDE) throws SOAPException {
         TgOpeDEXml.write(this, DE, iTiDE, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iTipEmi":
-                this.iTipEmi = TTipEmi.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dCodSeg":
-                this.dCodSeg = ResponseUtil.getTextValue(value);
-                break;
-            case "dInfoEmi":
-                this.dInfoEmi = ResponseUtil.getTextValue(value);
-                break;
-            case "dInfoFisc":
-                this.dInfoFisc = ResponseUtil.getTextValue(value);
-                break;
-        }
     }
 
     public TTipEmi getiTipEmi() {

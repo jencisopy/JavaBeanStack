@@ -22,14 +22,11 @@
  */
 package org.javabeanstack.sifen.core.fields.request.event;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TiNatRec;
 import org.javabeanstack.sifen.core.types.TiTipDocRec;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.event.TrGeVeDesconXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -49,42 +46,6 @@ public class TrGeVeDescon extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gGroupTiEvt) throws SOAPException {
         TrGeVeDesconXml.write(this, gGroupTiEvt, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "Id":
-                this.Id = ResponseUtil.getTextValue(value);
-                break;
-            case "dFecEmi":
-                this.dFecEmi = ResponseUtil.getDateTimeValue(value);
-                break;
-            case "dFecRecep":
-                this.dFecRecep = ResponseUtil.getDateTimeValue(value);
-                break;
-            case "iTipRec":
-                this.iTipRec = TiNatRec.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dNomRec":
-                this.dNomRec = ResponseUtil.getTextValue(value);
-                break;
-            case "dRucRec":
-                this.dRucRec = ResponseUtil.getTextValue(value);
-                break;
-            case "dDVRec":
-                this.dDVRec = ResponseUtil.getTextValue(value);
-                break;
-            case "dTipIDRec":
-                this.dTipIDRec = TiTipDocRec.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dNumID":
-                this.dNumID = ResponseUtil.getTextValue(value);
-                break;
-            case "mOtEve":
-                this.mOtEve = ResponseUtil.getTextValue(value);
-                break;
-        }
     }
 
     public String getId() {

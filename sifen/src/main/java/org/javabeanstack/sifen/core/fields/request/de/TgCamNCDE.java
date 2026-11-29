@@ -22,13 +22,10 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TiMotEmi;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgCamNCDEXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -38,13 +35,6 @@ public class TgCamNCDE extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gDtipDE) throws SOAPException {
         TgCamNCDEXml.write(this, gDtipDE, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        if (value.getLocalName().equals("iMotEmi")) {
-            this.iMotEmi = TiMotEmi.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-        }
     }
 
     public TiMotEmi getiMotEmi() {

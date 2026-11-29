@@ -22,19 +22,14 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TiCondCred;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgPagCredXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 
 public class TgPagCred extends SifenObjectBase {
@@ -46,30 +41,6 @@ public class TgPagCred extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gCamCond) throws SOAPException {
         TgPagCredXml.write(this, gCamCond, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iCondCred":
-                this.iCondCred = TiCondCred.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dPlazoCre":
-                this.dPlazoCre = ResponseUtil.getTextValue(value);
-                break;
-            case "dCuotas":
-                this.dCuotas = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dMonEnt":
-                this.dMonEnt = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "gCuotas":
-                if (this.gCuotasList == null) {
-                    this.gCuotasList = new ArrayList<>();
-                }
-                this.gCuotasList.add(SifenObjectFactory.getFromNode(value, TgCuotas.class));
-                break;
-        }
     }
 
     public TiCondCred getiCondCred() {

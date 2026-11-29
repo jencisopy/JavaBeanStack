@@ -22,18 +22,14 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgDtipDEXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
-import java.util.ArrayList;
 import java.util.List;
 
 public class TgDtipDE extends SifenObjectBase {
@@ -48,39 +44,6 @@ public class TgDtipDE extends SifenObjectBase {
 
     public void setupSOAPElements(GenerationCtx generationCtx, SOAPElement DE, TTiDE iTiDE, TdDatGralOpe gDatGralOpe) throws SOAPException {
         TgDtipDEXml.write(this, DE, iTiDE, gDatGralOpe, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "gCamFE":
-                this.gCamFE = SifenObjectFactory.getFromNode(value, TgCamFE.class);
-                break;
-            case "gCamAE":
-                this.gCamAE = SifenObjectFactory.getFromNode(value, TgCamAE.class);
-                break;
-            case "gCamNCDE":
-                this.gCamNCDE = SifenObjectFactory.getFromNode(value, TgCamNCDE.class);
-                break;
-            case "gCamNRE":
-                this.gCamNRE = SifenObjectFactory.getFromNode(value, TgCamNRE.class);
-                break;
-            case "gCamCond":
-                this.gCamCond = SifenObjectFactory.getFromNode(value, TgCamCond.class);
-                break;
-            case "gCamItem":
-                if (this.gCamItemList == null) {
-                    this.gCamItemList = new ArrayList<>();
-                }
-                this.gCamItemList.add(SifenObjectFactory.getFromNode(value, TgCamItem.class));
-                break;
-            case "gCamEsp":
-                this.gCamEsp = SifenObjectFactory.getFromNode(value, TgCamEsp.class);
-                break;
-            case "gTransp":
-                this.gTransp = SifenObjectFactory.getFromNode(value, TgTransp.class);
-                break;
-        }
     }
 
     public TgCamFE getgCamFE() {

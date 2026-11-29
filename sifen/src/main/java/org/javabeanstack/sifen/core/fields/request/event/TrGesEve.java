@@ -26,13 +26,8 @@ import org.javabeanstack.sifen.core.SifenConfig;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.helpers.SignatureHelper;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.event.TrGesEveXml;
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -45,24 +40,6 @@ public class TrGesEve extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gGroupGesEve, SifenConfig sifenConfig) throws SOAPException, SifenException {
         SignatureHelper.signDocument(sifenConfig, TrGesEveXml.write(this, gGroupGesEve, new XmlOut()), getId());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        if (value.getLocalName().equals("rEve")) {
-            Element rEve = (Element) value;
-            this.Id = rEve.getAttribute("Id");
-
-            NodeList childNodes = value.getChildNodes();
-            for (int i = 0; i < childNodes.getLength(); i++) {
-                Node node = childNodes.item(i);
-                if (node.getLocalName().equals("dFecFirma")) {
-                    this.dFecFirma = ResponseUtil.getDateTimeValue(node);
-                } else if (node.getLocalName().equals("gGroupTiEvt")) {
-                    this.gGroupTiEvt = SifenObjectFactory.getFromNode(node, TgGroupTiEvt.class);
-                }
-            }
-        }
     }
 
     public String getId() {

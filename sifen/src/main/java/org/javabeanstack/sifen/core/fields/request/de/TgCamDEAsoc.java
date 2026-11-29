@@ -22,17 +22,14 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TTipTra;
 import org.javabeanstack.sifen.core.types.TdTipCons;
 import org.javabeanstack.sifen.core.types.TiTIpoDoc;
 import org.javabeanstack.sifen.core.types.TiTipDocAso;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgCamDEAsocXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -58,54 +55,6 @@ public class TgCamDEAsoc extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement DE, TTipTra iTipTra, boolean withholdingExists) throws SOAPException {
         TgCamDEAsocXml.write(this, DE, iTipTra, withholdingExists, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dRucFus":
-                this.dRucFus = ResponseUtil.getTextValue(value);
-                break;
-            case "iTipDocAso":
-                this.iTipDocAso = TiTipDocAso.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dCdCDERef":
-                this.dCdCDERef = ResponseUtil.getTextValue(value);
-                break;
-            case "dNTimDI":
-                this.dNTimDI = ResponseUtil.getTextValue(value);
-                break;
-            case "dEstDocAso":
-                this.dEstDocAso = ResponseUtil.getTextValue(value);
-                break;
-            case "dPExpDocAso":
-                this.dPExpDocAso = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumDocAso":
-                this.dNumDocAso = ResponseUtil.getTextValue(value);
-                break;
-            case "iTipoDocAso":
-                this.iTipoDocAso = TiTIpoDoc.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dFecEmiDI":
-                this.dFecEmiDI = ResponseUtil.getDateValue(value);
-                break;
-            case "iTipCons":
-                this.iTipCons = TdTipCons.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dNumCons":
-                this.dNumCons = new BigInteger(ResponseUtil.getTextValue(value));
-                break;
-            case "dNumControl":
-                this.dNumControl = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumResCF":
-                this.dNumResCF = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumComRet":
-                this.dNumComRet = ResponseUtil.getTextValue(value);
-                break;
-        }
     }
 
     public TiTipDocAso getiTipDocAso() {
@@ -137,7 +86,7 @@ public class TgCamDEAsoc extends SifenObjectBase {
     }
 
     public void setdEstDocAso(String dEstDocAso) {
-        this.dEstDocAso = SifenUtil.leftPad(dEstDocAso, '0', 3);
+        this.dEstDocAso = internalRawOr(String.class, SifenUtil.leftPad(dEstDocAso, '0', 3));
     }
 
     public String getdPExpDocAso() {
@@ -145,7 +94,7 @@ public class TgCamDEAsoc extends SifenObjectBase {
     }
 
     public void setdPExpDocAso(String dPExpDocAso) {
-        this.dPExpDocAso = SifenUtil.leftPad(dPExpDocAso, '0', 3);
+        this.dPExpDocAso = internalRawOr(String.class, SifenUtil.leftPad(dPExpDocAso, '0', 3));
     }
 
     public String getdNumDocAso() {
@@ -153,7 +102,7 @@ public class TgCamDEAsoc extends SifenObjectBase {
     }
 
     public void setdNumDocAso(String dNumDocAso) {
-        this.dNumDocAso = SifenUtil.leftPad(dNumDocAso, '0', 7);
+        this.dNumDocAso = internalRawOr(String.class, SifenUtil.leftPad(dNumDocAso, '0', 7));
     }
 
     public TiTIpoDoc getiTipoDocAso() {

@@ -32,9 +32,9 @@ import org.javabeanstack.sifen.internal.SOAPResponse;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.helpers.SoapHelper;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlText;
+import org.javabeanstack.sifen.internal.xml.response.RespuestaRecepcionDEXml;
 import org.w3c.dom.Node;
 
 import javax.xml.namespace.QName;
@@ -82,7 +82,7 @@ public class ReqRecDe extends BaseRequest {
 
         RespuestaRecepcionDE respuestaRecepcionDE = new RespuestaRecepcionDE();
         if (rRetEnviDe != null) {
-            respuestaRecepcionDE = SifenObjectFactory.getFromNode(rRetEnviDe, RespuestaRecepcionDE.class);
+            respuestaRecepcionDE = RespuestaRecepcionDEXml.read(rRetEnviDe);
         }
 
         respuestaRecepcionDE.setCodigoEstado(soapResponse.getStatus());
@@ -101,7 +101,7 @@ public class ReqRecDe extends BaseRequest {
      * @throws SifenException {@code JBS-XML-*} si el XML no tiene un {@code rDE}.
      */
     static SOAPMessage signedMessage(long dId, String signedXml) throws SOAPException, SifenException {
-        org.w3c.dom.Element rDE = SifenUtil.parseRDE(signedXml);
+        org.w3c.dom.Element rDE = XmlText.parseRDE(signedXml);
         SOAPMessage message = SoapHelper.createSoapMessage();
         SOAPBodyElement rEnviDe = message.getSOAPBody().addBodyElement(new QName(Constants.SIFEN_NS_URI, "rEnviDe"));
         rEnviDe.addChildElement("dId").setTextContent(String.valueOf(dId));

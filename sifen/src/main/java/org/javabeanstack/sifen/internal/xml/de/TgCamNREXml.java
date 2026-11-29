@@ -22,9 +22,14 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamNRE;
+import org.javabeanstack.sifen.core.types.TiMotivTras;
+import org.javabeanstack.sifen.core.types.TiRespEmiNR;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.util.Objects;
 
@@ -73,5 +78,46 @@ public final class TgCamNREXml {
 
         if (gCamNRE.getdFecEm() != null)
             out.date(out.add(g, D_FEC_EM), gCamNRE.getdFecEm());
+    }
+
+    /**
+     * Lee {@code gCamNRE} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgCamNRE.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gCamNRE}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgCamNRE read(Node node) throws SifenException {
+        return XmlIn.read(node, TgCamNRE::new, TgCamNREXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gCamNRE}: era el cuerpo de {@code TgCamNRE.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gCamNRE el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgCamNRE gCamNRE, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case I_MOT_EMI_NR:
+                gCamNRE.setiMotEmiNR(TiMotivTras.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_DES_MOT_EMI_NR:
+                gCamNRE.setdDesMotEmiNR(XmlIn.text(value));
+                break;
+            case I_RESP_EMI_NR:
+                gCamNRE.setiRespEmiNR(TiRespEmiNR.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_KM_R:
+                gCamNRE.setdKmR(Integer.parseInt(XmlIn.text(value)));
+                break;
+            case D_FEC_EM:
+                gCamNRE.setdFecEm(XmlIn.date(value));
+                break;
+        }
     }
 }

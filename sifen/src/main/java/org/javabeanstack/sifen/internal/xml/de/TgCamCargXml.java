@@ -22,10 +22,16 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamCarg;
+import org.javabeanstack.sifen.core.types.TcUniMed;
+import org.javabeanstack.sifen.core.types.TiCarCarga;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
+import java.math.BigInteger;
 import java.util.Objects;
 
 import jakarta.xml.soap.SOAPElement;
@@ -82,6 +88,50 @@ public final class TgCamCargXml {
             // E3-23: con 3 («Otro») el texto libre del consumidor
             out.text(out.add(g, D_DES_CAR_CARGA), SifenUtil.describeWithOther(gCamCarg.getiCarCarga().getVal() == 3,
                     gCamCarg.getiCarCarga().getDescripcion(), gCamCarg.getdDesCarCarga()));
+        }
+    }
+
+    /**
+     * Lee {@code gCamCarg} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgCamCarg.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gCamCarg}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgCamCarg read(Node node) throws SifenException {
+        return XmlIn.read(node, TgCamCarg::new, TgCamCargXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gCamCarg}: era el cuerpo de {@code TgCamCarg.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gCamCarg el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgCamCarg gCamCarg, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case C_UNI_MED_TOT_VOL:
+                gCamCarg.setcUniMedTotVol(TcUniMed.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_TOT_VOL_MERC:
+                gCamCarg.setdTotVolMerc(new BigInteger(XmlIn.text(value)));
+                break;
+            case C_UNI_MED_TOT_PES:
+                gCamCarg.setcUniMedTotPes(TcUniMed.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_TOT_PES_MERC:
+                gCamCarg.setdTotPesMerc(new BigInteger(XmlIn.text(value)));
+                break;
+            case I_CAR_CARGA:
+                gCamCarg.setiCarCarga(TiCarCarga.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_DES_CAR_CARGA:
+                gCamCarg.setdDesCarCarga(XmlIn.text(value));
+                break;
         }
     }
 }

@@ -38,29 +38,22 @@ import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.helpers.SignatureHelper;
 import org.javabeanstack.sifen.internal.helpers.SoapHelper;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.facade.Operations;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.DEXml;
+import org.javabeanstack.sifen.internal.xml.XmlText;
 import org.w3c.dom.Attr;
-import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
-import org.xml.sax.InputSource;
-import org.xml.sax.SAXException;
 
 import javax.xml.crypto.dsig.Reference;
 import javax.xml.crypto.dsig.SignedInfo;
 import javax.xml.namespace.QName;
-import javax.xml.parsers.ParserConfigurationException;
 import jakarta.xml.soap.*;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.io.StringReader;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -72,8 +65,8 @@ import static org.javabeanstack.sifen.internal.Constants.SIFEN_CURRENT_VERSION;
  */
 public class DocumentoElectronico extends SifenObjectBase {
     private String Id;
-    private String dDVId;
-    private LocalDateTime dFecFirma;    // se debe serializar en el formato: yyyy-mm-ddThh:mi:ss
+    // dDVId no tiene setter: lo entregan calcularCDC y la lectura, y se guarda en la base (plan JBSSIF, §7.2.4, I7-74)
+    private LocalDateTime dFecFirma;   // se debe serializar en el formato: yyyy-mm-ddThh:mi:ss
     private short dSisFact;             // sistema que factura (1. Sistema del Cliente, 2. Sistema de facturación gratuita de la SET)
 
     private TgOpeDE gOpeDE;             // campos de operación del documento electrónico
@@ -142,36 +135,12 @@ public class DocumentoElectronico extends SifenObjectBase {
      * {@code JBS-XML-03} (antes {@code i403}), sin nodo {@code DE} ⇒ {@code JBS-XML-02} (antes
      * {@code NullPointerException}); un valor no convertible lo traduce la fachada a
      * {@code JBS-XML-05} con la ruta del nodo.
+     *
+     * <p>Desde §7.2.4 (plan JBSSIF, Fase 7, I7-87) el cuerpo está en {@code internal.xml.DEXml}, sin cambios; acá
+     * queda una delegación temporal hasta que la lectura pase a {@code DEPipeline} en §7.2.6.</p>
      */
     private void leer(String xml) throws SifenException {
-        if (xml == null || xml.isBlank()) {
-            throw SifenException.of(ErrorCode.JBS_XML_01, "XML " + (xml == null ? "nulo" : "en blanco"), null);
-        }
-        xml = xml.replaceAll(">[\\s\r\n]*<", "><");
-
-        // Parseamos el xml
-        Document xmlDocument;
-        try {
-            // E4-02 (= F:E10-03, E0-09): parser endurecido, sin DOCTYPE ni entidades externas (XXE)
-            xmlDocument = SifenUtil.newSecureDocumentBuilder().parse(new InputSource(new StringReader(xml)));
-        } catch (ParserConfigurationException | IOException | SAXException e) {
-            throw SifenException.of(ErrorCode.JBS_XML_03, e.getClass().getName() + ": " + e.getMessage(), e);
-        }
-
-        // Obtenemos el nodo principal
-        Node mainNode = xmlDocument.getElementsByTagName("DE").item(0);
-        if (mainNode == null) {
-            throw SifenException.of(ErrorCode.JBS_XML_02, "sin nodo DE", null);
-        }
-
-        SifenObjectFactory.getFromNode(mainNode, this);
-
-        // §4.4 (E0-02): el QR del XML firmado (gCamFuFD/dCarQR, hermano de DE) es el del documento leído;
-        // antes getEnlaceQR() quedaba en null hasta volver a firmar
-        NodeList qr = xmlDocument.getElementsByTagNameNS(Constants.SIFEN_NS_URI, "dCarQR");
-        if (qr.getLength() > 0) {
-            this.enlaceQR = qr.item(0).getTextContent();
-        }
+        DEXml.read(xml, this);
     }
 
     /**
@@ -194,7 +163,7 @@ public class DocumentoElectronico extends SifenObjectBase {
         CdcCalculator.Cdc cdc = CdcCalculator.compute(this);
 
         // Se setean los valores generados en sus lugares correspondientes dentro de la clase
-        this.dDVId = cdc.dv();
+        internalStore("dDVId", cdc.dv());
         this.Id = cdc.id();
 
         return this.Id;
@@ -302,7 +271,7 @@ public class DocumentoElectronico extends SifenObjectBase {
                 if (rDE == null) {
                     throw SifenException.of(ErrorCode.JBS_INT_01, "setupDE no dejó el rDE en el contenedor", null);
                 }
-                String xml = SifenUtil.serialize(rDE);
+                String xml = XmlText.serialize(rDE);
                 this.signedXml = xml;
                 return xml;
             } catch (SOAPException e) {
@@ -472,51 +441,6 @@ public class DocumentoElectronico extends SifenObjectBase {
     }
 
     /**
-     * Método interno, no usar.
-     *
-     * @param value -
-     * @throws SifenException -
-     */
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dDVId":
-                this.dDVId = ResponseUtil.getTextValue(value);
-                break;
-            case "dFecFirma":
-                this.dFecFirma = ResponseUtil.getDateTimeValue(value);
-                break;
-            case "dSisFact":
-                this.dSisFact = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "gOpeDE":
-                this.gOpeDE = SifenObjectFactory.getFromNode(value, TgOpeDE.class);
-                break;
-            case "gTimb":
-                this.gTimb = SifenObjectFactory.getFromNode(value, TgTimb.class);
-                break;
-            case "gDatGralOpe":
-                this.gDatGralOpe = SifenObjectFactory.getFromNode(value, TdDatGralOpe.class);
-                break;
-            case "gDtipDE":
-                this.gDtipDE = SifenObjectFactory.getFromNode(value, TgDtipDE.class);
-                break;
-            case "gTotSub":
-                this.gTotSub = SifenObjectFactory.getFromNode(value, TgTotSub.class);
-                break;
-            case "gCamGen":
-                this.gCamGen = SifenObjectFactory.getFromNode(value, TgCamGen.class);
-                break;
-            case "gCamDEAsoc":
-                if (this.gCamDEAsocList == null) {
-                    this.gCamDEAsocList = new ArrayList<>();
-                }
-                this.gCamDEAsocList.add(SifenObjectFactory.getFromNode(value, TgCamDEAsoc.class));
-                break;
-        }
-    }
-
-    /**
      * Enlace del QR desde esta firma. §7.2.2: el cálculo está en {@code internal.calc.QrLinkCalculator}; acá se
      * toman el {@code DigestValue} de la firma y los tres valores de la configuración (I7-20).
      */
@@ -535,7 +459,7 @@ public class DocumentoElectronico extends SifenObjectBase {
     }
 
     public String getdDVId() {
-        return dDVId;
+        return internalRead("dDVId", String.class);
     }
 
     public LocalDateTime getdFecFirma() {

@@ -22,15 +22,22 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TdDatGralOpe;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamItem;
 import org.javabeanstack.sifen.core.types.CMondT;
+import org.javabeanstack.sifen.core.types.PaisType;
 import org.javabeanstack.sifen.core.types.TTImp;
 import org.javabeanstack.sifen.core.types.TTiDE;
+import org.javabeanstack.sifen.core.types.TcRelMerc;
+import org.javabeanstack.sifen.core.types.TcUniMed;
 import org.javabeanstack.sifen.core.types.TdCondTiCam;
 import org.javabeanstack.sifen.core.types.TiTiOpe;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
+import java.math.BigDecimal;
 import java.util.Objects;
 
 import jakarta.xml.soap.SOAPElement;
@@ -67,6 +74,10 @@ public final class TgCamItemXml {
     private static final String D_CAN_QUI_MER = "dCanQuiMer";
     private static final String D_POR_QUI_MER = "dPorQuiMer";
     private static final String D_CDC_ANTICIPO = "dCDCAnticipo";
+    private static final String G_VALOR_ITEM = "gValorItem";
+    private static final String G_CAM_IVA = "gCamIVA";
+    private static final String G_RAS_MERC = "gRasMerc";
+    private static final String G_VEH_NUEVO = "gVehNuevo";
 
     private TgCamItemXml() {
     }
@@ -169,5 +180,97 @@ public final class TgCamItemXml {
 
         if (gCamItem.getgVehNuevo() != null)
             TgVehNuevoXml.write(gCamItem.getgVehNuevo(), g, out);
+    }
+
+    /**
+     * Lee {@code gCamItem} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgCamItem.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gCamItem}.
+     * @return el grupo leído.
+     * @throws SifenException lo que lanza la lectura de un grupo hijo, como hoy.
+     */
+    public static TgCamItem read(Node node) throws SifenException {
+        return XmlIn.read(node, TgCamItem::new, TgCamItemXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gCamItem}: era el cuerpo de {@code TgCamItem.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo; los que el setter
+     * rellena con ceros o no admite, con el valor tal como vino del XML, por la carga cruda de la base
+     * ({@code internalRaw}, I7-73) y lee los grupos hijos con su
+     * clase {@code Xml}. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gCamItem el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException lo que lanza la lectura de un grupo hijo, como hoy.
+     */
+    public static void readChild(TgCamItem gCamItem, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case D_COD_INT:
+                gCamItem.setdCodInt(XmlIn.text(value));
+                break;
+            case D_PAR_ARANC:
+                gCamItem.setdParAranc(Short.parseShort(XmlIn.text(value)));
+                break;
+            case D_NCM:
+                gCamItem.setdNCM(Integer.parseInt(XmlIn.text(value)));
+                break;
+            case D_DNCP_G:
+                {
+                    String raw = XmlIn.text(value);
+                    gCamItem.internalRaw(raw, () -> gCamItem.setdDncpG(raw));
+                }
+                break;
+            case D_DNCP_E:
+                gCamItem.setdDncpE(XmlIn.text(value));
+                break;
+            case D_GTIN:
+                gCamItem.setdGtin(Long.parseLong(XmlIn.text(value)));
+                break;
+            case D_GTIN_PQ:
+                gCamItem.setdGtinPq(Long.parseLong(XmlIn.text(value)));
+                break;
+            case D_DES_PRO_SER:
+                gCamItem.setdDesProSer(XmlIn.text(value));
+                break;
+            case C_UNI_MED:
+                gCamItem.setcUniMed(TcUniMed.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_CANT_PRO_SER:
+                gCamItem.setdCantProSer(new BigDecimal(XmlIn.text(value)));
+                break;
+            case C_PAIS_ORIG:
+                gCamItem.setcPaisOrig(PaisType.getByName(XmlIn.text(value)));
+                break;
+            case D_INF_ITEM:
+                gCamItem.setdInfItem(XmlIn.text(value));
+                break;
+            case C_REL_MERC:
+                gCamItem.setcRelMerc(TcRelMerc.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_CAN_QUI_MER:
+                gCamItem.setdCanQuiMer(new BigDecimal(XmlIn.text(value)));
+                break;
+            case D_POR_QUI_MER:
+                gCamItem.setdPorQuiMer(new BigDecimal(XmlIn.text(value)));
+                break;
+            case D_CDC_ANTICIPO:
+                gCamItem.setdCDCAnticipo(XmlIn.text(value));
+                break;
+            case G_VALOR_ITEM:
+                gCamItem.setgValorItem(TgValorItemXml.read(value));
+                break;
+            case G_CAM_IVA:
+                gCamItem.setgCamIVA(TgCamIVAXml.read(value));
+                break;
+            case G_RAS_MERC:
+                gCamItem.setgRasMerc(TgRasMercXml.read(value));
+                break;
+            case G_VEH_NUEVO:
+                gCamItem.setgVehNuevo(TgVehNuevoXml.read(value));
+                break;
+        }
     }
 }

@@ -22,13 +22,10 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TiModTrans;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgVehTrasXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -44,33 +41,6 @@ public class TgVehTras extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gTransp, TiModTrans iModTrans) throws SOAPException {
         TgVehTrasXml.write(this, gTransp, iModTrans, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dTiVehTras":
-                this.dTiVehTras = ResponseUtil.getTextValue(value);
-                break;
-            case "dMarVeh":
-                this.dMarVeh = ResponseUtil.getTextValue(value);
-                break;
-            case "dTipIdenVeh":
-                this.dTipIdenVeh = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dNroIDVeh":
-                this.dNroIDVeh = ResponseUtil.getTextValue(value);
-                break;
-            case "dAdicVeh":
-                this.dAdicVeh = ResponseUtil.getTextValue(value);
-                break;
-            case "dNroMatVeh":
-                this.dNroMatVeh = ResponseUtil.getTextValue(value);
-                break;
-            case "dNroVuelo":
-                this.dNroVuelo = ResponseUtil.getTextValue(value);
-                break;
-        }
     }
 
     public String getdTiVehTras() {

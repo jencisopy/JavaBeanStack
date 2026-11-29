@@ -22,74 +22,39 @@
  */
 package org.javabeanstack.sifen.core.fields.request.event;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
 
 import java.time.LocalDateTime;
 
 public class TrGeDevCCFFCue extends SifenObjectBase {
-    private String Id;
-    private String dNumDevSol;
-    private String dNumDevInf;
-    private String dNumDevRes;
-    private LocalDateTime dFeEmiSol;
-    private LocalDateTime dFeEmiInf;
-    private LocalDateTime dFeEmiRes;
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "Id":
-                this.Id = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumDevSol":
-                this.dNumDevSol = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumDevInf":
-                this.dNumDevInf = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumDevRes":
-                this.dNumDevRes = ResponseUtil.getTextValue(value);
-                break;
-            case "dFeEmiSol":
-                this.dFeEmiSol = ResponseUtil.getDateTimeValue(value);
-                break;
-            case "dFeEmiInf":
-                this.dFeEmiInf = ResponseUtil.getDateTimeValue(value);
-                break;
-            case "dFeEmiRes":
-                this.dFeEmiRes = ResponseUtil.getDateTimeValue(value);
-                break;
-        }
-    }
+    // Los datos de este evento no tienen setter: los carga la lectura y se guardan en la base (plan JBSSIF, §7.2.4,
+    // I7-74, paso (r0)); los getters leen de ahí.
 
     public String getId() {
-        return Id;
+        return internalRead("Id", String.class);
     }
 
     public String getdNumDevSol() {
-        return dNumDevSol;
+        return internalRead("dNumDevSol", String.class);
     }
 
     public String getdNumDevInf() {
-        return dNumDevInf;
+        return internalRead("dNumDevInf", String.class);
     }
 
     public String getdNumDevRes() {
-        return dNumDevRes;
+        return internalRead("dNumDevRes", String.class);
     }
 
     public LocalDateTime getdFeEmiSol() {
-        return dFeEmiSol;
+        return internalRead("dFeEmiSol", LocalDateTime.class);
     }
 
     public LocalDateTime getdFeEmiInf() {
-        return dFeEmiInf;
+        return internalRead("dFeEmiInf", LocalDateTime.class);
     }
 
     public LocalDateTime getdFeEmiRes() {
-        return dFeEmiRes;
+        return internalRead("dFeEmiRes", LocalDateTime.class);
     }
 }

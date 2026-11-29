@@ -22,8 +22,14 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamAE;
+import org.javabeanstack.sifen.core.types.TDepartamento;
+import org.javabeanstack.sifen.core.types.TiNatVen;
+import org.javabeanstack.sifen.core.types.TiTipDoc;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.util.Objects;
 
@@ -105,5 +111,82 @@ public final class TgCamAEXml {
 
         out.value(out.add(g, C_CIU_PROV), gCamAE.getcCiuProv());
         out.text(out.add(g, D_DES_CIU_PROV), gCamAE.getdDesCiuProv());
+    }
+
+    /**
+     * Lee {@code gCamAE} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgCamAE.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gCamAE}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TgCamAE read(Node node) throws SifenException {
+        return XmlIn.read(node, TgCamAE::new, TgCamAEXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gCamAE}: era el cuerpo de {@code TgCamAE.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gCamAE el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TgCamAE gCamAE, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case I_NAT_VEN:
+                gCamAE.setiNatVen(TiNatVen.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case I_TIP_ID_VEN:
+                gCamAE.setiTipIDVen(TiTipDoc.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_NUM_ID_VEN:
+                gCamAE.setdNumIDVen(XmlIn.text(value));
+                break;
+            case D_NOM_VEN:
+                gCamAE.setdNomVen(XmlIn.text(value));
+                break;
+            case D_DIR_VEN:
+                gCamAE.setdDirVen(XmlIn.text(value));
+                break;
+            case D_NUM_CAS_VEN:
+                gCamAE.setdNumCasVen(Integer.parseInt(XmlIn.text(value)));
+                break;
+            case C_DEP_VEN:
+                gCamAE.setcDepVen(TDepartamento.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case C_DIS_VEN:
+                gCamAE.setcDisVen(Short.parseShort(XmlIn.text(value)));
+                break;
+            case D_DES_DIS_VEN:
+                gCamAE.setdDesDisVen(XmlIn.text(value));
+                break;
+            case C_CIU_VEN:
+                gCamAE.setcCiuVen(Integer.parseInt(XmlIn.text(value)));
+                break;
+            case D_DES_CIU_VEN:
+                gCamAE.setdDesCiuVen(XmlIn.text(value));
+                break;
+            case D_DIR_PROV:
+                gCamAE.setdDirProv(XmlIn.text(value));
+                break;
+            case C_DEP_PROV:
+                gCamAE.setcDepProv(TDepartamento.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case C_DIS_PROV:
+                gCamAE.setcDisProv(Short.parseShort(XmlIn.text(value)));
+                break;
+            case D_DES_DIS_PROV:
+                gCamAE.setdDesDisProv(XmlIn.text(value));
+                break;
+            case C_CIU_PROV:
+                gCamAE.setcCiuProv(Integer.parseInt(XmlIn.text(value)));
+                break;
+            case D_DES_CIU_PROV:
+                gCamAE.setdDesCiuProv(XmlIn.text(value));
+                break;
+        }
     }
 }

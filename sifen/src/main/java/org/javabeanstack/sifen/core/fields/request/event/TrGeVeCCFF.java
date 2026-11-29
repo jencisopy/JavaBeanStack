@@ -22,42 +22,23 @@
  */
 package org.javabeanstack.sifen.core.fields.request.event;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
 
 import java.time.LocalDateTime;
 
 public class TrGeVeCCFF extends SifenObjectBase {
-    private String Id;
-    private String dNumTraCCFF;
-    private LocalDateTime dFeAceTraCCFF;
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "Id":
-                this.Id = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumTraCCFF":
-                this.dNumTraCCFF = ResponseUtil.getTextValue(value);
-                break;
-            case "dFeAceTraCCFF":
-                this.dFeAceTraCCFF = ResponseUtil.getDateTimeValue(value);
-                break;
-        }
-    }
+    // Los datos de este evento no tienen setter: los carga la lectura y se guardan en la base (plan JBSSIF, §7.2.4,
+    // I7-74, paso (r0)); los getters leen de ahí.
 
     public String getId() {
-        return Id;
+        return internalRead("Id", String.class);
     }
 
     public String getdNumTraCCFF() {
-        return dNumTraCCFF;
+        return internalRead("dNumTraCCFF", String.class);
     }
 
     public LocalDateTime getdFeAceTraCCFF() {
-        return dFeAceTraCCFF;
+        return internalRead("dFeAceTraCCFF", LocalDateTime.class);
     }
 }

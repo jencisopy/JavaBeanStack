@@ -22,13 +22,10 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TDepartamento;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgCamEntXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -47,42 +44,6 @@ public class TgCamEnt extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gTransp) throws SOAPException {
         TgCamEntXml.write(this, gTransp, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dDirLocEnt":
-                this.dDirLocEnt = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumCasEnt":
-                this.dNumCasEnt = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dComp1Ent":
-                this.dComp1Ent = ResponseUtil.getTextValue(value);
-                break;
-            case "dComp2Ent":
-                this.dComp2Ent = ResponseUtil.getTextValue(value);
-                break;
-            case "cDepEnt":
-                this.cDepEnt = TDepartamento.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "cDisEnt":
-                this.cDisEnt = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesDisEnt":
-                this.dDesDisEnt = ResponseUtil.getTextValue(value);
-                break;
-            case "cCiuEnt":
-                this.cCiuEnt = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesCiuEnt":
-                this.dDesCiuEnt = ResponseUtil.getTextValue(value);
-                break;
-            case "dTelEnt":
-                this.dTelEnt = ResponseUtil.getTextValue(value);
-                break;
-        }
     }
 
     public String getdDirLocEnt() {

@@ -22,13 +22,18 @@
  */
 package org.javabeanstack.sifen.internal.xml.de;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TdDatGralOpe;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamItem;
 import org.javabeanstack.sifen.core.fields.request.de.TgDtipDE;
 import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.core.types.TiTiOpe;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 import jakarta.xml.soap.SOAPElement;
@@ -47,6 +52,14 @@ import jakarta.xml.soap.SOAPException;
 public final class TgDtipDEXml {
 
     private static final String G_DTIP_DE = "gDtipDE";
+    private static final String G_CAM_FE = "gCamFE";
+    private static final String G_CAM_AE = "gCamAE";
+    private static final String G_CAM_NCDE = "gCamNCDE";
+    private static final String G_CAM_NRE = "gCamNRE";
+    private static final String G_CAM_COND = "gCamCond";
+    private static final String G_CAM_ITEM = "gCamItem";
+    private static final String G_CAM_ESP = "gCamEsp";
+    private static final String G_TRANSP = "gTransp";
 
     private TgDtipDEXml() {
     }
@@ -94,5 +107,63 @@ public final class TgDtipDEXml {
         if (iTiDE.getVal() == 7 || (iTiDE.getVal() == 1 && gDtipDE.getgTransp() != null))
             TgTranspXml.write(gDtipDE.getgTransp(), g, iTiDE,
                     gDtipDE.getgCamNRE() != null ? gDtipDE.getgCamNRE().getiMotEmiNR() : null, out);
+    }
+
+    /**
+     * Lee {@code gDtipDE} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TgDtipDE.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code gDtipDE}.
+     * @return el grupo leído.
+     * @throws SifenException lo que lanza la lectura de un grupo hijo, como hoy.
+     */
+    public static TgDtipDE read(Node node) throws SifenException {
+        return XmlIn.read(node, TgDtipDE::new, TgDtipDEXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code gDtipDE}: era el cuerpo de {@code TgDtipDE.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo y lee los grupos hijos con su
+     * clase {@code Xml}. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param gDtipDE el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException lo que lanza la lectura de un grupo hijo, como hoy.
+     */
+    public static void readChild(TgDtipDE gDtipDE, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case G_CAM_FE:
+                gDtipDE.setgCamFE(TgCamFEXml.read(value));
+                break;
+            case G_CAM_AE:
+                gDtipDE.setgCamAE(TgCamAEXml.read(value));
+                break;
+            case G_CAM_NCDE:
+                gDtipDE.setgCamNCDE(TgCamNCDEXml.read(value));
+                break;
+            case G_CAM_NRE:
+                gDtipDE.setgCamNRE(TgCamNREXml.read(value));
+                break;
+            case G_CAM_COND:
+                gDtipDE.setgCamCond(TgCamCondXml.read(value));
+                break;
+            case G_CAM_ITEM:
+                {
+                    List<TgCamItem> gCamItemList = gDtipDE.getgCamItemList();
+                    if (gCamItemList == null) {
+                        gCamItemList = new ArrayList<>();
+                        gDtipDE.setgCamItemList(gCamItemList);
+                    }
+                    gCamItemList.add(TgCamItemXml.read(value));
+                }
+                break;
+            case G_CAM_ESP:
+                gDtipDE.setgCamEsp(TgCamEspXml.read(value));
+                break;
+            case G_TRANSP:
+                gDtipDE.setgTransp(TgTranspXml.read(value));
+                break;
+        }
     }
 }

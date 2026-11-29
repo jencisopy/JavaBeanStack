@@ -22,14 +22,10 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgCamGenXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -42,24 +38,6 @@ public class TgCamGen extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement DE, TTiDE iTiDE) throws SOAPException {
         TgCamGenXml.write(this, DE, iTiDE, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dOrdCompra":
-                this.dOrdCompra = ResponseUtil.getTextValue(value);
-                break;
-            case "dOrdVta":
-                this.dOrdVta = ResponseUtil.getTextValue(value);
-                break;
-            case "dAsiento":
-                this.dAsiento = ResponseUtil.getTextValue(value);
-                break;
-            case "gCamCarg":
-                this.gCamCarg = SifenObjectFactory.getFromNode(value, TgCamCarg.class);
-                break;
-        }
     }
 
     public String getdOrdCompra() {

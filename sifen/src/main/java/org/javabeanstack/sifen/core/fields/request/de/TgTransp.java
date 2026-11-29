@@ -22,19 +22,14 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.*;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgTranspXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 public class TgTransp extends SifenObjectBase {
@@ -54,57 +49,6 @@ public class TgTransp extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gDtipDE, TTiDE iTiDE, TiMotivTras iMotEmiNR) throws SOAPException {
         TgTranspXml.write(this, gDtipDE, iTiDE, iMotEmiNR, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iTipTrans":
-                this.iTipTrans = TiTTrans.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "iModTrans":
-                this.iModTrans = TiModTrans.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "iRespFlete":
-                this.iRespFlete = TiRespFlete.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "cCondNeg":
-                this.cCondNeg = TcCondNeg.getByDescription(ResponseUtil.getTextValue(value));
-                break;
-            case "dNuManif":
-                this.dNuManif = ResponseUtil.getTextValue(value);
-                break;
-            case "dNuDespImp":
-                this.dNuDespImp = ResponseUtil.getTextValue(value);
-                break;
-            case "dIniTras":
-                this.dIniTras = ResponseUtil.getDateValue(value);
-                break;
-            case "dFinTras":
-                this.dFinTras = ResponseUtil.getDateValue(value);
-                break;
-            case "cPaisDest":
-                this.cPaisDest = PaisType.getByName(ResponseUtil.getTextValue(value));
-                break;
-            case "gCamSal":
-                this.gCamSal = SifenObjectFactory.getFromNode(value, TgCamSal.class);
-                break;
-            case "gCamEnt":
-                if (this.gCamEntList == null) {
-                    this.gCamEntList = new ArrayList<>();
-                }
-                this.gCamEntList.add(SifenObjectFactory.getFromNode(value, TgCamEnt.class));
-                break;
-            case "gVehTras":
-                if (this.gVehTrasList == null) {
-                    this.gVehTrasList = new ArrayList<>();
-                }
-                this.gVehTrasList.add(SifenObjectFactory.getFromNode(value, TgVehTras.class));
-                break;
-            case "gCamTrans":
-                this.gCamTrans = SifenObjectFactory.getFromNode(value, TgCamTrans.class);
-                break;
-        }
     }
 
     public TiTTrans getiTipTrans() {

@@ -22,12 +22,9 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgRasMercXml;
-import org.w3c.dom.Node;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
@@ -60,42 +57,6 @@ public class TgRasMerc extends SifenObjectBase {
 
     public void setupSOAPElements(SOAPElement gCamItem) throws SOAPException {
         TgRasMercXml.write(this, gCamItem, new XmlOut());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dNumLote":
-                this.dNumLote = ResponseUtil.getTextValue(value);
-                break;
-            case "dVencMerc":
-                this.dVencMerc = ResponseUtil.getDateValue(value);
-                break;
-            case "dNSerie":
-                this.dNSerie = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumPedi":
-                this.dNumPedi = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumSegui":
-                this.dNumSegui = ResponseUtil.getTextValue(value);
-                break;
-            case "dNomImp":
-                this.dNomImp = ResponseUtil.getTextValue(value);
-                break;
-            case "dDirImp":
-                this.dDirImp = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumFir":
-                this.dNumFir = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumReg":
-                this.dNumReg = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumRegEntCom":
-                this.dNumRegEntCom = ResponseUtil.getTextValue(value);
-                break;
-        }
     }
 
     public String getdNumLote() {

@@ -22,8 +22,13 @@
  */
 package org.javabeanstack.sifen.internal.xml.event;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.event.TrGeVeDescon;
+import org.javabeanstack.sifen.core.types.TiNatRec;
+import org.javabeanstack.sifen.core.types.TiTipDocRec;
+import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.w3c.dom.Node;
 
 import java.util.Objects;
 
@@ -79,5 +84,61 @@ public final class TrGeVeDesconXml {
         }
 
         out.text(out.add(g, M_OT_EVE), rGeVeDescon.getmOtEve());
+    }
+
+    /**
+     * Lee {@code rGeVeDescon} desde su elemento (plan JBSSIF, Fase 7, §7.2.4): crea el grupo con su constructor y le
+     * carga cada hijo con {@link #readChild}. Era {@code SifenObjectFactory.getFromNode(node, TrGeVeDescon.class)}, sin
+     * reflexión (E0-11) y con la misma ruta en el error de un campo que no se puede convertir.
+     *
+     * @param node el elemento {@code rGeVeDescon}.
+     * @return el grupo leído.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static TrGeVeDescon read(Node node) throws SifenException {
+        return XmlIn.read(node, TrGeVeDescon::new, TrGeVeDesconXml::readChild);
+    }
+
+    /**
+     * Carga en el grupo un hijo de {@code rGeVeDescon}: era el cuerpo de {@code TrGeVeDescon.setValueFromChildNode}, con la
+     * misma forma y el mismo orden. Carga los datos por los setters públicos del grupo. Un hijo que no reconoce se ignora, como hoy.
+     *
+     * @param rGeVeDescon el grupo que se está leyendo.
+     * @param value   el elemento hijo.
+     * @throws SifenException no la lanza: la firma es la de la lectura vieja.
+     */
+    public static void readChild(TrGeVeDescon rGeVeDescon, Node value) throws SifenException {
+        switch (value.getLocalName()) {
+            case ID:
+                rGeVeDescon.setId(XmlIn.text(value));
+                break;
+            case D_FEC_EMI:
+                rGeVeDescon.setdFecEmi(XmlIn.dateTime(value));
+                break;
+            case D_FEC_RECEP:
+                rGeVeDescon.setdFecRecep(XmlIn.dateTime(value));
+                break;
+            case I_TIP_REC:
+                rGeVeDescon.setiTipRec(TiNatRec.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_NOM_REC:
+                rGeVeDescon.setdNomRec(XmlIn.text(value));
+                break;
+            case D_RUC_REC:
+                rGeVeDescon.setdRucRec(XmlIn.text(value));
+                break;
+            case D_DV_REC:
+                rGeVeDescon.setdDVRec(XmlIn.text(value));
+                break;
+            case D_TIP_ID_REC:
+                rGeVeDescon.setdTipIDRec(TiTipDocRec.getByVal(Short.parseShort(XmlIn.text(value))));
+                break;
+            case D_NUM_ID:
+                rGeVeDescon.setdNumID(XmlIn.text(value));
+                break;
+            case M_OT_EVE:
+                rGeVeDescon.setmOtEve(XmlIn.text(value));
+                break;
+        }
     }
 }
