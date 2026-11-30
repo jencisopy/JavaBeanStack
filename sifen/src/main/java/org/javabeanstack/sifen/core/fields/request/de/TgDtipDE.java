@@ -22,14 +22,8 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.types.TTiDE;
-import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgDtipDEXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.util.List;
 
 public class TgDtipDE extends SifenObjectBase {
@@ -41,10 +35,6 @@ public class TgDtipDE extends SifenObjectBase {
     private List<TgCamItem> gCamItemList;
     private TgCamEsp gCamEsp;
     private TgTransp gTransp;
-
-    public void setupSOAPElements(GenerationCtx generationCtx, SOAPElement DE, TTiDE iTiDE, TdDatGralOpe gDatGralOpe) throws SOAPException {
-        TgDtipDEXml.write(this, DE, iTiDE, gDatGralOpe, new XmlOut());
-    }
 
     public TgCamFE getgCamFE() {
         return gCamFE;

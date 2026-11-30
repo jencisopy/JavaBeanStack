@@ -24,11 +24,7 @@ package org.javabeanstack.sifen.core.fields.request.de;
 
 import org.javabeanstack.sifen.core.types.TiCondCred;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgPagCredXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -38,10 +34,6 @@ public class TgPagCred extends SifenObjectBase {
     private short dCuotas;
     private BigDecimal dMonEnt;
     private List<TgCuotas> gCuotasList;
-
-    public void setupSOAPElements(SOAPElement gCamCond) throws SOAPException {
-        TgPagCredXml.write(this, gCamCond, new XmlOut());
-    }
 
     public TiCondCred getiCondCred() {
         return iCondCred;

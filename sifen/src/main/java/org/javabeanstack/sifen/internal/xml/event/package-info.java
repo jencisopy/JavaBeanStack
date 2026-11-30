@@ -33,12 +33,12 @@
  * (I7-61).</p>
  *
  * <p><b>La firma del evento no está acá.</b> {@link org.javabeanstack.sifen.internal.xml.event.TrGesEveXml} escribe
- * {@code rGesEve} sin firmar y lo devuelve; la firma sigue en {@code TrGesEve.setupSOAPElements} hasta §7.2.6, cuando
- * pasa a {@code EventPipeline}.</p>
+ * {@code rGesEve} sin firmar y lo devuelve; lo firma {@code EventPipeline}, después de escribirlo y antes del
+ * siguiente.</p>
  *
  * <p><b>Escritura.</b> Desde que cada lote de §7.2.3 dio cero diferencias en su prueba diferencial (I7-22), el
- * {@code setupSOAPElements} de cada grupo del modelo es una línea que delega en su clase {@code Xml}, y así sigue hasta
- * §7.2.6, cuando los retira o los depreca el pipeline (Q50) (I7-72).</p>
+ * {@code setupSOAPElements} de cada grupo del modelo fue una línea que delegaba en su clase {@code Xml}, hasta que
+ * §7.2.6 los retiró (Q50) (I7-72): cada grupo se escribe solo con su clase {@code Xml}.</p>
  *
  * <p><b>Lectura (§7.2.4).</b> Cada clase con lectura tiene un {@code read} estático, que crea el grupo con su
  * constructor y le carga los hijos de su elemento, y un {@code readChild}, que era el cuerpo de

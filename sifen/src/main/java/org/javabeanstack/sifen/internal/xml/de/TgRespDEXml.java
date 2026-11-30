@@ -36,7 +36,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo D140 {@code gRespDE}, responsable de la generación del DE (plan JBSSIF, Fase 7, §7.2.3, lote (a)). Es la
+ * Grupo D140 {@code gRespDE}, responsable de la generación del DE (plan JBSSIF, Fase 7, §7.2.3, lote (a)). Era la
  * escritura de {@code TgRespDE.setupSOAPElements}, sin cambios.
  */
 public final class TgRespDEXml {

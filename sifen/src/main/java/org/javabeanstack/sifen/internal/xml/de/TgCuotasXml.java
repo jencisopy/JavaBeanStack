@@ -36,7 +36,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo {@code gCuotas}, una cuota de la operación a crédito (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Es la
+ * Grupo {@code gCuotas}, una cuota de la operación a crédito (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Era la
  * escritura de {@code TgCuotas.setupSOAPElements}, sin cambios.
  */
 public final class TgCuotasXml {

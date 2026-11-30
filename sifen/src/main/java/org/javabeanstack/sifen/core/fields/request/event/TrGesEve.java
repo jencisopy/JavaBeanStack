@@ -22,25 +22,14 @@
  */
 package org.javabeanstack.sifen.core.fields.request.event;
 
-import org.javabeanstack.sifen.core.SifenConfig;
-import org.javabeanstack.sifen.core.exceptions.SifenException;
-import org.javabeanstack.sifen.internal.helpers.SignatureHelper;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.event.TrGesEveXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.time.LocalDateTime;
 
 public class TrGesEve extends SifenObjectBase {
     private String Id;
     private LocalDateTime dFecFirma;
     private TgGroupTiEvt gGroupTiEvt;
-
-    public void setupSOAPElements(SOAPElement gGroupGesEve, SifenConfig sifenConfig) throws SOAPException, SifenException {
-        SignatureHelper.signDocument(sifenConfig, TrGesEveXml.write(this, gGroupGesEve, new XmlOut()), getId());
-    }
 
     public String getId() {
         return Id;

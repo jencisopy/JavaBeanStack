@@ -24,11 +24,6 @@ package org.javabeanstack.sifen.core.fields.request.de;
 
 import org.javabeanstack.sifen.core.types.TDepartamento;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgCamSalXml;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 public class TgCamSal extends SifenObjectBase {
     private String dDirLocSal;
@@ -41,10 +36,6 @@ public class TgCamSal extends SifenObjectBase {
     private int cCiuSal;
     private String dDesCiuSal;
     private String dTelSal;
-
-    public void setupSOAPElements(SOAPElement gTransp) throws SOAPException {
-        TgCamSalXml.write(this, gTransp, new XmlOut());
-    }
 
     public String getdDirLocSal() {
         return dDirLocSal;

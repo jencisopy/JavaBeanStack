@@ -22,17 +22,12 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.types.TTipTra;
 import org.javabeanstack.sifen.core.types.TdTipCons;
 import org.javabeanstack.sifen.core.types.TiTIpoDoc;
 import org.javabeanstack.sifen.core.types.TiTipDocAso;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgCamDEAsocXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigInteger;
 import java.time.LocalDate;
 
@@ -52,10 +47,6 @@ public class TgCamDEAsoc extends SifenObjectBase {
     private String dNumControl;
     /** H018 {@code dRucFus}: RUC fusionado del emisor del CDC asociado (NT 023; plan JBSSIF, §6.2, I0-13). */
     private String dRucFus;
-
-    public void setupSOAPElements(SOAPElement DE, TTipTra iTipTra, boolean withholdingExists) throws SOAPException {
-        TgCamDEAsocXml.write(this, DE, iTipTra, withholdingExists, new XmlOut());
-    }
 
     public TiTipDocAso getiTipDocAso() {
         return iTipDocAso;

@@ -43,7 +43,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo F001 {@code gTotSub}, subtotales y totales del DE (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Es la escritura de
+ * Grupo F001 {@code gTotSub}, subtotales y totales del DE (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Era la escritura de
  * {@code TgTotSub.setupSOAPElements}, sin cambios.
  *
  * <p>Los 24 totales se piden a {@code internal.calc.TotalsCalculator} en el punto donde se calculan hoy (Q56 (a)), se

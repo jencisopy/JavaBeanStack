@@ -45,7 +45,7 @@ import jakarta.xml.soap.SOAPException;
 
 /**
  * Grupo EA001 {@code gValorRestaItem}, descuentos, anticipos y valor total del ítem (plan JBSSIF, Fase 7, §7.2.3, lote
- * (c)). Es la escritura de {@code TgValorRestaItem.setupSOAPElements}, sin cambios.
+ * (c)). Era la escritura de {@code TgValorRestaItem.setupSOAPElements}, sin cambios.
  *
  * <p>Los tres calculados se piden a {@code internal.calc.ItemCalculator} en el punto donde se escriben (Q56 (a)), se
  * entregan al grupo por la base interna ({@code SifenObjectBase.internalDerived}) en el mismo punto que hoy y se

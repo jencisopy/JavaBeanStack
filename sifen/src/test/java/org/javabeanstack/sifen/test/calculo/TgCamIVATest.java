@@ -27,6 +27,8 @@ import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TiAfecIVA;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.helpers.SoapHelper;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgCamIVAXml;
 import jakarta.xml.soap.SOAPElement;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Tag;
@@ -59,7 +61,7 @@ public class TgCamIVATest {
         // §6.3 (D25): nt13 ya no cambia nada; dBasExe se escribe siempre
         GenerationCtx ctx = new GenerationCtx();
         SOAPElement item = SoapHelper.createSoapMessage().getSOAPBody().addChildElement("gCamItem");
-        iva.setupSOAPElements(ctx, item, moneda, new BigDecimal(total));
+        TgCamIVAXml.write(iva, item, moneda, new BigDecimal(total), new XmlOut());
         return item;
     }
 

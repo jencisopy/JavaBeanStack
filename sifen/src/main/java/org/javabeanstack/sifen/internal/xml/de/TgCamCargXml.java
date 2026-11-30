@@ -38,7 +38,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo G050 {@code gCamCarg}, datos de la carga (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Es la escritura de
+ * Grupo G050 {@code gCamCarg}, datos de la carga (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Era la escritura de
  * {@code TgCamCarg.setupSOAPElements}, sin cambios.
  */
 public final class TgCamCargXml {

@@ -45,7 +45,7 @@ import jakarta.xml.soap.SOAPException;
 
 /**
  * Grupo D010 {@code gOpeCom}, campos inherentes a la operación comercial (plan JBSSIF, Fase 7, §7.2.3, lote (a)).
- * Es la escritura de {@code TgOpeCom.setupSOAPElements}, sin cambios. Las obligaciones afectadas (D030) se
+ * Era la escritura de {@code TgOpeCom.setupSOAPElements}, sin cambios. Las obligaciones afectadas (D030) se
  * escriben con {@link TgOblAfeXml}.
  */
 public final class TgOpeComXml {

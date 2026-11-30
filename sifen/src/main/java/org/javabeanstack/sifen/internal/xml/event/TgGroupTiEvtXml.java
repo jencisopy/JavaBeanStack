@@ -34,7 +34,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo {@code gGroupTiEvt}, el tipo de evento (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Es la escritura de
+ * Grupo {@code gGroupTiEvt}, el tipo de evento (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Era la escritura de
  * {@code TgGroupTiEvt.setupSOAPElements}, sin cambios.
  *
  * <p>Escribe un solo evento: el primero cargado, en el orden de hoy (cancelación, inutilización, notificación de

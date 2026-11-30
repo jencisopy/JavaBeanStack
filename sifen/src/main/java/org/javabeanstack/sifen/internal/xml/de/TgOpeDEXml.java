@@ -36,7 +36,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo B001 {@code gOpeDE}, campos inherentes a la operación del DE (plan JBSSIF, Fase 7, §7.2.3, lote (a)). Es
+ * Grupo B001 {@code gOpeDE}, campos inherentes a la operación del DE (plan JBSSIF, Fase 7, §7.2.3, lote (a)). Era
  * la escritura de {@code TgOpeDE.setupSOAPElements}, sin cambios.
  */
 public final class TgOpeDEXml {

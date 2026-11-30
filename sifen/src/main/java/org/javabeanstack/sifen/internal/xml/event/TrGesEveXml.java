@@ -37,14 +37,14 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Evento {@code rGesEve} con su {@code rEve} (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Es la escritura de
+ * Evento {@code rGesEve} con su {@code rEve} (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Era la escritura de
  * {@code TrGesEve.setupSOAPElements}, sin cambios, salvo la firma: la clase no firma.
  *
- * <p><b>La firma no se mueve.</b> El armado de hoy firma el evento al final, con la configuración que recibe. Las
- * clases {@code Xml} no leen configuración ni usan la firma (R3 de {@code LayerRulesTest}; ADR, «Precisiones a la
- * regla de dependencias», punto 1: «{@code TrGesEve} la recibe solo para firmar, y esa firma pasa a
- * {@code EventPipeline} en §7.2.6»). Por eso {@link #write} devuelve el elemento {@code rGesEve} escrito, para que
- * quien llama lo firme como hoy, con el {@code Id} del evento.</p>
+ * <p><b>La firma está en {@code EventPipeline}</b>, que firma cada {@code rGesEve} después de escribirlo y antes de
+ * escribir el siguiente. Las clases {@code Xml} no leen configuración ni usan la firma (R3 de
+ * {@code LayerRulesTest}; ADR, «Precisiones a la regla de dependencias», punto 1). Por eso {@link #write} devuelve
+ * el elemento {@code rGesEve} escrito, para que {@code EventPipeline} lo firme en el árbol, con el {@code Id} del
+ * evento.</p>
  *
  * <p>El atributo {@code Id} de {@code rEve} se marca como identificador con {@link XmlOut#idAttribute}: es lo que
  * deja a la firma resolver la referencia {@code #Id}.</p>

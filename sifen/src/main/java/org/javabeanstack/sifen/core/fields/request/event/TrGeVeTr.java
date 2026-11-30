@@ -24,11 +24,6 @@ package org.javabeanstack.sifen.core.fields.request.event;
 
 import org.javabeanstack.sifen.core.types.*;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.event.TrGeVeTrXml;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 public class TrGeVeTr extends SifenObjectBase {
     private String Id;
@@ -56,10 +51,6 @@ public class TrGeVeTr extends SifenObjectBase {
     private TdTipIdenVeh dTipIdenVeh;
     private String dNroIDVeh;
     private String dNroMatVeh;
-
-    public void setupSOAPElements(SOAPElement gGroupTiEvt) throws SOAPException {
-        TrGeVeTrXml.write(this, gGroupTiEvt, new XmlOut());
-    }
 
     public String getId() {
         return Id;

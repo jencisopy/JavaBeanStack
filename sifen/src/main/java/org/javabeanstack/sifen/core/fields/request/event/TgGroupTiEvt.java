@@ -23,11 +23,6 @@
 package org.javabeanstack.sifen.core.fields.request.event;
 
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.event.TgGroupTiEvtXml;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 /**
  * Grupo GEE001 {@code gGroupTiEvt}: grupo del tipo de evento.
@@ -50,10 +45,6 @@ public class TgGroupTiEvt extends SifenObjectBase {
 
     // Automáticos: no tienen setter; los carga la lectura y se guardan en la base (plan JBSSIF, §7.2.4, I7-74,
     // paso (r0)). Los getters leen de ahí.
-
-    public void setupSOAPElements(SOAPElement rEve) throws SOAPException {
-        TgGroupTiEvtXml.write(this, rEve, new XmlOut());
-    }
 
     public TrGeVeCan getrGeVeCan() {
         return rGeVeCan;

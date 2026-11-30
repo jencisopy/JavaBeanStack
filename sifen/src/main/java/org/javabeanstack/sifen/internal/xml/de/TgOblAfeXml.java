@@ -35,7 +35,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo D030 {@code gOblAfe}, una obligación afectada (NT 018; plan JBSSIF, Fase 7, §7.2.3, lote (a)). Es la
+ * Grupo D030 {@code gOblAfe}, una obligación afectada (NT 018; plan JBSSIF, Fase 7, §7.2.3, lote (a)). Era la
  * escritura de {@code TgOblAfe.setupSOAPElements}, sin cambios: el código (D031) y su descripción de la Tabla 12
  * (D032). Los accesores deprecados que {@code TgOblAfe} conserva por el contrato v1 no se escriben.
  */

@@ -47,10 +47,10 @@ import org.javabeanstack.sifen.core.types.TdCondTiCam;
  * autofactura y de la remisión; los totales, fuera de la remisión, con la comisión nula tomada como 0, como hace
  * {@code TgTotSub}. Lo que el armado no recalcula vale lo que tiene el modelo.</p>
  *
- * <p><b>En §7.2.2 el armado no lo usa</b>: los {@code setupSOAPElements} piden cada importe a
- * {@link ItemCalculator}, {@link VatCalculator} y {@link TotalsCalculator} en el mismo punto en que lo calculaban,
- * para que un documento inválido lance lo mismo y en el mismo momento. Calcular todo al principio cambiaría el
- * error que se ve con la validación previa apagada. Lo usa el pipeline de §7.2.6.</p>
+ * <p><b>El armado no lo llama</b> (Q56 (a)): cada clase {@code Xml} pide su importe a {@link ItemCalculator},
+ * {@link VatCalculator} o {@link TotalsCalculator} en el punto donde lo escribe, para que un documento inválido lance
+ * lo mismo y en el mismo momento con la validación previa apagada. El armado lo va a usar cuando el cálculo pase a
+ * hacerse antes de escribir.</p>
  */
 public final class DECalculator {
 

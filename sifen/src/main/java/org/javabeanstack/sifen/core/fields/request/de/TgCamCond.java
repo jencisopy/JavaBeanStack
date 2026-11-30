@@ -24,21 +24,13 @@ package org.javabeanstack.sifen.core.fields.request.de;
 
 import org.javabeanstack.sifen.core.types.TiCondOpe;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgCamCondXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.util.List;
 
 public class TgCamCond extends SifenObjectBase {
     private TiCondOpe iCondOpe;
     private List<TgPaConEIni> gPaConEIniList;
     private TgPagCred gPagCred;
-
-    public void setupSOAPElements(SOAPElement gDtipDE) throws SOAPException {
-        TgCamCondXml.write(this, gDtipDE, new XmlOut());
-    }
 
     public TiCondOpe getiCondOpe() {
         return iCondOpe;

@@ -28,7 +28,6 @@ import org.javabeanstack.sifen.core.beans.EventosDE;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
-import org.javabeanstack.sifen.internal.helpers.SignatureHelper;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.internal.xml.SignedRDE;
@@ -98,7 +97,7 @@ public class EnvioFirmadoTest {
         String xml = de.generateSignedXml(cfg);
         Assertions.assertTrue(xml.startsWith("<rDE xmlns=\"http://ekuatia.set.gov.py/sifen/xsd\""), xml.substring(0, 80));
         Assertions.assertSame(xml, de.getSignedXml());
-        Assertions.assertTrue(SignatureHelper.validateSignature(xml, "XML").isValido(), "la firma del texto guardado valida tal cual");
+        Assertions.assertTrue(FirmaSinLanzar.validateSignature(xml, "XML").isValido(), "la firma del texto guardado valida tal cual");
         Assertions.assertEquals(XmlCanonico.texto(xml, "dCarQR"), de.getEnlaceQR(), "QR de esta firma");
         // el mismo DE por el camino heredado: el rDE es el mismo (misma firma: RSA-SHA256 determinista)
         String sobre = doc("DE-05").generarXml(ctx, cfg);
@@ -155,7 +154,7 @@ public class EnvioFirmadoTest {
         String sobre = doc("DE-01").generarXml(ctx, cfg);
         SignedRDE r = SifenUtil.readSignedRDE(sobre);
         Assertions.assertTrue(r.xml().startsWith("<rDE"));
-        Assertions.assertTrue(SignatureHelper.validateSignature(r.xml(), "XML").isValido());
+        Assertions.assertTrue(FirmaSinLanzar.validateSignature(r.xml(), "XML").isValido());
         Assertions.assertArrayEquals(canonicoRde(sobre), XmlCanonico.canonico(r.xml()));
     }
 
@@ -189,7 +188,7 @@ public class EnvioFirmadoTest {
         Assertions.assertEquals(XmlCanonico.texto(xml, "DigestValue"), XmlCanonico.texto(body, "DigestValue"));
         Assertions.assertEquals(XmlCanonico.texto(xml, "SignatureValue"), XmlCanonico.texto(body, "SignatureValue"));
         Assertions.assertArrayEquals(XmlCanonico.canonico(xml), canonicoRde(body), "C14N del rDE enviado = el guardado");
-        Assertions.assertTrue(SignatureHelper.validateSignature(body, "XML").isValido(), "la firma valida dentro del sobre");
+        Assertions.assertTrue(FirmaSinLanzar.validateSignature(body, "XML").isValido(), "la firma valida dentro del sobre");
     }
 
     /**

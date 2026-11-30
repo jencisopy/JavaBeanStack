@@ -25,11 +25,7 @@ package org.javabeanstack.sifen.core.fields.request.de;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TiTiPago;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgPaConEIniXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 
 public class TgPaConEIni extends SifenObjectBase {
@@ -40,10 +36,6 @@ public class TgPaConEIni extends SifenObjectBase {
     private BigDecimal dTiCamTiPag;
     private TgPagTarCD gPagTarCD;
     private TgPagCheq gPagCheq;
-
-    public void setupSOAPElements(SOAPElement gCamCond) throws SOAPException {
-        TgPaConEIniXml.write(this, gCamCond, new XmlOut());
-    }
 
     public TiTiPago getiTiPago() {
         return iTiPago;

@@ -37,7 +37,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Evento de notificación de recepción {@code rGeVeNotRec} (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Es la escritura de
+ * Evento de notificación de recepción {@code rGeVeNotRec} (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Era la escritura de
  * {@code TrGeVeNotRec.setupSOAPElements}, sin cambios.
  */
 public final class TrGeVeNotRecXml {

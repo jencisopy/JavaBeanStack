@@ -37,7 +37,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo {@code gCamTrans}, datos del transportista (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Es la escritura de
+ * Grupo {@code gCamTrans}, datos del transportista (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Era la escritura de
  * {@code TgCamTrans.setupSOAPElements}, sin cambios.
  *
  * <p>La dirección del agente ({@code dDirAge}) se escribe cuando hay nombre del agente ({@code dNombAg}), no cuando

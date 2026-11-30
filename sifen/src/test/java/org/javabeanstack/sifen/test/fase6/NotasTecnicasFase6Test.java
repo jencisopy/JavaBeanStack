@@ -36,6 +36,8 @@ import org.javabeanstack.sifen.core.validation.DEValidator;
 import org.javabeanstack.sifen.core.validation.ValidationResult;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.helpers.SoapHelper;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgCamDEAsocXml;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
 import org.javabeanstack.sifen.test.casos.XmlCanonico;
@@ -271,7 +273,7 @@ public class NotasTecnicasFase6Test {
         a.setdNumResCF("123456");
         a.setdRucFus("80123456");
         SOAPElement de = SoapHelper.createSoapMessage().getSOAPBody().addChildElement("DE");
-        a.setupSOAPElements(de, TTipTra.getByVal((short) 12), true);
+        TgCamDEAsocXml.write(a, de, TTipTra.getByVal((short) 12), true, new XmlOut());
         Element g = (Element) de.getFirstChild();
         Assertions.assertEquals(List.of("iTipDocAso", "dDesTipDocAso", "dNumComRet", "dNumResCF", "iTipCons", "dDesTipCons",
                 "dNumCons", "dNumControl", "dRucFus"), hijos(g));

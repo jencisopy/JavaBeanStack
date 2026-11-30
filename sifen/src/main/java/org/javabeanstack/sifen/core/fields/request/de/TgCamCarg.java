@@ -25,11 +25,7 @@ package org.javabeanstack.sifen.core.fields.request.de;
 import org.javabeanstack.sifen.core.types.TcUniMed;
 import org.javabeanstack.sifen.core.types.TiCarCarga;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgCamCargXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigInteger;
 
 public class TgCamCarg extends SifenObjectBase {
@@ -39,10 +35,6 @@ public class TgCamCarg extends SifenObjectBase {
     private BigInteger dTotPesMerc;
     private TiCarCarga iCarCarga;
     private String dDesCarCarga;
-
-    public void setupSOAPElements(SOAPElement gCamGen) throws SOAPException {
-        TgCamCargXml.write(this, gCamGen, new XmlOut());
-    }
 
     public TcUniMed getcUniMedTotVol() {
         return cUniMedTotVol;

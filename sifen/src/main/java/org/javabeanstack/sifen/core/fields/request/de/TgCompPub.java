@@ -23,11 +23,7 @@
 package org.javabeanstack.sifen.core.fields.request.de;
 
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgCompPubXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.time.LocalDate;
 
 /**
@@ -44,10 +40,6 @@ public class TgCompPub extends SifenObjectBase {
     private short dAnoCont;
     private String dSecCont;
     private LocalDate dFeCodCont;
-
-    public void setupSOAPElements(SOAPElement gCamFE) throws SOAPException {
-        TgCompPubXml.write(this, gCamFE, new XmlOut());
-    }
 
     public String getdModCont() {
         return dModCont;

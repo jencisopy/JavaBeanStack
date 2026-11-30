@@ -38,7 +38,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo E730 {@code gCamIVA}, IVA del ítem (plan JBSSIF, Fase 7, §7.2.3, lote (c)). Es la escritura de
+ * Grupo E730 {@code gCamIVA}, IVA del ítem (plan JBSSIF, Fase 7, §7.2.3, lote (c)). Era la escritura de
  * {@code TgCamIVA.setupSOAPElements}, sin cambios.
  *
  * <p>Los tres calculados ({@code dBasGravIVA}, {@code dLiqIVAItem} y {@code dBasExe}) se piden a

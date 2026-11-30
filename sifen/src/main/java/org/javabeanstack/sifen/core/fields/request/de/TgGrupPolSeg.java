@@ -23,11 +23,7 @@
 package org.javabeanstack.sifen.core.fields.request.de;
 
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgGrupPolSegXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -39,10 +35,6 @@ public class TgGrupPolSeg extends SifenObjectBase {
     private LocalDateTime dFecIniVig;
     private LocalDateTime dFecFinVig;
     private String dCodInt;
-
-    public void setupSOAPElements(SOAPElement gGrupSeg) throws SOAPException {
-        TgGrupPolSegXml.write(this, gGrupSeg, new XmlOut());
-    }
 
     public String getdPoliza() {
         return dPoliza;

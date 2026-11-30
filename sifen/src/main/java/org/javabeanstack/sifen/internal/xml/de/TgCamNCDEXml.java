@@ -35,7 +35,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo {@code gCamNCDE}, campos de la nota de crédito y de débito (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Es la
+ * Grupo {@code gCamNCDE}, campos de la nota de crédito y de débito (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Era la
  * escritura de {@code TgCamNCDE.setupSOAPElements}, sin cambios.
  */
 public final class TgCamNCDEXml {

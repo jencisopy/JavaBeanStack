@@ -52,7 +52,6 @@ import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.internal.xml.de.TgCamAEXml;
 import org.javabeanstack.sifen.internal.xml.de.TgTotSubXml;
-import org.javabeanstack.sifen.test.calculo.TgTotSubEnteros;
 import org.javabeanstack.sifen.test.caracterizacion.Caracterizacion;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
 import org.junit.jupiter.api.Assertions;
@@ -205,12 +204,19 @@ public class XmlReadersDispatchTest {
         }
     }
 
-    /** Una subclase de un grupo de L1 se lee como su clase de la librería: {@code TgTotSubEnteros} (de las pruebas). */
+    /** Subclase con nombre de {@code TgTotSub} (de L1), como la que escribiría un cliente; no redefine nada. */
+    private static final class TgTotSubConNombre extends TgTotSub {
+        TgTotSubConNombre(Boolean redondeo) {
+            super(redondeo);
+        }
+    }
+
+    /** Una subclase de un grupo de L1 se lee como su clase de la librería: {@link TgTotSubConNombre} (de esta prueba). */
     @Test
     public void aSubclassOfTgTotSubIsReadAsTgTotSub() throws Exception {
         Node n = primero("golden/DE-01.xml", "gTotSub");
-        TgTotSubEnteros porLaBase = new TgTotSubEnteros(true);
-        TgTotSubEnteros directo = new TgTotSubEnteros(true);
+        TgTotSubConNombre porLaBase = new TgTotSubConNombre(true);
+        TgTotSubConNombre directo = new TgTotSubConNombre(true);
         TgTotSub comoLaLibreria = new TgTotSub(true);
         int hijos = 0;
         for (Node h = n.getFirstChild(); h != null; h = h.getNextSibling()) {
@@ -223,9 +229,9 @@ public class XmlReadersDispatchTest {
             hijos++;
         }
         Assertions.assertTrue(hijos > 10, "gTotSub de DE-01 con sus hijos");
-        Assertions.assertEquals(estado(directo), estado(porLaBase), "TgTotSubEnteros por la base = TgTotSubXml.readChild");
+        Assertions.assertEquals(estado(directo), estado(porLaBase), "TgTotSubConNombre por la base = TgTotSubXml.readChild");
         Assertions.assertEquals(estado(comoLaLibreria), estado(porLaBase), "y lo mismo que un TgTotSub");
-        Assertions.assertNotEquals(estado(new TgTotSubEnteros(true)), estado(porLaBase), "la lectura cargó algo");
+        Assertions.assertNotEquals(estado(new TgTotSubConNombre(true)), estado(porLaBase), "la lectura cargó algo");
     }
 
     /** Una subclase anónima de {@code TgCamAE} (de L1) se lee como {@code TgCamAE}. */

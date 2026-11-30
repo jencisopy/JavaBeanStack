@@ -41,7 +41,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo D100 {@code gEmis}, datos del emisor (plan JBSSIF, Fase 7, §7.2.3, lote (a)). Es la escritura de
+ * Grupo D100 {@code gEmis}, datos del emisor (plan JBSSIF, Fase 7, §7.2.3, lote (a)). Era la escritura de
  * {@code TgEmis.setupSOAPElements}, sin cambios.
  *
  * <p>Las actividades económicas (D130 {@code gActEco}) se escriben acá, como hoy: {@code TgActEco} no tiene

@@ -22,17 +22,9 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.types.TTImp;
-import org.javabeanstack.sifen.core.types.TTiDE;
-import org.javabeanstack.sifen.core.types.TdCondTiCam;
-import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.internal.calc.ValorRestaItemAmounts;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgValorRestaItemXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 
 /**
@@ -57,11 +49,6 @@ public class TgValorRestaItem extends SifenObjectBase {
 
     public TgValorRestaItem() {
         this.dDescItem = BigDecimal.ZERO;
-    }
-
-    public void setupSOAPElements(SOAPElement gValorItem, TTiDE iTiDE, TTImp iTImp, TdCondTiCam dCondTiCam, BigDecimal dTiCamIt,
-                                  BigDecimal dPUniProSer, BigDecimal dCantProSer, CMondT cMoneOpe) throws SOAPException {
-        TgValorRestaItemXml.write(this, gValorItem, iTiDE, iTImp, dCondTiCam, dTiCamIt, dPUniProSer, dCantProSer, cMoneOpe, new XmlOut());
     }
 
     public BigDecimal getdDescItem() {

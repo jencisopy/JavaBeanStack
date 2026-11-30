@@ -55,7 +55,7 @@ import org.apache.logging.log4j.Logger;
 /**
  * Verificación de la firma de un DE (plan JBSSIF, §7.2.5; I7-24, I7-98).
  *
- * <p>Es la copia de la verificación de {@code SignatureHelper}: sus dos {@code validateSignatureOrThrow},
+ * <p>Es la copia de la verificación que tenía {@code SignatureHelper}: sus dos {@code validateSignatureOrThrow},
  * {@code validateParsed}, {@code checkDocumentIssuer}, {@code getCertificateSubjects}, {@code getAttributeFromSubject} y
  * {@code X509KeySelector}. Lanza los mismos {@link SifenException} y devuelve un {@link SignatureResult} con los mismos
  * textos, en vez del {@code ValidezFirmaDigital}, que es del modelo y lo arma la fachada. Lo que acepta y rechaza es

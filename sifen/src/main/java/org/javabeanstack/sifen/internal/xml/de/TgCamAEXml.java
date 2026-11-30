@@ -37,7 +37,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo {@code gCamAE}, campos de la autofactura electrónica (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Es la
+ * Grupo {@code gCamAE}, campos de la autofactura electrónica (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Era la
  * escritura de {@code TgCamAE.setupSOAPElements}, sin cambios.
  */
 public final class TgCamAEXml {

@@ -25,11 +25,7 @@ package org.javabeanstack.sifen.core.fields.request.de;
 import org.javabeanstack.sifen.core.types.TiMotivTras;
 import org.javabeanstack.sifen.core.types.TiRespEmiNR;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgCamNREXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.time.LocalDate;
 
 /**
@@ -44,10 +40,6 @@ public class TgCamNRE extends SifenObjectBase {
     private TiRespEmiNR iRespEmiNR;
     private int dKmR;
     private LocalDate dFecEm;
-
-    public void setupSOAPElements(SOAPElement gDtipDE) throws SOAPException {
-        TgCamNREXml.write(this, gDtipDE, new XmlOut());
-    }
 
     public TiMotivTras getiMotEmiNR() {
         return iMotEmiNR;

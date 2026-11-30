@@ -34,7 +34,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo E020 {@code gCompPub}, compras públicas (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Es la escritura de
+ * Grupo E020 {@code gCompPub}, compras públicas (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Era la escritura de
  * {@code TgCompPub.setupSOAPElements}, sin cambios.
  */
 public final class TgCompPubXml {

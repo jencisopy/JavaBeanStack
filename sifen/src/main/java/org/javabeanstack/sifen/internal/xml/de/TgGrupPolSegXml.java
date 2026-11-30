@@ -35,7 +35,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo {@code gGrupPolSeg}, una póliza del sector de seguros (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Es la
+ * Grupo {@code gGrupPolSeg}, una póliza del sector de seguros (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Era la
  * escritura de {@code TgGrupPolSeg.setupSOAPElements}, sin cambios. Las fechas de vigencia van con el patrón
  * {@code yyyy-MM-dd'T'HH:mm:ss} de {@link XmlOut#dateTime}, el mismo del armado de hoy.
  */

@@ -22,13 +22,8 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TdDatGralOpeXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.time.LocalDateTime;
 
 public class TdDatGralOpe extends SifenObjectBase {
@@ -36,10 +31,6 @@ public class TdDatGralOpe extends SifenObjectBase {
     private TgOpeCom gOpeCom;
     private TgEmis gEmis;
     private TgDatRec gDatRec;
-
-    public void setupSOAPElements(SOAPElement DE, TTiDE iTiDE) throws SOAPException {
-        TdDatGralOpeXml.write(this, DE, iTiDE, new XmlOut());
-    }
 
     public LocalDateTime getdFeEmiDE() {
         return dFeEmiDE;

@@ -41,7 +41,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo E720 {@code gValorItem}, valores del ítem (plan JBSSIF, Fase 7, §7.2.3, lote (c)). Es la escritura de
+ * Grupo E720 {@code gValorItem}, valores del ítem (plan JBSSIF, Fase 7, §7.2.3, lote (c)). Era la escritura de
  * {@code TgValorItem.setupSOAPElements}, sin cambios. Los descuentos, anticipos y el total del ítem (EA001
  * {@code gValorRestaItem}) se escriben con {@link TgValorRestaItemXml}.
  *

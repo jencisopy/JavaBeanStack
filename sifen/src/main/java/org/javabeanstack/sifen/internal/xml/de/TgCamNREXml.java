@@ -37,7 +37,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo {@code gCamNRE}, campos de la nota de remisión (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Es la escritura de
+ * Grupo {@code gCamNRE}, campos de la nota de remisión (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Era la escritura de
  * {@code TgCamNRE.setupSOAPElements}, sin cambios.
  */
 public final class TgCamNREXml {

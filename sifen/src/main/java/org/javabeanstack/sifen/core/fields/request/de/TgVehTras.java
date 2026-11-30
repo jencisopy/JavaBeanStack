@@ -22,13 +22,7 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.types.TiModTrans;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgVehTrasXml;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 public class TgVehTras extends SifenObjectBase {
     private String dTiVehTras;
@@ -38,10 +32,6 @@ public class TgVehTras extends SifenObjectBase {
     private String dAdicVeh;
     private String dNroMatVeh;
     private String dNroVuelo;
-
-    public void setupSOAPElements(SOAPElement gTransp, TiModTrans iModTrans) throws SOAPException {
-        TgVehTrasXml.write(this, gTransp, iModTrans, new XmlOut());
-    }
 
     public String getdTiVehTras() {
         return dTiVehTras;

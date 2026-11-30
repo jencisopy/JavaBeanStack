@@ -26,11 +26,7 @@ import org.javabeanstack.sifen.core.types.TDepartamento;
 import org.javabeanstack.sifen.core.types.TTipReg;
 import org.javabeanstack.sifen.core.types.TiTipCont;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgEmisXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.util.List;
 
 public class TgEmis extends SifenObjectBase {
@@ -54,10 +50,6 @@ public class TgEmis extends SifenObjectBase {
     private String dDenSuc;
     private List<TgActEco> gActEcoList;
     private TgRespDE gRespDE;
-
-    public void setupSOAPElements(SOAPElement gDatGralOpe) throws SOAPException {
-        TgEmisXml.write(this, gDatGralOpe, new XmlOut());
-    }
 
     public String getdRucEm() {
         return dRucEm;

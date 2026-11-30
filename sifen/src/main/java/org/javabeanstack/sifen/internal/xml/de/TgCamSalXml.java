@@ -35,7 +35,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo {@code gCamSal}, local de salida de las mercaderías (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Es la
+ * Grupo {@code gCamSal}, local de salida de las mercaderías (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Era la
  * escritura de {@code TgCamSal.setupSOAPElements}, sin cambios.
  */
 public final class TgCamSalXml {

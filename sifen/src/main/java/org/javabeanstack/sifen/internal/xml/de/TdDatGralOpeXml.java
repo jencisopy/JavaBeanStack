@@ -35,7 +35,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo D001 {@code gDatGralOpe}, datos generales de la operación (plan JBSSIF, Fase 7, §7.2.3, lote (a)). Es la
+ * Grupo D001 {@code gDatGralOpe}, datos generales de la operación (plan JBSSIF, Fase 7, §7.2.3, lote (a)). Era la
  * escritura de {@code TdDatGralOpe.setupSOAPElements}, sin cambios. Los hijos se escriben con
  * {@link TgOpeComXml}, {@link TgEmisXml} y {@link TgDatRecXml}.
  */

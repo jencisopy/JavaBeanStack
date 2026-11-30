@@ -34,7 +34,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo E750 {@code gRasMerc}, rastreo de la mercadería (plan JBSSIF, Fase 7, §7.2.3, lote (c)). Es la escritura de
+ * Grupo E750 {@code gRasMerc}, rastreo de la mercadería (plan JBSSIF, Fase 7, §7.2.3, lote (c)). Era la escritura de
  * {@code TgRasMerc.setupSOAPElements}, sin cambios: cada dato se escribe si tiene valor. {@code dNomImp},
  * {@code dDirImp} y {@code dNumFir} no se escriben (E12-08).
  */

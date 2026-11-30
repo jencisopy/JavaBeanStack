@@ -34,7 +34,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Evento de disconformidad {@code rGeVeDisconf} (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Es la escritura de
+ * Evento de disconformidad {@code rGeVeDisconf} (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Era la escritura de
  * {@code TrGeVeDisconf.setupSOAPElements}, sin cambios.
  */
 public final class TrGeVeDisconfXml {

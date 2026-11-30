@@ -24,11 +24,6 @@ package org.javabeanstack.sifen.core.fields.request.de;
 
 import org.javabeanstack.sifen.core.types.TiTipIDRespDE;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgRespDEXml;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 public class TgRespDE extends SifenObjectBase {
     private TiTipIDRespDE iTipIDRespDE;
@@ -36,10 +31,6 @@ public class TgRespDE extends SifenObjectBase {
     private String dNumIDRespDE;
     private String dNomRespDE;
     private String dCarRespDE;
-
-    public void setupSOAPElements(SOAPElement gEmis) throws SOAPException {
-        TgRespDEXml.write(this, gEmis, new XmlOut());
-    }
 
     public TiTipIDRespDE getiTipIDRespDE() {
         return iTipIDRespDE;

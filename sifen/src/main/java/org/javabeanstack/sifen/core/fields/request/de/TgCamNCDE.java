@@ -24,18 +24,9 @@ package org.javabeanstack.sifen.core.fields.request.de;
 
 import org.javabeanstack.sifen.core.types.TiMotEmi;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgCamNCDEXml;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 public class TgCamNCDE extends SifenObjectBase {
     private TiMotEmi iMotEmi;
-
-    public void setupSOAPElements(SOAPElement gDtipDE) throws SOAPException {
-        TgCamNCDEXml.write(this, gDtipDE, new XmlOut());
-    }
 
     public TiMotEmi getiMotEmi() {
         return iMotEmi;

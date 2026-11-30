@@ -22,15 +22,9 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.core.types.TTipEmi;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgOpeDEXml;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 public class TgOpeDE extends SifenObjectBase {
     private TTipEmi iTipEmi;
@@ -40,10 +34,6 @@ public class TgOpeDE extends SifenObjectBase {
 
     public TgOpeDE() {
         this.dCodSeg = SifenUtil.generateRandomNumber();
-    }
-
-    public void setupSOAPElements(SOAPElement DE, TTiDE iTiDE) throws SOAPException {
-        TgOpeDEXml.write(this, DE, iTiDE, new XmlOut());
     }
 
     public TTipEmi getiTipEmi() {

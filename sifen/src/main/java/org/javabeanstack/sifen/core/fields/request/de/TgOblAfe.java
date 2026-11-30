@@ -24,11 +24,7 @@ package org.javabeanstack.sifen.core.fields.request.de;
 
 import org.javabeanstack.sifen.core.types.*;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgOblAfeXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 
 /**
@@ -66,16 +62,6 @@ public class TgOblAfe extends SifenObjectBase {
      */
     public TgOblAfe(TcOblAfe cOblAfe) {
         this.cOblAfe = cOblAfe;
-    }
-
-    /**
-     * Método interno, no usar: escribe {@code gOblAfe} dentro de {@code gOpeCom}.
-     *
-     * @param gOpeCom nodo padre (D010).
-     * @throws SOAPException si falla el armado.
-     */
-    public void setupSOAPElements(SOAPElement gOpeCom) throws SOAPException {
-        TgOblAfeXml.write(this, gOpeCom, new XmlOut());
     }
 
     /**

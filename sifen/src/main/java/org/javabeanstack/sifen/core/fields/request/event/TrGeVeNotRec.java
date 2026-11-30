@@ -25,11 +25,7 @@ package org.javabeanstack.sifen.core.fields.request.event;
 import org.javabeanstack.sifen.core.types.TiNatRec;
 import org.javabeanstack.sifen.core.types.TiTipDocRec;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.event.TrGeVeNotRecXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -44,10 +40,6 @@ public class TrGeVeNotRec extends SifenObjectBase {
     private TiTipDocRec dTipIDRec;
     private String dNumID;
     private BigDecimal dTotalGs;
-
-    public void setupSOAPElements(SOAPElement gGroupTiEvt) throws SOAPException {
-        TrGeVeNotRecXml.write(this, gGroupTiEvt, new XmlOut());
-    }
 
     public String getId() {
         return Id;

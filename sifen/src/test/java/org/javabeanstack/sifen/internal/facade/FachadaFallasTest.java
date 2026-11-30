@@ -64,7 +64,6 @@ import org.javabeanstack.sifen.core.exceptions.ErrorCategory;
 import org.javabeanstack.sifen.core.exceptions.Operation;
 import org.javabeanstack.sifen.core.exceptions.SifenConnectionException;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
-import org.javabeanstack.sifen.core.fields.request.de.TgTotSub;
 import org.javabeanstack.sifen.internal.http.SifenConnection;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
@@ -409,24 +408,27 @@ public class FachadaFallasTest {
             c.setUseClientCertificate(false);
             return factura().generarXml(FixturesSifen.contexto(c), c);
         }));
-        m.add(npe(Operation.GENERATE_XML, "QR: totales que no se pueden leer (NPE inyectada)", "JBS-FIRMA-04", NADA, () -> {
-            DocumentoElectronico base = factura();
-            DocumentoElectronico de = new DocumentoElectronico() {
+        m.add(npe(Operation.GENERATE_XML, "QR: identificador del CSC que no se puede leer (NPE inyectada)", "JBS-FIRMA-04", NADA, () -> {
+            // La falla va en un valor que solo lee la etapa del QR (la configuración del CSC), no en un getter del
+            // modelo, que también lee el armado. Un null no alcanza: el enlace solo concatena esos valores.
+            SifenConfig c = new SifenConfig() {
                 @Override
-                public TgTotSub getgTotSub() {
-                    return null; // setupDE usa el campo; el QR, el getter
+                public String getCscId() {
+                    throw new NullPointerException("idCSC inyectado");
                 }
             };
-            de.setdFecFirma(base.getdFecFirma());
-            de.setdSisFact(base.getdSisFact());
-            de.setgOpeDE(base.getgOpeDE());
-            de.setgTimb(base.getgTimb());
-            de.setgDatGralOpe(base.getgDatGralOpe());
-            de.setgDtipDE(base.getgDtipDE());
-            de.setgTotSub(base.getgTotSub());
-            de.setgCamGen(base.getgCamGen());
-            de.setgCamDEAsocList(base.getgCamDEAsocList());
-            return de.generarXml(FixturesSifen.contexto(cfg), cfg);
+            // los mismos valores que FixturesSifen.configuracion(), sin validación previa, y la URL de cfg
+            c.setEnvironment(SifenConfig.Environment.DEV);
+            c.setUseClientCertificate(true);
+            c.setClientCertificateType(SifenConfig.ClientCertificateType.PFX);
+            c.setClientCertificate(FixturesSifen.rutaPfx().toString());
+            c.setClientCertificatePassword(FixturesSifen.PFX_CLAVE);
+            c.setCscId("0001");
+            c.setCsc("ABCD0000000000000000000000000000");
+            c.setHabilitarNotaTecnica13(true);
+            c.setPreValidationEnabled(false);
+            c.setBaseUrl(cfg.getBaseUrl());
+            return factura().generarXml(FixturesSifen.contexto(c), c);
         }));
         m.add(npe(Operation.GENERATE_XML, "contexto de generación nulo", NADA, () -> factura().generarXml((org.javabeanstack.sifen.internal.ctx.GenerationCtx) null)));
 

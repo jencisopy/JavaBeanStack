@@ -24,19 +24,10 @@ package org.javabeanstack.sifen.core.fields.request.de;
 
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgPagCheqXml;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 public class TgPagCheq extends SifenObjectBase {
     private String dNumCheq;
     private String dBcoEmi;
-
-    public void setupSOAPElements(SOAPElement gPaConEIni) throws SOAPException {
-        TgPagCheqXml.write(this, gPaConEIni, new XmlOut());
-    }
 
     public String getdNumCheq() {
         return dNumCheq;

@@ -22,15 +22,9 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TiAfecIVA;
-import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgCamIVAXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 
 /**
@@ -58,10 +52,6 @@ public class TgCamIVA extends SifenObjectBase {
     private BigDecimal dBasGravIVA;
     private BigDecimal dLiqIVAItem;
     private BigDecimal dBasExe;
-
-    public void setupSOAPElements(GenerationCtx generationCtx, SOAPElement gCamItem, CMondT cMoneOpe, BigDecimal dTotOpeItem) throws SOAPException {
-        TgCamIVAXml.write(this, gCamItem, cMoneOpe, dTotOpeItem, new XmlOut());
-    }
 
     public TiAfecIVA getiAfecIVA() {
         return iAfecIVA;

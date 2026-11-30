@@ -25,11 +25,6 @@ package org.javabeanstack.sifen.core.fields.request.event;
 import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.event.TrGeVeInuXml;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 public class TrGeVeInu extends SifenObjectBase {
     private int dNumTim;
@@ -39,10 +34,6 @@ public class TrGeVeInu extends SifenObjectBase {
     private String dNumFin;
     private TTiDE iTiDE;
     private String mOtEve;
-
-    public void setupSOAPElements(SOAPElement gGroupTiEvt) throws SOAPException {
-        TrGeVeInuXml.write(this, gGroupTiEvt, new XmlOut());
-    }
 
     public int getdNumTim() {
         return dNumTim;

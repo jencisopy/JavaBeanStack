@@ -22,14 +22,9 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.calc.DETotals;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgTotSubXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 
 /**
@@ -57,8 +52,8 @@ import java.math.BigDecimal;
  * y {@code dTotIVA} (F017) lo suma.</p>
  *
  * <p>Fase 7 (plan JBSSIF, §7.2.2, I7-02): el cálculo de los totales está en {@code internal.calc.TotalsCalculator},
- * sin cambios; {@code setupSOAPElements} lo pide, guarda el resultado (en los campos hasta (c0); ver el párrafo
- * siguiente) y arma el XML como antes.</p>
+ * sin cambios; {@code setupSOAPElements} lo pedía, guardaba el resultado (en los campos hasta (c0); ver el
+ * párrafo siguiente) y armaba el XML como antes.</p>
  *
  * <p>Fase 7 (plan JBSSIF, paso (c0) de §7.2.3, D60): los 24 totales, que no tienen setter, no son campos: viven en la
  * base interna ({@code SifenObjectBase.internalDerived}) como un {@code internal.calc.DETotals}, y sus getters leen de
@@ -66,8 +61,8 @@ import java.math.BigDecimal;
  * ese objeto en la misma línea. {@code redondeo} y {@code dComi} son datos de entrada y siguen como campos.</p>
  *
  * <p>Fase 7 (plan JBSSIF, lote (d) de §7.2.3): el armado del XML, con las tres entregas a la base en el mismo orden,
- * está en {@code internal.xml.de.TgTotSubXml}, que lee el grupo por sus getters; {@code setupSOAPElements} delega en
- * él. La base solo la reemplazan ese armado y la lectura.</p>
+ * está en {@code internal.xml.de.TgTotSubXml}, que lee el grupo por sus getters; {@code setupSOAPElements} delegaba en
+ * él hasta que §7.2.6 lo retiró (Q50). La base solo la reemplazan ese armado y la lectura.</p>
  */
 public class TgTotSub extends SifenObjectBase {
     private Boolean redondeo = true;
@@ -113,10 +108,6 @@ public class TgTotSub extends SifenObjectBase {
      */
     public void setRedondeo(Boolean redondeo) {
         this.redondeo = redondeo == null ? Boolean.TRUE : redondeo;
-    }
-
-    public void setupSOAPElements(SOAPElement DE, TTiDE iTiDE, TgDtipDE gDtipDE, TgOpeCom gOpeCom) throws SOAPException {
-        TgTotSubXml.write(this, DE, iTiDE, gDtipDE, gOpeCom, new XmlOut());
     }
 
     private void resetValues() {

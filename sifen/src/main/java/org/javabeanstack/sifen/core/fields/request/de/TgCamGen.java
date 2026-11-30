@@ -22,23 +22,13 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgCamGenXml;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 public class TgCamGen extends SifenObjectBase {
     private String dOrdCompra;
     private String dOrdVta;
     private String dAsiento;
     private TgCamCarg gCamCarg;
-
-    public void setupSOAPElements(SOAPElement DE, TTiDE iTiDE) throws SOAPException {
-        TgCamGenXml.write(this, DE, iTiDE, new XmlOut());
-    }
 
     public String getdOrdCompra() {
         return dOrdCompra;

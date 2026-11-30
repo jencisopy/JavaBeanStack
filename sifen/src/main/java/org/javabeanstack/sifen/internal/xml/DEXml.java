@@ -26,6 +26,8 @@ import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.core.exceptions.ErrorCode;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamDEAsoc;
+import org.javabeanstack.sifen.core.fields.request.de.TgPaConEIni;
+import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.Constants;
 import org.javabeanstack.sifen.internal.xml.de.TdDatGralOpeXml;
 import org.javabeanstack.sifen.internal.xml.de.TgCamDEAsocXml;
@@ -40,16 +42,20 @@ import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
+import jakarta.xml.soap.SOAPElement;
+import jakarta.xml.soap.SOAPException;
+import javax.xml.namespace.QName;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.IOException;
 import java.io.StringReader;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lectura de la raíz {@code DE} (plan JBSSIF, Fase 7, §7.2.4, renglón 4; ADR {@code Jbs_sifen_arquitectura.md},
- * «I7-75 — Despacho de la base y las 76 redefiniciones»): lo que era el cuerpo de {@code DocumentoElectronico.leer} y
- * el de su {@code setValueFromChildNode}. Solo la lectura: la escritura del DE sigue en el modelo hasta §7.2.6.
+ * Lectura y escritura de la raíz {@code DE} (plan JBSSIF, Fase 7, §7.2.4 y §7.2.6; ADR, «I7-75 — Despacho de la base
+ * y las 76 redefiniciones»): {@code read} y {@code readChild} leen, como el cuerpo que era de {@code leer}, y
+ * {@code openRDE}, {@code write} y {@code writeQR} escriben; a esos tres los llama {@code DEPipeline}.
  *
  * <p><b>Dónde se llama al método virtual y dónde no</b> (regla 2 de I7-75). {@link #read(String, DocumentoElectronico)}
  * recibe un documento que llega de afuera (el que construye {@code new DocumentoElectronico(xml)}) y recorre sus
@@ -58,9 +64,9 @@ import java.util.List;
  * de la consulta, en {@code TxContenDE}) y lo carga con {@link #readChild}, directo.</p>
  *
  * <p>Desde el renglón 4 de §7.2.4, cuando la prueba diferencial dio cero diferencias (I7-22, D62), es la lectura de
- * la librería: {@code DocumentoElectronico.leer} es una línea que llama a {@link #read(String, DocumentoElectronico)},
- * la redefinición de {@code setValueFromChildNode} se quitó y la raíz está registrada en {@link XmlReaders}. Así
- * queda hasta que la lectura pase a {@code DEPipeline} en §7.2.6.</p>
+ * la librería: la redefinición de {@code setValueFromChildNode} se quitó y la raíz está registrada en
+ * {@link XmlReaders}. Desde §7.2.6, {@code DocumentoElectronico.leer} delega en {@code DEPipeline.read}, que llama a
+ * {@link #read(String, DocumentoElectronico)}.</p>
  */
 public final class DEXml {
 
@@ -195,5 +201,103 @@ public final class DEXml {
                 }
                 break;
         }
+    }
+
+    /**
+     * Abre el {@code rDE} (plan JBSSIF, §7.2.6, I7-115): lo agrega a {@code parentNode} con su espacio de nombres,
+     * declara {@code xsi}, pone {@code xsi:schemaLocation} y escribe {@code dVerFor} con la versión vigente del
+     * formato. Es el primer tramo de la escritura de la raíz; el {@code DE} y {@code gCamFuFD} los escriben
+     * {@link #write(DocumentoElectronico, SOAPElement, XmlOut)} y {@link #writeQR(SOAPElement, String, XmlOut)}, porque
+     * entre los tres tramos van el {@code Id} del documento, la firma y el QR, que no son de esta capa.
+     *
+     * @param parentNode el elemento que recibe el {@code rDE}.
+     * @param out        el escritor.
+     * @return el {@code rDE}, ya agregado.
+     * @throws SOAPException si SAAJ no puede crear un elemento.
+     */
+    public static SOAPElement openRDE(SOAPElement parentNode, XmlOut out) throws SOAPException {
+        SOAPElement rDE = parentNode.addChildElement(new QName(Constants.SIFEN_NS_URI, "rDE"));
+
+        rDE.addNamespaceDeclaration("xsi", "http://www.w3.org/2001/XMLSchema-instance");
+        rDE.setAttributeNS("http://www.w3.org/2001/XMLSchema-instance", "xsi:schemaLocation", Constants.SIFEN_NS_URI_RECEP_DE);
+        out.text(out.add(rDE, "dVerFor"), Constants.SIFEN_CURRENT_VERSION);
+        return rDE;
+    }
+
+    /**
+     * Escribe el {@code DE} y sus grupos dentro del {@code rDE} (plan JBSSIF, §7.2.6, I7-115). Lee el documento por sus
+     * getters públicos (Q58 (a)) y no lo modifica.
+     * <ul>
+     * <li>El {@code DE} lleva el atributo {@code Id} con {@code getId()}, marcado como identificador para la firma, y
+     * después {@code dDVId}, {@code dFecFirma} (con el patrón {@code yyyy-MM-dd'T'HH:mm:ss}) y {@code dSisFact}.</li>
+     * <li>El tipo de documento ({@code iTiDE}) sale de {@code gTimb}. Se escriben, en este orden, {@code gOpeDE},
+     * {@code gTimb}, {@code gDatGralOpe} y {@code gDtipDE}; {@code gTotSub} salvo en la nota de remisión
+     * ({@code iTiDE} 7); {@code gCamGen} si está; y cada {@code gCamDEAsoc} en la autofactura y en las notas de crédito
+     * y de débito (4, 5 y 6) y, si la lista está, en la factura, la nota de remisión y el comprobante de retención (1, 7
+     * y 8).</li>
+     * <li>Para {@code gCamDEAsoc} se marca si hay retención: en la factura y en la autofactura (1 y 4), si alguna
+     * condición de pago inicial es del tipo 10.</li>
+     * </ul>
+     * Cada grupo lo escribe su clase {@code Xml}, que da {@code NullPointerException} antes de escribir nada si el grupo
+     * es nulo. No calcula el CDC, no firma ni arma el QR.
+     *
+     * @param de  el documento.
+     * @param rDE el {@code rDE} que devuelve {@link #openRDE(SOAPElement, XmlOut)}.
+     * @param out el escritor; se pasa a las clases {@code Xml} de los grupos.
+     * @throws SOAPException si SAAJ no puede crear un elemento.
+     */
+    public static void write(DocumentoElectronico de, SOAPElement rDE, XmlOut out) throws SOAPException {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
+
+        SOAPElement DE = out.add(rDE, DEXml.DE);
+        out.idAttribute(DE, "Id", de.getId());
+
+        out.text(out.add(DE, D_DV_ID), de.getdDVId());
+        out.text(out.add(DE, D_FEC_FIRMA), de.getdFecFirma().format(formatter));
+        out.text(out.add(DE, D_SIS_FACT), String.valueOf(de.getdSisFact()));
+
+        // Se prepara el cuerpo del documento electrónico
+        TTiDE iTiDE = de.getgTimb().getiTiDE();
+
+        TgOpeDEXml.write(de.getgOpeDE(), DE, iTiDE, out);
+        TgTimbXml.write(de.getgTimb(), DE, out);
+        TdDatGralOpeXml.write(de.getgDatGralOpe(), DE, iTiDE, out);
+        TgDtipDEXml.write(de.getgDtipDE(), DE, iTiDE, de.getgDatGralOpe(), out);
+
+        if (iTiDE.getVal() != 7)
+            TgTotSubXml.write(de.getgTotSub(), DE, iTiDE, de.getgDtipDE(), de.getgDatGralOpe().getgOpeCom(), out);
+
+        if (de.getgCamGen() != null)
+            TgCamGenXml.write(de.getgCamGen(), DE, iTiDE, out);
+
+        if (iTiDE.getVal() == 4 || iTiDE.getVal() == 5 || iTiDE.getVal() == 6 || ((iTiDE.getVal() == 1 || iTiDE.getVal() == 7 || iTiDE.getVal() == 8) && de.getgCamDEAsocList() != null)) {
+            boolean withholdingExists = false; // Retención
+            if ((iTiDE.getVal() == 1 || iTiDE.getVal() == 4) && de.getgDtipDE().getgCamCond().getgPaConEIniList() != null) {
+                for (TgPaConEIni gPaConEIni : de.getgDtipDE().getgCamCond().getgPaConEIniList()) {
+                    if (gPaConEIni.getiTiPago().getVal() == 10) {
+                        withholdingExists = true;
+                        break;
+                    }
+                }
+            }
+
+            for (TgCamDEAsoc gCamDEAsoc : de.getgCamDEAsocList()) {
+                TgCamDEAsocXml.write(gCamDEAsoc, DE, de.getgDatGralOpe().getgOpeCom() != null ? de.getgDatGralOpe().getgOpeCom().getiTipTra() : null, withholdingExists, out);
+            }
+        }
+    }
+
+    /**
+     * Escribe {@code gCamFuFD} al final del {@code rDE}, con el enlace del QR en {@code dCarQR} (plan JBSSIF, §7.2.6,
+     * I7-115). Va después de la firma: el enlace sale de ella.
+     *
+     * @param rDE      el {@code rDE} ya firmado.
+     * @param enlaceQR el enlace del QR, tal cual.
+     * @param out      el escritor.
+     * @throws SOAPException si SAAJ no puede crear un elemento.
+     */
+    public static void writeQR(SOAPElement rDE, String enlaceQR, XmlOut out) throws SOAPException {
+        SOAPElement gCamFuFD = out.add(rDE, "gCamFuFD");
+        out.text(out.add(gCamFuFD, D_CAR_QR), enlaceQR);
     }
 }

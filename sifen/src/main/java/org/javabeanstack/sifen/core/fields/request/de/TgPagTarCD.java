@@ -25,11 +25,6 @@ package org.javabeanstack.sifen.core.fields.request.de;
 import org.javabeanstack.sifen.core.types.TiDenTarj;
 import org.javabeanstack.sifen.core.types.TiForProPa;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgPagTarCDXml;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 public class TgPagTarCD extends SifenObjectBase {
     private TiDenTarj iDenTarj;
@@ -41,10 +36,6 @@ public class TgPagTarCD extends SifenObjectBase {
     private long dCodAuOpe;
     private String dNomTit;
     private short dNumTarj;
-
-    public void setupSOAPElements(SOAPElement gPaConEIni) throws SOAPException {
-        TgPagTarCDXml.write(this, gPaConEIni, new XmlOut());
-    }
 
     public TiDenTarj getiDenTarj() {
         return iDenTarj;

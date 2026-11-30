@@ -26,11 +26,6 @@ import org.javabeanstack.sifen.core.types.TDepartamento;
 import org.javabeanstack.sifen.core.types.TiNatVen;
 import org.javabeanstack.sifen.core.types.TiTipDoc;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgCamAEXml;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 /**
  * AUTOFACTURA ELECTRÓNICA
@@ -53,10 +48,6 @@ public class TgCamAE extends SifenObjectBase {
     private String dDesDisProv;
     private int cCiuProv;
     private String dDesCiuProv;
-
-    public void setupSOAPElements(SOAPElement gDtipDE) throws SOAPException {
-        TgCamAEXml.write(this, gDtipDE, new XmlOut());
-    }
 
     public TiNatVen getiNatVen() {
         return iNatVen;

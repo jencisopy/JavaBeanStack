@@ -23,11 +23,7 @@
 package org.javabeanstack.sifen.core.fields.request.de;
 
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgGrupEnerXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 
 public class TgGrupEner extends SifenObjectBase {
@@ -37,10 +33,6 @@ public class TgGrupEner extends SifenObjectBase {
     private BigDecimal dLecAnt;
     private BigDecimal dLecAct;
     private BigDecimal dConKwh;
-
-    public void setupSOAPElements(SOAPElement gCamEsp) throws SOAPException {
-        TgGrupEnerXml.write(this, gCamEsp, new XmlOut());
-    }
 
     public String getdNroMed() {
         return dNroMed;

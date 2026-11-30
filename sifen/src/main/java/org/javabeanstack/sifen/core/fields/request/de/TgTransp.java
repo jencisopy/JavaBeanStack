@@ -24,11 +24,7 @@ package org.javabeanstack.sifen.core.fields.request.de;
 
 import org.javabeanstack.sifen.core.types.*;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgTranspXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -46,10 +42,6 @@ public class TgTransp extends SifenObjectBase {
     private List<TgCamEnt> gCamEntList;
     private List<TgVehTras> gVehTrasList;
     private TgCamTrans gCamTrans;
-
-    public void setupSOAPElements(SOAPElement gDtipDE, TTiDE iTiDE, TiMotivTras iMotEmiNR) throws SOAPException {
-        TgTranspXml.write(this, gDtipDE, iTiDE, iMotEmiNR, new XmlOut());
-    }
 
     public TiTTrans getiTipTrans() {
         return iTipTrans;

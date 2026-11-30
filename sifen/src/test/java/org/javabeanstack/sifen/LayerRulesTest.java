@@ -159,18 +159,25 @@ public class LayerRulesTest {
         Assertions.assertTrue(nuevas.isEmpty(), nuevas.size() + " faltas nuevas a la regla de capas (G8):\n" + String.join("\n", nuevas));
     }
 
-    /** Las reglas miran algo: hay fuentes, R1 encuentra hoy el SOAP del modelo (si no, el barrido está roto). */
+    /** Las reglas miran algo: hay fuentes, el barrido lee el SOAP de una raíz y R1 y R1-dom miden un fuente (si no, está roto). */
     @Test
     public void elBarridoVeLosFuentesYLasFaltasConocidas() throws Exception {
         Map<String, Set<String>> deps = dependencias();
         Assertions.assertTrue(deps.size() > 250, "fuentes de src/main/java: " + deps.size());
-        Set<String> tgTotSub = deps.get("org/javabeanstack/sifen/core/fields/request/de/TgTotSub.java");
-        Assertions.assertNotNull(tgTotSub);
-        Assertions.assertTrue(tgTotSub.contains("jakarta.xml.soap.SOAPElement"), tgTotSub.toString());
+        Set<String> eventosDE = deps.get("org/javabeanstack/sifen/core/beans/EventosDE.java");
+        Assertions.assertNotNull(eventosDE);
+        Assertions.assertTrue(eventosDE.contains("jakarta.xml.soap.SOAPElement"), eventosDE.toString());
         // una referencia calificada en el código, sin import, también cuenta
         Assertions.assertEquals(Set.of("jakarta.xml.soap.SOAPElement", "java.util.List"),
                 referencias("package a;\n// jakarta.xml.soap.Comentario\nclass X { java.util.List l; String s = \"org.w3c.dom.Node\";"
                         + " void f(jakarta.xml.soap.SOAPElement e) {} }"));
+        // R1 y R1-dom sobre un fuente sintético: con la lista de faltas vacía, es lo que prueba que siguen midiendo
+        String a = archivo("core.fields.request.de");
+        String imports = "import jakarta.xml.soap.SOAPElement;\n";
+        String cuerpo = "void f(SOAPElement e) throws Exception { e.addChildElement(\"x\"); }";
+        Assertions.assertEquals(Set.of("R1 " + a + " jakarta.xml.soap.SOAPElement", "R1-dom " + a + " addChildElement"),
+                faltasDe(Map.of(a, fuente("core.fields.request.de", imports, cuerpo))));
+        Assertions.assertEquals(Set.of(), faltasDe(Map.of(archivo("core.beans"), fuente("core.beans", imports, cuerpo))));
     }
 
     // ------------------------------------------------------------------ reglas sobre fuentes sintéticas (I7-20)

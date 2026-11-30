@@ -36,7 +36,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Evento de desconocimiento {@code rGeVeDescon} (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Es la escritura de
+ * Evento de desconocimiento {@code rGeVeDescon} (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Era la escritura de
  * {@code TrGeVeDescon.setupSOAPElements}, sin cambios.
  */
 public final class TrGeVeDesconXml {

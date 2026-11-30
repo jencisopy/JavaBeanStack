@@ -47,14 +47,14 @@ import org.apache.logging.log4j.Logger;
 /**
  * Firma XML de un {@code rDE} o de un evento (plan JBSSIF, §7.2.5; I7-98).
  *
- * <p>Es la copia de {@code SignatureHelper.signDocument}, sin la búsqueda del material: firma el elemento con el
+ * <p>Copia lo que era {@code SignatureHelper.signDocument}, sin la búsqueda del material: firma el elemento con el
  * {@code Id} indicado, con RSA-SHA256, digest SHA-256, las transformaciones {@code ENVELOPED} y C14N exclusiva, y un
  * {@code KeyInfo} con un {@code X509Data} que lleva solo el certificado. La firma queda como hijo de
  * {@code signatureParentNode} y devuelve el {@code SignedInfo}, del que el QR lee el digest de la primera
  * {@code Reference}.</p>
  *
  * <p>No recibe la configuración ni busca el material en un estático: lo pide a una {@link MaterialSource}. La llama
- * <b>una sola vez</b> y en el mismo punto que hoy {@code SignatureHelper}: después de armar las transformaciones, la
+ * <b>una sola vez</b> y donde la buscaba {@code SignatureHelper}: después de armar las transformaciones, la
  * {@code Reference} y el {@code SignedInfo}, y antes del {@code KeyInfo}, dentro del mismo {@code try}. Así el orden de
  * los errores no cambia: primero {@code JBS-FIRMA-02} de las transformaciones y después los del certificado. Una
  * {@link SifenException} de la fuente sale tal cual: ninguno de los dos {@code catch} la atrapa.</p>

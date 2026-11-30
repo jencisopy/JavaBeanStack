@@ -39,7 +39,7 @@ import jakarta.xml.soap.SOAPException;
 
 /**
  * Grupo {@code gPaConEIni}, un pago de la operación al contado o de la entrega inicial (plan JBSSIF, Fase 7, §7.2.3,
- * lote (b)). Es la escritura de {@code TgPaConEIni.setupSOAPElements}, sin cambios. La tarjeta se escribe con
+ * lote (b)). Era la escritura de {@code TgPaConEIni.setupSOAPElements}, sin cambios. La tarjeta se escribe con
  * {@link TgPagTarCDXml} y el cheque con {@link TgPagCheqXml}.
  */
 public final class TgPaConEIniXml {

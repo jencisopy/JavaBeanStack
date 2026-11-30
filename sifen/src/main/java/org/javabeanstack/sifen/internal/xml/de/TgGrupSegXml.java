@@ -37,7 +37,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo {@code gGrupSeg}, sector de seguros (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Es la escritura de
+ * Grupo {@code gGrupSeg}, sector de seguros (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Era la escritura de
  * {@code TgGrupSeg.setupSOAPElements}, sin cambios. Cada póliza se escribe con {@link TgGrupPolSegXml}.
  */
 public final class TgGrupSegXml {

@@ -39,7 +39,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo {@code gPagCred}, operación a crédito (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Es la escritura de
+ * Grupo {@code gPagCred}, operación a crédito (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Era la escritura de
  * {@code TgPagCred.setupSOAPElements}, sin cambios. Las cuotas se escriben con {@link TgCuotasXml}.
  */
 public final class TgPagCredXml {

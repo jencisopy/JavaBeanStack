@@ -34,7 +34,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo {@code gPagCheq}, pago con cheque (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Es la escritura de
+ * Grupo {@code gPagCheq}, pago con cheque (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Era la escritura de
  * {@code TgPagCheq.setupSOAPElements}, sin cambios. El número de cheque se escribe como lo devuelve su getter; el
  * relleno con ceros lo hace el setter.
  */

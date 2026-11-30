@@ -34,8 +34,8 @@ import java.util.List;
 /**
  * Lectura de la raíz de eventos {@code EventosDE} (plan JBSSIF, Fase 7, §7.2.4, renglón 4; ADR
  * {@code Jbs_sifen_arquitectura.md}, «I7-75 — Despacho de la base y las 76 redefiniciones»): lo que era el cuerpo de
- * {@code EventosDE.setValueFromChildNode}. Solo la lectura: la escritura de los eventos sigue en el modelo hasta
- * §7.2.6, cuando pasa a {@code EventPipeline}.
+ * {@code EventosDE.setValueFromChildNode}. Solo la lectura: la escritura y la firma de los eventos están en
+ * {@code EventPipeline}, con {@code TrGesEveXml} (§7.2.6).
  *
  * <p>Hoy la lee la consulta de un DE ({@code xEvento} de {@code rContEv}), que crea el objeto: por eso
  * {@link #read} lo carga con {@link #readChild}, directo (regla 2 de I7-75).</p>

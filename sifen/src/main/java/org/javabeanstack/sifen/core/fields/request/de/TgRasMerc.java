@@ -23,11 +23,7 @@
 package org.javabeanstack.sifen.core.fields.request.de;
 
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgRasMercXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.time.LocalDate;
 
 /**
@@ -54,10 +50,6 @@ public class TgRasMerc extends SifenObjectBase {
     private String dNumFir;
     private String dNumReg;
     private String dNumRegEntCom;
-
-    public void setupSOAPElements(SOAPElement gCamItem) throws SOAPException {
-        TgRasMercXml.write(this, gCamItem, new XmlOut());
-    }
 
     public String getdNumLote() {
         return dNumLote;

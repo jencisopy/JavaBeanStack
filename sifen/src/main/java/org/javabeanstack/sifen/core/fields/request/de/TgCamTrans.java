@@ -26,11 +26,6 @@ import org.javabeanstack.sifen.core.types.PaisType;
 import org.javabeanstack.sifen.core.types.TiNatRec;
 import org.javabeanstack.sifen.core.types.TiTipDoc;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgCamTransXml;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 public class TgCamTrans extends SifenObjectBase {
     private TiNatRec iNatTrans;
@@ -48,10 +43,6 @@ public class TgCamTrans extends SifenObjectBase {
     private String dRucAg;
     private short dDVAg;
     private String dDirAge;
-
-    public void setupSOAPElements(SOAPElement gTransp) throws SOAPException {
-        TgCamTransXml.write(this, gTransp, new XmlOut());
-    }
 
     public TiNatRec getiNatTrans() {
         return iNatTrans;

@@ -44,7 +44,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo E700 {@code gCamItem}, un ítem de la operación (plan JBSSIF, Fase 7, §7.2.3, lote (c)). Es la escritura de
+ * Grupo E700 {@code gCamItem}, un ítem de la operación (plan JBSSIF, Fase 7, §7.2.3, lote (c)). Era la escritura de
  * {@code TgCamItem.setupSOAPElements}, sin cambios. Los valores se escriben con {@link TgValorItemXml}, el IVA con
  * {@link TgCamIVAXml}, el rastreo con {@link TgRasMercXml} y los vehículos nuevos con {@link TgVehNuevoXml}.
  *

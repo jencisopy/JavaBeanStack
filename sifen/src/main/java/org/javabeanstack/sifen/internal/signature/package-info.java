@@ -33,12 +33,12 @@
  * certificado como vienen. El veredicto público, {@code ValidezFirmaDigital}, lo arma la fachada desde ese resultado
  * ({@code internal.facade.SignatureVerdicts}, I7-24).</p>
  *
- * <p><b>Regla de §7.2: «mueve, no corrige».</b> Las dos clases son la copia de {@code SignatureHelper.signDocument} y de
+ * <p><b>Regla de §7.2: «mueve, no corrige».</b> Las dos clases copian lo que eran {@code SignatureHelper.signDocument} y
  * su verificación: los mismos algoritmos (RSA-SHA256, digest SHA-256, {@code ENVELOPED} y C14N exclusiva), los mismos
  * códigos, mensajes y causas, y los mismos textos de los veredictos. Lo que hoy se pierde o falla sigue igual: el
  * veredicto de una firma que no se puede interpretar no lleva los sujetos, y una firma sin {@code KeyInfo} termina en
- * una {@code NullPointerException} (E7-05). Las correcciones van en §7.3. Lo único que cambia, desde que
- * {@code SignatureHelper} delega, es la categoría de sus dos registros, que pasa a ser la de cada clase (sexta excepción
+ * una {@code NullPointerException} (E7-05). Las correcciones van en §7.3. Lo único que cambió, desde que
+ * {@code SignatureHelper} delegaba, fue la categoría de sus dos registros, que pasó a la de cada clase (sexta excepción
  * a la regla 1, I7-98).</p>
  *
  * <p>Sin estáticos mutables ni fábricas en caché (I10-14): la fábrica de firma y las transformaciones se crean en cada

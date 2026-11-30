@@ -34,7 +34,7 @@ import org.javabeanstack.sifen.internal.signature.SignatureVerifier;
 /**
  * Armado del veredicto público de la verificación de firma (plan JBSSIF, §7.2.5; I7-24, I7-100): el
  * {@link ValidezFirmaDigital} de siempre, desde el {@link SignatureResult} de {@link SignatureVerifier}. Es el mismo
- * código para las dos fachadas, {@code Sifen} y {@code SifenClient}, y para {@code SignatureHelper} mientras exista.
+ * código para las dos fachadas, {@code Sifen} y {@code SifenClient}, como lo fue para {@code SignatureHelper}.
  *
  * <p>Tiene las entradas de hoy: el texto o la ruta, con su {@code type}, y el archivo. Lanzan los mismos
  * {@link SifenException} que el verificador; convertir una falla en veredicto con

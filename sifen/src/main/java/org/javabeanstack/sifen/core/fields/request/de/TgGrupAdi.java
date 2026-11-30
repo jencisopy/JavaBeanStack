@@ -23,11 +23,7 @@
 package org.javabeanstack.sifen.core.fields.request.de;
 
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgGrupAdiXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -51,10 +47,6 @@ public class TgGrupAdi extends SifenObjectBase {
     private String dContrato;
     private String dCodConDncp;
     private BigDecimal dSalAnt;
-
-    public void setupSOAPElements(SOAPElement gCamEsp) throws SOAPException {
-        TgGrupAdiXml.write(this, gCamEsp, new XmlOut());
-    }
 
     public String getdCiclo() {
         return dCiclo;

@@ -25,11 +25,6 @@ package org.javabeanstack.sifen.core.fields.request.de;
 import org.javabeanstack.sifen.core.types.*;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgDatRecXml;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 public class TgDatRec extends SifenObjectBase {
     private TiNatRec iNatRec;
@@ -54,10 +49,6 @@ public class TgDatRec extends SifenObjectBase {
     private String dCelRec;
     private String dEmailRec;
     private String dCodCliente;
-
-    public void setupSOAPElements(SOAPElement gDatGralOpe, TTiDE iTiDE) throws SOAPException {
-        TgDatRecXml.write(this, gDatGralOpe, iTiDE, new XmlOut());
-    }
 
     public TiNatRec getiNatRec() {
         return iNatRec;

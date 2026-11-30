@@ -24,11 +24,7 @@ package org.javabeanstack.sifen.core.fields.request.de;
 
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgCuotasXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -36,10 +32,6 @@ public class TgCuotas extends SifenObjectBase {
     private CMondT cMoneCuo;
     private BigDecimal dMonCuota;
     private LocalDate dVencCuo;
-
-    public void setupSOAPElements(SOAPElement gPagCred) throws SOAPException {
-        TgCuotasXml.write(this, gPagCred, new XmlOut());
-    }
 
     public CMondT getcMoneCuo() {
         return cMoneCuo;

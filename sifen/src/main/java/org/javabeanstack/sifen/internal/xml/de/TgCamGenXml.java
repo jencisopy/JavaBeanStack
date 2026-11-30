@@ -36,7 +36,7 @@ import jakarta.xml.soap.SOAPException;
 
 /**
  * Grupo G001 {@code gCamGen}, campos complementarios comerciales de uso general (plan JBSSIF, Fase 7, §7.2.3, lote
- * (d)). Es la escritura de {@code TgCamGen.setupSOAPElements}, sin cambios. La carga se escribe con
+ * (d)). Era la escritura de {@code TgCamGen.setupSOAPElements}, sin cambios. La carga se escribe con
  * {@link TgCamCargXml}.
  */
 public final class TgCamGenXml {

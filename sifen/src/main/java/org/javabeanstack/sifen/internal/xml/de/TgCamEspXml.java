@@ -34,7 +34,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo {@code gCamEsp}, campos complementarios de los sectores (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Es la
+ * Grupo {@code gCamEsp}, campos complementarios de los sectores (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Era la
  * escritura de {@code TgCamEsp.setupSOAPElements}, sin cambios: energía ({@link TgGrupEnerXml}), seguros
  * ({@link TgGrupSegXml}), supermercados ({@link TgGrupSupXml}) y datos adicionales ({@link TgGrupAdiXml}), cada uno
  * si está cargado.

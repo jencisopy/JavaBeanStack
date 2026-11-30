@@ -39,7 +39,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo H001 {@code gCamDEAsoc}, documento asociado (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Es la escritura de
+ * Grupo H001 {@code gCamDEAsoc}, documento asociado (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Era la escritura de
  * {@code TgCamDEAsoc.setupSOAPElements}, sin cambios: el orden es el del XSD v150 (E6-01) y {@code dRucFus} va al
  * final (NT 023, H018).
  */

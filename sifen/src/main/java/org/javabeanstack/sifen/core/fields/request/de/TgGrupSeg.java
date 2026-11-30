@@ -23,20 +23,12 @@
 package org.javabeanstack.sifen.core.fields.request.de;
 
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgGrupSegXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.util.List;
 
 public class TgGrupSeg extends SifenObjectBase {
     private String dCodEmpSeg;
     private List<TgGrupPolSeg> gGrupPolSegList;
-
-    public void setupSOAPElements(SOAPElement gCamEsp) throws SOAPException {
-        TgGrupSegXml.write(this, gCamEsp, new XmlOut());
-    }
 
     public String getdCodEmpSeg() {
         return dCodEmpSeg;

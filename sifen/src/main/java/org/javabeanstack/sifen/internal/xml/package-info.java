@@ -41,7 +41,7 @@
  * {@code XmlSecurity}; {@code SifenUtil.newSecureDocumentBuilder}, {@code parseRDE}, {@code serialize} y
  * {@code readSignedRDE} quedan delegando en estas clases hasta §7.2.9.</p>
  *
- * <p><b>Regla de §7.2: «mueve, no corrige».</b> Cada escritura es la del {@code setupSOAPElements} del grupo, con
+ * <p><b>Regla de §7.2: «mueve, no corrige».</b> Cada escritura era la del {@code setupSOAPElements} del grupo, con
  * las mismas llamadas de SAAJ, el mismo orden de los elementos, las mismas condiciones y el mismo trato de los
  * nulos: donde hoy sale el texto {@code null}, un elemento vacío o un {@code NullPointerException}, sigue saliendo.
  * Las correcciones (obligatorio u opcional por campo: E3-02, E3-03 y E3-06) van en §7.3.</p>

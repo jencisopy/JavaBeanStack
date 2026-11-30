@@ -180,9 +180,9 @@ public class SifenObjectBase {
     }
 
     /**
-     * Guarda un dato leído del XML que la clase no tiene en un campo (plan JBSSIF, Fase 7, §7.2.4, I7-74; D60 del
-     * ADR {@code Jbs_sifen_arquitectura.md}). Lo llama {@code internal.xml}. Interno: no es contrato y se retira con
-     * la base, en la 3.0.
+     * Guarda un dato que la clase no tiene en un campo, leído del XML o dejado por el armado ({@code dDVId},
+     * {@code signedXml}; plan JBSSIF, Fase 7, §7.2.4, I7-74, y §7.2.6, I7-121; D60 del ADR). Lo llaman
+     * {@code internal.xml} e {@code internal.facade}. Interno: no es contrato y se retira con la base, en la 3.0.
      *
      * <ul>
      * <li>El almacén es lo que devuelve {@link #internalDerived()}: un {@code Map<String, Object>} inmutable, ordenado
@@ -195,7 +195,7 @@ public class SifenObjectBase {
      * </ul>
      *
      * @param field el nombre del campo; no puede ser {@code null}.
-     * @param value el dato tal como lo deja la lectura de hoy; {@code null} lo quita.
+     * @param value el dato tal como lo dejan la lectura o el armado; {@code null} lo quita.
      * @throws NullPointerException si {@code field} es {@code null}.
      */
     public final void internalStore(String field, Object value) {

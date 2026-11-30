@@ -35,7 +35,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo {@code gGrupEner}, sector de energía eléctrica (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Es la escritura de
+ * Grupo {@code gGrupEner}, sector de energía eléctrica (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Era la escritura de
  * {@code TgGrupEner.setupSOAPElements}, sin cambios.
  */
 public final class TgGrupEnerXml {

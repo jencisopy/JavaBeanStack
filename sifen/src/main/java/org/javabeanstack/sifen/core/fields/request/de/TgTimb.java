@@ -25,11 +25,7 @@ package org.javabeanstack.sifen.core.fields.request.de;
 import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgTimbXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.time.LocalDate;
 
 public class TgTimb extends SifenObjectBase {
@@ -40,10 +36,6 @@ public class TgTimb extends SifenObjectBase {
     private String dNumDoc;     // número de documento: patron ej: 0192312
     private String dSerieNum;   // número de serie del timbrado (opcional)
     private LocalDate dFeIniT;  // fecha de inicio de vigencia del timbrado
-
-    public void setupSOAPElements(SOAPElement DE) throws SOAPException {
-        TgTimbXml.write(this, DE, new XmlOut());
-    }
 
     public TTiDE getiTiDE() {
         return iTiDE;

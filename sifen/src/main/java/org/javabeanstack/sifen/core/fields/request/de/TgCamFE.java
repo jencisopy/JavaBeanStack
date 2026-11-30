@@ -23,13 +23,8 @@
 package org.javabeanstack.sifen.core.fields.request.de;
 
 import org.javabeanstack.sifen.core.types.TiIndPres;
-import org.javabeanstack.sifen.core.types.TiTiOpe;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgCamFEXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.time.LocalDate;
 
 /**
@@ -44,10 +39,6 @@ public class TgCamFE extends SifenObjectBase {
     private String dDesIndPres;
     private LocalDate dFecEmNR;
     private TgCompPub gCompPub;
-
-    public void setupSOAPElements(SOAPElement gDtipDE, TiTiOpe iTiOpe) throws SOAPException {
-        TgCamFEXml.write(this, gDtipDE, iTiOpe, new XmlOut());
-    }
 
     public TiIndPres getiIndPres() {
         return iIndPres;

@@ -41,7 +41,7 @@ import jakarta.xml.soap.SOAPException;
 
 /**
  * Grupo E001 {@code gDtipDE}, campos específicos por tipo de documento (plan JBSSIF, Fase 7, §7.2.3, lote (c); I7-41).
- * Es la escritura de {@code TgDtipDE.setupSOAPElements}, sin cambios. Escribe sus hijos con la clase {@code Xml} de
+ * Era la escritura de {@code TgDtipDE.setupSOAPElements}, sin cambios. Escribe sus hijos con la clase {@code Xml} de
  * cada uno: los del lote (b) ({@link TgCamFEXml}, {@link TgCamAEXml}, {@link TgCamNCDEXml}, {@link TgCamNREXml},
  * {@link TgCamCondXml}, {@link TgCamEspXml} y {@link TgTranspXml}) y los ítems ({@link TgCamItemXml}), que van entre
  * la condición y los sectores. Por eso esta clase es del lote (c) y no del (b).

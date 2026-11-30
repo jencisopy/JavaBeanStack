@@ -25,7 +25,7 @@ package org.javabeanstack.sifen.internal.request;
 import org.javabeanstack.sifen.core.SifenConfig;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
-import org.javabeanstack.sifen.internal.helpers.SignatureHelper;
+import org.javabeanstack.sifen.internal.facade.SignatureVerdicts;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
@@ -133,8 +133,8 @@ public class SinTemporalesTest {
         String marca = "jbs-sifen-E4-01-" + UUID.randomUUID();
         String xml = CasosDePrueba.documentos().get(4).construir().generateSignedXml(cfg) + "<!-- " + marca + " -->";
         Set<Path> antes = archivos();
-        Assertions.assertTrue(SignatureHelper.validateSignature(xml, "XML").isValido(), "la marca está fuera del rDE: la firma valida");
-        Assertions.assertTrue(SignatureHelper.validateSignatureOrThrow(xml, "XML").isValido());
+        Assertions.assertTrue(FirmaSinLanzar.validateSignature(xml, "XML").isValido(), "la marca está fuera del rDE: la firma valida");
+        Assertions.assertTrue(SignatureVerdicts.verify(xml, "XML").isValido());
         Assertions.assertEquals(List.of(), nuevosConMarca(antes, marca), "temporales con el XML validado (E4-01)");
     }
 

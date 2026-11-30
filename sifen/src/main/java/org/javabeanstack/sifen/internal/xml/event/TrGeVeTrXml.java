@@ -41,7 +41,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Evento de actualización de datos del transporte {@code rGeVeTr} (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Es la escritura de
+ * Evento de actualización de datos del transporte {@code rGeVeTr} (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Era la escritura de
  * {@code TrGeVeTr.setupSOAPElements}, sin cambios.
  */
 public final class TrGeVeTrXml {

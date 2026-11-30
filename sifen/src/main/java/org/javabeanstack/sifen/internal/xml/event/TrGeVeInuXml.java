@@ -35,7 +35,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Evento de inutilización {@code rGeVeInu} (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Es la escritura de
+ * Evento de inutilización {@code rGeVeInu} (plan JBSSIF, Fase 7, §7.2.3, lote (d)). Era la escritura de
  * {@code TrGeVeInu.setupSOAPElements}, sin cambios.
  */
 public final class TrGeVeInuXml {

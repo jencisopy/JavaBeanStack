@@ -23,14 +23,9 @@
 package org.javabeanstack.sifen.core.fields.request.de;
 
 import org.javabeanstack.sifen.core.types.*;
-import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgCamItemXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 
 /**
@@ -61,10 +56,6 @@ public class TgCamItem extends SifenObjectBase {
     private TgCamIVA gCamIVA;
     private TgRasMerc gRasMerc;
     private TgVehNuevo gVehNuevo;
-
-    public void setupSOAPElements(GenerationCtx generationCtx, SOAPElement gDtipDE, TTiDE iTiDE, TdDatGralOpe gDatGralOpe) throws SOAPException {
-        TgCamItemXml.write(this, gDtipDE, iTiDE, gDatGralOpe, new XmlOut());
-    }
 
     public String getdCodInt() {
         return dCodInt;

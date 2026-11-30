@@ -38,7 +38,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo E820 {@code gGrupAdi}, datos adicionales de uso comercial (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Es la
+ * Grupo E820 {@code gGrupAdi}, datos adicionales de uso comercial (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Era la
  * escritura de {@code TgGrupAdi.setupSOAPElements}, sin cambios.
  */
 public final class TgGrupAdiXml {

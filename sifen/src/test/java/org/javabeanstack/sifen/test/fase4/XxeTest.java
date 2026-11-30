@@ -30,7 +30,7 @@ import org.javabeanstack.sifen.api.SignedDocument;
 import org.javabeanstack.sifen.core.SifenConfig;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
-import org.javabeanstack.sifen.internal.helpers.SignatureHelper;
+import org.javabeanstack.sifen.internal.facade.SignatureVerdicts;
 import org.javabeanstack.sifen.internal.helpers.SoapHelper;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
@@ -180,8 +180,8 @@ public class XxeTest {
     @MethodSource("maliciosos")
     public void signatureHelper(String caso, String xml) throws Exception {
         Path f = Files.writeString(carpeta.resolve(UUID.randomUUID() + ".xml"), xml);
-        sinEfectos(caso, () -> rechazo(caso, () -> SignatureHelper.validateSignatureOrThrow(xml, "XML").toString())
-                + rechazo(caso, () -> SignatureHelper.validateSignatureOrThrow(f.toFile()).toString()));
+        sinEfectos(caso, () -> rechazo(caso, () -> SignatureVerdicts.verify(xml, "XML").toString())
+                + rechazo(caso, () -> SignatureVerdicts.verify(f.toFile()).toString()));
     }
 
     @ParameterizedTest(name = "readSigned: {0}")

@@ -25,11 +25,7 @@ package org.javabeanstack.sifen.core.fields.request.event;
 import org.javabeanstack.sifen.core.types.TiNatRec;
 import org.javabeanstack.sifen.core.types.TiTipDocRec;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.event.TrGeVeDesconXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.time.LocalDateTime;
 
 public class TrGeVeDescon extends SifenObjectBase {
@@ -43,10 +39,6 @@ public class TrGeVeDescon extends SifenObjectBase {
     private TiTipDocRec dTipIDRec;
     private String dNumID;
     private String mOtEve;
-
-    public void setupSOAPElements(SOAPElement gGroupTiEvt) throws SOAPException {
-        TrGeVeDesconXml.write(this, gGroupTiEvt, new XmlOut());
-    }
 
     public String getId() {
         return Id;

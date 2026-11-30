@@ -42,7 +42,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo D200 {@code gDatRec}, datos del receptor (plan JBSSIF, Fase 7, §7.2.3, lote (a)). Es la escritura de
+ * Grupo D200 {@code gDatRec}, datos del receptor (plan JBSSIF, Fase 7, §7.2.3, lote (a)). Era la escritura de
  * {@code TgDatRec.setupSOAPElements}, sin cambios, con sus condiciones de E3-07 (B2F sin tipo de documento) e
  * I12-27 (sin dirección no se escribe {@code dDirRec}).
  */

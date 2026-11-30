@@ -38,7 +38,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo E770 {@code gVehNuevo}, vehículos nuevos (plan JBSSIF, Fase 7, §7.2.3, lote (c)). Es la escritura de
+ * Grupo E770 {@code gVehNuevo}, vehículos nuevos (plan JBSSIF, Fase 7, §7.2.3, lote (c)). Era la escritura de
  * {@code TgVehNuevo.setupSOAPElements}, sin cambios: los textos y números opcionales se escriben si tienen valor (los
  * primitivos, si son distintos de cero), y el tipo de combustible solo con el tipo de operación.
  */

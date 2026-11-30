@@ -37,7 +37,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo E010 {@code gCamFE}, campos de la factura electrónica (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Es la
+ * Grupo E010 {@code gCamFE}, campos de la factura electrónica (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Era la
  * escritura de {@code TgCamFE.setupSOAPElements}, sin cambios. Las compras públicas (E020 {@code gCompPub}) se
  * escriben con {@link TgCompPubXml}, solo si el grupo está cargado y la operación es B2G (E0-14).
  */

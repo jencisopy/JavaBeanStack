@@ -45,7 +45,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo {@code gTransp}, transporte de las mercaderías (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Es la escritura de
+ * Grupo {@code gTransp}, transporte de las mercaderías (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Era la escritura de
  * {@code TgTransp.setupSOAPElements}, sin cambios. La salida se escribe con {@link TgCamSalXml}, cada entrega con
  * {@link TgCamEntXml}, cada vehículo con {@link TgVehTrasXml} y el transportista con {@link TgCamTransXml}.
  */

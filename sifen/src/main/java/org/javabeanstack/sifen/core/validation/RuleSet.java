@@ -146,7 +146,7 @@ public abstract class RuleSet<T, E> implements GroupValidator<T> {
      * cumple la condición (plan JBSSIF, §3.8, I3-42; criterio de I3-37 y M3-42): en ese caso las reglas
      * de severidad ERROR sobre ese campo, o sobre lo que cuelga de él, no se evalúan, porque el dato no
      * llega a SIFEN; las de AVISO sí (entre ellas la «no informar …» del grupo, que es la que avisa).
-     * Cada declaración tiene que corresponder a una condición del {@code setupSOAPElements} del grupo.
+     * Cada declaración tiene que corresponder a una condición de la clase {@code Xml} que escribe el grupo.
      *
      * @param campo  campo relativo a la ruta base del conjunto ({@code "gPagTarCD"}, {@code "cDepRec"});
      *               {@code ""} = todo el elemento.

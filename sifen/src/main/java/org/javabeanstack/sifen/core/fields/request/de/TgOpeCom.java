@@ -24,11 +24,7 @@ package org.javabeanstack.sifen.core.fields.request.de;
 
 import org.javabeanstack.sifen.core.types.*;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.de.TgOpeComXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -41,10 +37,6 @@ public class TgOpeCom extends SifenObjectBase {
     private TiCondAnt iCondAnt;
     /** D030 {@code gOblAfe}, 0 a 11 (NT 018; plan JBSSIF, §6.1, I0-01). */
     private List<TgOblAfe> gOblAfeList;
-
-    public void setupSOAPElements(SOAPElement gDatGralOpe, TTiDE iTiDE) throws SOAPException {
-        TgOpeComXml.write(this, gDatGralOpe, iTiDE, new XmlOut());
-    }
 
     public TTipTra getiTipTra() {
         return iTipTra;

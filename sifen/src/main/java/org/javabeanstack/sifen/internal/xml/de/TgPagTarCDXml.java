@@ -37,7 +37,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo {@code gPagTarCD}, pago con tarjeta de crédito o de débito (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Es la
+ * Grupo {@code gPagTarCD}, pago con tarjeta de crédito o de débito (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Era la
  * escritura de {@code TgPagTarCD.setupSOAPElements}, sin cambios.
  */
 public final class TgPagTarCDXml {

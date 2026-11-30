@@ -24,11 +24,6 @@ package org.javabeanstack.sifen.core.fields.request.event;
 
 import org.javabeanstack.sifen.core.types.TiNatRec;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.event.TrGeVeNomXml;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 /**
  * Evento de nominación {@code rGEveNom} (GENFE001, NT 014/015/027).
@@ -74,10 +69,6 @@ public class TrGeVeNom extends SifenObjectBase {
     private String dCelRec;
     private String dEmailRec;
     private String dCodCliente;
-
-    public void setupSOAPElements(SOAPElement gGroupTiEvt) throws SOAPException {
-        TrGeVeNomXml.write(this, gGroupTiEvt, new XmlOut());
-    }
 
     public String getId() {
         return Id;

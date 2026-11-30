@@ -26,6 +26,7 @@ import org.javabeanstack.sifen.Provisional;
 import org.javabeanstack.sifen.core.SifenConfig;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.event.TrGesEve;
+import org.javabeanstack.sifen.internal.facade.EventPipeline;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
 
 import jakarta.xml.soap.SOAPElement;
@@ -50,10 +51,9 @@ public class EventosDE extends SifenObjectBase {
      * @throws SOAPException -
      * @throws SifenException -
      */
+    @Deprecated
     public void setupSOAPElements(SOAPElement gGroupGesEve, SifenConfig sifenConfig) throws SOAPException, SifenException {
-        for (TrGesEve trGesEve : this.rGesEveList) {
-            trGesEve.setupSOAPElements(gGroupGesEve, sifenConfig);
-        }
+        EventPipeline.write(this, gGroupGesEve, sifenConfig);
     }
 
     public List<TrGesEve> getrGesEveList() {

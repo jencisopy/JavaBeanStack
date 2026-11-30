@@ -38,7 +38,7 @@ import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 
 /**
- * Grupo {@code gCamCond}, condición de la operación (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Es la escritura de
+ * Grupo {@code gCamCond}, condición de la operación (plan JBSSIF, Fase 7, §7.2.3, lote (b)). Era la escritura de
  * {@code TgCamCond.setupSOAPElements}, sin cambios. Los pagos al contado se escriben con {@link TgPaConEIniXml} y
  * el crédito con {@link TgPagCredXml}.
  */

@@ -24,21 +24,13 @@ package org.javabeanstack.sifen.core.fields.request.event;
 
 import org.javabeanstack.sifen.core.types.TiTipConf;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.xml.XmlOut;
-import org.javabeanstack.sifen.internal.xml.event.TrGeVeConfXml;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.time.LocalDateTime;
 
 public class TrGeVeConf extends SifenObjectBase {
     private String Id;
     private TiTipConf iTipConf;
     private LocalDateTime dFecRecep;
-
-    public void setupSOAPElements(SOAPElement gGroupTiEvt) throws SOAPException {
-        TrGeVeConfXml.write(this, gGroupTiEvt, new XmlOut());
-    }
 
     public String getId() {
         return Id;
