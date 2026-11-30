@@ -101,7 +101,7 @@ public class SifenVivoFase3Test {
      */
     static ValidationResult diagnostico(SifenConfig cfg, String ruc, String dv, java.io.PrintStream out) {
         org.javabeanstack.sifen.core.validation.support.LoadedCertificate c =
-                org.javabeanstack.sifen.internal.cert.CertificateStore.get(cfg);
+                org.javabeanstack.sifen.internal.cert.CertificateStore.of(cfg).loaded(cfg);
         out.println("certificado ⇒ cargado=" + c.isLoaded() + " numeroDocumento=" + enmascarar(c.getDocumentNumber()));
         if (c.getCertificate() != null) {
             for (org.javabeanstack.sifen.internal.cert.CertificateSubjects.CertificateSubject s

@@ -45,7 +45,7 @@ public class DiagnosticoCertificadoTest {
 
     @AfterEach
     public void vaciarAlmacen() {
-        CertificateStore.clear();
+        // Q63 (a): cada prueba arma su SifenConfig, y su almacén es solo suyo; no hay almacén compartido que vaciar
     }
 
     private static String correr(String certificado, String ruc, String dv) {

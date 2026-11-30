@@ -44,6 +44,7 @@ import java.util.Collections;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -69,19 +70,26 @@ import org.javabeanstack.sifen.core.validation.support.LoadedCertificate.Cause;
  * transporte ({@code internal.http.SifenConnection}) tiene la suya, que olvida ante una falla de
  * transporte sin tocar la de otro cliente; desde §7.2.5 se la pasa al TLS quien crea la conexión.</p>
  *
- * <p>Plan JBSSIF, §7.2.5 (I7-96, I7-97, E7-06, E7-08): la validación y la firma usan el almacén compartido
- * ({@link #shared()}) como instancia. {@code ConfigValidator}, {@code DEValidator} y {@code EventValidator} lo toman en
- * cada llamada y lo pasan a la corrida, de donde lo leen las reglas del certificado; la firma lo lee con
- * {@code SSLContextHelper}. Los dos pasan a una instancia por cliente en §7.2.7 (I5-02). Los dos métodos estáticos que
- * quedan ({@link #get} y {@link #clear}) trabajan sobre ese almacén compartido y ya no los llama nadie en
- * {@code src/main}: solo los usan las pruebas.</p>
+ * <p>Plan JBSSIF, §7.2.5 (I7-96, I7-97, E7-06, E7-08): {@code ConfigValidator}, {@code DEValidator} y
+ * {@code EventValidator} toman el almacén en cada llamada y lo pasan a la corrida, de donde lo leen las reglas del
+ * certificado; la firma lo lee en el motor ({@code DEPipeline}).</p>
+ *
+ * <p>Plan JBSSIF, §7.2.7 (Q63 (a), decisión del usuario; D61, I5-02): la validación y la firma usan el almacén
+ * <b>de su objeto de configuración</b> ({@link #of(SifenConfig)}), de un mapa débil por identidad. Dos objetos
+ * {@code SifenConfig} distintos nunca comparten almacén, y un cliente, que tiene su copia de la configuración, tiene el
+ * suyo. El almacén no guarda la configuración (sus entradas son por clave de texto), así que la entrada del mapa se
+ * libera cuando la aplicación suelta la configuración. {@link #release(SifenConfig)} lo suelta y lo vacía: lo usan el
+ * cierre de un cliente y el de un motor heredado.</p>
  */
 public final class CertificateStore {
     private static final Logger LOGGER = LogManager.getLogger(CertificateStore.class);
     /** Debajo de este tamaño un valor decodificable como Base64 se toma como ruta (un PKCS#12 real es mayor). */
     private static final int MINIMO_EN_LINEA = 100;
-    /** Almacén compartido de los métodos estáticos (validación y firma). */
-    private static final CertificateStore SHARED = new CertificateStore();
+    /**
+     * El almacén de la validación y la firma de cada objeto de configuración: débil por identidad ({@code SifenConfig} no
+     * redefine {@code equals}); el valor no guarda la configuración.
+     */
+    private static final Map<SifenConfig, CertificateStore> BY_CONFIG = Collections.synchronizedMap(new WeakHashMap<>());
 
     private final Map<String, Entrada> entradas = new ConcurrentHashMap<>();
 
@@ -112,32 +120,35 @@ public final class CertificateStore {
     }
 
     /**
-     * Devuelve el almacén compartido que usan los métodos estáticos.
+     * Devuelve el almacén de la validación y la firma de este objeto de configuración, creándolo si hace falta.
      *
-     * @return el almacén compartido.
+     * @param cfg configuración; {@code null} da un almacén nuevo, que no se guarda.
+     * @return el almacén de esa configuración.
      */
-    public static CertificateStore shared() {
-        return SHARED;
+    public static CertificateStore of(SifenConfig cfg) {
+        if (cfg == null) {
+            return new CertificateStore();
+        }
+        return BY_CONFIG.computeIfAbsent(cfg, k -> new CertificateStore());
     }
 
     /**
-     * Devuelve el certificado de la configuración, cargándolo si hace falta o si el archivo cambió.
+     * Suelta y vacía el almacén de este objeto de configuración. No hace nada si no había.
      *
-     * @param cfg configuración; con {@code usarCertificadoCliente = false} igual se intenta (la firma lo
-     *            necesita).
-     * @return el resultado de la carga; nunca {@code null} ni lanza.
+     * @param cfg configuración; {@code null} no hace nada.
      */
-    public static LoadedCertificate get(SifenConfig cfg) {
-        return SHARED.loaded(cfg);
-    }
-
-    /** Olvida todas las cargas del almacén compartido (pruebas). */
-    public static void clear() {
-        SHARED.forgetAll();
+    public static void release(SifenConfig cfg) {
+        if (cfg == null) {
+            return;
+        }
+        CertificateStore store = BY_CONFIG.remove(cfg);
+        if (store != null) {
+            store.forgetAll();
+        }
     }
 
     /**
-     * Devuelve el certificado de la configuración en este almacén (como {@link #get(SifenConfig)}).
+     * Devuelve el certificado de la configuración en este almacén, cargándolo si hace falta o si el archivo cambió.
      *
      * @param cfg configuración.
      * @return el resultado de la carga; nunca {@code null} ni lanza.

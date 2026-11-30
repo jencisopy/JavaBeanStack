@@ -24,7 +24,7 @@ package org.javabeanstack.sifen.internal.util;
 
 import org.javabeanstack.sifen.core.exceptions.ErrorCode;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
-import org.javabeanstack.sifen.internal.helpers.SoapHelper;
+import org.javabeanstack.sifen.internal.request.SoapHelper;
 import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;

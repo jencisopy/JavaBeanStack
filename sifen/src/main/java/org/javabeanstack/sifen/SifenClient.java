@@ -33,7 +33,6 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -72,19 +71,14 @@ import org.javabeanstack.sifen.core.validation.ValidationError;
 import org.javabeanstack.sifen.core.validation.ValidationResult;
 import org.javabeanstack.sifen.internal.Constants;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
+import org.javabeanstack.sifen.internal.facade.ClientCore;
 import org.javabeanstack.sifen.internal.facade.Inputs;
 import org.javabeanstack.sifen.internal.facade.Operations;
 import org.javabeanstack.sifen.internal.facade.SignatureVerdicts;
 import org.javabeanstack.sifen.internal.http.BatchChecks;
 import org.javabeanstack.sifen.internal.http.ConnectionProbe;
 import org.javabeanstack.sifen.internal.http.OperationContext;
-import org.javabeanstack.sifen.internal.http.SifenConnection;
-import org.javabeanstack.sifen.internal.request.ReqConsDe;
-import org.javabeanstack.sifen.internal.request.ReqConsLoteDe;
-import org.javabeanstack.sifen.internal.request.ReqConsRuc;
-import org.javabeanstack.sifen.internal.request.ReqRecDe;
 import org.javabeanstack.sifen.internal.request.ReqRecEventoDe;
-import org.javabeanstack.sifen.internal.request.ReqRecLoteDe;
 import org.javabeanstack.sifen.internal.xml.SignedRDE;
 import org.javabeanstack.sifen.internal.xml.SignedRDEReader;
 import org.javabeanstack.sifen.spi.ISendRegistry;
@@ -102,9 +96,10 @@ import org.javabeanstack.sifen.spi.ISendRegistry;
  * por {@code OperationContext}) y, si falla, a {@code SifenException.getCorrelationId()}. Es seguro entre
  * hilos y no guarda ningún estado que mezcle empresas.</p>
  *
- * <p>No llama a la fachada heredada {@code Sifen}: usa los validadores y las peticiones internas, y pasa
- * su conexión a cada pedido. Lo único que todavía es compartido entre clientes por debajo es la caché de
- * certificados de la validación y de la firma ({@code CertificateStore}, por contenido: I5-02, I10-15).</p>
+ * <p>No llama a la fachada heredada {@code Sifen}: usa los validadores y su motor ({@code internal.facade.ClientCore},
+ * §7.2.7, D61), que tiene la conexión, el contador de pedidos y el reloj, arma las peticiones internas y firma por el
+ * pipeline. La caché de la validación y de la firma ({@code CertificateStore}) ya no es compartida
+ * entre clientes: hay una por objeto {@code SifenConfig}, y el cliente usa la de su copia (I5-02, Q63).</p>
  *
  * <p>Idempotencia (D41, D43): {@link #send(SignedDocument)} transmite el XML firmado tal cual, una vez, y no
  * reintenta una recepción. Un 1001 («CDC duplicado») se resuelve con una consulta: con 0422 es el estado
@@ -119,12 +114,11 @@ public final class SifenClient implements ISifenClient {
     private static final Logger LOGGER = LogManager.getLogger(SifenClient.class);
 
     private final SifenConfig config;
-    private final SifenConnection connection;
+    /** El motor del cliente: la conexión, el contador de pedidos y el reloj (§7.2.7, D61). */
+    private final ClientCore core;
     private final ISendRegistry sendRegistry;
-    private final Clock clock;
     private final Supplier<String> eventIds;
     private final SifenClientShared shared;
-    private final AtomicLong requestCounter = new AtomicLong(1);
     private final SecureRandom random = new SecureRandom();
     private final AtomicBoolean closed = new AtomicBoolean();
     /** Operaciones en curso: un cliente retirado por el registro se cierra al terminar la última (M10-03). */
@@ -140,11 +134,10 @@ public final class SifenClient implements ISifenClient {
     private SifenClient(SifenConfig config, ISendRegistry sendRegistry, Clock clock, Supplier<String> eventIds,
             SifenClientShared shared) {
         this.config = config;
-        this.connection = SifenConnection.create();
+        this.core = ClientCore.create(clock);
         this.sendRegistry = sendRegistry;
-        this.clock = clock;
         this.shared = shared != null ? shared : new SifenClientShared();
-        this.eventIds = eventIds != null ? eventIds : () -> this.shared.nextEventId(this.clock);
+        this.eventIds = eventIds != null ? eventIds : () -> this.shared.nextEventId(this.core.clock());
     }
 
     /**
@@ -224,7 +217,7 @@ public final class SifenClient implements ISifenClient {
     @Override
     public CertificateInfo getCertificateInfo() {
         try {
-            return SifenClientResults.certificate(ConfigValidator.certificate(config), clock);
+            return SifenClientResults.certificate(ConfigValidator.certificate(config), core.clock());
         } catch (RuntimeException e) {
             String id = Operations.newId();
             LOGGER.error("[{}] {} al leer los datos del certificado ({})", id, ErrorCode.JBS_INT_00.getCode(),
@@ -239,7 +232,7 @@ public final class SifenClient implements ISifenClient {
         String id = Operations.newId();
         active.incrementAndGet();
         try (OperationContext.Scope scope = OperationContext.open(id)) {
-            return ConnectionProbe.diagnose(config, connection, id);
+            return ConnectionProbe.diagnose(config, core.connection(config), id);
         } catch (RuntimeException e) {
             LOGGER.error("[{}] {} en el diagnóstico de la conexión ({})", id, ErrorCode.JBS_INT_00.getCode(),
                     e.getClass().getName());
@@ -303,7 +296,8 @@ public final class SifenClient implements ISifenClient {
                 if (de.getgOpeDE() != null && (codSegAntes == null || codSegAntes.isBlank())) {
                     de.getgOpeDE().setdCodSeg(String.format("%09d", 1 + random.nextInt(999_999_999)));
                 }
-                String xml = de.generateSignedXml(config);
+                // §7.2.7 (D61, I7-187): firma el pipeline, por el motor; ya no pasa por la raíz
+                String xml = core.sign(de, config);
                 SignedDocument doc = signed(SignedRDEReader.readSignedRDE(xml), config.getEnvironment());
                 LOGGER.info("[{}] DE firmado (CDC {})", id, doc.getCdc());
                 ok = true;
@@ -429,12 +423,9 @@ public final class SifenClient implements ISifenClient {
                 for (String cdc : cdcs) {
                     authorize(cdc, id);
                 }
-                long dId = requestCounter.getAndIncrement();
+                long dId = core.nextRequestId();
                 LOGGER.info("[{}] Envío de lote de {} DE (pedido {})", id, cdcs.size(), dId);
-                ReqRecLoteDe request = new ReqRecLoteDe(dId, config);
-                request.setSignedXmlList(xmls);
-                RespuestaRecepcionLoteDE resp = (RespuestaRecepcionLoteDE) request.makeRequest(context(),
-                        config.getSendBatchPath(), connection);
+                RespuestaRecepcionLoteDE resp = core.sendSignedBatch(dId, config, context(), xmls);
                 return afterTransmit(Operation.SEND_BATCH, () -> SifenClientResults.batchSend(resp, cdcs, id, elapsedMs(start)));
             } finally {
                 release(cdcs, id);
@@ -448,12 +439,9 @@ public final class SifenClient implements ISifenClient {
         return operation(Operation.QUERY_BATCH, batchNumber, (id, start) -> {
             ConfigValidator.standard().require(config);
             Inputs.requireBatchNumber(batchNumber);
-            long dId = requestCounter.getAndIncrement();
+            long dId = core.nextRequestId();
             LOGGER.info("[{}] Consulta de lote (pedido {})", id, dId);
-            ReqConsLoteDe request = new ReqConsLoteDe(dId, config);
-            request.setdProtConsLote(batchNumber);
-            RespuestaConsultaLoteDE r = (RespuestaConsultaLoteDE) request.makeRequest(context(),
-                    config.getQueryBatchPath(), connection);
+            RespuestaConsultaLoteDE r = core.queryBatch(dId, config, context(), batchNumber);
             return SifenClientResults.batchQuery(r, batchNumber, id, elapsedMs(start));
         });
     }
@@ -476,12 +464,9 @@ public final class SifenClient implements ISifenClient {
         return operation(Operation.QUERY_RUC, ruc, (id, start) -> {
             ConfigValidator.standard().require(config);
             Inputs.requireRuc(ruc);
-            long dId = requestCounter.getAndIncrement();
+            long dId = core.nextRequestId();
             LOGGER.info("[{}] Consulta de RUC (pedido {})", id, dId);
-            ReqConsRuc request = new ReqConsRuc(dId, config);
-            request.setdRUCCons(ruc);
-            RespuestaConsultaRUC r = (RespuestaConsultaRUC) request.makeRequest(context(), config.getQueryRucPath(),
-                    connection);
+            RespuestaConsultaRUC r = core.queryRuc(dId, config, context(), ruc);
             return SifenClientResults.rucQuery(r, id, elapsedMs(start));
         });
     }
@@ -568,12 +553,12 @@ public final class SifenClient implements ISifenClient {
     /**
      * {@inheritDoc}
      *
-     * <p>Cierra la conexión propia (contexto TLS y certificados del transporte). Después de {@code close()}
-     * el cliente no se usa: se obtiene otro del registro.</p>
+     * <p>Cierra la conexión propia del motor (contexto TLS y certificados del transporte). Después de
+     * {@code close()} el cliente no se usa: se obtiene otro del registro.</p>
      */
     @Override
     public void close() {
-        connection.close();
+        core.close(config);
         if (closed.compareAndSet(false, true)) {
             LOGGER.debug("Cliente SIFEN cerrado (ambiente {})", config.getEnvironment());
         }
@@ -592,7 +577,7 @@ public final class SifenClient implements ISifenClient {
 
     @Override
     public String toString() {
-        return "SifenClient[" + config.getEnvironment() + ", pedidos=" + (requestCounter.get() - 1) + "]";
+        return "SifenClient[" + config.getEnvironment() + ", pedidos=" + core.requests() + "]";
     }
 
     // ------------------------------------------------------------------ envío (§10.3, §10.4, §10.7)
@@ -629,12 +614,9 @@ public final class SifenClient implements ISifenClient {
      * (D43). Lo que falla después de transmitir sale marcado como enviado (E10-06).
      */
     private SendResult transmitDE(SignedRDE r, String id, long start) throws SifenException {
-        long dId = requestCounter.getAndIncrement();
+        long dId = core.nextRequestId();
         LOGGER.info("[{}] Envío de DE (pedido {}, CDC {})", id, dId, r.cdc());
-        ReqRecDe request = new ReqRecDe(dId, config);
-        request.setSignedXml(r.xml());
-        RespuestaRecepcionDE resp = (RespuestaRecepcionDE) request.makeRequest(context(), config.getSendPath(),
-                connection);
+        RespuestaRecepcionDE resp = core.sendSigned(dId, config, context(), r.xml());
         return afterTransmit(Operation.SEND_DE, () -> {
             SendResult result = SifenClientResults.send(resp, r.cdc(), r.digestValue(), id, elapsedMs(start));
             if (!SifenClientResults.hasCode(result, SifenClientResults.DE_DUPLICATED)) {
@@ -652,11 +634,9 @@ public final class SifenClient implements ISifenClient {
 
     /** Una consulta de DE con el id y la conexión de la operación en curso. */
     private DEQueryResult queryDEOnce(String cdc, String id, long start) throws SifenException {
-        long dId = requestCounter.getAndIncrement();
+        long dId = core.nextRequestId();
         LOGGER.info("[{}] Consulta de DE (pedido {})", id, dId);
-        ReqConsDe request = new ReqConsDe(dId, config);
-        request.setdCDC(cdc);
-        RespuestaConsultaDE r = (RespuestaConsultaDE) request.makeRequest(context(), config.getQueryDEPath(), connection);
+        RespuestaConsultaDE r = core.queryDE(dId, config, context(), cdc);
         return SifenClientResults.deQuery(r, cdc, id, elapsedMs(start));
     }
 
@@ -667,12 +647,9 @@ public final class SifenClient implements ISifenClient {
             EventValidator.standard().validate(events, context()).throwIfInvalid();
         }
         String eventId = events.getrGesEveList().get(0).getId();
-        long dId = requestCounter.getAndIncrement();
+        long dId = core.nextRequestId();
         LOGGER.info("[{}] Envío de evento {} (pedido {})", id, eventId, dId);
-        ReqRecEventoDe request = new ReqRecEventoDe(dId, config);
-        request.setEventoDE(events);
-        RespuestaRecepcionEvento resp = (RespuestaRecepcionEvento) request.makeRequest(context(),
-                config.getEventPath(), connection);
+        RespuestaRecepcionEvento resp = core.sendEvents(dId, config, context(), events);
         return afterTransmit(Operation.SEND_EVENTS, () -> SifenClientResults.event(resp, eventId, id, elapsedMs(start)));
     }
 
@@ -762,17 +739,17 @@ public final class SifenClient implements ISifenClient {
      * {@code eventIds} al enviar, que puede ser otro; los dos cumplen {@code JBS-EVENTO-01}.
      */
     private String supposedEventId() {
-        return shared.peekNextEventId(clock);
+        return shared.peekNextEventId(core.clock());
     }
 
     /** Hora de Asunción al segundo ({@code dFecFirma}). */
     private LocalDateTime now() {
-        return LocalDateTime.ofInstant(clock.instant(), ValidationContext.SIFEN_ZONE).truncatedTo(ChronoUnit.SECONDS);
+        return LocalDateTime.ofInstant(core.clock().instant(), ValidationContext.SIFEN_ZONE).truncatedTo(ChronoUnit.SECONDS);
     }
 
-    /** Contexto de generación nuevo por operación (es mutable: no se comparte entre hilos). */
+    /** Contexto de generación nuevo por operación, del motor (es mutable: no se comparte entre hilos). */
     private GenerationCtx context() {
-        return GenerationCtx.getDefaultFromConfig(config);
+        return core.context(config);
     }
 
     private static String cdcOf(SignedDocument document) {

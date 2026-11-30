@@ -64,7 +64,6 @@ import org.javabeanstack.sifen.core.exceptions.ErrorCategory;
 import org.javabeanstack.sifen.core.exceptions.Operation;
 import org.javabeanstack.sifen.core.exceptions.SifenConnectionException;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
-import org.javabeanstack.sifen.internal.http.SifenConnection;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
 import org.junit.jupiter.api.AfterAll;
@@ -256,7 +255,7 @@ public class FachadaFallasTest {
     private static void liberarConexiones(SifenConfig... configs) {
         for (SifenConfig c : configs) {
             if (c != null) {
-                SifenConnection.release(c);
+                LegacyCores.release(c);
             }
         }
     }

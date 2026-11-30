@@ -20,12 +20,7 @@
 * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 * MA 02110-1301  USA
  */
-package org.javabeanstack.sifen.internal.helpers;
-
-import org.javabeanstack.sifen.core.SifenConfig;
-import org.javabeanstack.sifen.core.exceptions.SifenException;
-import org.javabeanstack.sifen.internal.SOAPResponse;
-import org.javabeanstack.sifen.internal.http.SifenConnection;
+package org.javabeanstack.sifen.internal.request;
 
 import jakarta.xml.soap.MessageFactory;
 import jakarta.xml.soap.SOAPConstants;
@@ -47,8 +42,11 @@ import java.io.InputStream;
  *
  * <p>Fase 5 (plan JBSSIF, §5.2, D37): el envío pasó a
  * {@link org.javabeanstack.sifen.internal.http.SifenConnection}, con contexto TLS, tiempos de espera
- * y proxy por instancia; {@code makeSoapRequest} queda como atajo que usa la conexión de la
- * configuración.</p>
+ * y proxy por instancia.</p>
+ *
+ * <p>Fase 7 (plan JBSSIF, §7.2.7): se mudó de {@code internal.helpers} a {@code internal.request}, con el mismo
+ * nombre, y salieron las dos {@code makeSoapRequest}: el envío va siempre por la conexión del motor. Quedan el
+ * armado y la lectura del mensaje SOAP.</p>
  */
 public class SoapHelper {
 
@@ -61,36 +59,5 @@ public class SoapHelper {
             throws SOAPException, IOException {
         MessageFactory mf12 = MessageFactory.newInstance(SOAPConstants.SOAP_1_2_PROTOCOL);
         return mf12.createMessage(null, is);
-    }
-
-    /**
-     * Envía el mensaje por la conexión de esta instancia de configuración
-     * ({@link SifenConnection#of(SifenConfig)}) y devuelve la respuesta; la clasificación de las fallas
-     * está en {@link SifenConnection#exchange(SifenConfig, String, SOAPMessage)}.
-     *
-     * @param sifenConfig configuración.
-     * @param urlString   URL del servicio.
-     * @param soapMessage mensaje a enviar.
-     * @return la respuesta con estado, mensaje SOAP y bytes recibidos.
-     * @throws SifenException con el código de la falla.
-     */
-    public static SOAPResponse makeSoapRequest(SifenConfig sifenConfig, String urlString, SOAPMessage soapMessage) throws SifenException {
-        return makeSoapRequest(sifenConfig, urlString, soapMessage, null);
-    }
-
-    /**
-     * Envía el mensaje por la conexión indicada (§5.2).
-     *
-     * @param sifenConfig configuración.
-     * @param urlString   URL del servicio.
-     * @param soapMessage mensaje a enviar.
-     * @param connection  conexión; {@code null} = la de la configuración.
-     * @return la respuesta con estado, mensaje SOAP y bytes recibidos.
-     * @throws SifenException con el código de la falla.
-     */
-    public static SOAPResponse makeSoapRequest(SifenConfig sifenConfig, String urlString, SOAPMessage soapMessage,
-            SifenConnection connection) throws SifenException {
-        SifenConnection c = connection != null ? connection : SifenConnection.of(sifenConfig);
-        return c.exchange(sifenConfig, urlString, soapMessage);
     }
 }

@@ -30,7 +30,6 @@ import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.Constants;
 import org.javabeanstack.sifen.internal.SOAPResponse;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
-import org.javabeanstack.sifen.internal.helpers.SoapHelper;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlText;
@@ -49,14 +48,15 @@ import org.apache.logging.log4j.Logger;
 /**
  * Clase encargada de la petición de Recepción de Documentos Electrónicos.
  *
- * <p>Dos formas (plan JBSSIF, §4.1): con {@link #setDE(DocumentoElectronico)}, la heredada, arma y firma el
- * DE en cada envío; con {@link #setSignedXml(String)} inserta el {@code rDE} ya firmado <b>tal cual</b>
- * —importado como DOM, sin regenerarlo ni volver a firmarlo—, que es lo que usa la emisión en dos pasos
- * ({@code ISifenClient.send}, §10.3). Si están las dos, manda el XML firmado.</p>
+ * <p>Dos formas (plan JBSSIF, §4.1 y §7.2.7): con {@link #setBody(BodyWriter)}, la heredada, el motor le entrega quien
+ * escribe el {@code rDE} en cada envío (arma y firma, sin llamar a la raíz: I7-116, I7-181); con
+ * {@link #setSignedXml(String)} inserta el {@code rDE} ya firmado <b>tal cual</b> —importado como DOM, sin
+ * regenerarlo ni volver a firmarlo—, que es lo que usa la emisión en dos pasos ({@code ISifenClient.send}, §10.3).
+ * Si están las dos, manda el XML firmado. El sobre {@code rEnviDe} se arma en un solo lugar, {@link #envelope(long)}.</p>
  */
 public class ReqRecDe extends BaseRequest {
-    private DocumentoElectronico DE;
     private String signedXml;
+    private BodyWriter body;
     private static final Logger LOGGER = LogManager.getLogger(ReqRecDe.class);
 
     public ReqRecDe(long dId, SifenConfig sifenConfig) {
@@ -69,7 +69,9 @@ public class ReqRecDe extends BaseRequest {
             if (this.signedXml != null) {
                 return signedMessage(this.getdId(), this.signedXml);
             }
-            return this.DE.setupSOAPElements(generationCtx, this.getdId(), this.getSifenConfig());
+            Envelope envelope = envelope(this.getdId());
+            this.body.write(envelope.xDE());
+            return envelope.message();
         } catch (SOAPException e) {
             throw SifenException.of(ErrorCode.JBS_INT_01, "Ocurrió un error al preparar el cuerpo de la petición SOAP: " + e.getClass().getName(), e);
         }
@@ -102,16 +104,46 @@ public class ReqRecDe extends BaseRequest {
      */
     static SOAPMessage signedMessage(long dId, String signedXml) throws SOAPException, SifenException {
         org.w3c.dom.Element rDE = XmlText.parseRDE(signedXml);
+        Envelope envelope = envelope(dId);
+        envelope.xDE().appendChild(envelope.message().getSOAPPart().importNode(rDE, true));
+        return envelope.message();
+    }
+
+    /**
+     * El sobre de la recepción de un DE, abierto: el mensaje con {@code rEnviDe}, su {@code dId} y el {@code xDE}
+     * vacío que recibe el {@code rDE}.
+     *
+     * @param message el mensaje.
+     * @param xDE     el elemento {@code xDE}, dentro de {@code rEnviDe}.
+     */
+    public record Envelope(SOAPMessage message, SOAPElement xDE) {
+    }
+
+    /**
+     * Abre el sobre {@code rEnviDe} con el {@code dId} y un {@code xDE} vacío (plan JBSSIF, §7.2.7; I7-123). Es el único
+     * lugar que lo arma: lo usan esta petición, para el XML firmado y para quien escribe el cuerpo, y
+     * {@code DEPipeline.envelope}.
+     *
+     * @param dId número del pedido.
+     * @return el sobre abierto.
+     * @throws SOAPException si SAAJ no puede crear el mensaje o un elemento.
+     */
+    public static Envelope envelope(long dId) throws SOAPException {
         SOAPMessage message = SoapHelper.createSoapMessage();
         SOAPBodyElement rEnviDe = message.getSOAPBody().addBodyElement(new QName(Constants.SIFEN_NS_URI, "rEnviDe"));
         rEnviDe.addChildElement("dId").setTextContent(String.valueOf(dId));
         SOAPElement xDE = rEnviDe.addChildElement("xDE");
-        xDE.appendChild(message.getSOAPPart().importNode(rDE, true));
-        return message;
+        return new Envelope(message, xDE);
     }
 
-    public void setDE(DocumentoElectronico DE) {
-        this.DE = DE;
+    /**
+     * Fija quien escribe el {@code rDE} dentro de {@code xDE} (plan JBSSIF, §7.2.7): lo entrega el motor. Si también
+     * hay un XML firmado, manda el firmado.
+     *
+     * @param body quien escribe el cuerpo.
+     */
+    public void setBody(BodyWriter body) {
+        this.body = body;
     }
 
     /**

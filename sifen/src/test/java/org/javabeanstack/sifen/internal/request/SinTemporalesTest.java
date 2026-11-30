@@ -25,6 +25,7 @@ package org.javabeanstack.sifen.internal.request;
 import org.javabeanstack.sifen.core.SifenConfig;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
+import org.javabeanstack.sifen.internal.facade.ClientCore;
 import org.javabeanstack.sifen.internal.facade.SignatureVerdicts;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
@@ -148,7 +149,7 @@ public class SinTemporalesTest {
         Set<Path> antes = archivos();
 
         ReqRecLoteDe heredado = new ReqRecLoteDe(1L, cfg);
-        heredado.setDEList(List.of(de));
+        heredado.setBody(ClientCore.batchBody(List.of(de), ctx, cfg));
         heredado.setupSoapMessage(ctx);
 
         DocumentoElectronico otro = CasosDePrueba.documentos().get(4).construir();

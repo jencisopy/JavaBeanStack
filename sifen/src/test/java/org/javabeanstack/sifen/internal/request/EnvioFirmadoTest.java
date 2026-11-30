@@ -28,6 +28,7 @@ import org.javabeanstack.sifen.core.beans.EventosDE;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
+import org.javabeanstack.sifen.internal.facade.ClientCore;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.internal.xml.SignedRDE;
@@ -222,7 +223,7 @@ public class EnvioFirmadoTest {
         Assertions.assertArrayEquals(XmlCanonico.canonico(b), XmlCanonico.canonico(SifenUtil.serialize((Element) rdes.item(1))));
         // el mismo lote por el camino heredado da los mismos rDE (golden LT-01 sin cambio)
         ReqRecLoteDe heredado = new ReqRecLoteDe(3L, cfg);
-        heredado.setDEList(List.of(doc("DE-01"), doc("DE-05")));
+        heredado.setBody(ClientCore.batchBody(List.of(doc("DE-01"), doc("DE-05")), ctx, cfg));
         Assertions.assertEquals(XmlCanonico.canonicoTexto(lote), XmlCanonico.canonicoTexto(MensajesSifen.contenidoLote(cuerpo(heredado.setupSoapMessage(ctx)))));
     }
 

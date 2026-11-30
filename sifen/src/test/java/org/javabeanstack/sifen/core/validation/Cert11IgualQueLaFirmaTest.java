@@ -56,7 +56,7 @@ public class Cert11IgualQueLaFirmaTest {
     @BeforeEach
     @AfterEach
     public void vaciarAlmacen() {
-        CertificateStore.clear();
+        // Q63 (a): cada prueba arma su SifenConfig, y su almacén es solo suyo; no hay almacén compartido que vaciar
     }
 
     @ParameterizedTest(name = "{0}: emisor {1}-{2}")

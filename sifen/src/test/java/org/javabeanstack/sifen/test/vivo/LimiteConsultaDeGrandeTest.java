@@ -35,7 +35,7 @@ import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
 import org.javabeanstack.sifen.api.DEQueryResult;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
-import org.javabeanstack.sifen.internal.helpers.SoapHelper;
+import org.javabeanstack.sifen.internal.request.SoapHelper;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.simulator.Scenario;
 import org.javabeanstack.sifen.simulator.SifenSimulator;

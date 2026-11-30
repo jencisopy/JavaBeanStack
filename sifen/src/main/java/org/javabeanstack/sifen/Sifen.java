@@ -36,13 +36,14 @@ import org.javabeanstack.sifen.core.validation.EventValidator;
 import org.javabeanstack.sifen.core.validation.ValidationResult;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.facade.Inputs;
+import org.javabeanstack.sifen.internal.facade.LegacyCores;
 import org.javabeanstack.sifen.internal.facade.Operations;
 import org.javabeanstack.sifen.internal.facade.SignatureVerdicts;
-import org.javabeanstack.sifen.internal.request.*;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -65,11 +66,15 @@ import org.apache.logging.log4j.Logger;
  *
  * <p>Deprecada en favor de {@link ISifenClient} (D42): se mantiene sin cambios de firma en 2.x y se retira
  * en 3.0; no recibe operaciones nuevas.</p>
+ *
+ * <p>Desde §7.2.7 (D61) cada operación pide a {@code LegacyCores} el motor de la configuración que recibe, después de
+ * validarla, y el motor arma y envía el pedido. La numeración de los pedidos ({@code dId}) sigue siendo una sola
+ * para toda la fachada (I7-03).</p>
  */
 public class Sifen {
     private static final Logger LOGGER = LogManager.getLogger(Sifen.class);
     private static SifenConfig sifenConfig = null;
-    private static long dId = 1;
+    private static final AtomicLong dId = new AtomicLong(1);
 
     /**
      * Establece la configuración necesaria para el funcionamiento correcto de todas las funcionalidades. Solo
@@ -151,10 +156,7 @@ public class Sifen {
             ConfigValidator.standard().require(sifenConfig);
             Inputs.requireRuc(ruc); // §3.8: JBS-ENT-04
             LOGGER.info("Preparando petición 'Consulta de RUC'");
-            ReqConsRuc reqConsRuc = new ReqConsRuc(dId++, sifenConfig);
-            reqConsRuc.setdRUCCons(ruc);
-
-            return (RespuestaConsultaRUC) reqConsRuc.makeRequest(generationCtx, sifenConfig.getQueryRucPath());
+            return LegacyCores.of(sifenConfig).queryRuc(dId.getAndIncrement(), sifenConfig, generationCtx, ruc);
         });
     }
 
@@ -200,10 +202,7 @@ public class Sifen {
             ConfigValidator.standard().require(sifenConfig);
             Inputs.requireCdc(cdc); // §3.8: JBS-ENT-03
             LOGGER.info("Preparando petición 'Consulta de DE'");
-            ReqConsDe reqConsDe = new ReqConsDe(dId++, sifenConfig);
-            reqConsDe.setdCDC(cdc);
-
-            return (RespuestaConsultaDE) reqConsDe.makeRequest(generationCtx, sifenConfig.getQueryDEPath());
+            return LegacyCores.of(sifenConfig).queryDE(dId.getAndIncrement(), sifenConfig, generationCtx, cdc);
         });
     }
 
@@ -249,10 +248,7 @@ public class Sifen {
             ConfigValidator.standard().require(sifenConfig);
             Inputs.requireBatchNumber(nroLote); // §3.8: JBS-ENT-05
             LOGGER.info("Preparando petición 'Consulta de Resultado de Lote de DE'");
-            ReqConsLoteDe reqConsLoteDe = new ReqConsLoteDe(dId++, sifenConfig);
-            reqConsLoteDe.setdProtConsLote(nroLote);
-
-            return (RespuestaConsultaLoteDE) reqConsLoteDe.makeRequest(generationCtx, sifenConfig.getQueryBatchPath());
+            return LegacyCores.of(sifenConfig).queryBatch(dId.getAndIncrement(), sifenConfig, generationCtx, nroLote);
         });
     }
 
@@ -302,10 +298,7 @@ public class Sifen {
                 ConfigValidator.standard().requireConsistency(de, sifenConfig);
             }
             LOGGER.info("Preparando petición 'Recepción de DE'");
-            ReqRecDe reqRecDe = new ReqRecDe(dId++, sifenConfig);
-            reqRecDe.setDE(de);
-
-            return (RespuestaRecepcionDE) reqRecDe.makeRequest(generationCtx, sifenConfig.getSendPath());
+            return LegacyCores.of(sifenConfig).sendDE(dId.getAndIncrement(), sifenConfig, generationCtx, de);
         });
     }
 
@@ -363,10 +356,7 @@ public class Sifen {
             // §3.8: JBS-ENT-02 (CDC repetido) después del contenido: el CDC sale de datos ya validados
             Inputs.requireUniqueCdcs(deList);
             LOGGER.info("Preparando petición 'Recepción de Lote de DE'");
-            ReqRecLoteDe reqRecLoteDe = new ReqRecLoteDe(dId++, sifenConfig);
-            reqRecLoteDe.setDEList(deList);
-
-            return (RespuestaRecepcionLoteDE) reqRecLoteDe.makeRequest(generationCtx, sifenConfig.getSendBatchPath());
+            return LegacyCores.of(sifenConfig).sendBatch(dId.getAndIncrement(), sifenConfig, generationCtx, deList);
         });
     }
 
@@ -416,10 +406,7 @@ public class Sifen {
                 EventValidator.standard().validate(eventosDE, generationCtx).throwIfInvalid();
             }
             LOGGER.info("Preparando petición 'Recepción de Eventos'");
-            ReqRecEventoDe reqRecEventoDe = new ReqRecEventoDe(dId++, sifenConfig);
-            reqRecEventoDe.setEventoDE(eventosDE);
-
-            return (RespuestaRecepcionEvento) reqRecEventoDe.makeRequest(generationCtx, sifenConfig.getEventPath());
+            return LegacyCores.of(sifenConfig).sendEvents(dId.getAndIncrement(), sifenConfig, generationCtx, eventosDE);
         });
     }
 

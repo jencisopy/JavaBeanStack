@@ -29,7 +29,7 @@ import javax.xml.namespace.QName;
 import org.javabeanstack.sifen.core.SifenConfig;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.Constants;
-import org.javabeanstack.sifen.internal.helpers.SoapHelper;
+import org.javabeanstack.sifen.internal.request.SoapHelper;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
 
 /**

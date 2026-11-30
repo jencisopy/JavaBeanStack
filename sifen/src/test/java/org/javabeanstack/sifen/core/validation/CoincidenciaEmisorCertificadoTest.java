@@ -59,7 +59,7 @@ public class CoincidenciaEmisorCertificadoTest {
     @BeforeEach
     @AfterEach
     public void vaciarAlmacen() {
-        CertificateStore.clear();
+        // Q63 (a): cada prueba arma su SifenConfig, y su almacén es solo suyo; no hay almacén compartido que vaciar
     }
 
     private static SifenConfig cfg(String certificado) {
@@ -150,7 +150,8 @@ public class CoincidenciaEmisorCertificadoTest {
 
     @Test
     public void losDocumentosYRucDelCertificadoCargado() {
-        LoadedCertificate varios = CertificateStore.get(cfg("jbs-sifen-apoderado-varios.p12"));
+        SifenConfig cfgVarios = cfg("jbs-sifen-apoderado-varios.p12");
+        LoadedCertificate varios = CertificateStore.of(cfgVarios).loaded(cfgVarios);
         Assertions.assertTrue(varios.isLoaded());
         Assertions.assertNotNull(varios.getCertificate());
         Assertions.assertEquals(List.of(CI + "-9", "80999999-1"), varios.getDocumentNumbers(),
@@ -159,17 +160,20 @@ public class CoincidenciaEmisorCertificadoTest {
         Assertions.assertTrue(varios.isDigitalSignature());
         Assertions.assertFalse(varios.toString().contains(CI), varios::toString);
 
-        LoadedCertificate sinRuc = CertificateStore.get(cfg("jbs-sifen-sin-ruc.p12"));
+        SifenConfig cfgSinRuc = cfg("jbs-sifen-sin-ruc.p12");
+        LoadedCertificate sinRuc = CertificateStore.of(cfgSinRuc).loaded(cfgSinRuc);
         Assertions.assertEquals(List.of(CI + "-9"), sinRuc.getDocumentNumbers());
         Assertions.assertEquals(List.of(), sinRuc.getRucs());
         Assertions.assertTrue(sinRuc.isDigitalSignature(), "sin keyUsage se admite firmar");
         Assertions.assertFalse(sinRuc.toString().contains(CI), sinRuc::toString);
 
-        LoadedCertificate sinNumero = CertificateStore.get(cfg("jbs-sifen-sin-firma.p12"));
+        SifenConfig cfgSinNumero = cfg("jbs-sifen-sin-firma.p12");
+        LoadedCertificate sinNumero = CertificateStore.of(cfgSinNumero).loaded(cfgSinNumero);
         Assertions.assertEquals(List.of(), sinNumero.getDocumentNumbers());
         Assertions.assertFalse(sinNumero.isDigitalSignature(), "keyUsage sin digitalSignature");
 
-        LoadedCertificate fallido = CertificateStore.get(cfg("no-existe.p12"));
+        SifenConfig cfgFallido = cfg("no-existe.p12");
+        LoadedCertificate fallido = CertificateStore.of(cfgFallido).loaded(cfgFallido);
         Assertions.assertFalse(fallido.isLoaded());
         Assertions.assertNull(fallido.getCertificate());
         Assertions.assertNull(fallido.getNotBefore());

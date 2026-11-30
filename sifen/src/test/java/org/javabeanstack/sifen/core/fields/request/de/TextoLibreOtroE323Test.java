@@ -38,7 +38,7 @@ import org.javabeanstack.sifen.core.types.TiTipDocRec;
 import org.javabeanstack.sifen.core.types.TiTipIDRespDE;
 import org.javabeanstack.sifen.core.types.TiTipOpVN;
 import org.javabeanstack.sifen.core.types.PaisType;
-import org.javabeanstack.sifen.internal.helpers.SoapHelper;
+import org.javabeanstack.sifen.internal.request.SoapHelper;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgCamCargXml;
 import org.javabeanstack.sifen.internal.xml.de.TgCamFEXml;

@@ -24,7 +24,7 @@ package org.javabeanstack.sifen.test.http;
 
 import org.javabeanstack.sifen.core.SifenConfig;
 import org.javabeanstack.sifen.internal.helpers.HttpHelper;
-import org.javabeanstack.sifen.internal.helpers.SSLContextHelper;
+import org.javabeanstack.sifen.internal.facade.LegacyCores;
 import org.javabeanstack.sifen.test.SifenTestEnv;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -61,7 +61,7 @@ public class HTTPTests {
         PrintStream original = System.out;
         System.setOut(new PrintStream(capturado, true, StandardCharsets.UTF_8));
         try {
-            HttpHelper.request(SSLContextHelper.getContextFromConfig(config).getSocketFactory(), url);
+            HttpHelper.request(LegacyCores.of(config).connection(config).tlsContext(config).getSocketFactory(), url);
         } finally {
             System.setOut(original);
         }

@@ -94,7 +94,15 @@ public final class EventValidator {
      * @return el resultado; nunca {@code null}.
      */
     public ValidationResult validate(TrGesEve evento, GenerationCtx generationCtx) {
-        return motor.validar(evento, generationCtx, null, null, CertificateStore.shared());
+        return motor.validar(evento, generationCtx, null, null, almacen(generationCtx));
+    }
+
+    /**
+     * El almacén de certificados de la configuración del contexto (plan JBSSIF, §7.2.7, Q63 (a)); con el contexto nulo,
+     * uno nuevo. No se guarda en ningún campo (M7-53).
+     */
+    private static CertificateStore almacen(GenerationCtx generationCtx) {
+        return CertificateStore.of(generationCtx == null ? null : generationCtx.getSifenConfig());
     }
 
     /**
@@ -133,7 +141,7 @@ public final class EventValidator {
         List<TrGesEve> lista = eventos.getrGesEveList();
         for (int i = 0; i < lista.size(); i++) {
             resultados.add(motor.validar(lista.get(i), generationCtx, defaultSignatureDate, defaultEventId,
-                    CertificateStore.shared()).withPrefix("rGesEve[" + i + "]"));
+                    almacen(generationCtx)).withPrefix("rGesEve[" + i + "]"));
         }
         return ValidationResult.combine(resultados);
     }

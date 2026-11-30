@@ -28,12 +28,14 @@ import org.javabeanstack.sifen.core.exceptions.ErrorCode;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.validation.ConfigValidator;
 import org.javabeanstack.sifen.core.validation.DEValidator;
-import org.javabeanstack.sifen.internal.Constants;
+import org.javabeanstack.sifen.core.validation.ValidationMessages;
 import org.javabeanstack.sifen.internal.calc.CdcCalculator;
 import org.javabeanstack.sifen.internal.calc.QrLinkCalculator;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
-import org.javabeanstack.sifen.internal.helpers.SSLContextHelper;
-import org.javabeanstack.sifen.internal.helpers.SoapHelper;
+import org.javabeanstack.sifen.internal.cert.CertificateStore;
+import org.javabeanstack.sifen.internal.request.SoapHelper;
+import org.javabeanstack.sifen.internal.http.TlsContext;
+import org.javabeanstack.sifen.internal.request.ReqRecDe;
 import org.javabeanstack.sifen.internal.signature.XmlSigner;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.DEXml;
@@ -44,9 +46,6 @@ import org.w3c.dom.Node;
 
 import javax.xml.crypto.dsig.Reference;
 import javax.xml.crypto.dsig.SignedInfo;
-import javax.xml.namespace.QName;
-import jakarta.xml.soap.SOAPBody;
-import jakarta.xml.soap.SOAPBodyElement;
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 import jakarta.xml.soap.SOAPMessage;
@@ -158,17 +157,11 @@ public final class DEPipeline {
      */
     public static SOAPMessage envelope(DocumentoElectronico de, GenerationCtx generationCtx, long dId,
                                        SifenConfig sifenConfig) throws SOAPException, SifenException {
-        SOAPMessage message = SoapHelper.createSoapMessage();
-        SOAPBody soapBody = message.getSOAPBody();
+        // el sobre rEnviDe se arma en un solo lugar de internal.request (§7.2.7, I7-123)
+        ReqRecDe.Envelope envelope = ReqRecDe.envelope(dId);
+        assemble(de, generationCtx, envelope.xDE(), sifenConfig);
 
-        // Main Element
-        SOAPBodyElement rResEnviDe = soapBody.addBodyElement(new QName(Constants.SIFEN_NS_URI, "rEnviDe"));
-        rResEnviDe.addChildElement("dId").setTextContent(String.valueOf(dId));
-
-        SOAPElement xDE = rResEnviDe.addChildElement("xDE");
-        assemble(de, generationCtx, xDE, sifenConfig);
-
-        return message;
+        return envelope.message();
     }
 
     /**
@@ -266,18 +259,39 @@ public final class DEPipeline {
     }
 
     /**
-     * La fuente del material de la firma, la misma para el DE y para los eventos (I7-98): en cada firma busca el
-     * almacén con {@link SSLContextHelper#getCertificateKeyStore(SifenConfig)}, que da el aviso de la configuración,
-     * valida y lanza sus códigos, y después entrega el material con {@link SSLContextHelper#material(SifenConfig)}.
+     * La fuente del material de la firma, la misma para el DE y para los eventos (I7-98). En cada firma hace las dos
+     * búsquedas de siempre, en el mismo orden: primero comprueba la configuración del certificado, con sus códigos, y
+     * busca el material ({@code keyStore()}); después lo vuelve a buscar y lo entrega. Desde §7.2.7 está acá, en el
+     * motor (antes, en {@code SSLContextHelper}, que se retiró). El almacén es el de la configuración
+     * ({@link CertificateStore#of(SifenConfig)}, §7.2.7, Q63 (a)): los pipelines lo encuentran por la que reciben.
      *
      * @param sifenConfig la configuración.
      * @return la fuente; {@link XmlSigner#sign} la llama una vez por firma.
      */
     static XmlSigner.MaterialSource materialSource(SifenConfig sifenConfig) {
         return () -> {
-            SSLContextHelper.getCertificateKeyStore(sifenConfig);
-            return SSLContextHelper.material(sifenConfig);
+            requireCertificateConfiguration(sifenConfig);
+            TlsContext.requireMaterial(CertificateStore.of(sifenConfig), sifenConfig).keyStore();
+            return TlsContext.requireMaterial(CertificateStore.of(sifenConfig), sifenConfig);
         };
+    }
+
+    /**
+     * Sin certificado de cliente configurado no hay clave para firmar: lanza la lista completa de la configuración
+     * ({@code JBS-CFG-*}, {@code JBS-CERT-*}) o, si las reglas pertinentes están desactivadas, la que explica por qué
+     * no hay clave ({@code JBS-CFG-12}, {@code JBS-CERT-13}, {@code JBS-CERT-01} o {@code JBS-CERT-04}).
+     */
+    private static void requireCertificateConfiguration(SifenConfig sifenConfig) throws SifenException {
+        if (!TlsContext.isClientCertificateConfigured(sifenConfig)) {
+            // §3.8: la lista completa de la configuración (i101) con el código de cada regla; si las
+            // reglas pertinentes están desactivadas, la que explica por qué no hay clave para firmar.
+            ConfigValidator.standard().require(sifenConfig);
+            String codigo = !sifenConfig.isUseClientCertificate() ? "JBS-CFG-12"
+                    : sifenConfig.getClientCertificateType() != SifenConfig.ClientCertificateType.PFX ? "JBS-CERT-13"
+                    : sifenConfig.getClientCertificate() == null ? "JBS-CERT-01" : "JBS-CERT-04";
+            throw SifenException.ofRule(codigo, ValidationMessages.message(codigo, "—"),
+                    "Configuración del certificado no establecida. No se puede obtener la clave para la firma.", null);
+        }
     }
 
     /**

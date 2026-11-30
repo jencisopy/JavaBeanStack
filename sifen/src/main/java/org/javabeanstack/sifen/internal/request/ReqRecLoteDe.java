@@ -23,14 +23,12 @@
 package org.javabeanstack.sifen.internal.request;
 
 import org.javabeanstack.sifen.core.SifenConfig;
-import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE;
 import org.javabeanstack.sifen.core.exceptions.ErrorCode;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.Constants;
 import org.javabeanstack.sifen.internal.SOAPResponse;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
-import org.javabeanstack.sifen.internal.helpers.SoapHelper;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
 import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
@@ -58,13 +56,14 @@ import org.apache.logging.log4j.Logger;
 /**
  * Clase encargada de la petición de Recepción de Lote de Documentos Electrónicos.
  *
- * <p>Como {@link ReqRecDe} (plan JBSSIF, §4.1): con {@link #setDEList(List)}, la forma heredada, arma y
- * firma cada DE; con {@link #setSignedXmlList(List)} arma el {@code rLoteDE} con los {@code rDE} ya
- * firmados, insertados tal cual. Si están las dos, mandan los XML firmados.</p>
+ * <p>Como {@link ReqRecDe} (plan JBSSIF, §4.1 y §7.2.7): con {@link #setBody(BodyWriter)}, la forma heredada, el motor
+ * le entrega quien escribe los {@code rDE} en {@code rLoteDE} (arma y firma cada DE, sin llamar a la raíz: I7-116,
+ * I7-181); con {@link #setSignedXmlList(List)} arma el {@code rLoteDE} con los {@code rDE} ya firmados, insertados tal
+ * cual. Si están las dos, mandan los XML firmados.</p>
  */
 public class ReqRecLoteDe extends BaseRequest {
-    private List<DocumentoElectronico> DEList;
     private List<String> signedXmlList;
+    private BodyWriter body;
     private static final Logger LOGGER = LogManager.getLogger(ReqRecLoteDe.class);
 //    @Value("#{new Boolean('${useReceivedCDC}')}")
 //    public Boolean useReceivedCDC;
@@ -93,9 +92,7 @@ public class ReqRecLoteDe extends BaseRequest {
                     rLoteDE.appendChild(contenedor.getSOAPPart().importNode(XmlText.parseRDE(signedXml), true));
                 }
             } else {
-                for (DocumentoElectronico DE : DEList) {
-                    DE.setupDE(generationCtx, rLoteDE, this.getSifenConfig());
-                }
+                this.body.write(rLoteDE);
             }
 //            FIN CAMBIO
 
@@ -135,8 +132,14 @@ public class ReqRecLoteDe extends BaseRequest {
         return respuestaRecepcionLoteDE;
     }
 
-    public void setDEList(List<DocumentoElectronico> DEList) {
-        this.DEList = DEList;
+    /**
+     * Fija quien escribe los {@code rDE} del lote dentro de {@code rLoteDE}, en orden (plan JBSSIF, §7.2.7): lo entrega
+     * el motor. Si también hay XML firmados, mandan los firmados.
+     *
+     * @param body quien escribe el cuerpo.
+     */
+    public void setBody(BodyWriter body) {
+        this.body = body;
     }
 
     /**

@@ -35,7 +35,7 @@ import org.javabeanstack.sifen.core.types.TiTipDocAso;
 import org.javabeanstack.sifen.core.validation.DEValidator;
 import org.javabeanstack.sifen.core.validation.ValidationResult;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
-import org.javabeanstack.sifen.internal.helpers.SoapHelper;
+import org.javabeanstack.sifen.internal.request.SoapHelper;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgCamDEAsocXml;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;

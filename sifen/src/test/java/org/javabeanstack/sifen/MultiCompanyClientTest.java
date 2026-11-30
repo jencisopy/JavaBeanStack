@@ -261,15 +261,15 @@ public class MultiCompanyClientTest {
      * estático mutable hace fallar la prueba.
      */
     private static final Map<String, String> EXCEPCIONES_PROPUESTAS = Map.ofEntries(
-            Map.entry("org.javabeanstack.sifen.internal.cert.CertificateStore.SHARED",
-            "caché por contenido (ruta o resumen del PKCS#12 + resumen de la contraseña + huella del archivo) que usan la "
-                    + "validación y la firma; dos empresas con certificados distintos nunca comparten entrada. Hacerla por "
-                    + "cliente es I5-02 (validación, GenerationCtx y SignatureHelper)"),
-            Map.entry("org.javabeanstack.sifen.internal.http.DefaultConnections.BY_CONFIG",
-            "conexión por identidad de configuración solo para la fachada heredada Sifen; SifenClient pasa su "
-                    + "SifenConnection a cada pedido (SifenClientEmissionTest.elClienteNoUsaLasConexionesPorConfiguracion)"),
-            Map.entry("org.javabeanstack.sifen.internal.http.DefaultConnections.WITHOUT_CONFIG",
-            "idem BY_CONFIG: solo para un pedido heredado sin configuración"),
+            // JBSSIF §7.2.7, renglón 5 (Q63 (a), D61): reemplaza a CertificateStore.SHARED
+            Map.entry("org.javabeanstack.sifen.internal.cert.CertificateStore.BY_CONFIG",
+            "almacén de la validación y la firma por identidad de configuración, en un mapa débil; el almacén no "
+                    + "guarda la configuración y dos objetos de configuración nunca comparten entrada"),
+            // JBSSIF §7.2.7, renglón 2 (D61); los dos de DefaultConnections salieron
+            // en el renglón 4
+            Map.entry("org.javabeanstack.sifen.internal.facade.LegacyCores.BY_CONFIG",
+            "motor de la fachada heredada Sifen, por identidad de configuración en un mapa débil; el motor no "
+                    + "guarda la configuración. SifenClient tiene su propio ClientCore y no lo usa"),
             // §10.7 (I10-20): aparecieron al recorrer el camino completo
             Map.entry("org.javabeanstack.sifen.internal.facade.Operations.PROFUNDIDAD",
             "profundidad de anidamiento de la operación en curso, por hilo (ThreadLocal<int[]>): no lleva datos de "

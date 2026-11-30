@@ -46,15 +46,10 @@ import org.javabeanstack.sifen.internal.SOAPResponse;
  * <p>Un pedido después de {@link #close()} vuelve a armar lo que necesite: cerrar libera, no inhabilita.
  * Es segura entre hilos y no usa estado estático mutable.</p>
  *
- * <p>Dos maneras de obtenerla:</p>
- * <ul>
- *   <li>{@link #create()}: una conexión nueva, para que el cliente la guarde, la pase a cada pedido y la
- *       cierre en su {@code close()} (lo que pide CA10-04: sin registro estático en el camino);</li>
- *   <li>{@link #of(SifenConfig)}: la conexión <b>de esa instancia</b> de configuración, para quien no
- *       pasa una explícita (la fachada heredada {@code Sifen} y las peticiones armadas sin conexión). Se
- *       guarda en un mapa débil por identidad: dos objetos {@code SifenConfig} distintos nunca comparten
- *       contexto TLS (E3-31), y la entrada desaparece cuando la configuración deja de usarse.</li>
- * </ul>
+ * <p>Se obtiene con {@link #create()}: una conexión nueva, que guarda el motor ({@code internal.facade.ClientCore}),
+ * pasa a cada pedido y cierra en su {@code close()} (lo que pide CA10-04: sin registro estático en el camino). Desde
+ * §7.2.7 la fachada heredada {@code Sifen} también tiene la suya, la de su motor por objeto de configuración: dos
+ * objetos {@code SifenConfig} distintos nunca comparten contexto TLS (E3-31).</p>
  */
 public interface SifenConnection extends AutoCloseable {
 
@@ -65,27 +60,6 @@ public interface SifenConnection extends AutoCloseable {
      */
     static SifenConnection create() {
         return new UrlSifenConnection();
-    }
-
-    /**
-     * Devuelve la conexión asociada a esta instancia de configuración, creándola si hace falta.
-     *
-     * @param config configuración; {@code null} da una conexión propia de las llamadas sin
-     *               configuración (la operación falla antes por la validación).
-     * @return la conexión de esa configuración.
-     */
-    static SifenConnection of(SifenConfig config) {
-        return DefaultConnections.of(config);
-    }
-
-    /**
-     * Cierra y olvida la conexión asociada a esta instancia de configuración (para el {@code close()} de
-     * un cliente que todavía no pasa una conexión explícita). No hace nada si no había.
-     *
-     * @param config configuración.
-     */
-    static void release(SifenConfig config) {
-        DefaultConnections.release(config);
     }
 
     /**

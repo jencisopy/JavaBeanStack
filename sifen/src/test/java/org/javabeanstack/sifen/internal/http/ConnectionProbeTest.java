@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.javabeanstack.sifen.api.ConnectionDiagnosis;
 import org.javabeanstack.sifen.core.SifenConfig;
+import org.javabeanstack.sifen.internal.facade.LegacyCores;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
@@ -78,7 +79,7 @@ public class ConnectionProbeTest {
     public void nombreQueNoSeResuelve() {
         SifenConfig c = cfg();
         c.setBaseUrl("https://sifen-diagnostico.invalid");
-        ConnectionDiagnosis d = ConnectionProbe.diagnose(c, null, "1");
+        ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(c), "1");
         Assertions.assertFalse(d.isOk());
         Assertions.assertEquals(List.of("CONFIG", "DNS"), nombres(d));
         Assertions.assertEquals("JBS-CONEX-01", ConnectionProbe.firstFailure(d).orElseThrow());
@@ -93,7 +94,7 @@ public class ConnectionProbeTest {
         }
         SifenConfig c = cfg();
         c.setBaseUrl("https://127.0.0.1:" + puerto);
-        ConnectionDiagnosis d = ConnectionProbe.diagnose(c, null, "2");
+        ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(c), "2");
         Assertions.assertEquals(List.of("CONFIG", "DNS", "TCP"), nombres(d));
         Assertions.assertEquals("JBS-CONEX-03", ConnectionProbe.firstFailure(d).orElseThrow());
     }
@@ -113,7 +114,7 @@ public class ConnectionProbeTest {
             SifenConfig c = cfg();
             c.setProxyHost("127.0.0.1");
             c.setProxyPort(proxy.puerto());
-            ConnectionDiagnosis d = ConnectionProbe.diagnose(c, null, "4");
+            ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(c), "4");
             Assertions.assertTrue(d.isOk(), d.toString());
             Assertions.assertEquals(List.of("CONFIG", "PROXY", "HTTP"), nombres(d));
             Assertions.assertTrue(proxy.lineas().stream().anyMatch(l -> l.startsWith("CONNECT ")), proxy.lineas().toString());
@@ -132,12 +133,12 @@ public class ConnectionProbeTest {
             c.setProxyPort(proxy.puerto());
             c.setProxyUser("usuario-proxy");
             c.setProxyPassword("clave");
-            ConnectionDiagnosis d = ConnectionProbe.diagnose(c, null, "8");
+            ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(c), "8");
             Assertions.assertTrue(d.isOk(), "antes: HTTP JBS-CONEX-02 aunque el pedido pasaba: " + d);
             Assertions.assertEquals(List.of("CONFIG", "PROXY", "HTTP"), nombres(d));
             Assertions.assertEquals(0, proxy.rechazos407());
             c.setProxyPassword("otra");
-            ConnectionDiagnosis mala = ConnectionProbe.diagnose(c, null, "9");
+            ConnectionDiagnosis mala = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(c), "9");
             // §10.7 (I10-22): la credencial rechazada da el mismo código que la operación
             Assertions.assertEquals("JBS-CONEX-11", ConnectionProbe.firstFailure(mala).orElseThrow(), mala.toString());
             Assertions.assertEquals("HTTP", mala.getSteps().get(mala.getSteps().size() - 1).getName());
@@ -153,7 +154,8 @@ public class ConnectionProbeTest {
         java.net.ProxySelector original = java.net.ProxySelector.getDefault();
         java.net.ProxySelector.setDefault(SifenConnectionTest.selectorHacia(puerto));
         try {
-            ConnectionDiagnosis d = ConnectionProbe.diagnose(cfg(), null, "10");
+            SifenConfig c = cfg();
+            ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(c), "10");
             Assertions.assertEquals(List.of("CONFIG", "PROXY"), nombres(d));
             Assertions.assertEquals("JBS-CONEX-02", ConnectionProbe.firstFailure(d).orElseThrow());
         } finally {
@@ -170,14 +172,14 @@ public class ConnectionProbeTest {
         SifenConfig c = cfg();
         c.setProxyHost("127.0.0.1");
         c.setProxyPort(puerto);
-        ConnectionDiagnosis d = ConnectionProbe.diagnose(c, null, "5");
+        ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(c), "5");
         Assertions.assertEquals(List.of("CONFIG", "PROXY"), nombres(d));
         Assertions.assertEquals("JBS-CONEX-02", ConnectionProbe.firstFailure(d).orElseThrow());
     }
 
     @Test
     public void sinConfiguracionNoLanza() {
-        ConnectionDiagnosis d = ConnectionProbe.diagnose(null, null, "6");
+        ConnectionDiagnosis d = ConnectionProbe.diagnose(null, LegacyCores.of(null).connection(null), "6");
         Assertions.assertFalse(d.isOk());
         Assertions.assertEquals("JBS-CFG-01", ConnectionProbe.firstFailure(d).orElseThrow());
     }
@@ -186,7 +188,7 @@ public class ConnectionProbeTest {
     public void urlConOtroProtocolo() {
         SifenConfig c = cfg();
         c.setBaseUrl("ftp://127.0.0.1");
-        ConnectionDiagnosis d = ConnectionProbe.diagnose(c, null, "7");
+        ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(c), "7");
         Assertions.assertEquals("JBS-CFG-04", ConnectionProbe.firstFailure(d).orElseThrow());
     }
 }

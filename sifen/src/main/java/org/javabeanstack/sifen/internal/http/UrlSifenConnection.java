@@ -53,7 +53,7 @@ import org.javabeanstack.sifen.core.validation.ValidationMessages;
 import org.javabeanstack.sifen.internal.SOAPResponse;
 import org.javabeanstack.sifen.internal.cert.CertificateStore;
 import org.javabeanstack.sifen.internal.facade.ExceptionTranslator;
-import org.javabeanstack.sifen.internal.helpers.SoapHelper;
+import org.javabeanstack.sifen.internal.request.SoapHelper;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
 
 /**

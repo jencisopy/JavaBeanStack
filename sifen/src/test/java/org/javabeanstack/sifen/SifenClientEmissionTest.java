@@ -652,7 +652,7 @@ public class SifenClientEmissionTest {
         Field cfg = SifenClient.class.getDeclaredField("config");
         cfg.setAccessible(true);
         Object propia = cfg.get(c);
-        Class<?> dc = Class.forName("org.javabeanstack.sifen.internal.http.DefaultConnections");
+        Class<?> dc = Class.forName("org.javabeanstack.sifen.internal.facade.LegacyCores");
         Field by = dc.getDeclaredField("BY_CONFIG");
         by.setAccessible(true);
         Map<?, ?> mapa = (Map<?, ?>) by.get(null);
