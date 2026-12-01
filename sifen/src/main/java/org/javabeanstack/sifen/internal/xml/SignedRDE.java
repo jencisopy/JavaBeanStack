@@ -31,10 +31,8 @@ import java.time.LocalDateTime;
  * {@code ISifenClient.sign}/{@code readSigned} para armar el {@code SignedDocument} sin volver a firmar.
  * Interno: no es contrato.
  *
- * <p>Plan JBSSIF, Fase 7, §7.2.4, renglón 5 (ADR {@code Jbs_sifen_arquitectura.md}, «I7-76 — {@code XmlText},
- * {@code SignedRDE} y {@code SignedRDEReader}»): es {@code SifenUtil.SignedRDE}, movido una sola vez y sin cambios. No
- * queda un tipo con el nombre viejo ni una conversión entre los dos; {@code SifenUtil.readSignedRDE} devuelve este
- * tipo hasta §7.2.9. Lo arma {@link SignedRDEReader#readSignedRDE}.</p>
+ * <p>Plan JBSSIF, Fase 7, §7.2.4 (ADR {@code Jbs_sifen_arquitectura.md}, «I7-76 — {@code XmlText},
+ * {@code SignedRDE} y {@code SignedRDEReader}»). Lo arma {@link SignedRDEReader#readSignedRDE}.</p>
  *
  * @param xml           el {@code rDE} firmado; si el XML recibido tenía el {@code rDE} como raíz, es ese
  *                      texto sin tocar, y si venía dentro de otro (el sobre de {@code generarXml}), el

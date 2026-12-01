@@ -30,7 +30,6 @@ import org.javabeanstack.sifen.internal.Constants;
 import org.javabeanstack.sifen.internal.SOAPResponse;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.internal.xml.XmlText;
 import org.javabeanstack.sifen.internal.xml.response.RespuestaRecepcionLoteDEXml;
 import org.w3c.dom.Node;
@@ -104,7 +103,7 @@ public class ReqRecLoteDe extends BaseRequest {
             }
 
             // Comprimimos a un archivo zip
-            byte[] zipFile = SifenUtil.compressXmlToZip(sw.toString());
+            byte[] zipFile = ZipHelper.compressXmlToZip(sw.toString());
 
             // Convertimos el zip a Base64
             String rLoteDEBase64 = new String(Base64.getEncoder().encode(zipFile), StandardCharsets.UTF_8);

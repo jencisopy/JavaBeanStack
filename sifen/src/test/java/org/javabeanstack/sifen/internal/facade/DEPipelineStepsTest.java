@@ -50,7 +50,7 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 /**
- * Pruebas permanentes del armado del DE en {@link DEPipeline} (plan JBSSIF, Fase 7, §7.2.7, renglón 1; M7-80): fijan
+ * Pruebas permanentes del armado del DE en {@link DEPipeline} (plan JBSSIF, Fase 7, §7.2.7; M7-80): fijan
  * tres comportamientos de la orquestación que en §7.2.6 cubría solo la comparación C, que quedó fuera de la suite. Van
  * por las entradas con configuración, las que §7.2.7 conserva. No corrigen nada: §7.2 mueve, §7.3 corrige.
  *

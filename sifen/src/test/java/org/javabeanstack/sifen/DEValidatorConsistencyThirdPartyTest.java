@@ -36,13 +36,14 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Un {@code DEValidator} armado por un tercero con el conjunto público {@code ConfigRuleSets.DE_CONSISTENCY}
- * (plan JBSSIF, §7.2.5, E7-06): {@code JBS-CERT-11} se evalúa igual que en {@code 42d7771f}, con el almacén
- * compartido, y no termina en {@code JBS-VAL-00}.
+ * (plan JBSSIF, §7.2.5, E7-06): {@code JBS-CERT-11} se evalúa con el almacén de la configuración del contexto, y no
+ * termina en {@code JBS-VAL-00}.
  *
  * <p>Está fuera de {@code core.validation} a propósito: usa solo la API pública, como un tercero. El certificado es
  * el autofirmado del módulo, por {@link FixturesSifen#configuracion()}; los RUC son los ficticios de los fixtures
- * ({@code 80123456-5}, el del certificado, y {@code 80654321-3}, otro). No toca el almacén: la carga del autofirmado
- * es determinista. El resultado esperado es el que dio {@code 42d7771f}, compilado aparte antes de la parte (2d).</p>
+ * ({@code 80123456-5}, el del certificado, y {@code 80654321-3}, otro). No escribe en el almacén: la carga del
+ * autofirmado es determinista. El resultado esperado es el de la validación antes de que el almacén pasara a la
+ * corrida.</p>
  */
 public class DEValidatorConsistencyThirdPartyTest {
     private static final DEValidator V = DEValidator.builder().registerAll(ConfigRuleSets.DE_CONSISTENCY).build();
@@ -65,7 +66,7 @@ public class DEValidatorConsistencyThirdPartyTest {
     public void anotherIssuerRucReportsCert11NotVal00() {
         // Given a third-party DEValidator with DE_CONSISTENCY and a DE whose issuer is not the certificate's
         ValidationResult r = validar("80654321", "3");
-        // Then the rule is evaluated: JBS-CERT-11, exactly as in 42d7771f, and never JBS-VAL-00
+        // Then the rule is evaluated: JBS-CERT-11, and never JBS-VAL-00
         Assertions.assertFalse(r.contains("JBS-VAL-00"), r::toString);
         Assertions.assertEquals(List.of("JBS-CERT-11|gDatGralOpe.gEmis.dRucEm|ERROR"), resumen(r), r::toString);
         Assertions.assertTrue(r.find("JBS-CERT-11").get(0).getMessage().contains("RUC del certificado: 80123456-5"),
@@ -77,7 +78,7 @@ public class DEValidatorConsistencyThirdPartyTest {
     public void certificateIssuerRucReportsNothing() {
         // Given the same validator and a DE whose issuer is the certificate's RUC
         ValidationResult r = validar(CasosDePrueba.RUC_EMISOR, CasosDePrueba.DV_EMISOR);
-        // Then nothing is reported, exactly as in 42d7771f
+        // Then nothing is reported
         Assertions.assertFalse(r.contains("JBS-VAL-00"), r::toString);
         Assertions.assertTrue(r.isEmpty(), r::toString);
     }

@@ -29,8 +29,9 @@ import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.facade.ClientCore;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.internal.xml.SignedRDE;
+import org.javabeanstack.sifen.internal.xml.SignedRDEReader;
+import org.javabeanstack.sifen.internal.xml.XmlText;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
 import org.javabeanstack.sifen.test.casos.XmlCanonico;
@@ -72,7 +73,7 @@ public class EnvioFirmadoTest {
 
     /** C14N del {@code rDE} (el primero) de un XML. */
     private static byte[] canonicoRde(String xml) throws Exception {
-        return XmlCanonico.canonico(SifenUtil.serialize(SifenUtil.parseRDE(xml)));
+        return XmlCanonico.canonico(XmlText.serialize(XmlText.parseRDE(xml)));
     }
 
     private static String cuerpo(SOAPMessage m) {
@@ -124,7 +125,7 @@ public class EnvioFirmadoTest {
     public void leerElFirmadoNoRecalcula() throws Exception {
         DocumentoElectronico de = doc("DE-05");
         String xml = de.generateSignedXml(cfg);
-        SignedRDE r = SifenUtil.readSignedRDE(xml);
+        SignedRDE r = SignedRDEReader.readSignedRDE(xml);
         Assertions.assertSame(xml, r.xml(), "con el rDE como raíz, el mismo texto");
         Assertions.assertEquals(de.getId(), r.cdc());
         Assertions.assertEquals(de.getEnlaceQR(), r.qrLink());
@@ -152,7 +153,7 @@ public class EnvioFirmadoTest {
     @Test
     public void leeElRdeDentroDelSobreHeredado() throws Exception {
         String sobre = doc("DE-01").generarXml(ctx, cfg);
-        SignedRDE r = SifenUtil.readSignedRDE(sobre);
+        SignedRDE r = SignedRDEReader.readSignedRDE(sobre);
         Assertions.assertTrue(r.xml().startsWith("<rDE"));
         Assertions.assertTrue(FirmaSinLanzar.validateSignature(r.xml(), "XML").isValido());
         Assertions.assertArrayEquals(canonicoRde(sobre), XmlCanonico.canonico(r.xml()));
@@ -161,19 +162,19 @@ public class EnvioFirmadoTest {
     @Test
     public void lecturaRechazaLoQueNoEsUnRdeFirmado() throws Exception {
         String xml = doc("DE-05").generateSignedXml(cfg);
-        codigo("JBS-XML-01", () -> SifenUtil.readSignedRDE(" "));
-        codigo("JBS-XML-03", () -> SifenUtil.readSignedRDE("<rDE"));
-        codigo("JBS-XML-03", () -> SifenUtil.readSignedRDE("<!DOCTYPE r [<!ENTITY x SYSTEM \"file:///etc/passwd\">]><r>&x;</r>"));
-        codigo("JBS-XML-02", () -> SifenUtil.readSignedRDE("<otro/>"));
-        codigo("JBS-XML-06", () -> SifenUtil.readSignedRDE(xml.replaceAll("(?s)<Signature .*</Signature>", "")));
-        codigo("JBS-XML-06", () -> SifenUtil.readSignedRDE(xml.replaceAll("<gCamFuFD>.*</gCamFuFD>", "")));
+        codigo("JBS-XML-01", () -> SignedRDEReader.readSignedRDE(" "));
+        codigo("JBS-XML-03", () -> SignedRDEReader.readSignedRDE("<rDE"));
+        codigo("JBS-XML-03", () -> SignedRDEReader.readSignedRDE("<!DOCTYPE r [<!ENTITY x SYSTEM \"file:///etc/passwd\">]><r>&x;</r>"));
+        codigo("JBS-XML-02", () -> SignedRDEReader.readSignedRDE("<otro/>"));
+        codigo("JBS-XML-06", () -> SignedRDEReader.readSignedRDE(xml.replaceAll("(?s)<Signature .*</Signature>", "")));
+        codigo("JBS-XML-06", () -> SignedRDEReader.readSignedRDE(xml.replaceAll("<gCamFuFD>.*</gCamFuFD>", "")));
         // QR de otra firma (E0-02)
         String otro = doc("DE-01").generateSignedXml(cfg);
         String qrAjeno = xml.replaceAll("<dCarQR>[^<]*</dCarQR>", java.util.regex.Matcher.quoteReplacement(
                 "<dCarQR>" + XmlCanonico.texto(otro, "dCarQR").replace("&", "&amp;") + "</dCarQR>"));
-        codigo("JBS-XML-07", () -> SifenUtil.readSignedRDE(qrAjeno));
+        codigo("JBS-XML-07", () -> SignedRDEReader.readSignedRDE(qrAjeno));
         // CDC que no corresponde a los datos
-        codigo("JBS-XML-07", () -> SifenUtil.readSignedRDE(xml.replace("<dNumDoc>0000005</dNumDoc>", "<dNumDoc>0000006</dNumDoc>")));
+        codigo("JBS-XML-07", () -> SignedRDEReader.readSignedRDE(xml.replace("<dNumDoc>0000005</dNumDoc>", "<dNumDoc>0000006</dNumDoc>")));
     }
 
     // ------------------------------------------------------------------ enviar tal cual (§4.1, CA4-02, CA10-05)
@@ -198,7 +199,7 @@ public class EnvioFirmadoTest {
     @Test
     public void elAprobadoUsdConRedondeoSeEnviaSinRegenerar() throws Exception {
         String aprobado = FixturesSifen.recurso("casos/caso-usd-con-redondeo-aprobado.xml");
-        SignedRDE r = SifenUtil.readSignedRDE(aprobado);
+        SignedRDE r = SignedRDEReader.readSignedRDE(aprobado);
         ReqRecDe req = new ReqRecDe(1L, cfg);
         req.setSignedXml(r.xml());
         String body = cuerpo(req.setupSoapMessage(ctx));
@@ -218,8 +219,8 @@ public class EnvioFirmadoTest {
         String lote = MensajesSifen.contenidoLote(cuerpo(req.setupSoapMessage(ctx)));
         NodeList rdes = XmlCanonico.parsear(lote).getElementsByTagNameNS("http://ekuatia.set.gov.py/sifen/xsd", "rDE");
         Assertions.assertEquals(2, rdes.getLength());
-        Assertions.assertArrayEquals(XmlCanonico.canonico(a), XmlCanonico.canonico(SifenUtil.serialize((Element) rdes.item(0))));
-        Assertions.assertArrayEquals(XmlCanonico.canonico(b), XmlCanonico.canonico(SifenUtil.serialize((Element) rdes.item(1))));
+        Assertions.assertArrayEquals(XmlCanonico.canonico(a), XmlCanonico.canonico(XmlText.serialize((Element) rdes.item(0))));
+        Assertions.assertArrayEquals(XmlCanonico.canonico(b), XmlCanonico.canonico(XmlText.serialize((Element) rdes.item(1))));
         // el mismo lote por el camino heredado da los mismos rDE (golden LT-01 sin cambio)
         ReqRecLoteDe heredado = new ReqRecLoteDe(3L, cfg);
         heredado.setBody(ClientCore.batchBody(List.of(doc("DE-01"), doc("DE-05")), ctx, cfg));

@@ -27,9 +27,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import org.javabeanstack.sifen.core.SifenConfig;
 import org.javabeanstack.sifen.core.validation.ValidationResult;
-import org.javabeanstack.sifen.internal.cert.CertificateStore;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -42,11 +40,6 @@ import org.junit.jupiter.params.provider.CsvSource;
  */
 public class DiagnosticoCertificadoTest {
     private static final String CI = "1234567";
-
-    @AfterEach
-    public void vaciarAlmacen() {
-        // Q63 (a): cada prueba arma su SifenConfig, y su almacén es solo suyo; no hay almacén compartido que vaciar
-    }
 
     private static String correr(String certificado, String ruc, String dv) {
         SifenConfig cfg = FixturesSifen.configuracion();

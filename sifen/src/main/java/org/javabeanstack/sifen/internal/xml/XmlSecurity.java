@@ -34,26 +34,23 @@ import javax.xml.parsers.ParserConfigurationException;
 
 /**
  * El parser XML endurecido de la librería (plan JBSSIF, Fase 7, §7.2.4; ADR {@code Jbs_sifen_arquitectura.md},
- * «XML»; E4-02 = F:E10-03, E0-09). Es {@code SifenUtil.newSecureDocumentBuilder}, copiado sin cambios: los mismos
- * rasgos, los mismos atributos, el mismo {@code EntityResolver} y el mismo {@code ErrorHandler}, así que acepta y
- * rechaza exactamente lo mismo.
+ * «XML»; E4-02 = F:E10-03, E0-09): sin DOCTYPE ni entidades externas, con su {@code EntityResolver} y su
+ * {@code ErrorHandler}, que no escribe en {@code System.err}.
  *
- * <p>Desde el renglón 5 de §7.2.4 (I7-76), los cuatro lugares que parsean XML de entrada lo hacen con {@link
- * #newDocumentBuilder}: la lectura de la raíz ({@code DEXml}), {@link XmlText#parseRDE} y los dos parseos de {@code
- * SignatureVerifier}. {@code SifenUtil.newSecureDocumentBuilder} delega acá hasta §7.2.9; lo que acepta y rechaza lo
- * fija {@code XmlSecurityParityTest} (M7-38).</p>
+ * <p>Los cuatro lugares que parsean XML de entrada lo hacen con {@link #newDocumentBuilder} (I7-76): la lectura de la
+ * raíz ({@code DEXml}), {@link XmlText#parseRDE} y los dos parseos de {@code SignatureVerifier}. Lo que acepta y
+ * rechaza lo fija {@code XmlSecurityParityTest} (M7-38).</p>
  *
- * <p>Desde §7.2.8 (E3-13, M5-07, I8-07) las respuestas de SIFEN se leen con la segunda fábrica, {@link
- * #newResponseDocumentBuilder}: el sobre que recibe la conexión, el texto de un {@code xContenDE} escapado y la
- * relectura de {@code SifenClientResults}. Ya no hay parser de SAAJ ni desescape global en la lectura.</p>
+ * <p>Las respuestas de SIFEN se leen con la segunda fábrica, {@link #newResponseDocumentBuilder} (E3-13, M5-07,
+ * I8-07): el sobre que recibe la conexión, el texto de un {@code xContenDE} escapado y la relectura de
+ * {@code SifenClientResults}. No hay parser de SAAJ ni desescape global en la lectura.</p>
  */
 public final class XmlSecurity {
 
     /**
-     * Tope de bytes de una respuesta de SIFEN: 64 MiB (plan JBSSIF, §7.2.8; I7-200, I7-201, sección 65.4 del informe de
-     * aprobaciones). Es 19 veces la mayor respuesta medida en §8.7 (3 530 136 bytes). Es el único literal del tope: de
-     * él salen el corte de la lectura de la conexión ({@code internal.http}) y los límites de JAXP de {@link
-     * #newResponseDocumentBuilder}.
+     * Tope de bytes de una respuesta de SIFEN: 64 MiB (plan JBSSIF, §7.2.8; I7-200, I7-201). Es 19 veces la mayor
+     * respuesta medida en §8.7 (3 530 136 bytes). Es el único literal del tope: de él salen el corte de la lectura de
+     * la conexión ({@code internal.http}) y los límites de JAXP de {@link #newResponseDocumentBuilder}.
      */
     public static final int MAX_RESPONSE_BYTES = 64 * 1024 * 1024;
 

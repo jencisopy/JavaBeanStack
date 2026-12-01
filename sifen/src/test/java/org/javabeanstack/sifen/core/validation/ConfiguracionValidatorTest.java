@@ -39,10 +39,8 @@ import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.exceptions.SifenExceptionCodes;
 import org.javabeanstack.sifen.core.validation.support.LoadedCertificate;
-import org.javabeanstack.sifen.internal.cert.CertificateStore;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -64,12 +62,6 @@ public class ConfiguracionValidatorTest {
 
     @TempDir
     Path tmp;
-
-    @BeforeEach
-    @AfterEach
-    public void vaciarAlmacen() {
-        // Q63 (a): cada prueba arma su SifenConfig, y su almacén es solo suyo; no hay almacén compartido que vaciar
-    }
 
     private static SifenConfig cfg() {
         SifenConfig c = FixturesSifen.configuracion();

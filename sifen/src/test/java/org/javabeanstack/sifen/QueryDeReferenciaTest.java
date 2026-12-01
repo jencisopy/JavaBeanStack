@@ -40,19 +40,19 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * Valores de referencia de la consulta de un DE (plan JBSSIF, Fase 7, §7.2.8; sección 65.3 y 65.6, paso 0.4, del informe de
- * aprobaciones): el md5 y el largo de {@code getXml()} y de {@code getDigestValue()} de {@code queryDE}, con el {@code rDE} en
- * línea ({@code deFound}) y escapado ({@code deFoundEscaped}), y también el md5 y la cantidad de {@code getEvents()} y el
- * {@code getDigestValue()} de {@code resolve} con los mismos escenarios.
+ * Valores de referencia de la consulta de un DE (plan JBSSIF, Fase 7, §7.2.8): el md5 y el largo de {@code getXml()} y
+ * de {@code getDigestValue()} de {@code queryDE}, con el {@code rDE} en línea ({@code deFound}) y escapado
+ * ({@code deFoundEscaped}), y también el md5 y la cantidad de {@code getEvents()} y el {@code getDigestValue()} de
+ * {@code resolve} con los mismos escenarios.
  *
  * <p>Desde §7.2.8 el {@code rDE} sale de una lectura aparte del {@code xContenDE}, y ninguna otra prueba fija esos bytes (solo
- * hay {@code contains} y {@code != null}). Los valores se tomaron con una sola corrida, sobre {@code e7522872} sin tocar, antes
- * de editar {@code src/main}; la prueba los afirma desde entonces. Que uno cambie es una diferencia observable que no está en
- * «Lo que cambia a la vista».</p>
+ * hay {@code contains} y {@code != null}). Los valores se tomaron con la lectura anterior, la del desescape y la
+ * relectura, antes de cambiarla; la prueba los afirma desde entonces. Que uno cambie es una diferencia observable en
+ * la lectura de la consulta.</p>
  */
 public class QueryDeReferenciaTest {
 
-    /** Lo que registró la corrida de referencia (2026-12-01, 07:44, {@code e7522872} con {@code src/main} sin tocar). */
+    /** Lo que registró la corrida de referencia, con la lectura anterior. */
     static final List<String> ESPERADO = List.of(
             "deFound queryDE getXml cc58544c14bf751384864455080aceed 7424",
             "deFound queryDE getDigestValue 0a29b5d858afed0bbc50e3e04e428e05 44",

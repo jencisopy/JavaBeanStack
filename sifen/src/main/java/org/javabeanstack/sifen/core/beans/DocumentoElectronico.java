@@ -266,6 +266,8 @@ public class DocumentoElectronico extends SifenObjectBase {
      * @return -
      * @throws SOAPException  -
      * @throws SifenException -
+     * @deprecated desde la 2.3.0; se retira en la 3.0. Lo reemplaza {@code ISifenClient.sign}, que arma y firma el DE,
+     *             y {@code ISifenClient.send}, que lo envía.
      */
     @Deprecated
     public SOAPMessage setupSOAPElements(GenerationCtx generationCtx, long dId, SifenConfig sifenConfig) throws SOAPException, SifenException {
@@ -279,6 +281,8 @@ public class DocumentoElectronico extends SifenObjectBase {
      * @param sifenConfig -
      * @throws SOAPException  -
      * @throws SifenException -
+     * @deprecated desde la 2.3.0; se retira en la 3.0. Lo reemplaza {@code ISifenClient.sign}, que arma y firma el DE,
+     *             y {@code ISifenClient.send}, que lo envía.
      */
 //    INICIO CAMBIO AM
 //    se realizo un overload del metodo  setupDE para que reciba receivedCDC
@@ -288,6 +292,18 @@ public class DocumentoElectronico extends SifenObjectBase {
     }
 
     //    FIN CAMBIO
+
+    /**
+     * Método interno, no usar.
+     *
+     * @param generationCtx -
+     * @param parentNode    -
+     * @param sifenConfig   -
+     * @throws SOAPException  -
+     * @throws SifenException -
+     * @deprecated desde la 2.3.0; se retira en la 3.0. Lo reemplaza {@code ISifenClient.sign}, que arma y firma el DE,
+     *             y {@code ISifenClient.send}, que lo envía.
+     */
     @Deprecated
     public void setupDE(GenerationCtx generationCtx, SOAPElement parentNode, SifenConfig sifenConfig) throws SOAPException, SifenException {
         DEPipeline.assemble(this, generationCtx, parentNode, sifenConfig);

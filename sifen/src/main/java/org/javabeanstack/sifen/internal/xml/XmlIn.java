@@ -40,22 +40,14 @@ import org.apache.logging.log4j.Logger;
  * Lectura de un grupo del XML (plan JBSSIF, Fase 7, §7.2.4; ADR {@code Jbs_sifen_arquitectura.md}, «XML»): el
  * recorrido de los hijos de un elemento y las conversiones de texto, fecha y fecha y hora.
  *
- * <p><b>Regla de §7.2: «mueve, no corrige».</b> {@link #read} y {@link #children} son
- * {@code SifenObjectFactory.getFromNode}, con una referencia a constructor en lugar de {@code Class.newInstance()}
- * (E0-11): mismos nodos salteados (los que no son elementos, E2-04), misma traducción de una conversión que falla a
- * {@link UnconvertibleFieldException} y la misma ruta en ella. {@link #text}, {@link #date} y {@link #dateTime} son
- * {@code ResponseUtil.getTextValue}, {@code getDateValue} y {@code getDateTimeValue}, con el mismo trato del nodo sin
- * hijos (devuelve {@code null}) y los mismos patrones. Lo único que cambia es la categoría del registro de los dos
- * avisos de {@link #text}: {@code XmlIn} en lugar de {@code ResponseUtil}.</p>
+ * <p>{@link #read} y {@link #children} crean el objeto con una referencia a constructor, no con
+ * {@code Class.newInstance()} (E0-11), saltean los nodos que no son elementos (E2-04) y traducen una conversión que
+ * falla a {@link UnconvertibleFieldException}, con la ruta del nodo. {@link #text}, {@link #date} y
+ * {@link #dateTime} devuelven {@code null} para un nodo sin hijos; los dos avisos de {@link #text} salen con la
+ * categoría {@code XmlIn} (I7-77).</p>
  *
- * <p>Durante §7.2.4 la lectura vieja ({@code SifenObjectFactory} y los {@code setValueFromChildNode} del modelo) y
- * esta clase convivieron. Cada clase pasó a leerse con esta, a través de la base, que despacha por
- * {@link XmlReaders}, cuando dio cero diferencias en la prueba diferencial de lectura (I7-22, D62): en el renglón 1,
- * los 39 del lote L1; en el 2, los 11 de la carga cruda (I7-73); en el 3, los 9 grupos de eventos que faltaban
- * (I7-74), y en el 4, las respuestas y las dos raíces. Desde el renglón 4 todo el modelo se lee así, y los dos
- * avisos de {@link #text} salen con la categoría {@code XmlIn} (I7-77). Desde el renglón 5,
- * {@code ResponseUtil.getTextValue}, {@code getDateValue} y {@code getDateTimeValue} delegan en {@link #text},
- * {@link #date} y {@link #dateTime} hasta §7.2.8.</p>
+ * <p>Todo el modelo se lee con esta clase, a través de la base, que despacha por {@link XmlReaders} (I7-22,
+ * D62).</p>
  */
 public final class XmlIn {
     private static final Logger LOGGER = LogManager.getLogger(XmlIn.class);
@@ -127,7 +119,7 @@ public final class XmlIn {
             try {
                 reader.read(object, child);
             } catch (UnconvertibleFieldException e) {
-                // la ruta de SifenObjectFactory: UnconvertibleFieldException.conPadre, que es de su paquete
+                // la ruta del hijo, con el nombre de este nodo adelante
                 throw new UnconvertibleFieldException(name(node) + "." + e.getPath(), (RuntimeException) e.getCause());
             } catch (IllegalArgumentException | DateTimeException e) {
                 throw new UnconvertibleFieldException(name(node) + "." + name(child), e);

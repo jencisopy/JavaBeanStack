@@ -43,15 +43,11 @@ import java.io.StringReader;
 import java.io.StringWriter;
 
 /**
- * El paso entre el texto y el DOM (plan JBSSIF, Fase 7, §7.2.4, renglón 5; ADR {@code Jbs_sifen_arquitectura.md},
+ * El paso entre el texto y el DOM (plan JBSSIF, Fase 7, §7.2.4; ADR {@code Jbs_sifen_arquitectura.md},
  * «I7-76 — {@code XmlText}, {@code SignedRDE} y {@code SignedRDEReader}»): leer el {@code rDE} de un texto con el
  * parser endurecido y serializar un elemento.
  *
- * <p><b>Regla de §7.2: «mueve, no corrige».</b> {@link #parseRDE} y {@link #serialize} son
- * {@code SifenUtil.parseRDE} y {@code SifenUtil.serialize}, copiados sin cambios: los mismos códigos de error, el
- * mismo {@code rDE} elegido y la misma serialización. Lo único distinto es de dónde sale el parser:
- * {@link XmlSecurity#newDocumentBuilder()}, que es {@code SifenUtil.newSecureDocumentBuilder} copiado sin cambios. Los
- * dos métodos viejos de {@code SifenUtil} quedan delegando acá hasta §7.2.9.</p>
+ * <p>El parser es {@link XmlSecurity#newDocumentBuilder()}.</p>
  */
 public final class XmlText {
 

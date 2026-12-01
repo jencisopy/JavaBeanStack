@@ -34,16 +34,12 @@ import org.w3c.dom.NodeList;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Lectura de un {@code rDE} firmado (plan JBSSIF, Fase 7, §7.2.4, renglón 5; ADR {@code Jbs_sifen_arquitectura.md},
+ * Lectura de un {@code rDE} firmado (plan JBSSIF, Fase 7, §7.2.4; ADR {@code Jbs_sifen_arquitectura.md},
  * «I7-76 — {@code XmlText}, {@code SignedRDE} y {@code SignedRDEReader}»): lee el {@code rDE} y comprueba su CDC, su
  * firma y su QR.
  *
- * <p><b>Regla de §7.2: «mueve, no corrige».</b> {@link #readSignedRDE} es {@code SifenUtil.readSignedRDE}, copiado
- * sin cambios con sus auxiliares privados: los mismos controles, en el mismo orden y con los mismos códigos. Cambia
- * solo a quién se le piden tres cosas: el {@code rDE} y su serialización a {@link XmlText}, que son
- * {@code SifenUtil.parseRDE} y {@code SifenUtil.serialize} copiados, y el hexadecimal del {@code DigestValue} a
- * {@code QrLinkCalculator.hex}, en el que {@code SifenUtil.bytesToHex} ya delegaba desde §7.2.2 (la flecha
- * {@code xml → calc}). El método viejo de {@code SifenUtil} queda delegando acá hasta §7.2.9.</p>
+ * <p>El {@code rDE} y su serialización se le piden a {@link XmlText}, y el hexadecimal del {@code DigestValue} a
+ * {@code QrLinkCalculator.hex} (la flecha {@code xml → calc}).</p>
  */
 public final class SignedRDEReader {
 

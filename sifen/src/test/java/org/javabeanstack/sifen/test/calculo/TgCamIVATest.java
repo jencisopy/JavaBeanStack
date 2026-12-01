@@ -25,7 +25,6 @@ package org.javabeanstack.sifen.test.calculo;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamIVA;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TiAfecIVA;
-import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.request.SoapHelper;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.de.TgCamIVAXml;
@@ -59,7 +58,6 @@ public class TgCamIVATest {
 
     private static SOAPElement calcular(TgCamIVA iva, CMondT moneda, String total, boolean nt13) throws Exception {
         // §6.3 (D25): nt13 ya no cambia nada; dBasExe se escribe siempre
-        GenerationCtx ctx = new GenerationCtx();
         SOAPElement item = SoapHelper.createSoapMessage().getSOAPBody().addChildElement("gCamItem");
         TgCamIVAXml.write(iva, item, moneda, new BigDecimal(total), new XmlOut());
         return item;

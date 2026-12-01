@@ -61,7 +61,7 @@ import org.javabeanstack.sifen.core.fields.request.de.TgPagTarCD;
 import org.javabeanstack.sifen.core.fields.request.de.TgTimb;
 import org.javabeanstack.sifen.core.fields.request.event.TrGeVeInu;
 import org.javabeanstack.sifen.internal.Constants;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlSecurity;
 import org.javabeanstack.sifen.internal.xml.de.TgCamDEAsocXml;
 import org.javabeanstack.sifen.internal.xml.de.TgCamItemXml;
 import org.javabeanstack.sifen.internal.xml.de.TgDatRecXml;
@@ -183,7 +183,7 @@ public class RawLoadMechanismTest {
     @Test
     public void theFourteenSettersReceiveTheRawValueByInternalRawAndByReadChild() throws Exception {
         Assertions.assertEquals(14, DATOS.size());
-        Document doc = SifenUtil.newSecureDocumentBuilder().newDocument();
+        Document doc = XmlSecurity.newDocumentBuilder().newDocument();
         for (Dato d : DATOS) {
             normaliza(d, "antes de cualquier carga");
             if (d.ancho() == 0) {
@@ -416,7 +416,7 @@ public class RawLoadMechanismTest {
         Assertions.assertDoesNotThrow(() -> s.internalRaw("12", () -> s.setdEst("12")));
         Assertions.assertEquals(1, s.llamadas);
         Assertions.assertNull(s.getdEst(), "la redefinición no asigna");
-        Assertions.assertDoesNotThrow(() -> TgTimbXml.readChild(s, hoja(SifenUtil.newSecureDocumentBuilder().newDocument(), "dEst", "12")));
+        Assertions.assertDoesNotThrow(() -> TgTimbXml.readChild(s, hoja(XmlSecurity.newDocumentBuilder().newDocument(), "dEst", "12")));
         Assertions.assertEquals(2, s.llamadas);
         Assertions.assertNull(s.getdEst());
         s.setdPunExp("1");

@@ -31,7 +31,6 @@ import org.javabeanstack.sifen.internal.cert.CertificateStore;
 import org.javabeanstack.sifen.internal.cert.CertificateSubjects;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -55,12 +54,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 public class CoincidenciaEmisorCertificadoTest {
     private static final String CI = "1234567";
     private static final ConfigValidator V = ConfigValidator.standard();
-
-    @BeforeEach
-    @AfterEach
-    public void vaciarAlmacen() {
-        // Q63 (a): cada prueba arma su SifenConfig, y su almacén es solo suyo; no hay almacén compartido que vaciar
-    }
 
     private static SifenConfig cfg(String certificado) {
         SifenConfig c = FixturesSifen.configuracion();

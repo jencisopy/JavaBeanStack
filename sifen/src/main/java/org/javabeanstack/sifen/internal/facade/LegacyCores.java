@@ -60,7 +60,8 @@ public final class LegacyCores {
     }
 
     /**
-     * Suelta el motor de este objeto de configuración y cierra su conexión. No hace nada si no había.
+     * Suelta el motor de este objeto de configuración y lo cierra ({@link ClientCore#close(SifenConfig)}): cierra su
+     * conexión y suelta y vacía el almacén de validar y firmar de esa configuración. No hace nada si no había motor.
      *
      * @param config configuración.
      */

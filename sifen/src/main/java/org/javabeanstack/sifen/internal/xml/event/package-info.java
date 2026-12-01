@@ -27,10 +27,9 @@
  *
  * <p>Vale lo mismo que en {@code internal.xml.de}: un {@code write} estático que lee el grupo por sus getters públicos
  * y escribe exactamente lo que escribía su {@code setupSOAPElements}, con los grupos hijos escritos por su clase
- * {@code Xml}. Tienen {@code write} los diez grupos que el armado de hoy escribe: {@code rGesEve}, {@code gGroupTiEvt}
- * y los ocho tipos de evento que {@code gGroupTiEvt} escribe. Los otros siete grupos del paquete del modelo no tienen
- * {@code setupSOAPElements}: hoy solo se leen, y su clase, desde el renglón 3 de §7.2.4, tiene solo la lectura
- * (I7-61).</p>
+ * {@code Xml}. Tienen {@code write} los diez grupos que el armado escribe: {@code rGesEve}, {@code gGroupTiEvt} y
+ * los ocho tipos de evento que {@code gGroupTiEvt} escribe. Los otros siete grupos del paquete del modelo nunca se
+ * escribieron: solo se leen, y su clase tiene solo la lectura (I7-61).</p>
  *
  * <p><b>La firma del evento no está acá.</b> {@link org.javabeanstack.sifen.internal.xml.event.TrGesEveXml} escribe
  * {@code rGesEve} sin firmar y lo devuelve; lo firma {@code EventPipeline}, después de escribirlo y antes del

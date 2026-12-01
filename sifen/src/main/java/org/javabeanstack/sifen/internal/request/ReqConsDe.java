@@ -85,14 +85,14 @@ public class ReqConsDe extends BaseRequest {
         }
 
         respuestaConsultaDE.setCodigoEstado(soapResponse.getStatus());
-        // §7.2.8 (I7-199): lo recibido, decodificado con la codificación que leyó el parser (UTF-8 si no informa
-        // ninguna)
+        // §7.2.8 (I7-199): lo recibido, decodificado con la codificación de la declaración del sobre o, si no tiene,
+        // con la que detectó el parser (UTF-8 si no se conoce)
         respuestaConsultaDE.setRespuestaBruta(new String(soapResponse.getRawData(), charsetOf(soapResponse)));
         return respuestaConsultaDE;
     }
 
     /**
-     * Codificación con la que el parser leyó el sobre (§7.2.8, sección 68.2): la de su declaración si la tiene (el parser
+     * Codificación con la que el parser leyó el sobre (§7.2.8): la de su declaración si la tiene (el parser
      * detecta la familia por los primeros bytes y lee con la declarada) y, si no, la que detectó; UTF-8 si no informa una
      * que se conozca.
      */

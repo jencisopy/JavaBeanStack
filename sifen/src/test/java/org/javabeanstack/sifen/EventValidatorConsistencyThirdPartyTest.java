@@ -42,12 +42,12 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Un {@code EventValidator} armado por un tercero con un grupo propio que delega en las reglas públicas del
- * certificado (plan JBSSIF, §7.2.5, E7-08): las reglas se evalúan con el almacén compartido y no terminan en
- * {@code JBS-VAL-00}.
+ * certificado (plan JBSSIF, §7.2.5, E7-08): las reglas se evalúan con el almacén de la configuración del contexto y
+ * no terminan en {@code JBS-VAL-00}.
  *
  * <p>Cubre las dos entradas de {@code EventValidator} que corren grupos: la de un evento suelto
- * ({@code validate(TrGesEve, GenerationCtx)}) y la de un envío ({@code validate(EventosDE, GenerationCtx)}), cuyas rutas
- * llevan el prefijo {@code rGesEve[i]}. Dos delegaciones:</p>
+ * ({@code validate(TrGesEve, GenerationCtx)}) y la de un envío ({@code validate(EventosDE, GenerationCtx)}), cuyas
+ * rutas llevan el prefijo {@code rGesEve[i]}. Dos delegaciones:</p>
  * <ul>
  * <li>en {@code ConfigRuleSets.DE_CONSISTENCY.get(0)} ({@code JBS-CERT-11}), con un DE de otro RUC y con el del
  * certificado;</li>
@@ -57,7 +57,8 @@ import org.junit.jupiter.api.Test;
  *
  * <p>Está fuera de {@code core.validation} a propósito: usa solo la API pública, como un tercero. El certificado es el
  * autofirmado del módulo, por {@link FixturesSifen#configuracion()}; los RUC son los ficticios de los fixtures
- * ({@code 80123456-5}, el del certificado, y {@code 80654321-3}, otro). No toca el almacén.</p>
+ * ({@code 80123456-5}, el del certificado, y {@code 80654321-3}, otro). No escribe en el almacén: lo lee el
+ * validador.</p>
  */
 public class EventValidatorConsistencyThirdPartyTest {
     /** Ruta de un certificado que no existe: ninguna carga lee un archivo. */
@@ -154,7 +155,8 @@ public class EventValidatorConsistencyThirdPartyTest {
 
     @Test
     public void batchDelegatingToDeConsistencyWithAnotherIssuerRucReportsCert11NotVal00() {
-        // Given a third-party event group that delegates to DE_CONSISTENCY, and a DE whose issuer is not the certificate's
+        // Given a third-party event group that delegates to DE_CONSISTENCY, and a DE whose issuer is not the
+        // certificate's
         EventValidator v = delegaEnCoherenciaDelDE(deConEmisor("80654321", "3"));
         // When the whole batch is validated
         ValidationResult r = v.validate(envio(), FixturesSifen.contexto(FixturesSifen.configuracion()));
@@ -174,7 +176,8 @@ public class EventValidatorConsistencyThirdPartyTest {
 
     @Test
     public void singleEventDelegatingToDeConsistencyWithAnotherIssuerRucReportsCert11NotVal00() {
-        // Given a third-party event group that delegates to DE_CONSISTENCY, and a DE whose issuer is not the certificate's
+        // Given a third-party event group that delegates to DE_CONSISTENCY, and a DE whose issuer is not the
+        // certificate's
         EventValidator v = delegaEnCoherenciaDelDE(deConEmisor("80654321", "3"));
         // When a single event is validated
         ValidationResult r = v.validate(eventoSuelto(), FixturesSifen.contexto(FixturesSifen.configuracion()));
@@ -194,7 +197,8 @@ public class EventValidatorConsistencyThirdPartyTest {
 
     @Test
     public void batchDelegatingToCertificateRulesWithCertificateThatDoesNotLoadReportsCert01() {
-        // Given a third-party event group that delegates to the certificate rules, and a certificate path that does not exist
+        // Given a third-party event group that delegates to the certificate rules, and a certificate path that does
+        // not exist
         EventValidator v = delegaEnReglasDelCertificado();
         // When the whole batch is validated
         ValidationResult r = v.validate(envio(), FixturesSifen.contexto(configuracionQueNoCarga()));

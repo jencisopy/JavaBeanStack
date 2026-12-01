@@ -47,9 +47,10 @@ import org.javabeanstack.sifen.core.validation.support.LoadedCertificate;
  * {@code JBS-FIRMA-05} en la firma. Sin certificado cargado no evalúa: eso lo informan las
  * {@code JBS-CERT-*} de configuración. Nunca muestra una CI: el mensaje lista solo los RUC.</p>
  *
- * <p>El certificado se lee del almacén de la corrida, con {@code s.ctx().loadedCertificate(cfg)} (§7.2.5, I7-97): son
- * las mismas dos consultas que antes hacía al almacén compartido, una al comprobar y otra al armar el mensaje. Corre
- * con el almacén de su validador: {@code ConfigValidator.validateConsistency} o un {@code DEValidator} (E7-06).</p>
+ * <p>El certificado se lee del almacén de la corrida, con {@code s.ctx().loadedCertificate(cfg)} (§7.2.5, I7-97): dos
+ * consultas, una al comprobar y otra al armar el mensaje. Corre con el almacén de su validador:
+ * {@code ConfigValidator.validateConsistency}, un {@code DEValidator} (E7-06) o un {@code EventValidator} con un grupo
+ * que delega en estas reglas (E7-08).</p>
  */
 final class DECertificateRules extends RuleSet<DocumentoElectronico, DocumentoElectronico> {
 

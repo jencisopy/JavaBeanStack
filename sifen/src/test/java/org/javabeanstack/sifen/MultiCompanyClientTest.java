@@ -261,12 +261,11 @@ public class MultiCompanyClientTest {
      * estático mutable hace fallar la prueba.
      */
     private static final Map<String, String> EXCEPCIONES_PROPUESTAS = Map.ofEntries(
-            // JBSSIF §7.2.7, renglón 5 (Q63 (a), D61): reemplaza a CertificateStore.SHARED
+            // Q63 (a), D61: reemplaza a CertificateStore.SHARED
             Map.entry("org.javabeanstack.sifen.internal.cert.CertificateStore.BY_CONFIG",
             "almacén de la validación y la firma por identidad de configuración, en un mapa débil; el almacén no "
                     + "guarda la configuración y dos objetos de configuración nunca comparten entrada"),
-            // JBSSIF §7.2.7, renglón 2 (D61); los dos de DefaultConnections salieron
-            // en el renglón 4
+            // D61: reemplaza a los dos de DefaultConnections, que salieron
             Map.entry("org.javabeanstack.sifen.internal.facade.LegacyCores.BY_CONFIG",
             "motor de la fachada heredada Sifen, por identidad de configuración en un mapa débil; el motor no "
                     + "guarda la configuración. SifenClient tiene su propio ClientCore y no lo usa"),

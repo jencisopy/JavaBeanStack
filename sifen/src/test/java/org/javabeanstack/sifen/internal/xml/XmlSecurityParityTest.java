@@ -43,7 +43,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import javax.xml.parsers.DocumentBuilder;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -59,20 +58,19 @@ import org.w3c.dom.Node;
 import org.xml.sax.InputSource;
 
 /**
- * {@link XmlSecurity#newDocumentBuilder()} acepta y rechaza lo mismo que {@code SifenUtil.newSecureDocumentBuilder}
- * (plan JBSSIF, Fase 7, §7.2.4, M7-38; condición 8 de la sección 30.3 de code-approver: antes del renglón 5, mientras
- * existan los dos parsers). Es una prueba permanente con dos partes:
+ * {@link XmlSecurity#newDocumentBuilder()} acepta y rechaza lo que fija la tabla de casos (plan JBSSIF, Fase 7,
+ * §7.2.4, M7-38). Es una prueba permanente con dos partes:
  * <ul>
  * <li><b>la tabla fijada</b>: por caso y por forma de entrada, si se acepta o se rechaza y con qué clase de excepción.
- * Es lo que queda cuando, en el renglón 5, {@code newSecureDocumentBuilder} delegue en {@code XmlSecurity} y la
- * comparación pase a ser de un parser consigo mismo;</li>
- * <li><b>la paridad</b>: los dos parsers dan el mismo resultado, la misma clase de excepción, el mismo mensaje, la misma
- * línea y columna, el mismo DOM y el mismo silencio en {@code System.err} (M4-02).</li>
+ * Es lo que fija qué acepta y qué rechaza el parser;</li>
+ * <li><b>la paridad</b>: dos llamadas al parser dan el mismo resultado, la misma clase de excepción, el mismo mensaje,
+ * la misma línea y columna, el mismo DOM y el mismo silencio en {@code System.err} (M4-02). Nació comparando dos
+ * parsers; hoy los dos lados son el mismo.</li>
  * </ul>
  *
  * <p>Formas de entrada, las de los llamadores reales: {@code InputSource(StringReader)} (texto; {@code DEXml.read},
- * {@code SifenUtil.getRDE}, {@code SifenClientResults}), {@code parse(InputStream)} (bytes) y {@code parse(File)}
- * ({@code SignatureHelper}). El texto es el contenido decodificado como lo haría un cliente que leyó el archivo a un
+ * {@code XmlText.parseRDE}, {@code SifenClientResults}), {@code parse(InputStream)} (bytes) y {@code parse(File)}
+ * ({@code SignatureVerifier}). El texto es el contenido decodificado como lo haría un cliente que leyó el archivo a un
  * {@code String}: con UTF-8 conserva el BOM ({@code ﻿}) y con UTF-16 lo quita.</p>
  *
  * <p><b>Sin red.</b> Las referencias externas apuntan a archivos locales que llevan un marcador: si alguno se leyera, el
@@ -263,7 +261,7 @@ public class XmlSecurityParityTest {
     /** La configuración visible del {@code DocumentBuilder}, igual en los dos y fijada. */
     @Test
     public void bothBuildersHaveTheSameVisibleConfiguration() throws Exception {
-        DocumentBuilder viejo = SifenUtil.newSecureDocumentBuilder();
+        DocumentBuilder viejo = XmlSecurity.newDocumentBuilder();
         DocumentBuilder nuevo = XmlSecurity.newDocumentBuilder();
         Assertions.assertEquals(viejo.getClass(), nuevo.getClass());
         Assertions.assertEquals(List.of(true, false, false), List.of(nuevo.isNamespaceAware(), nuevo.isXIncludeAware(), nuevo.isValidating()));
@@ -288,7 +286,7 @@ public class XmlSecurityParityTest {
         String r;
         try {
             System.setErr(new PrintStream(err, true, StandardCharsets.UTF_8));
-            DocumentBuilder b = viejo ? SifenUtil.newSecureDocumentBuilder() : XmlSecurity.newDocumentBuilder();
+            DocumentBuilder b = viejo ? XmlSecurity.newDocumentBuilder() : XmlSecurity.newDocumentBuilder();
             Document d;
             try {
                 switch (forma) {

@@ -43,16 +43,16 @@ import org.xml.sax.SAXException;
  * texto con un {@code <} (el contenido escapado del Manual Técnico), ese texto se lee aparte con la fábrica de
  * respuestas de {@link XmlSecurity}:</p>
  * <ul>
- * <li>antes se le aplican las dos expresiones de hoy, y solo esas, en el mismo orden: se quita la declaración
+ * <li>antes se le aplican dos expresiones, y solo esas, en este orden: se quita la declaración
  * {@code <?xml version="1.0" encoding="UTF-8"?>}, escrita exactamente así, y {@code >[\s\r\n]*<} pasa a {@code ><}. No
  * se recorta ni se normaliza nada más. Sin la segunda, el {@code rDE} tendría nodos de texto entre sus hijos y {@code
  * TxContenDEXml.readChild} daría {@code NullPointerException};</li>
  * <li>se lee como caracteres: la codificación que nombre una declaración interna no tiene efecto;</li>
  * <li>se lee dentro de un elemento envoltorio con el mismo nombre calificado que el {@code xContenDE} y las
- * declaraciones de espacios de nombres que están en alcance ahí (sección 70): el contenido tiene varias raíces ({@code
- * rDE}, {@code dProtAut}, {@code xContEv}). Es lo que hacía la relectura, donde el texto quedaba dentro del {@code
- * xContenDE} del sobre: los prefijos se resuelven igual y la ruta de un campo que no se puede convertir no cambia. Una
- * declaración distinta de la estándar queda dentro del envoltorio y el parser la rechaza, como hoy.</li>
+ * declaraciones de espacios de nombres que están en alcance ahí: el contenido tiene varias raíces ({@code rDE},
+ * {@code dProtAut}, {@code xContEv}). Así los prefijos se resuelven como si el texto estuviera dentro del {@code
+ * xContenDE} del sobre, y la ruta de un campo que no se puede convertir empieza en {@code xContenDE}. Una declaración
+ * distinta de la estándar queda dentro del envoltorio y el parser la rechaza.</li>
  * </ul>
  * <p>Si el texto no se puede leer, se usa el elemento sin el contenido (la respuesta conserva su {@code dCodRes}) y, si
  * se pide, sale el aviso {@code JBS-RESP-03} con la categoría de esta clase.</p>

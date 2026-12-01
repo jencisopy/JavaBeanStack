@@ -42,6 +42,10 @@ import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
  * mismo contrato que {@link DEValidator}, con la raíz {@link TrGesEve} (I3-06). Las rutas parten de
  * {@code rEve}; los errores internos del motor ({@code JBS-VAL-*}) también.
  *
+ * <p>Certificado (plan JBSSIF, §7.2.5; E7-08; §7.2.7, Q63): cada evento que se valida le pasa a la corrida el almacén
+ * de la configuración de su contexto ({@code CertificateStore.of}), sin guardarlo. Un envío nulo o vacío da
+ * {@code JBS-VAL-01} y no corre grupos, así que no pide almacén.</p>
+ *
  * <pre>{@code
  * ValidationResult r = EventValidator.standard().validate(eventosDE, generationCtx);
  * }</pre>

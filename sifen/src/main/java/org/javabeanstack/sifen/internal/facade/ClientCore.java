@@ -106,10 +106,10 @@ public final class ClientCore {
     // ------------------------------------------------------------------ estado del motor
 
     /**
-     * La conexión con que este motor envía los pedidos: la propia. La configuración no la elige (la conexión no la
-     * guarda: la recibe en cada pedido); se conserva en la firma, que usan las pruebas.
+     * La conexión con que este motor envía los pedidos: la propia. El parámetro no se usa: la configuración no elige la
+     * conexión, que no la guarda y la recibe en cada pedido. Se conserva en la firma porque lo llaman las pruebas.
      *
-     * @param config configuración del pedido.
+     * @param config configuración del pedido; no se usa.
      * @return la conexión.
      */
     public SifenConnection connection(SifenConfig config) {
@@ -141,16 +141,6 @@ public final class ClientCore {
      */
     public long requests() {
         return requestCounter.get() - 1;
-    }
-
-    /**
-     * El almacén de certificados de la validación y la firma: el de la configuración (Q63 (a)).
-     *
-     * @param config configuración.
-     * @return el almacén de esa configuración.
-     */
-    public CertificateStore certificateStore(SifenConfig config) {
-        return CertificateStore.of(config);
     }
 
     /**

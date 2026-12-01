@@ -36,8 +36,7 @@ import static org.javabeanstack.sifen.internal.Constants.SIFEN_CURRENT_VERSION;
 /**
  * Enlace del QR del DE ({@code dCarQR}; plan JBSSIF, §7.2.2): el cálculo que estaba en
  * {@code DocumentoElectronico.generateQRLink}, con el hexadecimal, el SHA-256 y los parámetros de la URL que
- * estaban en {@code SifenUtil} ({@code bytesToHex}, {@code sha256Hex}, {@code buildUrlParams}, que quedan
- * delegando acá). Sin cambios.
+ * estaban en {@code SifenUtil} ({@code bytesToHex}, {@code sha256Hex}, {@code buildUrlParams}). Sin cambios.
  *
  * <p>No lee la configuración ni la firma (I7-20): el motor le pasa el {@code DigestValue} de la firma, el
  * identificador del CSC, el CSC y la URL de consulta.</p>

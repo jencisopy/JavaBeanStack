@@ -34,12 +34,11 @@
  * clase (I7-75). Desde el renglón 4 de §7.2.4 la tabla tiene todo el modelo: los grupos de entrada, las respuestas de
  * SIFEN ({@code internal.xml.response}) y las dos raíces ({@link org.javabeanstack.sifen.internal.xml.DEXml} y
  * {@link org.javabeanstack.sifen.internal.xml.EventsXml}). Ninguna clase de la librería redefine
- * {@code setValueFromChildNode}, salvo {@code TgResProc} y {@code TxContRuc}, que delegan en la base (G5). Desde el
- * renglón 5 (I7-76), {@link org.javabeanstack.sifen.internal.xml.XmlText} lee el {@code rDE} de un texto y serializa
- * un elemento, y {@link org.javabeanstack.sifen.internal.xml.SignedRDEReader} lee un {@code rDE} firmado
- * ({@link org.javabeanstack.sifen.internal.xml.SignedRDE}). Los cinco lugares que parsean XML lo hacen con
- * {@code XmlSecurity}; {@code SifenUtil.newSecureDocumentBuilder}, {@code parseRDE}, {@code serialize} y
- * {@code readSignedRDE} quedan delegando en estas clases hasta §7.2.9.</p>
+ * {@code setValueFromChildNode}, salvo {@code TgResProc} y {@code TxContRuc}, que delegan en la base (G5).
+ * {@link org.javabeanstack.sifen.internal.xml.XmlText} lee el {@code rDE} de un texto y serializa un elemento, y
+ * {@link org.javabeanstack.sifen.internal.xml.SignedRDEReader} lee un {@code rDE} firmado
+ * ({@link org.javabeanstack.sifen.internal.xml.SignedRDE}) (I7-76). Los lugares que parsean XML de entrada lo hacen
+ * con {@code XmlSecurity}.</p>
  *
  * <p><b>Regla de §7.2: «mueve, no corrige».</b> Cada escritura era la del {@code setupSOAPElements} del grupo, con
  * las mismas llamadas de SAAJ, el mismo orden de los elementos, las mismas condiciones y el mismo trato de los

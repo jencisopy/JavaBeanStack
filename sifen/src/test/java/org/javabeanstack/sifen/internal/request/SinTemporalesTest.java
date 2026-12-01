@@ -27,7 +27,6 @@ import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.facade.ClientCore;
 import org.javabeanstack.sifen.internal.facade.SignatureVerdicts;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
 import org.junit.jupiter.api.Assertions;
@@ -158,7 +157,7 @@ public class SinTemporalesTest {
         firmados.setSignedXmlList(List.of(otro.generateSignedXml(cfg)));
         firmados.setupSoapMessage(ctx);
 
-        SifenUtil.compressXmlToZip("<rLoteDE>" + cdc + "</rLoteDE>");
+        ZipHelper.compressXmlToZip("<rLoteDE>" + cdc + "</rLoteDE>");
         Assertions.assertEquals(List.of(), nuevosConMarca(antes, cdc), "temporales con el lote (E3-10)");
     }
 

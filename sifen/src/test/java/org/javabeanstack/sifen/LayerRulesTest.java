@@ -56,14 +56,18 @@ import org.junit.jupiter.api.Test;
  * {@code internal.response.UnconvertibleFieldException}; {@code internal.signature}, {@code xml},
  * {@code internal.cert} y {@code core.validation.support.LoadedCertificate}; {@code internal.cert},
  * {@code core.SifenConfig} y {@code LoadedCertificate}. A todos se les permite lo transversal ({@link #TRANSVERSAL}
- * y {@link #TRANSVERSAL_EXACTA}). Los demás paquetes de hoy no se miden con R3: su lista sería enorme y ambigua
- * mientras {@code internal.util} se reparte (§7.2.2–§7.2.8); el reparto completo queda como informe
- * ({@code -Djbs.sifen.capas.informe=<archivo>}).</li>
+ * y {@link #TRANSVERSAL_EXACTA}). Los demás paquetes no se miden con R3: su lista sería enorme y ambigua; el reparto
+ * completo queda como informe ({@code -Djbs.sifen.capas.informe=<archivo>}).</li>
  * <li><b>R3-util</b> (C2 de I7-20, ampliada por C7, Q57): en {@code internal.calc}, {@code internal.xml.*},
  * {@code internal.signature} e {@code internal.cert}, de
  * {@code SifenUtil} solo se llaman {@link #SIFENUTIL_TRANSVERSAL}. Cuentan la llamada {@code SifenUtil.<método>(},
  * también calificada, y el {@code import static} del método; un {@code import static} con comodín es falta. El test
- * lee tipos, y {@code SifenUtil} todavía tiene el parser, el hash y la lectura del {@code rDE} firmado.</li>
+ * lee tipos, y {@code SifenUtil} es transversal como tipo: R3-util mide los métodos.</li>
+ * <li><b>R4</b>: ningún archivo de {@code core.beans} (con {@code core.beans.response}), {@code core.fields.request.*},
+ * {@code core.fields.response.*} ni {@code core.types}, ni {@code internal.response.BaseResponse}, usa
+ * {@code internal.xml}. La excepción es {@code internal.response.SifenObjectBase}, la base del modelo, que lee por
+ * {@code internal.xml}. {@code core.fields.util} no se mide. R4 no tiene faltas admitidas:
+ * {@link #r4ElModeloNoUsaLaCapaXml()} la exige en cero sin mirar la lista de faltas.</li>
  * </ul>
  * <p>R3 y R3-util siguen el ADR, «Precisiones a la regla de dependencias (2026-11-26, I7-20)», cambios C1–C6.</p>
  *
@@ -100,7 +104,7 @@ public class LayerRulesTest {
     static final List<String> TRANSVERSAL = List.of(S + "core.exceptions", S + "internal.Constants", "org.apache.logging.log4j");
     /**
      * Lo transversal por coincidencia exacta, sin tipos anidados (C1): {@code SifenUtil} sin {@code SignedRDE} y
-     * {@code Traces}. El resto de {@code internal.util} ({@code ResponseUtil}, {@code SifenExceptionUtil}) no lo es.
+     * {@code Traces}. El resto de {@code internal.util} ({@code SifenExceptionUtil}) no lo es.
      * Qué métodos de {@code SifenUtil} se pueden llamar lo mide R3-util.
      */
     static final Set<String> TRANSVERSAL_EXACTA = Set.of(S + "internal.util.SifenUtil", S + "internal.util.Traces");
@@ -134,6 +138,11 @@ public class LayerRulesTest {
     /** Paquetes que mide R3-util (C2; C7 suma {@code internal.cert}, Q57). */
     static final List<String> R3_UTIL = List.of(S + "internal.calc", S + "internal.xml", S + "internal.signature",
             S + "internal.cert");
+    /** Paquetes del modelo que mide R4: no pueden usar {@code internal.xml}. */
+    static final List<String> R4_MODELO = List.of(S + "core.beans", S + "core.fields.request",
+            S + "core.fields.response", S + "core.types");
+    /** Archivo de {@code internal.response} que mide R4; {@code SifenObjectBase}, en el mismo paquete, no se mide. */
+    static final String R4_BASE_RESPONSE = "org/javabeanstack/sifen/internal/response/BaseResponse.java";
 
     // ------------------------------------------------------------------ tests
 
@@ -372,6 +381,49 @@ public class LayerRulesTest {
         }
     }
 
+    /** R4 sobre los fuentes de {@code src/main/java}: ninguna falta, sin mirar la lista de faltas. */
+    @Test
+    public void r4ElModeloNoUsaLaCapaXml() throws Exception {
+        Set<String> r4 = new TreeSet<>();
+        for (String f : faltas()) {
+            if (f.startsWith("R4 ")) {
+                r4.add(f);
+            }
+        }
+        Assertions.assertEquals(Set.of(), r4, "R4 no admite faltas");
+    }
+
+    /**
+     * R4 sobre fuentes sintéticas: el modelo y {@code BaseResponse} no pueden usar {@code internal.xml}, por
+     * {@code import} o por referencia calificada; {@code SifenObjectBase}, otro archivo de {@code internal.response},
+     * {@code core.fields.util} y un paquete de prefijo parecido no se miden, y el modelo sigue pudiendo usar otras
+     * capas internas sin falta de R4.
+     */
+    @Test
+    public void r4SobreFuentesSinteticas() {
+        String imp = "import org.javabeanstack.sifen.internal.xml.XmlOut;\n";
+        String calificada = "void f(org.javabeanstack.sifen.internal.xml.de.TgCamIVAXml x) {}";
+        for (String paquete : List.of("core.beans", "core.beans.response", "core.fields.request.de",
+                "core.fields.request.event", "core.fields.response", "core.fields.response.ruc", "core.types")) {
+            String a = archivo(paquete);
+            Assertions.assertEquals(Set.of("R4 " + a + " " + S + "internal.xml.XmlOut"),
+                    faltasDe(Map.of(a, fuente(paquete, imp))), paquete);
+            Assertions.assertEquals(Set.of("R4 " + a + " " + S + "internal.xml.de.TgCamIVAXml"),
+                    faltasDe(Map.of(a, fuente(paquete, "", calificada))), paquete);
+        }
+        Assertions.assertEquals(Set.of("R4 " + R4_BASE_RESPONSE + " " + S + "internal.xml.XmlOut"),
+                faltasDe(Map.of(R4_BASE_RESPONSE, fuente("internal.response", imp))));
+        String imp2 = "import org.javabeanstack.sifen.internal.xml.XmlReaders;\n";
+        String base = "org/javabeanstack/sifen/internal/response/SifenObjectBase.java";
+        Assertions.assertEquals(Set.of(), faltasDe(Map.of(base, fuente("internal.response", imp2))), "SifenObjectBase");
+        for (String paquete : List.of("internal.response", "core.fields.util", "core.typesx", "core.beansx")) {
+            Assertions.assertEquals(Set.of(), faltasDe(Map.of(archivo(paquete), fuente(paquete, imp))), paquete);
+        }
+        Assertions.assertEquals(Set.of(), faltasDe(Map.of(archivo("core.beans"), fuente("core.beans",
+                "import org.javabeanstack.sifen.internal.facade.ClientCore;\n"
+                + "import org.javabeanstack.sifen.internal.calc.CdcCalculator;\n"))), "otras capas internas");
+    }
+
     private static String archivo(String paquete) {
         return (S + paquete).replace('.', '/') + "/X.java";
     }
@@ -450,6 +502,9 @@ public class LayerRulesTest {
                 }
                 if (en(paquete, CALC) && (usa(d, XML) || usa(d, FIRMA) || usa(d, TRANSPORTE) || usa(d, CAPA_XML))) {
                     out.add("R2 " + archivo + " " + d);
+                }
+                if ((en(paquete, R4_MODELO) || archivo.equals(R4_BASE_RESPONSE)) && usa(d, CAPA_XML)) {
+                    out.add("R4 " + archivo + " " + d);
                 }
                 if (d.startsWith(S) && !d.startsWith(paquete + ".") && !usa(d, TRANSVERSAL) && !TRANSVERSAL_EXACTA.contains(d)) {
                     if (en(paquete, CALC) && !usa(d, MODELO) && !usa(d, CALC)) {

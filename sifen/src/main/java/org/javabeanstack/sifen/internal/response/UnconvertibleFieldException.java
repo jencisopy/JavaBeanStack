@@ -51,14 +51,4 @@ public final class UnconvertibleFieldException extends RuntimeException {
     public String getPath() {
         return ruta;
     }
-
-    /**
-     * Antepone el nombre del nodo padre a la ruta.
-     *
-     * @param padre nombre local del padre.
-     * @return una excepción nueva con la ruta completa y la misma causa.
-     */
-    UnconvertibleFieldException conPadre(String padre) {
-        return new UnconvertibleFieldException(padre + "." + ruta, (RuntimeException) getCause());
-    }
 }

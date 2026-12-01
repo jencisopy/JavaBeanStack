@@ -59,13 +59,13 @@ import java.util.List;
  *
  * <p><b>Dónde se llama al método virtual y dónde no</b> (regla 2 de I7-75). {@link #read(String, DocumentoElectronico)}
  * recibe un documento que llega de afuera (el que construye {@code new DocumentoElectronico(xml)}) y recorre sus
- * hijos llamando a su {@code setValueFromChildNode}, como {@code SifenObjectFactory.getFromNode(nodo, objeto)}: así
- * la redefinición de una subclase de la raíz se sigue usando. {@link #read(Node)} crea el documento (el {@code DE}
- * de la consulta, en {@code TxContenDE}) y lo carga con {@link #readChild}, directo.</p>
+ * hijos llamando a su {@code setValueFromChildNode}: así la redefinición de una subclase de la raíz se sigue usando.
+ * {@link #read(Node)} crea el documento (el {@code DE} de la consulta, en {@code TxContenDE}) y lo carga con
+ * {@link #readChild}, directo.</p>
  *
- * <p>Desde el renglón 4 de §7.2.4, cuando la prueba diferencial dio cero diferencias (I7-22, D62), es la lectura de
- * la librería: la redefinición de {@code setValueFromChildNode} se quitó y la raíz está registrada en
- * {@link XmlReaders}. Desde §7.2.6, {@code DocumentoElectronico.leer} delega en {@code DEPipeline.read}, que llama a
+ * <p>Es la lectura de la librería, desde que la prueba diferencial dio cero diferencias (I7-22, D62): la
+ * redefinición de {@code setValueFromChildNode} se quitó y la raíz está registrada en {@link XmlReaders}.
+ * {@code DocumentoElectronico.leer} delega en {@code DEPipeline.read}, que llama a
  * {@link #read(String, DocumentoElectronico)}.</p>
  */
 public final class DEXml {
@@ -91,10 +91,8 @@ public final class DEXml {
      * <ul>
      * <li>XML nulo o en blanco ⇒ {@code JBS-XML-01}; mal formado o con DOCTYPE ⇒ {@code JBS-XML-03}; sin nodo
      * {@code DE} ⇒ {@code JBS-XML-02}.</li>
-     * <li>Antes de leer se quitan los espacios entre elementos, con la misma expresión de hoy.</li>
-     * <li>Parsea con {@link XmlSecurity#newDocumentBuilder()}, que es copia exacta de
-     * {@code SifenUtil.newSecureDocumentBuilder} (condición 9 de la sección 28.4: no cambia lo que el parser acepta
-     * ni rechaza).</li>
+     * <li>Antes de leer se quitan los espacios entre elementos.</li>
+     * <li>Parsea con {@link XmlSecurity#newDocumentBuilder()}, el parser endurecido de la librería.</li>
      * <li>Recorre los hijos del primer {@code DE} con {@link XmlIn#children} llamando al
      * {@code setValueFromChildNode} del documento (regla 2 de I7-75).</li>
      * <li>El {@code dCarQR} del XML firmado, hermano de {@code DE}, queda como enlace del QR del documento (§4.4,
@@ -106,7 +104,7 @@ public final class DEXml {
      * @param xml el XML.
      * @param de  el documento que se carga.
      * @throws SifenException {@code JBS-XML-01}, {@code JBS-XML-02} o {@code JBS-XML-03}, o lo que lance la lectura
-     *                        de un hijo, como hoy.
+     *                        de un hijo.
      */
     public static void read(String xml, DocumentoElectronico de) throws SifenException {
         if (xml == null || xml.isBlank()) {
@@ -137,14 +135,13 @@ public final class DEXml {
     }
 
     /**
-     * Lee un {@code DE} desde su elemento, creando el documento: era
-     * {@code SifenObjectFactory.getFromNode(node, DocumentoElectronico.class)}, sin reflexión (E0-11). El documento
-     * lo crea la librería, así que se carga con {@link #readChild}, directo (regla 2 de I7-75). No calcula el CDC:
-     * eso lo hace quien llama, como hoy.
+     * Lee un {@code DE} desde su elemento, creando el documento sin reflexión (E0-11). El documento lo crea la
+     * librería, así que se carga con {@link #readChild}, directo (regla 2 de I7-75). No calcula el CDC: eso lo hace
+     * quien llama.
      *
      * @param node el elemento {@code DE}.
      * @return el documento leído.
-     * @throws SifenException lo que lanza la lectura de un grupo hijo, como hoy.
+     * @throws SifenException lo que lanza la lectura de un grupo hijo.
      */
     public static DocumentoElectronico read(Node node) throws SifenException {
         return XmlIn.read(node, DocumentoElectronico::new, DEXml::readChild);
@@ -155,11 +152,11 @@ public final class DEXml {
      * con la misma forma y el mismo orden. {@code dDVId} no tiene setter y se guarda en la base
      * ({@code internalStore}, I7-74); {@code dFecFirma} y {@code dSisFact} van por sus setters; los grupos hijos se
      * leen con su clase {@code Xml} y van por su setter, y cada {@code gCamDEAsoc} se agrega a la lista, que se crea
-     * por el setter si todavía no está. Un hijo que no reconoce se ignora, como hoy.
+     * por el setter si todavía no está. Un hijo que no reconoce se ignora.
      *
      * @param de    el documento que se está leyendo.
      * @param value el elemento hijo.
-     * @throws SifenException lo que lanza la lectura de un grupo hijo, como hoy.
+     * @throws SifenException lo que lanza la lectura de un grupo hijo.
      */
     public static void readChild(DocumentoElectronico de, Node value) throws SifenException {
         switch (value.getLocalName()) {

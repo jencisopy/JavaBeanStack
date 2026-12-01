@@ -214,7 +214,8 @@ public class ConsultaReintentosTest {
             SifenConfig c = cfg(s);
             c.setMaxRetries(3);
             c.setHttpReadTimeout(150);
-            SifenException e = Assertions.assertThrows(SifenException.class, () -> consulta(c, LegacyCores.of(c).connection(c)));
+            SifenException e = Assertions.assertThrows(SifenException.class,
+                    () -> consulta(c, LegacyCores.of(c).connection(c)));
             Assertions.assertEquals("JBS-CONEX-05", e.getCode());
             Assertions.assertEquals(1, s.conexiones());
         }
@@ -225,7 +226,8 @@ public class ConsultaReintentosTest {
         try (ServidoresFase5.Crudo s = crudo(n -> n == 1 ? Accion.REDIRIGIR_302 : Accion.RESPONDER)) {
             SifenConfig c = cfg(s);
             c.setMaxRetries(3);
-            SifenException e = Assertions.assertThrows(SifenException.class, () -> consulta(c, LegacyCores.of(c).connection(c)));
+            SifenException e = Assertions.assertThrows(SifenException.class,
+                    () -> consulta(c, LegacyCores.of(c).connection(c)));
             Assertions.assertEquals("JBS-CONEX-10", e.getCode());
             Assertions.assertEquals(1, s.conexiones());
         }

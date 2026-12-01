@@ -29,10 +29,8 @@ import org.javabeanstack.sifen.Sifen;
 import org.javabeanstack.sifen.core.SifenConfig;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.core.beans.ValidezFirmaDigital;
-import org.javabeanstack.sifen.internal.cert.CertificateStore;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.io.TempDir;
@@ -52,12 +50,6 @@ public class Cert11IgualQueLaFirmaTest {
 
     @TempDir
     Path dir;
-
-    @BeforeEach
-    @AfterEach
-    public void vaciarAlmacen() {
-        // Q63 (a): cada prueba arma su SifenConfig, y su almacén es solo suyo; no hay almacén compartido que vaciar
-    }
 
     @ParameterizedTest(name = "{0}: emisor {1}-{2}")
     @CsvSource({

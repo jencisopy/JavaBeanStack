@@ -22,40 +22,12 @@
  */
 package org.javabeanstack.sifen.internal.util;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
-import org.javabeanstack.sifen.internal.calc.QrLinkCalculator;
-import org.javabeanstack.sifen.internal.xml.SignedRDE;
-import org.javabeanstack.sifen.internal.xml.SignedRDEReader;
-import org.javabeanstack.sifen.internal.xml.XmlSecurity;
-import org.javabeanstack.sifen.internal.xml.XmlText;
-import org.w3c.dom.Element;
-
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.ParserConfigurationException;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.HashMap;
 import java.util.Random;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
 
 /**
  * Util con propósitos generales.
  */
 public class SifenUtil {
-    /** §7.2.2: delega en {@code internal.calc.QrLinkCalculator.hex}. */
-    public static String bytesToHex(byte[] bytes) {
-        return QrLinkCalculator.hex(bytes);
-    }
-
-    /** §7.2.2: delega en {@code internal.calc.QrLinkCalculator.sha256Hex}. */
-    public static String sha256Hex(String input) {
-        return QrLinkCalculator.sha256Hex(input);
-    }
-
     public static String leftPad(String string, char character, int length) {
         return String.format("%" + length + "s", string).replace(' ', character);
     }
@@ -65,8 +37,7 @@ public class SifenUtil {
      *
      * <p>Es el sexto método transversal de esta clase (plan JBSSIF, Fase 7, Q57 (3), I7-26): lo usan el cálculo del
      * CDC ({@code internal.calc.CdcCalculator.dv} lo llama), la validación, la fachada y el almacén de certificados
-     * ({@code internal.cert}), y no depende de ninguna capa. Para este método la delegación va al revés que en los
-     * demás de §7.2.2: el cálculo vive acá.</p>
+     * ({@code internal.cert}), y no depende de ninguna capa.</p>
      *
      * @param ruc el número, solo dígitos.
      * @return el dígito verificador.
@@ -112,55 +83,6 @@ public class SifenUtil {
      */
     public static String describeWithOther(boolean esOtro, String descripcion, String libre) {
         return esOtro && libre != null && !libre.isBlank() ? libre : descripcion;
-    }
-
-    /** §7.2.2: delega en {@code internal.calc.QrLinkCalculator.urlParams}. */
-    public static String buildUrlParams(HashMap<String, String> params) {
-        return QrLinkCalculator.urlParams(params);
-    }
-
-    /**
-     * Comprime el {@code rLoteDE} en un ZIP con una sola entrada {@code DE_ddMMyyyy.xml} (UTF-8), como pide
-     * la recepción de lote del MT.
-     *
-     * <p>Plan JBSSIF, §4.7 (E3-10): se arma <b>en memoria</b>. La línea base escribía el lote, con los datos
-     * de los clientes, en un {@code .zip} temporal que nunca borraba.</p>
-     *
-     * @param str el XML del lote.
-     * @return los bytes del ZIP.
-     * @throws IOException si falla la compresión.
-     */
-    public static byte[] compressXmlToZip(String str) throws IOException {
-        String fileName = "DE_" + new SimpleDateFormat("ddMMyyyy").format(new Date());
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (ZipOutputStream out = new ZipOutputStream(bytes)) {
-            out.putNextEntry(new ZipEntry(fileName + ".xml"));
-            out.write(str.getBytes(StandardCharsets.UTF_8));
-            out.closeEntry();
-        }
-        return bytes.toByteArray();
-    }
-
-    // ------------------------------------------------------------------ rDE firmado (plan JBSSIF, §4.1, §4.4)
-
-    /** §7.2.4 (I7-76): delega en {@code internal.xml.SignedRDEReader}; el record es {@code internal.xml.SignedRDE}. */
-    public static SignedRDE readSignedRDE(String xml) throws SifenException {
-        return SignedRDEReader.readSignedRDE(xml);
-    }
-
-    /** §7.2.4 (I7-76): delega en {@code internal.xml.XmlText.parseRDE}. */
-    public static Element parseRDE(String xml) throws SifenException {
-        return XmlText.parseRDE(xml);
-    }
-
-    /** §7.2.4 (I7-76, M7-38): delega en {@code internal.xml.XmlSecurity.newDocumentBuilder}. */
-    public static DocumentBuilder newSecureDocumentBuilder() throws ParserConfigurationException {
-        return XmlSecurity.newDocumentBuilder();
-    }
-
-    /** §7.2.4 (I7-76): delega en {@code internal.xml.XmlText.serialize}. */
-    public static String serialize(Element element) throws SifenException {
-        return XmlText.serialize(element);
     }
 
     public static boolean isBlank(String str) {

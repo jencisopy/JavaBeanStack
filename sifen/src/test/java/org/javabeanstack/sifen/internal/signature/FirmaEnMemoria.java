@@ -47,7 +47,7 @@ import org.w3c.dom.NodeList;
  * <p>El {@code DE} lleva un {@code Id} que no es un CDC, registrado como atributo de identidad como lo hace
  * {@code DocumentoElectronico}, y el RUC ficticio del certificado autofirmado ({@code 80123456-5}) como emisor. El
  * material es el del autofirmado del módulo, por {@link FixturesSifen#configuracion()}, cargado en un
- * {@link CertificateStore} propio: no toca el almacén compartido. No imprime nada.</p>
+ * {@link CertificateStore} propio: no toca el almacén de ninguna configuración. No imprime nada.</p>
  */
 public final class FirmaEnMemoria {
 

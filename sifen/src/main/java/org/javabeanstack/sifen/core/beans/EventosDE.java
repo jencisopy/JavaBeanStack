@@ -50,6 +50,8 @@ public class EventosDE extends SifenObjectBase {
      * @param sifenConfig -
      * @throws SOAPException -
      * @throws SifenException -
+     * @deprecated desde la 2.3.0; se retira en la 3.0. Lo reemplaza {@code ISifenClient.sendEvents}, que arma, firma
+     *             y envía los eventos.
      */
     @Deprecated
     public void setupSOAPElements(SOAPElement gGroupGesEve, SifenConfig sifenConfig) throws SOAPException, SifenException {

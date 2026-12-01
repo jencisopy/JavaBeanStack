@@ -235,8 +235,8 @@ public class LecturaRespuestasTest {
     }
 
     /**
-     * Caso 3 de la nota, no cambia (68.2): una respuesta en ISO-8859-1 con caracteres no ASCII. La respuesta cruda se decodifica
-     * con la codificación que leyó el parser, y {@code getXml()} y {@code getEvents()} dan lo mismo que con UTF-8.
+     * Una respuesta en ISO-8859-1 con caracteres no ASCII: la respuesta cruda se decodifica con la codificación de su
+     * declaración, y {@code getXml()} y {@code getEvents()} dan lo mismo que con UTF-8.
      */
     @Test
     public void unaRespuestaQueNoVieneEnUtf8ConservaSusCaracteres() throws Exception {
@@ -271,9 +271,9 @@ public class LecturaRespuestasTest {
     }
 
     /**
-     * Caso 5 de la nota, no cambia (sección 70): una declaración XML distinta de la estándar al comienzo del texto escapado
-     * falla como hoy (aviso {@code JBS-RESP-03}, la respuesta sin el contenido y {@code getXml()} vacío, con el
-     * {@code dCodRes}); la estándar se quita y se lee igual.
+     * Una declaración XML distinta de la estándar al comienzo del texto escapado no se lee (aviso
+     * {@code JBS-RESP-03}, la respuesta sin el contenido y {@code getXml()} vacío, con el {@code dCodRes}); la estándar
+     * se quita y se lee igual.
      */
     @Test
     public void unaDeclaracionDistintaDeLaEstandarEnElXContenDEFallaComoHoy() throws Exception {

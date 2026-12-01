@@ -54,8 +54,9 @@ import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
  *
  * <p><b>Certificado</b> (plan JBSSIF, §7.2.5; I7-96, I7-97, E7-06, E7-08): las corridas de {@code ConfigValidator}, de
  * {@link DEValidator} y de {@link EventValidator} llevan el almacén de certificados que les entrega el validador, y las
- * reglas lo leen con {@link #loadedCertificate(SifenConfig)}. El contexto no guarda el resultado: cada lectura consulta
- * el almacén.</p>
+ * reglas lo leen con {@link #loadedCertificate(SifenConfig)}. La excepción es un envío de eventos nulo o vacío: da
+ * {@code JBS-VAL-01} sin almacén y no corre grupos. El contexto no guarda el resultado: cada lectura consulta el
+ * almacén.</p>
  */
 public final class ValidationContext {
     /** Zona de las reglas de plazo cuando no se inyecta un reloj (M3-23): la hora de SIFEN es la de Asunción. */
@@ -273,8 +274,9 @@ public final class ValidationContext {
      * <p>Lo leen las reglas {@code JBS-CERT-*}. Es el mismo dato que da {@link ConfigValidator#certificate(SifenConfig)}.</p>
      *
      * @param cfg configuración.
-     * @return el resultado de la carga, que no lanza; o {@code null} si la corrida no tiene almacén (solo una que
-     *         arme el paquete sin validador: los tres validadores públicos le pasan el compartido).
+     * @return el resultado de la carga, que no lanza; o {@code null} si la corrida no tiene almacén (una que arme el
+     *         paquete sin validador, o la de un envío de eventos nulo o vacío, que no corre grupos: los validadores
+     *         públicos le pasan el de la configuración de su contexto).
      */
     public LoadedCertificate loadedCertificate(SifenConfig cfg) {
         return almacen == null ? null : almacen.loaded(cfg);

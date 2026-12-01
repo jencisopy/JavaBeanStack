@@ -44,7 +44,7 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 /**
- * Prueba permanente del armado de los eventos en {@link EventPipeline} (plan JBSSIF, Fase 7, §7.2.7, renglón 1;
+ * Prueba permanente del armado de los eventos en {@link EventPipeline} (plan JBSSIF, Fase 7, §7.2.7;
  * M7-80, caso (i)): con dos eventos, si el segundo falla, el primero ya quedó firmado en el árbol y el error sale sin
  * envolver. Fija el comportamiento de la orquestación que en §7.2.6 cubría solo la comparación C, que quedó fuera de
  * la suite. No corrige nada: §7.2 mueve, §7.3 corrige.

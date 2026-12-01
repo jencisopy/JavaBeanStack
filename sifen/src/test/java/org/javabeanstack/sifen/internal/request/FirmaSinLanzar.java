@@ -27,11 +27,10 @@ import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.facade.SignatureVerdicts;
 
 /**
- * Apoyo de las pruebas (plan JBSSIF, Fase 7, §7.2.6, renglón 7a; octava excepción a la regla 4, I7-99 e I7-122): la
- * verificación de firma que no lanza, para las pruebas que usaban {@code SignatureHelper.validateSignature(String, String)}.
- * Es el cuerpo de ese método: {@link SignatureVerdicts#verify(String, String)} y, si lanza una {@link SifenException},
- * {@link ValidezFirmaDigital#ofError(SifenException)}. Así una firma que no se puede verificar sigue dando «falla» y no
- * «error» en la prueba.
+ * Apoyo de las pruebas (plan JBSSIF, Fase 7, §7.2.6; I7-99 e I7-122): la verificación de firma que no lanza, para las
+ * pruebas que la piden por texto y tipo de documento. Es {@link SignatureVerdicts#verify(String, String)} y, si lanza
+ * una {@link SifenException}, {@link ValidezFirmaDigital#ofError(SifenException)}. Así una firma que no se puede
+ * verificar sigue dando «falla» y no «error» en la prueba.
  *
  * <p>No es una prueba: el nombre no termina en {@code Test}, así que Surefire no la corre.</p>
  */

@@ -34,7 +34,6 @@ import org.javabeanstack.sifen.api.SignedDocument;
 import org.javabeanstack.sifen.core.SifenConfig;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.test.caracterizacion.Caracterizacion;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
 import org.junit.jupiter.api.Assertions;
@@ -46,7 +45,7 @@ import org.w3c.dom.Document;
  *
  * <ul>
  * <li>{@code hex}, {@code sha256Hex} y {@code urlParams} ≡ los de {@code SifenUtil} de antes (copiados en
- * {@link PreviousCode}) y ≡ la delegación pública de hoy.</li>
+ * {@link PreviousCode}).</li>
  * <li>{@code link} reproduce el {@code dCarQR} de cada {@code rDE} firmado de los golden y los candidatos, a partir
  * del DE leído, del {@code DigestValue} de la firma (decodificado de Base64) y de la configuración de prueba.</li>
  * </ul>
@@ -65,7 +64,6 @@ public class QrLinkCalculatorTest {
             byte[] b = new byte[r.nextInt(80)];
             r.nextBytes(b);
             Assertions.assertEquals(PreviousCode.bytesToHex(b), QrLinkCalculator.hex(b));
-            Assertions.assertEquals(PreviousCode.bytesToHex(b), SifenUtil.bytesToHex(b));
         }
         Assertions.assertThrows(NullPointerException.class, () -> QrLinkCalculator.hex(null));
     }
@@ -76,7 +74,6 @@ public class QrLinkCalculatorTest {
         Random r = new Random(20261126L);
         for (String s : List.of("", "a", "ñandutí", "nVersion=150&Id=1", "\u0000￿")) {
             Assertions.assertEquals(PreviousCode.sha256Hex(s), QrLinkCalculator.sha256Hex(s));
-            Assertions.assertEquals(PreviousCode.sha256Hex(s), SifenUtil.sha256Hex(s));
         }
         for (int i = 0; i < 300; i++) {
             byte[] b = new byte[r.nextInt(200)];
@@ -85,7 +82,6 @@ public class QrLinkCalculatorTest {
             String h = QrLinkCalculator.sha256Hex(s);
             Assertions.assertEquals(64, h.length());
             Assertions.assertEquals(PreviousCode.sha256Hex(s), h);
-            Assertions.assertEquals(PreviousCode.sha256Hex(s), SifenUtil.sha256Hex(s));
         }
         Assertions.assertThrows(NullPointerException.class, () -> QrLinkCalculator.sha256Hex(null));
     }
@@ -103,7 +99,6 @@ public class QrLinkCalculatorTest {
         m.put("a&b", "c=d");
         Assertions.assertEquals("nVersion=150&Id=01&vacío=&nulo=null&a&b=c=d", QrLinkCalculator.urlParams(m));
         Assertions.assertEquals(PreviousCode.buildUrlParams(m), QrLinkCalculator.urlParams(m));
-        Assertions.assertEquals(PreviousCode.buildUrlParams(m), SifenUtil.buildUrlParams(m));
         // un HashMap (el tipo que pedía la firma de antes) se recorre en su propio orden en los dos
         HashMap<String, String> h = new HashMap<>(m);
         Assertions.assertEquals(PreviousCode.buildUrlParams(h), QrLinkCalculator.urlParams(h));

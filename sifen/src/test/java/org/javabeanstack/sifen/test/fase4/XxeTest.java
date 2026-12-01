@@ -33,7 +33,7 @@ import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.facade.SignatureVerdicts;
 import org.javabeanstack.sifen.internal.request.SoapHelper;
 import org.javabeanstack.sifen.internal.xml.response.EmbeddedContentXml;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.SignedRDEReader;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
 import org.junit.jupiter.api.AfterAll;
@@ -62,13 +62,13 @@ import java.util.stream.Stream;
  *
  * <p>Por cada XML malicioso —entidad {@code file://} a un archivo con un secreto, entidad {@code http://} y DTD
  * externa contra un servidor local, y «billion laughs»— y por cada entrada —{@code verifySignature} (y
- * {@code SignatureHelper} por texto y por archivo), {@code readSigned}, {@code SignedDocument.getDocument()},
- * {@code new DocumentoElectronico(xml)} y la lectura de respuestas ({@code SoapHelper.parseSoapMessage} y la
- * relectura de {@code ResponseUtil})— se exige: rechazo ({@code JBS-XML-03}, veredicto de falla o excepción de
- * SOAP), <b>ningún</b> pedido al servidor local, el secreto en ningún lado y, en los parsers de la librería,
- * nada escrito en {@code System.err} (M4-02; SAAJ registra su propio {@code SAAJ0511}, M4-03). SAAJ ya rechaza el
- * DOCTYPE en las respuestas: esos dos casos fijan que siga así. La línea base hacía el pedido HTTP y leía el archivo en {@code verifySignature} y en
- * {@code getDocument()}.</p>
+ * {@code SignatureVerdicts} por texto y por archivo), {@code readSigned}, {@code SignedDocument.getDocument()},
+ * {@code new DocumentoElectronico(xml)} y la lectura de respuestas (el sobre, con {@code ResponseEnvelope.read}, y el
+ * contenido escapado de {@code xContenDE}, con {@code EmbeddedContentXml})— se exige: rechazo ({@code JBS-XML-03},
+ * veredicto de falla o excepción del parser), <b>ningún</b> pedido al servidor local, el secreto en ningún lado y, en
+ * los parsers de la librería, nada escrito en {@code System.err} (M4-02). La lectura de respuestas rechaza el DOCTYPE:
+ * esos dos casos fijan que siga así. La línea base hacía el pedido HTTP y leía el archivo en {@code verifySignature} y
+ * en {@code getDocument()}.</p>
  */
 public class XxeTest {
     private static HttpServer servidor;
@@ -133,8 +133,8 @@ public class XxeTest {
     }
 
     /**
-     * Como {@link #sinEfectos(String, Ejecutable)}; con {@code revisarErr} falso no mira {@code System.err}: SAAJ
-     * registra por JUL su propio {@code SAAJ0511} al rechazar el DOCTYPE (M4-03, fuera del parser de la librería).
+     * Como {@link #sinEfectos(String, Ejecutable)}; con {@code revisarErr} falso no mira {@code System.err}, para una
+     * entrada que puede escribir ahí al rechazar el DOCTYPE fuera de los parsers de la librería (M4-03).
      */
     private static void sinEfectos(String caso, boolean revisarErr, Ejecutable e) throws Exception {
         PrintStream original = System.err;
@@ -176,7 +176,7 @@ public class XxeTest {
         });
     }
 
-    @ParameterizedTest(name = "SignatureHelper texto y archivo: {0}")
+    @ParameterizedTest(name = "SignatureVerdicts texto y archivo: {0}")
     @MethodSource("maliciosos")
     public void signatureHelper(String caso, String xml) throws Exception {
         Path f = Files.writeString(carpeta.resolve(UUID.randomUUID() + ".xml"), xml);
@@ -188,7 +188,7 @@ public class XxeTest {
     @MethodSource("maliciosos")
     public void readSigned(String caso, String xml) throws Exception {
         sinEfectos(caso, () -> rechazo(caso, () -> cliente.readSigned(xml).toString())
-                + rechazo(caso, () -> SifenUtil.readSignedRDE(xml).toString()));
+                + rechazo(caso, () -> SignedRDEReader.readSignedRDE(xml).toString()));
     }
 
     @ParameterizedTest(name = "getDocument: {0}")
@@ -212,7 +212,7 @@ public class XxeTest {
         String sobre = doctype + "<env:Envelope xmlns:env=\"http://www.w3.org/2003/05/soap-envelope\"><env:Body>"
                 + "<ns2:rRetEnviDe xmlns:ns2=\"http://ekuatia.set.gov.py/sifen/xsd\"><ns2:dMsgRes>&x;</ns2:dMsgRes></ns2:rRetEnviDe>"
                 + "</env:Body></env:Envelope>";
-        sinEfectos(caso, false, () -> {
+        sinEfectos(caso, true, () -> {
             Exception x = Assertions.assertThrows(Exception.class, () -> {
                 org.javabeanstack.sifen.internal.http.ResponseEnvelope.read(sobre.getBytes(StandardCharsets.UTF_8));
             }, caso);
@@ -221,8 +221,8 @@ public class XxeTest {
     }
 
     /**
-     * La relectura de la consulta de DE desescapa el contenido y lo vuelve a leer: un DOCTYPE escapado dentro de
-     * la respuesta no se resuelve (queda la respuesta original).
+     * La lectura aparte del contenido escapado de {@code xContenDE} de la consulta de DE: un DOCTYPE escapado dentro
+     * de la respuesta no se resuelve (queda el nodo original).
      */
     @ParameterizedTest(name = "relectura de la respuesta: {0}")
     @MethodSource("maliciosos")
@@ -233,6 +233,6 @@ public class XxeTest {
                 + "<ns2:xContenDE>" + escapado + "</ns2:xContenDE></ns2:rEnviConsDeResponse></env:Body></env:Envelope>";
         org.w3c.dom.Node original = org.javabeanstack.sifen.internal.http.ResponseEnvelope.read(sobre.getBytes(StandardCharsets.UTF_8))
                 .getElementsByTagNameNS("*", "xContenDE").item(0);
-        sinEfectos(caso, false, () -> String.valueOf(EmbeddedContentXml.read(original, true).getTextContent()));
+        sinEfectos(caso, true, () -> String.valueOf(EmbeddedContentXml.read(original, true).getTextContent()));
     }
 }

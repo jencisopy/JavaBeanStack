@@ -49,7 +49,6 @@ import org.javabeanstack.sifen.core.fields.response.ruc.TxContRuc;
 import org.javabeanstack.sifen.internal.Constants;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.internal.xml.de.TgCamAEXml;
 import org.javabeanstack.sifen.internal.xml.de.TgTotSubXml;
 import org.javabeanstack.sifen.test.caracterizacion.Caracterizacion;
@@ -89,7 +88,7 @@ public class XmlReadersDispatchTest {
             "org/javabeanstack/sifen/core/fields/response", "org/javabeanstack/sifen/core/beans");
     /** Con {@code -Djbs.sifen.i7_75.salida=<archivo>} escribe el censo de las clases. */
     private static final String SALIDA = System.getProperty("jbs.sifen.i7_75.salida");
-    /** Las 39 de L1, ya delegadas en el renglón 1: tienen lector y lo conservan. */
+    /** Las 39 de L1: tienen lector y lo conservan. */
     private static final Set<String> L1 = Set.of("TgActEco", "TgCamAE", "TgCamCarg", "TgCamEnt", "TgCamEsp", "TgCamFE", "TgCamGen",
             "TgCamIVA", "TgCamNCDE", "TgCamNRE", "TgCamSal", "TgCamTrans", "TgCompPub", "TgCuotas", "TgEmis", "TgGrupAdi", "TgGrupEner",
             "TgGrupPolSeg", "TgGrupSeg", "TgGrupSup", "TgOblAfe", "TgOpeCom", "TgOpeDE", "TgPagCred", "TgRasMerc", "TgRespDE", "TgTotSub",
@@ -102,7 +101,7 @@ public class XmlReadersDispatchTest {
     private static final Set<String> ADMITIDAS = Set.of(TgResProc.class.getName(), TxContRuc.class.getName());
 
     @Test
-    public void everyConcreteModelClassHasAReaderOrItsOwnOverride() throws Exception {
+    public void everyConcreteModelClassHasAReader() throws Exception {
         List<Class<?>> clases = clasesDelModelo();
         Despacho d = evaluar(clases);
         for (Class<?> c : clases) {
@@ -130,7 +129,7 @@ public class XmlReadersDispatchTest {
     }
 
     /**
-     * Control negativo de la forma estricta, sentido 1 (I7-75, sección 31.2): una redefinición de más hace fallar el
+     * Control negativo de la forma estricta, sentido 1 (I7-75): una redefinición de más hace fallar el
      * criterio y la falla nombra esa clase y ninguna otra. {@link RedefineDeMas} tiene lector (la fila de
      * {@code TgCamAE}), así que falla solo por el conjunto. Con el par admitido incompleto también falla: se compara por
      * igualdad, no por inclusión. El caso base, sin la clase de más, no falla: el criterio no falla siempre.
@@ -154,7 +153,7 @@ public class XmlReadersDispatchTest {
     }
 
     /**
-     * Control negativo de la forma estricta, sentido 2 (I7-75, sección 31.2): una clase sin lector hace fallar el
+     * Control negativo de la forma estricta, sentido 2 (I7-75): una clase sin lector hace fallar el
      * criterio y la falla nombra esa clase y ninguna otra. {@link SinLector} no redefine nada, así que falla solo por el
      * lector. {@link RedefineSinLector}, que la forma de convivencia aceptaba (redefinición propia sin lector), también
      * falla. El caso base no falla.
@@ -276,13 +275,12 @@ public class XmlReadersDispatchTest {
     /**
      * I7-88 (ADR, «I7-88 — {@code BaseResponse} en {@code XmlReaders}»), caso 1: una subclase anónima de
      * {@code BaseResponse} que no redefine el método carga {@code dCodRes} y {@code dMsgRes}, y con un hijo que no
-     * conoce no hace nada y no lanza. Va por {@code setValueFromChildNode}, la llamada virtual: con el código de la
-     * convivencia la atiende la redefinición de {@code BaseResponse}; después de delegar, la fila de {@code BaseResponse}
-     * en la tabla (sin ella, {@code JBS-INT-00}).
+     * conoce no hace nada y no lanza. Va por {@code setValueFromChildNode}, la llamada virtual, que la base despacha a
+     * la fila de {@code BaseResponse} en la tabla (sin ella, {@code JBS-INT-00}).
      */
     @Test
     public void anAnonymousSubclassOfBaseResponseReadsTheCommonData() throws Exception {
-        Document d = SifenUtil.newSecureDocumentBuilder().newDocument();
+        Document d = XmlSecurity.newDocumentBuilder().newDocument();
         BaseResponse anonima = new BaseResponse() {
         };
         Assertions.assertTrue(anonima.getClass().isAnonymousClass());
@@ -324,7 +322,7 @@ public class XmlReadersDispatchTest {
                 return dPropio;
             }
         }
-        Document d = SifenUtil.newSecureDocumentBuilder().newDocument();
+        Document d = XmlSecurity.newDocumentBuilder().newDocument();
         Propia p = new Propia();
         p.setValueFromChildNode(hoja(d, "dPropio", "x1"));
         p.setValueFromChildNode(hoja(d, "dCodRes", "0300"));
@@ -337,9 +335,8 @@ public class XmlReadersDispatchTest {
 
     /**
      * Una subclase de {@code DocumentoElectronico} se lee como su clase de la librería, por la fila de
-     * {@code DocumentoElectronico} en {@link XmlReaders} (plan JBSSIF, Fase 7, §7.2.4: el caso pendiente del encargo 2
-     * del renglón 1, que esperaba a que la raíz delegara en el renglón 4; sección 30.4 de code-approver). Ni la clase de
-     * la librería ni la subclase redefinen {@code setValueFromChildNode}: la llamada va a la base y la base, a la tabla.
+     * {@code DocumentoElectronico} en {@link XmlReaders}. Ni la clase de la librería ni la subclase redefinen
+     * {@code setValueFromChildNode}: la llamada va a la base y la base, a la tabla.
      * Dos caminos, cada uno contra {@code DocumentoElectronico}:
      * <ul>
      * <li>hijo por hijo: la subclase por {@code setValueFromChildNode} contra {@code DEXml.readChild} directo;</li>
@@ -358,7 +355,7 @@ public class XmlReadersDispatchTest {
         String xml = FixturesSifen.recurso("golden/DE-01.xml");
 
         // hijo por hijo, con los espacios entre elementos quitados como en DEXml.read
-        Document doc = SifenUtil.newSecureDocumentBuilder().parse(new InputSource(new StringReader(xml.replaceAll(">[\\s\r\n]*<", "><"))));
+        Document doc = XmlSecurity.newDocumentBuilder().parse(new InputSource(new StringReader(xml.replaceAll(">[\\s\r\n]*<", "><"))));
         Node de = doc.getElementsByTagNameNS(NS, "DE").item(0);
         Assertions.assertNotNull(de, "DE-01 con DE");
         DESub porLaBase = new DESub();
@@ -503,14 +500,14 @@ public class XmlReadersDispatchTest {
     }
 
     private static Node hijoDesconocido() throws Exception {
-        Document d = SifenUtil.newSecureDocumentBuilder().newDocument();
+        Document d = XmlSecurity.newDocumentBuilder().newDocument();
         Element e = d.createElementNS(NS, "zzzDesconocido");
         e.appendChild(d.createTextNode("1"));
         return e;
     }
 
     private static Node primero(String recurso, String elemento) throws Exception {
-        Document doc = SifenUtil.newSecureDocumentBuilder().parse(new InputSource(new StringReader(FixturesSifen.recurso(recurso))));
+        Document doc = XmlSecurity.newDocumentBuilder().parse(new InputSource(new StringReader(FixturesSifen.recurso(recurso))));
         NodeList l = doc.getElementsByTagNameNS("*", elemento);
         Assertions.assertTrue(l.getLength() > 0, recurso + " sin " + elemento);
         return l.item(0);
