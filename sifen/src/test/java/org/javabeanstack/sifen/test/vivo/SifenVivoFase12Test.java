@@ -114,7 +114,7 @@ import org.opentest4j.AssertionFailedError;
  * <p><b>Qué recorre.</b> La lista {@code envios_12_3.tsv} (una fila por caso, con su tanda, su número estimado, el
  * {@code dCodRes} esperado y la condición), en el orden de la columna {@code orden}, con 12.3.11 (inutilizaciones) y
  * 12.3.12 (casos atados al calendario) siempre al final. Cada documento sale de su catálogo por
- * {@code esperados.tsv} ({@link EsperadosFase12}); los de OP-30..OP-32, de {@link CasosFase12#cancelacionConNotas()}.</p>
+ * {@code esperados.tsv} ({@link EsperadosFase12}); los de OP-30..OP-34, de {@link CasosFase12#cancelacionConNotas()}.</p>
  *
  * <p><b>Guardas.</b> Solo {@code DEV} (D28) y la guarda de la reemisión de {@link ReemisionPrueba}. Guarda de rango
  * (D52 (4)): si el siguiente número libre no está entre {@value #DESDE} y {@value #HASTA}, falla antes de reservar.
@@ -123,8 +123,17 @@ import org.opentest4j.AssertionFailedError;
  * antes de firmar: transportista = emisor de prueba ({@link PreparacionVivoFase12}), procesadora = emisor de prueba,
  * receptor de prueba, CDC asociado de la corrida, totales de DE-62, ítem de ID-I06 a 22.000 Gs sobre DE-16,
  * vencimientos de DE-67, largo de DE-68, fecha de inicio del timbrado de OP-20 y OP-22, elección de R1–R3 y de la FE
- * de DE-61, datos de EV-07 tomados de R1, y el plazo de 48 h de la cancelación de OP-30..OP-32. Una condición que no
- * se cumple se anota y el caso no se envía (sin quemar número).</p>
+ * de DE-61, datos de EV-07 tomados de R1, y el plazo de la cancelación de OP-30..OP-34 (48 h la FE; 168 h la NC de OP-33
+ * y OP-34). Una condición que no se cumple se anota y el caso no se envía (sin quemar número).</p>
+ *
+ * <p><b>Tanda {@value #TANDA_CADENA}</b> (2026-11-26, I12-34; cambio de alcance aprobado por el usuario): OP-33 (NC
+ * parcial) y OP-34 (NC por el total, contraprueba de OP-31) cancelan <b>primero la NC y después la FE</b>, la
+ * secuencia que la regla D74 de MKSIF tiene que permitir. Cuatro números desde 0001198. La NC se cancela entre
+ * {@code dFecProc} de su aprobación + 1 min (I8-13) y + 168 h (GDE004b · 4010); la FE, solo si el cancel de la NC dio
+ * 0600, después de la hora de SIFEN de ese cancel + 1 min y dentro de las 48 h de su propia aprobación (GDE004a ·
+ * 4009). Si el cancel de la NC no da 0600, la FE no se cancela: queda una fila «excepción de secuencia» y la tanda se
+ * detiene. En vivo corre sola ({@code -Djbs.sifen.test.f12.tandas=12.3.13}) y con la constancia de MKSIF, que queda
+ * escrita en la tabla de resultados (M12-38 para esta tanda).</p>
  *
  * <p><b>Ensayo en seco</b> ({@code -Djbs.sifen.test.f12.simular=true}): el mismo camino contra {@link SifenSimulator}
  * (la URL base se afirma en {@code 127.0.0.1} antes de cualquier llamada), sobre una copia temporal de la tabla, con
@@ -156,8 +165,8 @@ import org.opentest4j.AssertionFailedError;
  * -Djbs.sifen.test.f12.envios=<envios_12_3.tsv> -Djbs.sifen.test.f12.salida=<fase12/vivo>} y, en vivo,
  * {@code -Djbs.sifen.test.f12.vivo=SIFEN-test} (llave del modo en vivo, M12-14; sin ella no hay corrida en vivo),
  * {@code -Djbs.sifen.test.f12.tandas=12.3.2[,…]} (obligatorio), {@code -Djbs.sifen.test.f12.previos=todos|<casos>}
- * (reanudación), {@code -Djbs.sifen.test.f12.mksif=<constancia>} (D52 (7), obligatorio y no vacío para correr 12.3.9 o
- * 12.3.10; queda escrito en la tabla de resultados), {@code -Djbs.sifen.test.f12.casos=<casos>} (solo restringe),
+ * (reanudación), {@code -Djbs.sifen.test.f12.mksif=<constancia>} (D52 (7), obligatorio y no vacío para correr 12.3.9,
+ * 12.3.10 o 12.3.13; queda escrito en la tabla de resultados), {@code -Djbs.sifen.test.f12.casos=<casos>} (solo restringe),
  * {@code -Djbs.sifen.test.f12.reintentar=<ids>} (autoriza un reintento con otro número, M12-14),
  * {@code -Djbs.sifen.test.f12.op21.inutilizar=true} (cierre: 12.3.11 inutiliza el OP-21 firmado y no enviado, D55) y
  * {@code -Djbs.sifen.test.f12.de41.planb=true}. {@code #preparacion} hace solo {@code checkConnection} y
@@ -192,11 +201,23 @@ public class SifenVivoFase12Test {
     private static final List<String> FE_1235 = List.of("DE-44", "DE-45", "DE-46", "DE-47", "DE-19", "DE-48", "DE-12", "DE-49", "DE-13",
             "DE-50", "DE-51", "DE-08", "DE-52", "DE-53", "DE-54");
     /** Documentos que otro documento de la corrida cita por su CDC del catálogo (el CDC se cambia por el de la corrida). */
-    private static final List<String> BASES = List.of("DE-09", "DE-36", "DE-37", "OP-30-FE", "OP-31-FE", "OP-32-FE");
+    private static final List<String> BASES = List.of("DE-09", "DE-36", "DE-37", "OP-30-FE", "OP-31-FE", "OP-32-FE", "OP-33-FE",
+            "OP-34-FE");
     /** Valor exacto de {@code -Djbs.sifen.test.f12.vivo} que habilita la corrida en vivo (M12-14). */
     static final String LLAVE_VIVO = "SIFEN-test";
-    /** Tandas que no se corren en vivo sin la constancia de que MKSIF no emite (D52 (7), I12-16). */
-    static final Set<String> TANDAS_MKSIF = Set.of("12.3.9", "12.3.10");
+    /** Tanda de OP-33 y OP-34: cancelar primero la NC y después la FE (§12.3.13, I12-34, 2026-11-26). */
+    static final String TANDA_CADENA = "12.3.13";
+    /**
+     * Tandas que no se corren en vivo sin la constancia de que MKSIF no emite (D52 (7), I12-16); desde el 2026-11-26
+     * también {@value #TANDA_CADENA}, que además la deja escrita en la tabla de resultados (M12-38 para esa tanda).
+     */
+    static final Set<String> TANDAS_MKSIF = Set.of("12.3.9", "12.3.10", TANDA_CADENA);
+    /** Techo de la cancelación de una FE desde su aprobación (MT v150 §11.1.2, Tabla J; GDE004a · 4009). */
+    static final Duration PLAZO_CANCELACION_FE = Duration.ofHours(48);
+    /** Techo de la cancelación de una NC desde su aprobación (MT v150 §11.1.2, Tabla J; GDE004b · 4010). */
+    static final Duration PLAZO_CANCELACION_NC = Duration.ofHours(168);
+    /** Operación de la fila que frena la secuencia NC → FE de {@value #TANDA_CADENA}. */
+    static final String EXCEPCION_DE_SECUENCIA = "excepción de secuencia";
     /** Tope de reintentos de la fase, en números (lista de §12.3: 20). */
     static final int TOPE_REINTENTOS = 20;
     /** Propiedades que solo valen en el ensayo en seco. */
@@ -298,7 +319,7 @@ public class SifenVivoFase12Test {
     private boolean detenido;
     private final List<String> fallas = new ArrayList<>();
     private final List<String> desvios = new ArrayList<>();
-    /** Números estimados de la lista, por caso (OP-10 y OP-11: el rango; OP-30..OP-32: FE y NC). */
+    /** Números estimados de la lista, por caso (OP-10 y OP-11: el rango; OP-30..OP-34: FE y NC). */
     private final Map<String, List<Integer>> estimados = new LinkedHashMap<>();
     private final Map<String, Integer> usados = new LinkedHashMap<>();
     private final Map<String, SignedDocument> firmados = new LinkedHashMap<>();
@@ -346,6 +367,8 @@ public class SifenVivoFase12Test {
     private final Map<String, String> simulados = new LinkedHashMap<>();
     /** Por qué se detuvo la tanda (la primera causa). */
     private String motivoDetencion;
+    /** Solo sin red ({@link #paraCadenaSinRed}): el valor de {@code -Djbs.sifen.test.f12.previos} de la corrida. */
+    private String previosSinRed;
 
     // ------------------------------------------------------------------ §12.3.1: conexión y RUC
 
@@ -589,6 +612,7 @@ public class SifenVivoFase12Test {
             case "OP-04", "OP-01", "OP-02" -> cancelarAnterior(f);
             case "OP-10", "OP-11" -> lote(f);
             case "OP-30", "OP-31", "OP-32" -> cancelacionConNota(f);
+            case "OP-33", "OP-34" -> cancelacionEnCadena(f);
             case "(inutilizaciones)" -> inutilizaciones(f);
             case "DE-41" -> {
                 if (TANDA_REINTENTOS.equals(f.tanda())) {
@@ -663,7 +687,7 @@ public class SifenVivoFase12Test {
             return null;
         }
         if (f.negativo() && !simular && constanciaMksif == null) {
-            // defensa: verificarModo ya exige la constancia para 12.3.9 y 12.3.10 (I12-16)
+            // defensa: verificarModo ya exige la constancia para 12.3.9, 12.3.10 y 12.3.13 (I12-16)
             fila(f, "—", "sin envío", "", "", "", "", esperado, "", "falta -D" + P + "mksif (D52 (7): no correr mientras MKSIF emite)");
             fallas.add(id + " sin la constancia de MKSIF");
             return null;
@@ -1040,7 +1064,7 @@ public class SifenVivoFase12Test {
                     String base = baseDe(a.getdCdCDERef());
                     Assertions.assertNotNull(base, id + ": el CDC asociado no es de un documento aprobado de esta corrida ni de la condición");
                     if (id.startsWith("OP-3") && id.endsWith("-NC")) {
-                        // M12-16: la NC de OP-30..OP-32 cita su propia FE, no cualquier aprobado de la corrida
+                        // M12-16: la NC de OP-30..OP-34 cita su propia FE, no cualquier aprobado de la corrida
                         String fe = id.replace("-NC", "-FE");
                         Assertions.assertNotNull(aprobados.get(fe), id + ": " + fe + " no está aprobada");
                         // I12-19: sin assertEquals de CDC (volcaría los dos CDC enteros en el mensaje de la falla)
@@ -1135,10 +1159,10 @@ public class SifenVivoFase12Test {
             BigDecimal totalFe = new BigDecimal(XmlCanonico.texto(aprobados.get(fe).getXml(), "dTotGralOpe"));
             BigDecimal totalNc = new BigDecimal(XmlCanonico.texto(de.generarXml(FixturesSifen.contexto(FixturesSifen.configuracion()),
                     FixturesSifen.configuracion()), "dTotGralOpe"));
-            if (id.startsWith("OP-30")) {
-                Assertions.assertTrue(totalNc.compareTo(totalFe) < 0, "OP-30: NC parcial");
-            } else if (id.startsWith("OP-31")) {
-                Assertions.assertEquals(0, totalNc.compareTo(totalFe), "OP-31: NC por el total");
+            if (id.startsWith("OP-30") || id.startsWith("OP-33")) {
+                Assertions.assertTrue(totalNc.compareTo(totalFe) < 0, id.substring(0, 5) + ": NC parcial");
+            } else if (id.startsWith("OP-31") || id.startsWith("OP-34")) {
+                Assertions.assertEquals(0, totalNc.compareTo(totalFe), id.substring(0, 5) + ": NC por el total");
             }
             d.add("NC " + totalNc.toPlainString() + " de " + totalFe.toPlainString() + " de " + fe + " (" + numeros.get(fe) + ")");
         }
@@ -1558,6 +1582,7 @@ public class SifenVivoFase12Test {
     }
 
     // ------------------------------------------------------------------ OP-30 a OP-32 (12.3.9, antes de OP-10: I12-15 (b))
+    // (las ventanas de la cancelación de esta sección valen también para OP-33 y OP-34, 12.3.13)
 
     private void cancelacionConNota(Fila f) throws Exception {
         String op = f.caso();
@@ -1634,10 +1659,19 @@ public class SifenVivoFase12Test {
      * Espera hasta el piso (con un tope de 10 min) y falla si ya pasó el techo.
      */
     private String esperarVentana(String caso) throws Exception {
+        return esperarVentana(caso, PLAZO_CANCELACION_FE, "4009", null);
+    }
+
+    /**
+     * Ventana de la cancelación con su techo (48 h una FE, 4009; 168 h una NC, 4010) y, si no es {@code null}, un piso
+     * más: la hora de SIFEN de un evento anterior de la misma cadena + 1 min (I8-13: el cancel de la FE de OP-33/OP-34
+     * va después del de su NC). Espera hasta el piso (con un tope de 10 min) y falla si ya pasó el techo.
+     */
+    private String esperarVentana(String caso, Duration plazo, String codigo, LocalDateTime despuesDe) throws Exception {
         LocalDateTime aprob = aprobadoEn.get(caso);
         Assertions.assertNotNull(aprob, caso + ": sin hora de aprobación");
-        LocalDateTime piso = aprob.plusMinutes(1);
-        LocalDateTime techo = aprob.plusHours(48);
+        LocalDateTime piso = pisoDeCancelacion(aprob, despuesDe);
+        LocalDateTime techo = aprob.plus(plazo);
         if (!simular) {
             long espera = Duration.between(LocalDateTime.now(), piso).toMillis();
             Assertions.assertTrue(espera < 600_000L, caso + ": dFecProc más de 10 min adelantado (I8-13)");
@@ -1646,9 +1680,130 @@ public class SifenVivoFase12Test {
             }
         }
         LocalDateTime firma = LocalDateTime.now();
-        Assertions.assertFalse(firma.isAfter(techo), caso + ": pasaron las 48 h desde la aprobación (4009)");
-        return "firma " + firma.truncatedTo(ChronoUnit.SECONDS) + " entre dFecProc+1 min y dFecProc+48 h (" + techo.truncatedTo(ChronoUnit.MINUTES)
+        String motivo = fueraDePlazo(aprob, plazo, firma);
+        Assertions.assertNull(motivo, () -> caso + ": " + motivo + " (" + codigo + ")");
+        return "firma " + firma.truncatedTo(ChronoUnit.SECONDS) + " entre dFecProc+1 min" + (despuesDe != null ? " (y la hora de SIFEN"
+                + " del cancel anterior + 1 min)" : "") + " y dFecProc+" + plazo.toHours() + " h (" + techo.truncatedTo(ChronoUnit.MINUTES)
                 + (simular ? "; ensayo: dFecProc = hora local, sin esperar" : "") + ")";
+    }
+
+    /**
+     * Piso de la firma de una cancelación: la aprobación + 1 min (I8-13) o, si es más tarde, la hora de SIFEN del evento
+     * anterior de la cadena + 1 min.
+     */
+    static LocalDateTime pisoDeCancelacion(LocalDateTime aprobacion, LocalDateTime eventoAnterior) {
+        LocalDateTime piso = aprobacion.plusMinutes(1);
+        if (eventoAnterior != null && eventoAnterior.plusMinutes(1).isAfter(piso)) {
+            piso = eventoAnterior.plusMinutes(1);
+        }
+        return piso;
+    }
+
+    /**
+     * Techo de la ventana de una cancelación: la firma no puede pasar el plazo contado desde la aprobación (48 h una FE,
+     * GDE004a · 4009; 168 h una NC, GDE004b · 4010).
+     *
+     * @return {@code null} si la firma está dentro del plazo desde la aprobación; si no, el motivo.
+     */
+    static String fueraDePlazo(LocalDateTime aprobacion, Duration plazo, LocalDateTime firma) {
+        return firma.isAfter(aprobacion.plus(plazo)) ? "pasaron las " + plazo.toHours() + " h desde la aprobación" : null;
+    }
+
+    // ------------------------------------------------------------------ OP-33 y OP-34 (12.3.13, I12-34): primero la NC, después la FE
+
+    /**
+     * OP-33 y OP-34 (§12.3.13): FE y NC propias, las dos aprobadas (0260 · 0260), con sus condiciones antes de reservar y
+     * antes de firmar; después {@code cancel} de la NC (la última de la cadena, MT v150 §11.1) y, solo si dio 0600,
+     * {@code cancel} de la FE. Si el de la NC no da 0600 (rechazo, excepción o resultado desconocido), la FE no se cancela:
+     * fila {@value #EXCEPCION_DE_SECUENCIA} y la tanda se detiene antes de la reserva siguiente. Al reanudar, un cancel ya
+     * registrado en la tabla de resultados no se repite y su código decide la secuencia (como en OP-32).
+     */
+    private void cancelacionEnCadena(Fila f) throws Exception {
+        String op = f.caso();
+        String feId = op + "-FE";
+        String ncId = op + "-NC";
+        String canNc = cancelDe(ncId);
+        String canFe = cancelDe(feId);
+        SignedDocument fe = documento(f, feId, CasosFase12.cancelacionConNotas().get(feId), "0260");
+        if (fe == null || detenido) {
+            fila(f, "—", "sin envío", "", "", "", "", f.sifen(), "", feId + (fe == null ? " no quedó aprobada" : " aprobada, pero la tanda quedó detenida")
+                    + ": no van ni la NC ni las cancelaciones");
+            return;
+        }
+        SignedDocument nc = documento(f, ncId, CasosFase12.cancelacionConNotas().get(ncId), "0260");
+        if (nc == null || detenido) {
+            fila(f, "—", "sin envío", "", "", "", "", f.sifen(), "", ncId + (nc == null ? " no quedó aprobada" : " aprobada, pero la tanda quedó detenida")
+                    + ": no se cancela nada (" + feId + " queda aprobada; la secuencia NC → FE no se prueba)");
+            return;
+        }
+        // 1) la NC: dFecProc + 1 min ≤ firma ≤ dFecProc + 168 h (4010)
+        String ventanaNc = ventanaDeLaCadena(f, canNc, ncId, PLAZO_CANCELACION_NC, "GDE004b · 4010", null, nc);
+        if (ventanaNc == null) {
+            return;
+        }
+        EventResult rNc = evento(f, canNc, nc, "cancel de " + ncId + " (" + numeros.get(ncId) + "), la última de la cadena (MT v150 §11.1), "
+                + "antes que " + feId + " · " + ventanaNc, f.sifen(), () -> client.cancel(nc.getCdc(), MOTIVO_CANCELACION), numeros.get(ncId), nc.getCdc());
+        String codNc = rNc != null ? codigo(rNc) : eventos.get(canNc);
+        String freno = frenoDeSecuencia(codNc);
+        if (freno == null && detenido) {
+            // defensa: con la tanda detenida (M12-18, tres rechazos seguidos) no sale ningún evento más
+            freno = "la tanda quedó detenida (" + motivoDetencion + "): la FE no se cancela";
+        }
+        if (freno != null) {
+            // status distinto de «excepción»: el vigilante corta solo por excepciones; el freno lo hace el test (detener)
+            fila(sub(f, canFe), numeros.get(feId), EXCEPCION_DE_SECUENCIA, fe.getCdc(), "", "FRENO", codNc == null ? "" : codNc, f.sifen(), "",
+                    freno);
+            detener(op + ": " + EXCEPCION_DE_SECUENCIA + " — " + freno);
+            return;
+        }
+        // 2) la FE: después de la hora de SIFEN del cancel de la NC + 1 min (I8-13) y dentro de las 48 h de su aprobación (4009)
+        String ventanaFe = ventanaDeLaCadena(f, canFe, feId, PLAZO_CANCELACION_FE, "GDE004a · 4009", rNc != null ? rNc.getProcessingDate() : null, fe);
+        if (ventanaFe == null) {
+            return;
+        }
+        evento(f, canFe, fe, "cancel de " + feId + " (" + numeros.get(feId) + ") después del de su NC (" + codNc + ") · " + ventanaFe, f.sifen(),
+                () -> client.cancel(fe.getCdc(), MOTIVO_CANCELACION), numeros.get(feId), fe.getCdc());
+    }
+
+    /**
+     * La ventana de un cancel de la cadena; fuera de la ventana, el cancel no se envía y la tanda se detiene (fila «sin
+     * envío»). Un cancel ya enviado en una corrida anterior no se mide: {@link #evento} no lo repite.
+     *
+     * @return el texto de la ventana, o {@code null} si no se envía.
+     */
+    private String ventanaDeLaCadena(Fila f, String evento, String caso, Duration plazo, String codigo, LocalDateTime despuesDe,
+            SignedDocument d) throws Exception {
+        if (eventosAntes.containsKey(evento) && !reintentar.contains(evento)) {
+            return "ya enviado en una corrida anterior (" + eventosAntes.get(evento) + ")";
+        }
+        try {
+            return esperarVentana(caso, plazo, codigo, despuesDe);
+        } catch (AssertionFailedError x) {
+            fila(sub(f, evento), numeros.get(caso), "sin envío", d.getCdc(), "", "", "", f.sifen(), "", "fuera de la ventana de la cancelación: "
+                    + limpio(x.getMessage()) + "; no se envía");
+            detener(evento + ": fuera de la ventana de la cancelación (" + codigo + "); la tanda se detiene");
+            return null;
+        }
+    }
+
+    /** Id del cancel de un documento de la cadena: {@code OP-33-NC} → {@code OP-33 cancel-NC}. */
+    static String cancelDe(String id) {
+        return id.substring(0, 5) + " cancel-" + id.substring(6);
+    }
+
+    /**
+     * La regla de la secuencia NC → FE de {@value #TANDA_CADENA}: la FE se cancela solo si el cancel de su NC dio 0600.
+     *
+     * @param codigoDelCancelDeLaNc el {@code dCodRes} del cancel de la NC ({@code null} o vacío si no hubo resultado).
+     * @return {@code null} si sigue el cancel de la FE; si no, el motivo de la {@value #EXCEPCION_DE_SECUENCIA}.
+     */
+    static String frenoDeSecuencia(String codigoDelCancelDeLaNc) {
+        if ("0600".equals(codigoDelCancelDeLaNc)) {
+            return null;
+        }
+        String c = codigoDelCancelDeLaNc == null || codigoDelCancelDeLaNc.isEmpty() ? "sin resultado: excepción o resultado desconocido"
+                : codigoDelCancelDeLaNc;
+        return "el cancel de la NC no dio 0600 (" + c + "): la FE no se cancela y la tanda se detiene (I12-34)";
     }
 
     // ------------------------------------------------------------------ lotes (12.3.9)
@@ -2441,7 +2596,7 @@ public class SifenVivoFase12Test {
         return re;
     }
 
-    /** Clave del estimado de un id: OP-10/OP-11 y OP-30..OP-32 por operación; el resto, el id. */
+    /** Clave del estimado de un id: OP-10/OP-11 y OP-30..OP-34 por operación; el resto, el id. */
     static String clave(String id) {
         return id.matches("OP-1[01]-\\d+") || id.startsWith("OP-3") ? id.substring(0, 5) : id;
     }
@@ -2589,11 +2744,11 @@ public class SifenVivoFase12Test {
      * emisión de la tabla.
      */
     private void cargarPrevios() throws Exception {
-        String previos = System.getProperty(P + "previos");
+        String previos = previosSinRed != null ? previosSinRed : System.getProperty(P + "previos");
         if (previos == null || previos.isBlank()) {
             return;
         }
-        Assertions.assertTrue(!simular || System.getProperty(P + "simular.tabla") != null,
+        Assertions.assertTrue(!simular || System.getProperty(P + "simular.tabla") != null || previosSinRed != null,
                 "en el ensayo, la reanudación solo sobre la copia de -D" + P + "simular.tabla");
         Set<String> pedidos = "todos".equals(previos) ? null : conjunto(previos);
         Map<String, String[]> ok = new LinkedHashMap<>();
@@ -2669,7 +2824,7 @@ public class SifenVivoFase12Test {
             }
         }
         Path previos = res;
-        if ((!simular || System.getProperty(P + "simular.tabla") != null) && Files.exists(previos)) {
+        if ((!simular || System.getProperty(P + "simular.tabla") != null || previosSinRed != null) && Files.exists(previos)) {
             for (String l : Files.readAllLines(previos, StandardCharsets.UTF_8)) {
                 String[] c = l.split("\t", -1);
                 if (c.length > 10 && "evento".equals(c[6]) && !c[10].isEmpty() && !c[3].startsWith("I-")) {
@@ -2777,8 +2932,8 @@ public class SifenVivoFase12Test {
 
     /**
      * M12-14 e I12-16, antes de nada: el ensayo no lleva la llave de vivo; en vivo hacen falta la llave
-     * ({@code -Djbs.sifen.test.f12.vivo=SIFEN-test}), la tanda, ninguna propiedad del ensayo y, para 12.3.9 o 12.3.10, la
-     * constancia de MKSIF no vacía; un lote no se reintenta. La prueba sin red está en {@code EstadosFase12Test}.
+     * ({@code -Djbs.sifen.test.f12.vivo=SIFEN-test}), la tanda, ninguna propiedad del ensayo y, para 12.3.9, 12.3.10 o
+     * 12.3.13, la constancia de MKSIF no vacía; 12.3.13 corre sola; un lote no se reintenta. La prueba sin red está en {@code EstadosFase12Test}.
      *
      * @param p propiedades del sistema.
      */
@@ -2803,6 +2958,10 @@ public class SifenVivoFase12Test {
         }
         Set<String> tandas = conjunto(p.getProperty(P + "tandas"));
         Assertions.assertFalse(tandas.isEmpty(), "en vivo se elige la tanda (-D" + P + "tandas): la batería no se corre de una vez");
+        if (tandas.contains(TANDA_CADENA)) {
+            Assertions.assertEquals(Set.of(TANDA_CADENA), tandas, "§12.3.13: la tanda " + TANDA_CADENA + " corre sola (-D" + P + "tandas="
+                    + TANDA_CADENA + ")");
+        }
         for (String t : tandas) {
             if (TANDAS_MKSIF.contains(t)) {
                 Assertions.assertNotNull(mksif, "D52 (7), I12-16: la tanda " + t + " no se corre en vivo sin -D" + P
@@ -2812,7 +2971,7 @@ public class SifenVivoFase12Test {
     }
 
     /**
-     * D52 (7), I12-16: al empezar 12.3.9 o 12.3.10 la constancia de MKSIF queda escrita en una fila de la tabla de
+     * D52 (7), I12-16: al empezar 12.3.9, 12.3.10 o 12.3.13 la constancia de MKSIF queda escrita en una fila de la tabla de
      * resultados; en vivo, sin ella, la fila no se corre.
      *
      * @return {@code true} si la fila se puede correr.
@@ -2955,6 +3114,52 @@ public class SifenVivoFase12Test {
         t.reintentar = reintentos;
         t.esperados = new LinkedHashMap<>();
         return t;
+    }
+
+    /**
+     * Sin red: una instancia lista para correr OP-33/OP-34 (§12.3.13) contra el simulador, sobre la tabla y la salida
+     * dadas, como el ensayo en seco: reserva, condiciones, firma, envío y los dos cancel. Nunca en vivo: la URL base es la
+     * del simulador.
+     *
+     * @param emisor     emisor de prueba (de un {@code .env} temporal).
+     * @param cfg        configuración del cliente (la del autofirmado; la URL base pasa a ser la del simulador).
+     * @param simulador  simulador ya levantado.
+     * @param tabla      tabla de equivalencias de la prueba.
+     * @param salida     carpeta de salida ({@code simulacion.tsv} y {@code simulacion/}).
+     * @param gEmis      {@code gEmis} base (en la corrida sale de {@code test8/ventas}; acá, de un fixture).
+     * @param resultados lo que contesta el simulador por id (como {@code -Djbs.sifen.test.f12.simular.resultados}).
+     * @param previos    como {@code -Djbs.sifen.test.f12.previos} ({@code null}: sin reanudación).
+     * @return la instancia.
+     */
+    static SifenVivoFase12Test paraCadenaSinRed(SifenTestEnv.Emisor emisor, SifenConfig cfg, SifenSimulator simulador, Path tabla, Path salida,
+            TgEmis gEmis, Map<String, String> resultados, String previos) throws Exception {
+        SifenVivoFase12Test t = paraInutilizacionesSinRed(emisor, cfg, simulador, tabla, salida, Set.of());
+        t.email = SifenTestEnv.emailParaReemitirOSaltar(emisor);
+        emisorReal = gEmis;
+        for (EsperadosFase12.Esperado e : EsperadosFase12.leer()) {
+            t.esperados.put(e.caso(), e);
+        }
+        t.simulados.putAll(resultados);
+        t.previosSinRed = previos == null ? "" : previos;
+        return t;
+    }
+
+    /** Sin red: corre las filas dadas (OP-33, OP-34) como {@code #bateria}, con la reanudación, y cierra el cliente. */
+    void cadenaSinRed(Fila... filas) throws Exception {
+        try {
+            cargarPrevios();
+            cargarLoHechoAntes();
+            for (Fila f : filas) {
+                if (detenido) {
+                    break;
+                }
+                if (constanciaDeMksif(f)) {
+                    correr(f);
+                }
+            }
+        } finally {
+            client.close();
+        }
     }
 
     /** Sin red: 12.3.11 (con su consulta de pendientes) y cierra el cliente. */

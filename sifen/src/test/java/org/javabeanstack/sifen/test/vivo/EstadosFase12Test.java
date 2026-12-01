@@ -22,19 +22,30 @@
  */
 package org.javabeanstack.sifen.test.vivo;
 
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
+import java.util.function.Supplier;
+import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
+import org.javabeanstack.sifen.core.fields.request.de.TgCamDEAsoc;
+import org.javabeanstack.sifen.core.fields.request.de.TgEmis;
+import org.javabeanstack.sifen.simulator.RecordedRequest;
 import org.javabeanstack.sifen.simulator.Scenario;
 import org.javabeanstack.sifen.simulator.SifenSimulator;
 import org.javabeanstack.sifen.simulator.SimulatedService;
 import org.javabeanstack.sifen.test.SifenTestEnv;
+import org.javabeanstack.sifen.test.casos.CasosFase12;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
+import org.javabeanstack.sifen.test.casos.XmlCanonico;
+import org.javabeanstack.sifen.test.fase12.EsperadosFase12;
 import org.javabeanstack.sifen.test.vivo.SifenVivoFase12Test.Estado;
 import org.javabeanstack.sifen.test.vivo.SifenVivoFase12Test.EstadoNumero;
 import org.junit.jupiter.api.Assertions;
@@ -52,6 +63,10 @@ import org.opentest4j.AssertionFailedError;
  * inutilizaciones sin 0600 y 12.3.11 contra el simulador con el corte al tercer rechazo y el freno de una inutilización
  * rechazada o con excepción (M12-19, la sonda S2), el aviso del {@code queryRuc} intermitente (I12-20) y la lectura de
  * los resultados simulados del ensayo.</p>
+ *
+ * <p>§12.3.13 (2026-11-26, I12-34): OP-33 y OP-34 contra el simulador, cancelando primero la NC y después la FE; el freno
+ * cuando el cancel de la NC no queda en 0600 (rechazo o excepción), la reanudación en los dos sentidos, las ventanas de
+ * 48 h y 168 h, y que la tanda corre sola y con la constancia de MKSIF.</p>
  */
 public class EstadosFase12Test {
     private static final String P = "jbs.sifen.test.f12.";
@@ -390,10 +405,274 @@ public class EstadosFase12Test {
         falla(props("vivo", "SIFEN-test", "tandas", "12.3.9", "mksif", "   "), "vacío no es una constancia");
         falla(props("simular", "true", "mksif", ""), "vacío no es una constancia");
         SifenVivoFase12Test.verificarModo(props("vivo", "SIFEN-test", "tandas", "12.3.9,12.3.10", "mksif", "MKSIF sin emitir: X"));
+        // §12.3.13 (2026-11-26): con la constancia de MKSIF y sola
+        falla(props("vivo", "SIFEN-test", "tandas", "12.3.13"), "mksif=<constancia");
+        falla(props("vivo", "SIFEN-test", "tandas", "12.3.13,12.3.12", "mksif", "x"), "corre sola");
+        falla(props("vivo", "SIFEN-test", "tandas", "12.3.11, 12.3.13", "mksif", "x"), "corre sola");
+        SifenVivoFase12Test.verificarModo(props("vivo", "SIFEN-test", "tandas", "12.3.13", "mksif", "MKSIF sin emitir: X"));
+        SifenVivoFase12Test.verificarModo(props("simular", "true", "tandas", "12.3.13,12.3.11"));
         // un lote no se reintenta
         falla(props("vivo", "SIFEN-test", "tandas", "12.3.9", "mksif", "x", "reintentar", "OP-10"), "un lote no se reintenta");
         falla(props("simular", "true", "reintentar", "DE-09,OP-11-3"), "un lote no se reintenta");
         SifenVivoFase12Test.verificarModo(props("vivo", "SIFEN-test", "tandas", "12.3.2", "reintentar", "ID-F09"));
+    }
+
+    // ------------------------------------------------------------------ §12.3.13: OP-33 y OP-34 (I12-34)
+
+    /** Las reglas puras de la cadena: el freno de la secuencia, el id del cancel y las ventanas de 48 h y 168 h. */
+    @Test
+    public void reglasDeLaCadenaNcFe_I1234() {
+        Assertions.assertNull(SifenVivoFase12Test.frenoDeSecuencia("0600"), "con la NC cancelada (0600) sigue la FE");
+        for (String c : new String[] {"4003", "0100", "JBS-CONEX-07", "", null}) {
+            String m = SifenVivoFase12Test.frenoDeSecuencia(c);
+            Assertions.assertNotNull(m, "sin 0600 no se cancela la FE: " + c);
+            Assertions.assertTrue(m.contains("la FE no se cancela"), m);
+        }
+        Assertions.assertEquals("OP-33 cancel-NC", SifenVivoFase12Test.cancelDe("OP-33-NC"));
+        Assertions.assertEquals("OP-34 cancel-FE", SifenVivoFase12Test.cancelDe("OP-34-FE"));
+        Assertions.assertEquals("OP-33", SifenVivoFase12Test.clave("OP-33-NC"));
+        LocalDateTime a = LocalDateTime.of(2026, 11, 26, 10, 0, 0);
+        Duration fe = SifenVivoFase12Test.PLAZO_CANCELACION_FE;
+        Duration nc = SifenVivoFase12Test.PLAZO_CANCELACION_NC;
+        Assertions.assertNull(SifenVivoFase12Test.fueraDePlazo(a, fe, a.plusHours(47)));
+        Assertions.assertNull(SifenVivoFase12Test.fueraDePlazo(a, fe, a.plusHours(48)), "48 h justas: dentro");
+        Assertions.assertNotNull(SifenVivoFase12Test.fueraDePlazo(a, fe, a.plusHours(49)), "FE: pasadas las 48 h (4009)");
+        Assertions.assertNull(SifenVivoFase12Test.fueraDePlazo(a, nc, a.plusHours(167)));
+        Assertions.assertNotNull(SifenVivoFase12Test.fueraDePlazo(a, nc, a.plusHours(169)), "NC: pasadas las 168 h (4010)");
+        Assertions.assertTrue(SifenVivoFase12Test.fueraDePlazo(a, nc, a.plusHours(169)).contains("168 h"));
+        // piso (I8-13): la aprobación + 1 min, o la hora de SIFEN del cancel de la NC + 1 min si es posterior
+        Assertions.assertEquals(a.plusMinutes(1), SifenVivoFase12Test.pisoDeCancelacion(a, null));
+        Assertions.assertEquals(a.plusMinutes(5), SifenVivoFase12Test.pisoDeCancelacion(a, a.plusMinutes(4)));
+        Assertions.assertEquals(a.plusMinutes(1), SifenVivoFase12Test.pisoDeCancelacion(a, a.minusMinutes(3)));
+    }
+
+    /** Los cuatro documentos de OP-33/OP-34: validación previa «acepta», NC parcial y total, cada NC cita su FE. */
+    @Test
+    public void losDocumentosDeOp33yOp34_I1234() throws Exception {
+        Map<String, Supplier<DocumentoElectronico>> m = CasosFase12.cancelacionConNotas();
+        for (String op : List.of("OP-33", "OP-34")) {
+            DocumentoElectronico fe = m.get(op + "-FE").get();
+            DocumentoElectronico nc = m.get(op + "-NC").get();
+            for (DocumentoElectronico d : List.of(fe, nc)) {
+                Assertions.assertTrue(EsperadosFase12.validador().validate(d, FixturesSifen.contexto(FixturesSifen.configuracion())).getAll()
+                        .isEmpty(), op);
+            }
+            TgCamDEAsoc a = nc.getgCamDEAsocList().get(0);
+            Assertions.assertEquals(fe.obtenerCDC(), a.getdCdCDERef(), op + ": la NC cita su propia FE del catálogo");
+            Assertions.assertNotEquals(m.get(("OP-33".equals(op) ? "OP-30" : "OP-31") + "-FE").get().obtenerCDC(), fe.obtenerCDC(),
+                    op + ": CDC del catálogo propio (no el de " + ("OP-33".equals(op) ? "OP-30" : "OP-31") + ")");
+            BigDecimal tFe = total(fe);
+            BigDecimal tNc = total(nc);
+            if ("OP-33".equals(op)) {
+                Assertions.assertEquals(0, new BigDecimal("150000").compareTo(tFe));
+                Assertions.assertEquals(0, new BigDecimal("50000").compareTo(tNc), "NC parcial");
+            } else {
+                Assertions.assertEquals(0, new BigDecimal("80000").compareTo(tFe));
+                Assertions.assertEquals(0, tFe.compareTo(tNc), "NC por el total");
+            }
+        }
+    }
+
+    private static BigDecimal total(DocumentoElectronico d) throws Exception {
+        return new BigDecimal(XmlCanonico.texto(d.generarXml(FixturesSifen.contexto(FixturesSifen.configuracion()), FixturesSifen.configuracion()),
+                "dTotGralOpe"));
+    }
+
+    private static final SifenVivoFase12Test.Fila OP33 = new SifenVivoFase12Test.Fila(88, "12.3.13", "OP-33", "V", "0001198–0001199", "0600?",
+            "acepta (FE y NC)", "", "");
+    private static final SifenVivoFase12Test.Fila OP34 = new SifenVivoFase12Test.Fila(89, "12.3.13", "OP-34", "V", "0001200–0001201", "0600?",
+            "acepta (FE y NC)", "", "");
+
+    /** Tabla con un aprobado en 0001197: el siguiente libre es 0001198, como en la tabla real al agregar §12.3.13. */
+    private Path tablaHasta1197() throws Exception {
+        Path t = dir.resolve("equivalencias-cadena.csv");
+        Files.write(t, List.of(CAB, fila("PREVIO", 1197, "01", "RESERVADO", "", ""), fila("PREVIO", 1197, "01", "ISifenClient.send", "0260",
+                "APPROVED")), StandardCharsets.UTF_8);
+        return t;
+    }
+
+    private static TgEmis gEmisDeFixture() {
+        return CasosFase12.cancelacionConNotas().get("OP-33-FE").get().getgDatGralOpe().getgEmis();
+    }
+
+    private SifenVivoFase12Test cadena(SifenTestEnv.Entorno env, SifenSimulator sim, Path tabla, Path salida, Map<String, String> resultados,
+            String previos) throws Exception {
+        return SifenVivoFase12Test.paraCadenaSinRed(env.getEmisor(), FixturesSifen.configuracion(), sim, tabla, salida, gEmisDeFixture(),
+                resultados, previos);
+    }
+
+    /** CDC enviado de un id de la tabla (el del último número que reservó). */
+    private static String cdcDe(Path tabla, String id) throws Exception {
+        String c = null;
+        for (String l : Files.readAllLines(tabla, StandardCharsets.UTF_8)) {
+            String[] x = l.split(";", -1);
+            if (x[0].equals(id) && x.length > 4 && !x[4].isEmpty()) {
+                c = x[4];
+            }
+        }
+        Assertions.assertNotNull(c, id + " sin CDC en la tabla");
+        return c;
+    }
+
+    private static List<RecordedRequest> eventos(SifenSimulator sim) {
+        return sim.requests(SimulatedService.EVENT);
+    }
+
+    /**
+     * La secuencia NC → FE (I12-34): OP-33 y OP-34 reservan 0001198–0001201 (FE, NC, FE, NC), las cuatro aprobadas; cada
+     * operación cancela primero su NC y después su FE, en ese orden y cada cancel con el CDC de su documento. La constancia
+     * de la tanda queda escrita una vez.
+     */
+    @Test
+    public void cancelaPrimeroLaNcYDespuesLaFe_I1234() throws Exception {
+        SifenTestEnv.Entorno env = entorno();
+        Path tabla = tablaHasta1197();
+        Path salida = dir.resolve("cadena");
+        try (SifenSimulator sim = SifenSimulator.start()) {
+            SifenVivoFase12Test t = cadena(env, sim, tabla, salida, Map.of(), null);
+            t.cadenaSinRed(OP33, OP34);
+            Assertions.assertTrue(t.fallasSinRed().isEmpty(), t.fallasSinRed().toString());
+            Assertions.assertFalse(t.detenidoSinRed());
+            Map<Integer, EstadoNumero> e = clasificarTabla(tabla);
+            Assertions.assertEquals("OP-33-FE", e.get(1198).id());
+            Assertions.assertEquals("OP-33-NC", e.get(1199).id());
+            Assertions.assertEquals("OP-34-FE", e.get(1200).id());
+            Assertions.assertEquals("OP-34-NC", e.get(1201).id());
+            for (int n = 1198; n <= 1201; n++) {
+                Assertions.assertEquals(Estado.APROBADO, e.get(n).estado(), String.valueOf(n));
+            }
+            Assertions.assertEquals("05", e.get(1199).cdc().substring(0, 2), "la NC es tipo 5");
+            Assertions.assertEquals(4, sim.requests(SimulatedService.RECEIVE_DE).size());
+            List<RecordedRequest> ev = eventos(sim);
+            Assertions.assertEquals(4, ev.size(), "dos cancel por operación");
+            String[] orden = {"OP-33-NC", "OP-33-FE", "OP-34-NC", "OP-34-FE"};
+            for (int i = 0; i < orden.length; i++) {
+                String c = cdcDe(tabla, orden[i]);
+                Assertions.assertTrue(ev.get(i).getBody().contains(c), "el cancel " + (i + 1) + " es el de " + orden[i]);
+                for (String otro : orden) {
+                    if (!otro.equals(orden[i])) {
+                        Assertions.assertFalse(ev.get(i).getBody().contains(cdcDe(tabla, otro)), "el cancel " + (i + 1) + " no lleva " + otro);
+                    }
+                }
+            }
+            Assertions.assertEquals(1, filas(salida, "(constancia MKSIF)"), "la constancia de la tanda, una vez");
+            Assertions.assertEquals(4, filas(salida, "\tevento\t"));
+            Assertions.assertEquals(0, filas(salida, SifenVivoFase12Test.EXCEPCION_DE_SECUENCIA));
+            Assertions.assertEquals(1, filas(salida, "OP-33 cancel-FE\t"), "una fila del cancel de la FE de OP-33");
+            Assertions.assertTrue(Files.readString(salida.resolve("simulacion.tsv")).contains("dFecProc+168 h"), "ventana de la NC: 168 h");
+            Assertions.assertTrue(Files.readString(salida.resolve("simulacion.tsv")).contains("dFecProc+48 h"), "ventana de la FE: 48 h");
+        }
+    }
+
+    /**
+     * El freno (I12-34): SIFEN rechaza el cancel de la NC de OP-33 (4003). La FE no se cancela, queda la fila «excepción de
+     * secuencia» con el código, la tanda se detiene y OP-34 no reserva. FE y NC quedan aprobadas (no van a 12.3.11).
+     */
+    @Test
+    public void sinElCeroSeiscientosDeLaNcLaFeNoSeCancela_I1234() throws Exception {
+        SifenTestEnv.Entorno env = entorno();
+        Path tabla = tablaHasta1197();
+        Path salida = dir.resolve("freno");
+        try (SifenSimulator sim = SifenSimulator.start()) {
+            SifenVivoFase12Test t = cadena(env, sim, tabla, salida, Map.of("OP-33 cancel-NC", "4003"), null);
+            t.cadenaSinRed(OP33, OP34);
+            Assertions.assertTrue(t.detenidoSinRed());
+            Assertions.assertTrue(t.fallasSinRed().stream().anyMatch(x -> x.contains(SifenVivoFase12Test.EXCEPCION_DE_SECUENCIA)), t.fallasSinRed().toString());
+            List<RecordedRequest> ev = eventos(sim);
+            Assertions.assertEquals(1, ev.size(), "solo el cancel de la NC");
+            Assertions.assertTrue(ev.get(0).getBody().contains(cdcDe(tabla, "OP-33-NC")));
+            Assertions.assertFalse(ev.get(0).getBody().contains(cdcDe(tabla, "OP-33-FE")), "la FE no se cancela");
+            Assertions.assertEquals(2, sim.requests(SimulatedService.RECEIVE_DE).size(), "OP-34 no reserva ni envía");
+            Map<Integer, EstadoNumero> e = clasificarTabla(tabla);
+            Assertions.assertNull(e.get(1200), "OP-34 no reservó");
+            Assertions.assertEquals(Estado.APROBADO, e.get(1198).estado());
+            Assertions.assertEquals(Estado.APROBADO, e.get(1199).estado());
+            Assertions.assertEquals(1, filas(salida, "\t" + SifenVivoFase12Test.EXCEPCION_DE_SECUENCIA + "\t"));
+            Assertions.assertEquals(1, filas(salida, "\tFRENO\t4003\t"), "la fila del freno lleva el código del cancel de la NC");
+            Assertions.assertEquals(0, filas(salida, "\texcepción\t"), "el freno no es una excepción: el vigilante no corta, frena el test");
+
+            // la reanudación no repite el cancel de la NC ni cancela la FE: frena otra vez
+            SifenVivoFase12Test t2 = cadena(env, sim, tabla, salida, Map.of(), "OP-33-FE,OP-33-NC");
+            t2.cadenaSinRed(OP33, OP34);
+            Assertions.assertEquals(1, eventos(sim).size(), "ningún cancel nuevo");
+            Assertions.assertEquals(2, sim.requests(SimulatedService.RECEIVE_DE).size(), "nada se reenvía ni se reserva");
+            Assertions.assertTrue(t2.detenidoSinRed());
+            Assertions.assertEquals(2, filas(salida, "\t" + SifenVivoFase12Test.EXCEPCION_DE_SECUENCIA + "\t"));
+        }
+    }
+
+    /**
+     * El freno con una excepción de transporte en el cancel de la NC (resultado desconocido): la tanda se detiene por M12-18,
+     * queda la fila «excepción» (la que ve el vigilante) y además la de la secuencia; la FE no se cancela.
+     */
+    @Test
+    public void excepcionEnElCancelDeLaNcFrenaLaFe_I1234() throws Exception {
+        SifenTestEnv.Entorno env = entorno();
+        Path tabla = tablaHasta1197();
+        Path salida = dir.resolve("excepcion");
+        try (SifenSimulator sim = SifenSimulator.start()) {
+            SifenVivoFase12Test t = cadena(env, sim, tabla, salida, Map.of("OP-33 cancel-NC", SifenVivoFase12Test.NO_ENVIADO), null);
+            t.cadenaSinRed(OP33, OP34);
+            Assertions.assertTrue(t.detenidoSinRed());
+            Assertions.assertTrue(t.fallasSinRed().stream().anyMatch(x -> x.contains("M12-18")), t.fallasSinRed().toString());
+            Assertions.assertEquals(0, eventos(sim).size(), "no salió ningún cancel");
+            Assertions.assertEquals(1, filas(salida, "\texcepción\t"));
+            Assertions.assertEquals(1, filas(salida, "\t" + SifenVivoFase12Test.EXCEPCION_DE_SECUENCIA + "\t"));
+            Assertions.assertNull(clasificarTabla(tabla).get(1200), "OP-34 no reservó");
+        }
+    }
+
+    /**
+     * Reanudación con el cancel de la NC ya en 0600 (un corte después de su fila y antes del cancel de la FE): la corrida
+     * siguiente no repite el de la NC, no reserva ni reenvía nada y manda solo el de la FE. Una tercera no manda nada.
+     */
+    @Test
+    public void reanudacionConLaNcCanceladaMandaSoloElDeLaFe_I1234() throws Exception {
+        SifenTestEnv.Entorno env = entorno();
+        Path tabla = tablaHasta1197();
+        Path salida = dir.resolve("reanudacion");
+        try (SifenSimulator sim = SifenSimulator.start()) {
+            SifenVivoFase12Test t = cadena(env, sim, tabla, salida, Map.of(), null);
+            t.cadenaSinRed(OP33);
+            Assertions.assertEquals(2, eventos(sim).size());
+            // el corte: la fila del cancel de la FE no llegó a escribirse
+            Path tsv = salida.resolve("simulacion.tsv");
+            List<String> sinFe = Files.readAllLines(tsv, StandardCharsets.UTF_8).stream().filter(l -> !l.contains("OP-33 cancel-FE")).toList();
+            Files.write(tsv, sinFe, StandardCharsets.UTF_8);
+
+            SifenVivoFase12Test t2 = cadena(env, sim, tabla, salida, Map.of(), "OP-33-FE,OP-33-NC");
+            t2.cadenaSinRed(OP33);
+            Assertions.assertTrue(t2.fallasSinRed().isEmpty(), t2.fallasSinRed().toString());
+            List<RecordedRequest> ev = eventos(sim);
+            Assertions.assertEquals(3, ev.size(), "solo el cancel de la FE");
+            Assertions.assertTrue(ev.get(2).getBody().contains(cdcDe(tabla, "OP-33-FE")));
+            Assertions.assertEquals(2, sim.requests(SimulatedService.RECEIVE_DE).size(), "nada se reenvía");
+            Assertions.assertEquals(1, Files.readAllLines(tsv, StandardCharsets.UTF_8).stream()
+                    .filter(l -> l.contains("OP-33 cancel-NC\t") && l.contains("\tsin envío\t")).count(), "el cancel de la NC no se repite");
+
+            SifenVivoFase12Test t3 = cadena(env, sim, tabla, salida, Map.of(), "OP-33-FE,OP-33-NC");
+            t3.cadenaSinRed(OP33);
+            Assertions.assertEquals(3, eventos(sim).size(), "con los dos cancel registrados no sale nada");
+            Assertions.assertEquals(2, sim.requests(SimulatedService.RECEIVE_DE).size());
+        }
+    }
+
+    /** Una NC rechazada (no aprobada) no deja cancelar nada; su número va a la 12.3.11 siguiente (D55), con tipo 5. */
+    @Test
+    public void ncRechazadaNoCancelaNadaYVaA12311_I1234() throws Exception {
+        SifenTestEnv.Entorno env = entorno();
+        Path tabla = tablaHasta1197();
+        Path salida = dir.resolve("ncrechazada");
+        try (SifenSimulator sim = SifenSimulator.start()) {
+            SifenVivoFase12Test t = cadena(env, sim, tabla, salida, Map.of("OP-33-NC", "0160"), null);
+            t.cadenaSinRed(OP33);
+            Assertions.assertEquals(0, eventos(sim).size(), "sin NC aprobada no hay cancel");
+            Map<Integer, EstadoNumero> e = clasificarTabla(tabla);
+            Assertions.assertEquals(Estado.APROBADO, e.get(1198).estado());
+            Assertions.assertEquals(Estado.RECHAZADO, e.get(1199).estado());
+            Assertions.assertEquals("05", e.get(1199).cdc().substring(0, 2), "12.3.11 la inutiliza con tipo 5");
+            Assertions.assertTrue(e.get(1199).definitivo(), "estado final: 12.3.11 la inutiliza");
+        }
     }
 
     @Test

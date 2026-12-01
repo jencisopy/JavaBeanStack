@@ -207,7 +207,25 @@ envía todavía) está en la columna `tanda` de `esperados.tsv`.
 | OP-30 | (`CasosFase12.cancelacionConNotas`: OP-30-FE, OP-30-NC) | operacion | acepta (FE y NC) | 0600? | V | FE propia (150.000) + NC parcial aprobada (50.000) y después cancel de la FE (pedido del usuario, 2026-11-25): el MT pide cancelar antes el último DTE asociado (§11.1, Tabla J) sin código de validación; exploratorio |
 | OP-31 | (`CasosFase12.cancelacionConNotas`: OP-31-FE, OP-31-NC) | operacion | acepta (FE y NC) | 0600? | V | FE propia (80.000) + NC por el total aprobada y después cancel de la FE (ídem OP-30) |
 | OP-32 | (`CasosFase12.cancelacionConNotas`: OP-32-FE, OP-32-NC) | operacion | acepta (FE y NC) | 2404 | V | FE propia (60.000) aprobada y cancelada, y después una NC sobre ella: H004b · 2404 (solo servidor); la NC rechazada se inutiliza con tipo 5 (D55) |
+| OP-33 | (`CasosFase12.cancelacionConNotas`: OP-33-FE, OP-33-NC) | operacion | acepta (FE y NC) | 0600? | V | FE propia (150.000) + NC parcial (50.000), las dos aprobadas; cancel de la NC dentro de las 168 h (GDE004b · 4010) y, solo si dio 0600, cancel de la FE dentro de las 48 h (GDE004a · 4009): el orden del MT (§11.1, Tabla J: se cancela primero el último DTE asociado), sin código de validación; exploratorio (pedido del usuario, 2026-11-26) |
+| OP-34 | (`CasosFase12.cancelacionConNotas`: OP-34-FE, OP-34-NC) | operacion | acepta (FE y NC) | 0600? | V | FE propia (80.000) + NC por el total, las dos aprobadas; cancel de la NC y, solo si dio 0600, cancel de la FE (ídem OP-33): contraprueba de OP-31; exploratorio |
 
 **DE-62** (`f12-comision`) fijaba E12-01 (la comisión no llegaba al XML); corregido el 2026-11-25 por decisión
 del usuario, sale con `dComi 110000` y `dTotGralOpe 1210000`, `dIVAComi 10000.00` (`dComi`/11, IVA incluido, I3-20) y `dTotIVA 110000.00`. Los DE-55 y DE-56 (500 y 999 ítems) no tienen archivo: los arma
 `CasosFase12.facturaGrande` y `CasosGrandesTest` fija la cantidad, el total y el digest.
+
+**Respuestas grabadas de SIFEN-test** (plan JBSSIF, §12.4.4). Los códigos y mensajes que dio SIFEN-test en esta
+batería y que el simulador no tenía quedaron grabados para probar sin red:
+
+- `../org/javabeanstack/sifen/simulator/responses/sifen-test-fase12.tsv`: el catálogo, con 18 respuestas (13 de
+  recepción y 5 de eventos). Cada fila tiene su clave, el servicio, la plantilla, el `dCodRes`, el estado que dio la
+  librería, los casos de esta tabla que la recibieron y el `dMsgRes`.
+- `RecordedResponses` (`org.javabeanstack.sifen.simulator`, va en el `test-jar`): lee el catálogo y arma cada
+  respuesta sobre las plantillas de `Scenario`. Se usa con
+  `sim.once(SimulatedService.RECEIVE_DE, RecordedResponses.scenario("recepcion-1331"))`.
+- `RecordedResponsesTest`: pasa cada respuesta por `SifenClient` contra el simulador y comprueba el estado, el
+  código, el mensaje y el CDC.
+
+Salen de la planilla de resultados de la corrida en vivo (`resultados.tsv`, fuera del repositorio), no de las
+respuestas crudas: de SIFEN-test se tomaron solo el código, el mensaje y el estado. No llevan CDC ni datos del
+emisor o de terceros: en una recepción, el CDC y el digest son los del DE que recibe el simulador.
