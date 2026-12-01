@@ -22,14 +22,8 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TDepartamento;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 public class TgCamEnt extends SifenObjectBase {
     private String dDirLocEnt;
@@ -42,68 +36,6 @@ public class TgCamEnt extends SifenObjectBase {
     private int cCiuEnt;
     private String dDesCiuEnt;
     private String dTelEnt;
-
-    public void setupSOAPElements(SOAPElement gTransp) throws SOAPException {
-        SOAPElement gCamEnt = gTransp.addChildElement("gCamEnt");
-        gCamEnt.addChildElement("dDirLocEnt").setTextContent(this.dDirLocEnt);
-        gCamEnt.addChildElement("dNumCasEnt").setTextContent(String.valueOf(this.dNumCasEnt));
-
-        if (this.dComp1Ent != null)
-            gCamEnt.addChildElement("dComp1Ent").setTextContent(this.dComp1Ent);
-
-        if (this.dComp2Ent != null)
-            gCamEnt.addChildElement("dComp2Ent").setTextContent(this.dComp2Ent);
-
-        gCamEnt.addChildElement("cDepEnt").setTextContent(String.valueOf(this.cDepEnt.getVal()));
-        gCamEnt.addChildElement("dDesDepEnt").setTextContent(this.cDepEnt.getDescripcion());
-
-        if (this.cDisEnt != 0) {
-            gCamEnt.addChildElement("cDisEnt").setTextContent(String.valueOf(this.cDisEnt));
-            gCamEnt.addChildElement("dDesDisEnt").setTextContent(this.dDesDisEnt);
-        }
-
-        gCamEnt.addChildElement("cCiuEnt").setTextContent(String.valueOf(this.cCiuEnt));
-        gCamEnt.addChildElement("dDesCiuEnt").setTextContent(this.dDesCiuEnt);
-
-        if (this.dTelEnt != null)
-            gCamEnt.addChildElement("dTelEnt").setTextContent(this.dTelEnt);
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dDirLocEnt":
-                this.dDirLocEnt = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumCasEnt":
-                this.dNumCasEnt = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dComp1Ent":
-                this.dComp1Ent = ResponseUtil.getTextValue(value);
-                break;
-            case "dComp2Ent":
-                this.dComp2Ent = ResponseUtil.getTextValue(value);
-                break;
-            case "cDepEnt":
-                this.cDepEnt = TDepartamento.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "cDisEnt":
-                this.cDisEnt = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesDisEnt":
-                this.dDesDisEnt = ResponseUtil.getTextValue(value);
-                break;
-            case "cCiuEnt":
-                this.cCiuEnt = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesCiuEnt":
-                this.dDesCiuEnt = ResponseUtil.getTextValue(value);
-                break;
-            case "dTelEnt":
-                this.dTelEnt = ResponseUtil.getTextValue(value);
-                break;
-        }
-    }
 
     public String getdDirLocEnt() {
         return dDirLocEnt;

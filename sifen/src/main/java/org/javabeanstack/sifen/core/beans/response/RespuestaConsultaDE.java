@@ -22,12 +22,8 @@
  */
 package org.javabeanstack.sifen.core.beans.response;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.response.de.TxContenDE;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
 
 import java.time.LocalDateTime;
 
@@ -39,28 +35,14 @@ import java.time.LocalDateTime;
  * org.javabeanstack.sifen.api.DEQueryResult}.</p>
  */
 public class RespuestaConsultaDE extends BaseResponse {
-    private LocalDateTime dFecProc;
-    private TxContenDE xContenDE;
-
-    /**
-     * Método interno, no usar.
-     */
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        if (value.getLocalName().equals("dFecProc")) {
-            dFecProc = ResponseUtil.getDateTimeValue(value);
-        } else if (value.getLocalName().equals("xContenDE")) {
-            xContenDE = SifenObjectFactory.getFromNode(value, TxContenDE.class);
-        } else {
-            super.setValueFromChildNode(value);
-        }
-    }
+    // Los datos sin setter de esta respuesta los carga la lectura y se guardan en la base (plan JBSSIF, §7.2.4,
+    // I7-74, paso (r0)); los getters leen de ahí.
 
     public LocalDateTime getdFecProc() {
-        return dFecProc;
+        return internalRead("dFecProc", LocalDateTime.class);
     }
 
     public TxContenDE getxContenDE() {
-        return xContenDE;
+        return internalRead("xContenDE", TxContenDE.class);
     }
 }

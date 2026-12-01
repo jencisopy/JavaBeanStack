@@ -22,13 +22,8 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.time.LocalDate;
 
 /**
@@ -55,68 +50,6 @@ public class TgRasMerc extends SifenObjectBase {
     private String dNumFir;
     private String dNumReg;
     private String dNumRegEntCom;
-
-    public void setupSOAPElements(SOAPElement gCamItem) throws SOAPException {
-        SOAPElement gRasMerc = gCamItem.addChildElement("gRasMerc");
-        if (this.dNumLote != null)
-            gRasMerc.addChildElement("dNumLote").setTextContent(this.dNumLote);
-
-        if (this.dVencMerc != null)
-            gRasMerc.addChildElement("dVencMerc").setTextContent(this.dVencMerc.toString());
-
-        if (this.dNSerie != null)
-            gRasMerc.addChildElement("dNSerie").setTextContent(this.dNSerie);
-
-        if (this.dNumPedi != null)
-            gRasMerc.addChildElement("dNumPedi").setTextContent(this.dNumPedi);
-
-        if (this.dNumSegui != null)
-            gRasMerc.addChildElement("dNumSegui").setTextContent(this.dNumSegui);
-
-        // E12-08: dNomImp, dDirImp y dNumFir no se escriben; la NT 010 los eliminó del grupo (SIFEN rechaza con 0160)
-
-        if (this.dNumReg != null)
-            gRasMerc.addChildElement("dNumReg").setTextContent(this.dNumReg);
-
-        if (this.dNumRegEntCom != null)
-            gRasMerc.addChildElement("dNumRegEntCom").setTextContent(this.dNumRegEntCom);
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dNumLote":
-                this.dNumLote = ResponseUtil.getTextValue(value);
-                break;
-            case "dVencMerc":
-                this.dVencMerc = ResponseUtil.getDateValue(value);
-                break;
-            case "dNSerie":
-                this.dNSerie = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumPedi":
-                this.dNumPedi = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumSegui":
-                this.dNumSegui = ResponseUtil.getTextValue(value);
-                break;
-            case "dNomImp":
-                this.dNomImp = ResponseUtil.getTextValue(value);
-                break;
-            case "dDirImp":
-                this.dDirImp = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumFir":
-                this.dNumFir = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumReg":
-                this.dNumReg = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumRegEntCom":
-                this.dNumRegEntCom = ResponseUtil.getTextValue(value);
-                break;
-        }
-    }
 
     public String getdNumLote() {
         return dNumLote;

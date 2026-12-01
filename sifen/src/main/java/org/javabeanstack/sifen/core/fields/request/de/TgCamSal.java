@@ -22,14 +22,8 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TDepartamento;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 public class TgCamSal extends SifenObjectBase {
     private String dDirLocSal;
@@ -42,68 +36,6 @@ public class TgCamSal extends SifenObjectBase {
     private int cCiuSal;
     private String dDesCiuSal;
     private String dTelSal;
-
-    public void setupSOAPElements(SOAPElement gTransp) throws SOAPException {
-        SOAPElement gCamSal = gTransp.addChildElement("gCamSal");
-        gCamSal.addChildElement("dDirLocSal").setTextContent(this.dDirLocSal);
-        gCamSal.addChildElement("dNumCasSal").setTextContent(String.valueOf(this.dNumCasSal));
-
-        if (this.dComp1Sal != null)
-            gCamSal.addChildElement("dComp1Sal").setTextContent(this.dComp1Sal);
-
-        if (this.dComp2Sal != null)
-            gCamSal.addChildElement("dComp2Sal").setTextContent(this.dComp2Sal);
-
-        gCamSal.addChildElement("cDepSal").setTextContent(String.valueOf(this.cDepSal.getVal()));
-        gCamSal.addChildElement("dDesDepSal").setTextContent(this.cDepSal.getDescripcion());
-
-        if (this.cDisSal != 0) {
-            gCamSal.addChildElement("cDisSal").setTextContent(String.valueOf(this.cDisSal));
-            gCamSal.addChildElement("dDesDisSal").setTextContent(this.dDesDisSal);
-        }
-
-        gCamSal.addChildElement("cCiuSal").setTextContent(String.valueOf(this.cCiuSal));
-        gCamSal.addChildElement("dDesCiuSal").setTextContent(this.dDesCiuSal);
-
-        if (this.dTelSal != null)
-            gCamSal.addChildElement("dTelSal").setTextContent(this.dTelSal);
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dDirLocSal":
-                this.dDirLocSal = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumCasSal":
-                this.dNumCasSal = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dComp1Sal":
-                this.dComp1Sal = ResponseUtil.getTextValue(value);
-                break;
-            case "dComp2Sal":
-                this.dComp2Sal = ResponseUtil.getTextValue(value);
-                break;
-            case "cDepSal":
-                this.cDepSal = TDepartamento.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "cDisSal":
-                this.cDisSal = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesDisSal":
-                this.dDesDisSal = ResponseUtil.getTextValue(value);
-                break;
-            case "cCiuSal":
-                this.cCiuSal = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesCiuSal":
-                this.dDesCiuSal = ResponseUtil.getTextValue(value);
-                break;
-            case "dTelSal":
-                this.dTelSal = ResponseUtil.getTextValue(value);
-                break;
-        }
-    }
 
     public String getdDirLocSal() {
         return dDirLocSal;

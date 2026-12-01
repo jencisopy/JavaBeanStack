@@ -22,15 +22,9 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.*;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
-import org.w3c.dom.Node;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 public class TgDatRec extends SifenObjectBase {
     private TiNatRec iNatRec;
@@ -55,144 +49,6 @@ public class TgDatRec extends SifenObjectBase {
     private String dCelRec;
     private String dEmailRec;
     private String dCodCliente;
-
-    public void setupSOAPElements(SOAPElement gDatGralOpe, TTiDE iTiDE) throws SOAPException {
-        SOAPElement gDatRec = gDatGralOpe.addChildElement("gDatRec");
-        gDatRec.addChildElement("iNatRec").setTextContent(String.valueOf(this.iNatRec.getVal()));
-        gDatRec.addChildElement("iTiOpe").setTextContent(String.valueOf(this.iTiOpe.getVal()));
-        gDatRec.addChildElement("cPaisRec").setTextContent(this.cPaisRec.name());
-        gDatRec.addChildElement("dDesPaisRe").setTextContent(this.cPaisRec.getNombre());
-
-        if (this.iNatRec.getVal() == 1) {
-            gDatRec.addChildElement("iTiContRec").setTextContent(String.valueOf(this.iTiContRec.getVal()));
-            gDatRec.addChildElement("dRucRec").setTextContent(this.dRucRec);
-            gDatRec.addChildElement("dDVRec").setTextContent(String.valueOf(this.dDVRec));
-        }
-
-        if (this.iNatRec.getVal() == 2 && this.iTipIDRec == null && this.iTiOpe.getVal() == 4) {
-            // E3-07 (plan JBSSIF, §3.8, D33 §4.4): en B2F el MT con la NT 023 hace opcionales D208-D210
-            // («obligatorio si D201 = 2 y D202 ≠ 4»); sin tipo de documento no se escriben iTipIDRec ni
-            // dDTipIDRec, y dNumIDRec solo si viene (el «0» es el del innominado, que pide D208 = 5).
-            // La línea base daba NullPointerException en este camino: no hay XML que preservar.
-            if (this.dNumIDRec != null) {
-                gDatRec.addChildElement("dNumIDRec").setTextContent(this.dNumIDRec);
-            }
-        } else if (this.iNatRec.getVal() == 2) {
-            gDatRec.addChildElement("iTipIDRec").setTextContent(String.valueOf(this.iTipIDRec.getVal()));
-            // E3-23: con 9 («Otro», D209) el texto libre del consumidor; antes ganaba siempre «Otro documento» (I0-09)
-            gDatRec.addChildElement("dDTipIDRec").setTextContent(SifenUtil.describeWithOther(this.iTipIDRec.getVal() == 9, this.iTipIDRec.getDescripcion(), this.dDTipIDRec));
-            gDatRec.addChildElement("dNumIDRec").setTextContent(SifenUtil.coalesce(this.dNumIDRec, "0"));
-        }
-
-        gDatRec.addChildElement("dNomRec").setTextContent(SifenUtil.coalesce(this.dNomRec, "Sin Nombre"));
-        if (this.dNomFanRec != null)
-            gDatRec.addChildElement("dNomFanRec").setTextContent(this.dNomFanRec);
-
-        if (this.dDirRec != null || iTiDE.getVal() == 7 || this.iTiOpe.getVal() == 4) {
-            // I12-27 (plan JBSSIF, ESC-47): sin dirección no se escribe dDirRec. En NR (iTiDE 7) y en B2F salía vacío, y el
-            // XSD vigente (tdDirec, minLength 1) no lo admite: SIFEN contestaría 0160 en vez del 1318 de D213, que la
-            // validación previa sigue aplicando. El resto del bloque no cambia
-            if (this.dDirRec != null)
-                gDatRec.addChildElement("dDirRec").setTextContent(this.dDirRec);
-            gDatRec.addChildElement("dNumCasRec").setTextContent(String.valueOf(this.dNumCasRec));
-
-            if (this.iTiOpe.getVal() != 4) {
-                gDatRec.addChildElement("cDepRec").setTextContent(String.valueOf(this.cDepRec.getVal()));
-                gDatRec.addChildElement("dDesDepRec").setTextContent(this.cDepRec.getDescripcion());
-            }
-        }
-
-        if (this.cDisRec != 0) {
-            gDatRec.addChildElement("cDisRec").setTextContent(String.valueOf(this.cDisRec));
-            gDatRec.addChildElement("dDesDisRec").setTextContent(this.dDesDisRec);
-        }
-
-        if ((this.dDirRec != null || iTiDE.getVal() == 7 || this.iTiOpe.getVal() == 4) && this.iTiOpe.getVal() != 4) {
-            gDatRec.addChildElement("cCiuRec").setTextContent(String.valueOf(this.cCiuRec));
-            gDatRec.addChildElement("dDesCiuRec").setTextContent(this.dDesCiuRec);
-        }
-
-        if (this.dTelRec != null)
-            gDatRec.addChildElement("dTelRec").setTextContent(this.dTelRec);
-        if (this.dCelRec != null)
-            gDatRec.addChildElement("dCelRec").setTextContent(this.dCelRec);
-        if (this.dEmailRec != null)
-            gDatRec.addChildElement("dEmailRec").setTextContent(this.dEmailRec);
-        if (this.dCodCliente != null)
-            gDatRec.addChildElement("dCodCliente").setTextContent(this.dCodCliente);
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iNatRec":
-                this.iNatRec = TiNatRec.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "iTiOpe":
-                this.iTiOpe = TiTiOpe.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "cPaisRec":
-                this.cPaisRec = PaisType.getByName(ResponseUtil.getTextValue(value));
-                break;
-            case "iTiContRec":
-                this.iTiContRec = TiTipCont.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dRucRec":
-                this.dRucRec = ResponseUtil.getTextValue(value);
-                break;
-            case "dDVRec":
-                this.dDVRec = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "iTipIDRec":
-                this.iTipIDRec = TiTipDocRec.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dDTipIDRec":
-                this.dDTipIDRec = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumIDRec":
-                this.dNumIDRec = ResponseUtil.getTextValue(value);
-                break;
-            case "dNomRec":
-                this.dNomRec = ResponseUtil.getTextValue(value);
-                break;
-            case "dNomFanRec":
-                this.dNomFanRec = ResponseUtil.getTextValue(value);
-                break;
-            case "dDirRec":
-                this.dDirRec = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumCasRec":
-                this.dNumCasRec = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "cDepRec":
-                this.cDepRec = TDepartamento.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "cDisRec":
-                this.cDisRec = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesDisRec":
-                this.dDesDisRec = ResponseUtil.getTextValue(value);
-                break;
-            case "cCiuRec":
-                this.cCiuRec = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesCiuRec":
-                this.dDesCiuRec = ResponseUtil.getTextValue(value);
-                break;
-            case "dTelRec":
-                this.dTelRec = ResponseUtil.getTextValue(value);
-                break;
-            case "dCelRec":
-                this.dCelRec = ResponseUtil.getTextValue(value);
-                break;
-            case "dEmailRec":
-                this.dEmailRec = ResponseUtil.getTextValue(value);
-                break;
-            case "dCodCliente":
-                this.dCodCliente = ResponseUtil.getTextValue(value);
-                break;
-        }
-    }
 
     public TiNatRec getiNatRec() {
         return iNatRec;
@@ -367,6 +223,6 @@ public class TgDatRec extends SifenObjectBase {
     }
 
     public void setdCodCliente(String dCodCliente) {
-        this.dCodCliente = SifenUtil.leftPad(dCodCliente, '0', 3);
+        this.dCodCliente = internalRawOr(String.class, SifenUtil.leftPad(dCodCliente, '0', 3));
     }
 }

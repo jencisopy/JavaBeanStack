@@ -48,8 +48,8 @@ import org.javabeanstack.sifen.core.exceptions.SifenConnectionException;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.Constants;
 import org.javabeanstack.sifen.internal.SOAPResponse;
-import org.javabeanstack.sifen.internal.helpers.SSLContextHelper;
-import org.javabeanstack.sifen.internal.helpers.SoapHelper;
+import org.javabeanstack.sifen.internal.facade.LegacyCores;
+import org.javabeanstack.sifen.internal.request.SoapHelper;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
@@ -187,16 +187,21 @@ public class SifenConnectionTest {
             SifenConfig conCertificado = FixturesSifen.configuracion();
             SifenConfig sinCertificado = conCertificado.copy();
             sinCertificado.setUseClientCertificate(false);
-            Assertions.assertEquals(200, SoapHelper.makeSoapRequest(conCertificado, https(s), mensaje()).getStatus());
+            Assertions.assertEquals(200, LegacyCores.of(conCertificado).connection(conCertificado)
+                    .exchange(conCertificado, https(s), mensaje()).getStatus());
             // la línea base devolvía acá el contexto estático de la otra configuración y el pedido pasaba
             SifenException e = Assertions.assertThrows(SifenException.class,
-                    () -> SoapHelper.makeSoapRequest(sinCertificado, https(s), mensaje()));
+                    () -> LegacyCores.of(sinCertificado).connection(sinCertificado)
+                            .exchange(sinCertificado, https(s), mensaje()));
             Assertions.assertTrue(Set.of("JBS-CONEX-06", "JBS-CONEX-07").contains(e.getCode()), e.getCode());
-            Assertions.assertNotSame(SSLContextHelper.getContextFromConfig(conCertificado),
-                    SSLContextHelper.getContextFromConfig(sinCertificado));
-            Assertions.assertSame(SSLContext.getDefault(), SSLContextHelper.getContextFromConfig(sinCertificado));
+            Assertions.assertNotSame(
+                    LegacyCores.of(conCertificado).connection(conCertificado).tlsContext(conCertificado),
+                    LegacyCores.of(sinCertificado).connection(sinCertificado).tlsContext(sinCertificado));
+            Assertions.assertSame(SSLContext.getDefault(),
+                    LegacyCores.of(sinCertificado).connection(sinCertificado).tlsContext(sinCertificado));
             Assertions.assertEquals(1, pedidos.get());
-            Assertions.assertEquals(200, SoapHelper.makeSoapRequest(conCertificado, https(s), mensaje()).getStatus());
+            Assertions.assertEquals(200, LegacyCores.of(conCertificado).connection(conCertificado)
+                    .exchange(conCertificado, https(s), mensaje()).getStatus());
         } finally {
             s.stop(0);
         }
@@ -206,12 +211,13 @@ public class SifenConnectionTest {
     public void unaConexionPorInstanciaDeConfiguracion() {
         SifenConfig a = FixturesSifen.configuracion();
         SifenConfig copia = a.copy();
-        Assertions.assertSame(SifenConnection.of(a), SifenConnection.of(a));
-        Assertions.assertNotSame(SifenConnection.of(a), SifenConnection.of(copia), "identidad, no igualdad (E3-31)");
+        Assertions.assertSame(LegacyCores.of(a).connection(a), LegacyCores.of(a).connection(a));
+        Assertions.assertNotSame(LegacyCores.of(a).connection(a), LegacyCores.of(copia).connection(copia),
+                "identidad, no igualdad (E3-31)");
         Assertions.assertNotSame(SifenConnection.create(), SifenConnection.create());
-        SifenConnection vieja = SifenConnection.of(a);
-        SifenConnection.release(a);
-        Assertions.assertNotSame(vieja, SifenConnection.of(a), "release olvida la conexión de la instancia");
+        SifenConnection vieja = LegacyCores.of(a).connection(a);
+        LegacyCores.release(a);
+        Assertions.assertNotSame(vieja, LegacyCores.of(a).connection(a), "release olvida la conexión de la instancia");
     }
 
     @Test

@@ -22,18 +22,10 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
-import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TiAfecIVA;
-import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 
 /**
  * Grupo E730 {@code gCamIVA}: IVA del ítem.
@@ -60,74 +52,6 @@ public class TgCamIVA extends SifenObjectBase {
     private BigDecimal dBasGravIVA;
     private BigDecimal dLiqIVAItem;
     private BigDecimal dBasExe;
-
-    public void setupSOAPElements(GenerationCtx generationCtx, SOAPElement gCamItem, CMondT cMoneOpe, BigDecimal dTotOpeItem) throws SOAPException {
-        SOAPElement gCamIVA = gCamItem.addChildElement("gCamIVA");
-        gCamIVA.addChildElement("iAfecIVA").setTextContent(String.valueOf(this.iAfecIVA.getVal()));
-        gCamIVA.addChildElement("dDesAfecIVA").setTextContent(this.iAfecIVA.getDescripcion());
-        gCamIVA.addChildElement("dPropIVA").setTextContent(String.valueOf(this.dPropIVA));
-        // I4-11: el XSD define dTasaIVA como xs:integer (tdTasaIVA); 10.00 se escribe 10
-        gCamIVA.addChildElement("dTasaIVA").setTextContent(String.valueOf(integral(this.dTasaIVA)));
-        // D38 (a), I3-41: 2 decimales también en PYG (M3-41: era «PYG ? 2 : 2»)
-        int scale = 2;
-        dTotOpeItem = dTotOpeItem.setScale(scale, RoundingMode.HALF_UP);
-
-        BigDecimal hundred = BigDecimal.valueOf(100);
-        BigDecimal propIVA = this.dPropIVA.divide(hundred, 3, RoundingMode.HALF_UP);
-        BigDecimal factor = this.dTasaIVA.divide(hundred, 3, RoundingMode.HALF_UP).multiply(propIVA).add(BigDecimal.ONE);
-        BigDecimal base = BigDecimal.ZERO;
-        if (this.iAfecIVA.getVal() == 1 || this.iAfecIVA.getVal() == 4) {
-            base = dTotOpeItem.divide(factor, scale, RoundingMode.HALF_UP);
-            if (base.compareTo(BigDecimal.ZERO) == 0) {
-                this.dBasGravIVA = BigDecimal.ZERO;
-                this.dLiqIVAItem = BigDecimal.ZERO;
-            } else {
-                this.dLiqIVAItem = dTotOpeItem.subtract(base).setScale(scale, RoundingMode.HALF_UP);
-                this.dBasGravIVA = base.multiply(propIVA).setScale(scale, RoundingMode.HALF_UP);
-            }
-        } else {
-            this.dBasGravIVA = BigDecimal.ZERO;
-            this.dLiqIVAItem = BigDecimal.ZERO;
-        }
-
-
-        gCamIVA.addChildElement("dBasGravIVA").setTextContent(String.valueOf(this.dBasGravIVA));
-        gCamIVA.addChildElement("dLiqIVAItem").setTextContent(String.valueOf(this.dLiqIVAItem));
-
-        // NT 013 (E737): dBasExe se escribe siempre (§6.3, D25; antes, solo con habilitarNotaTecnica13, E0-16)
-        if (this.iAfecIVA.getVal() == 4) {
-            // E737 = [100 * EA008 * (100 – E733)] / [10000 + (E734 * E733)]
-            this.dBasExe = (dTotOpeItem.multiply(hundred.subtract(dPropIVA)).multiply(hundred)).divide((this.dTasaIVA.multiply(dPropIVA)).add(BigDecimal.valueOf(10000)), scale, RoundingMode.HALF_UP);
-        } else {
-            this.dBasExe = BigDecimal.valueOf(0);
-        }
-        gCamIVA.addChildElement("dBasExe").setTextContent(String.valueOf(this.dBasExe));
-
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iAfecIVA":
-                this.iAfecIVA = TiAfecIVA.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dPropIVA":
-                this.dPropIVA = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dTasaIVA":
-                this.dTasaIVA = integral(new BigDecimal(ResponseUtil.getTextValue(value)));
-                break;
-            case "dBasGravIVA":
-                this.dBasGravIVA = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dLiqIVAItem":
-                this.dLiqIVAItem = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dBasExe":
-                this.dBasExe = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-        }
-    }
 
     public TiAfecIVA getiAfecIVA() {
         return iAfecIVA;

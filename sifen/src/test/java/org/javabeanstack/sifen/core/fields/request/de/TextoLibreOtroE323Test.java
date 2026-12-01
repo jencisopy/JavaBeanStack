@@ -38,7 +38,15 @@ import org.javabeanstack.sifen.core.types.TiTipDocRec;
 import org.javabeanstack.sifen.core.types.TiTipIDRespDE;
 import org.javabeanstack.sifen.core.types.TiTipOpVN;
 import org.javabeanstack.sifen.core.types.PaisType;
-import org.javabeanstack.sifen.internal.helpers.SoapHelper;
+import org.javabeanstack.sifen.internal.request.SoapHelper;
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+import org.javabeanstack.sifen.internal.xml.de.TgCamCargXml;
+import org.javabeanstack.sifen.internal.xml.de.TgCamFEXml;
+import org.javabeanstack.sifen.internal.xml.de.TgDatRecXml;
+import org.javabeanstack.sifen.internal.xml.de.TgPaConEIniXml;
+import org.javabeanstack.sifen.internal.xml.de.TgPagTarCDXml;
+import org.javabeanstack.sifen.internal.xml.de.TgRespDEXml;
+import org.javabeanstack.sifen.internal.xml.de.TgVehNuevoXml;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.NodeList;
@@ -74,19 +82,19 @@ public class TextoLibreOtroE323Test {
         r.setdDTipIDRec(LIBRE);
         r.setdNumIDRec("123");
         SOAPElement p = padre();
-        r.setupSOAPElements(p, TTiDE.FACTURA_ELECTRONICA);
+        TgDatRecXml.write(r, p, TTiDE.FACTURA_ELECTRONICA, new XmlOut());
         Assertions.assertEquals(LIBRE, texto(p, "dDTipIDRec"), "antes salía «Otro documento» (I0-09)");
 
         r.setiTipIDRec(TiTipDocRec.CEDULA_PARAGUAYA);
         SOAPElement q = padre();
-        r.setupSOAPElements(q, TTiDE.FACTURA_ELECTRONICA);
+        TgDatRecXml.write(r, q, TTiDE.FACTURA_ELECTRONICA, new XmlOut());
         Assertions.assertEquals(TiTipDocRec.CEDULA_PARAGUAYA.getDescripcion(), texto(q, "dDTipIDRec"),
                 "con otro código, la descripción del MT aunque el consumidor cargue otra");
 
         r.setiTipIDRec(TiTipDocRec.OTRO);
         r.setdDTipIDRec(null);
         SOAPElement s = padre();
-        r.setupSOAPElements(s, TTiDE.FACTURA_ELECTRONICA);
+        TgDatRecXml.write(r, s, TTiDE.FACTURA_ELECTRONICA, new XmlOut());
         Assertions.assertEquals(TiTipDocRec.OTRO.getDescripcion(), texto(s, "dDTipIDRec"), "sin texto, la línea base (D209a lo rechaza)");
     }
 
@@ -96,14 +104,14 @@ public class TextoLibreOtroE323Test {
         resp.setiTipIDRespDE(TiTipIDRespDE.OTRO);
         resp.setdDTipIDRespDE(LIBRE);
         SOAPElement p1 = padre();
-        resp.setupSOAPElements(p1);
+        TgRespDEXml.write(resp, p1, new XmlOut());
         Assertions.assertEquals(LIBRE, texto(p1, "dDTipIDRespDE"));
 
         TgCamFE fe = new TgCamFE();
         fe.setiIndPres(TiIndPres.OTRO);
         fe.setdDesIndPres(LIBRE);
         SOAPElement p2 = padre();
-        fe.setupSOAPElements(p2, TiTiOpe.B2C);
+        TgCamFEXml.write(fe, p2, TiTiOpe.B2C, new XmlOut());
         Assertions.assertEquals(LIBRE, texto(p2, "dDesIndPres"));
 
         TgPaConEIni pago = new TgPaConEIni();
@@ -112,7 +120,7 @@ public class TextoLibreOtroE323Test {
         pago.setdMonTiPag(BigDecimal.TEN);
         pago.setcMoneTiPag(CMondT.PYG);
         SOAPElement p3 = padre();
-        pago.setupSOAPElements(p3);
+        TgPaConEIniXml.write(pago, p3, new XmlOut());
         Assertions.assertEquals(LIBRE, texto(p3, "dDesTiPag"), "antes se ignoraba");
 
         TgPagTarCD tarjeta = new TgPagTarCD();
@@ -120,7 +128,7 @@ public class TextoLibreOtroE323Test {
         tarjeta.setdDesDenTarj(LIBRE);
         tarjeta.setiForProPa(TiForProPa.POS);
         SOAPElement p4 = padre();
-        tarjeta.setupSOAPElements(p4);
+        TgPagTarCDXml.write(tarjeta, p4, new XmlOut());
         Assertions.assertEquals(LIBRE, texto(p4, "dDesDenTarj"), "antes se ignoraba");
 
         TgVehNuevo veh = new TgVehNuevo();
@@ -128,20 +136,20 @@ public class TextoLibreOtroE323Test {
         veh.setiTipCom(TiTipCom.OTRO);
         veh.setdDesTipCom(LIBRE);
         SOAPElement p5 = padre();
-        veh.setupSOAPElements(p5);
+        TgVehNuevoXml.write(veh, p5, new XmlOut());
         Assertions.assertEquals(LIBRE, texto(p5, "dDesTipCom"));
 
         TgCamCarg carga = new TgCamCarg();
         carga.setiCarCarga(TiCarCarga.OTRO);
         carga.setdDesCarCarga(LIBRE);
         SOAPElement p6 = padre();
-        carga.setupSOAPElements(p6);
+        TgCamCargXml.write(carga, p6, new XmlOut());
         Assertions.assertEquals(LIBRE, texto(p6, "dDesCarCarga"));
 
         // con un código que no es «Otro», la descripción del código
         pago.setiTiPago(TiTiPago.values()[0]);
         SOAPElement p7 = padre();
-        pago.setupSOAPElements(p7);
+        TgPaConEIniXml.write(pago, p7, new XmlOut());
         Assertions.assertEquals(TiTiPago.values()[0].getDescripcion(), texto(p7, "dDesTiPag"));
     }
 }

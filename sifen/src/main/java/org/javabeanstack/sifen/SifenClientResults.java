@@ -67,7 +67,8 @@ import org.javabeanstack.sifen.core.fields.response.batch.TgResProcLote;
 import org.javabeanstack.sifen.core.fields.response.de.TxContenDE;
 import org.javabeanstack.sifen.core.fields.response.ruc.TxContRuc;
 import org.javabeanstack.sifen.core.validation.support.LoadedCertificate;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlSecurity;
+import org.javabeanstack.sifen.internal.xml.response.EmbeddedContentXml;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -200,6 +201,11 @@ final class SifenClientResults {
     /**
      * Resultado de la consulta de un DE por CDC.
      *
+     * <p>§7.2.8 (I7-196): la respuesta bruta es lo recibido, sin desescapar. El {@code rDE}, el {@code DigestValue} y
+     * los eventos salen del contenido de {@code xContenDE}, que se lee con la misma función que la lectura del modelo
+     * ({@code EmbeddedContentXml}): en línea, tal cual; escapado, leído aparte. Sin repetir el aviso {@code
+     * JBS-RESP-03}.</p>
+     *
      * @param r           respuesta interpretada.
      * @param cdc         CDC consultado.
      * @param operationId id de la operación.
@@ -225,6 +231,7 @@ final class SifenClientResults {
         String raw = r.getRespuestaBruta();
         if (raw != null && !raw.isBlank()) {
             Document doc = parse(raw);
+            embeddedContent(doc);
             Element rde = first(doc.getDocumentElement(), "rDE");
             if (rde != null) {
                 b.xml(serialize(rde));
@@ -519,10 +526,37 @@ final class SifenClientResults {
 
     private static Document parse(String xml) throws SifenException {
         try {
-            // E4-02: la fábrica XML única y endurecida de la librería (sin DOCTYPE ni entidades externas)
-            return SifenUtil.newSecureDocumentBuilder().parse(new InputSource(new StringReader(xml)));
+            // E4-02: endurecida (sin DOCTYPE ni entidades externas). §7.2.8: la fábrica de respuestas, con los límites
+            // del tope, porque desde ahora es lo recibido; sin la marca de orden de bytes, que un lector de caracteres
+            // no acepta
+            String texto = xml.startsWith("\uFEFF") ? xml.substring(1) : xml;
+            return XmlSecurity.newResponseDocumentBuilder().parse(new InputSource(new StringReader(texto)));
         } catch (ParserConfigurationException | SAXException | IOException e) {
             throw SifenException.of(ErrorCode.JBS_RESP_03, "relectura de la respuesta: " + e.getClass().getName(), e);
+        }
+    }
+
+    /**
+     * Cambia el texto de cada {@code xContenDE} escapado por su contenido leído aparte (§7.2.8, I7-196); el que viene
+     * en línea, o el que no se puede leer, queda como está.
+     */
+    private static void embeddedContent(Document doc) {
+        NodeList nodes = doc.getElementsByTagNameNS("*", "xContenDE");
+        List<Node> contenidos = new ArrayList<>();
+        for (int i = 0; i < nodes.getLength(); i++) {
+            contenidos.add(nodes.item(i));
+        }
+        for (Node xContenDE : contenidos) {
+            Node leido = EmbeddedContentXml.read(xContenDE, false);
+            if (leido == xContenDE) {
+                continue;
+            }
+            while (xContenDE.getFirstChild() != null) {
+                xContenDE.removeChild(xContenDE.getFirstChild());
+            }
+            for (Node n = leido.getFirstChild(); n != null; n = n.getNextSibling()) {
+                xContenDE.appendChild(doc.importNode(n, true));
+            }
         }
     }
 

@@ -22,13 +22,8 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 
 public class TgGrupSup extends SifenObjectBase {
@@ -37,45 +32,6 @@ public class TgGrupSup extends SifenObjectBase {
     private BigDecimal dVuelto;
     private BigDecimal dDonac;
     private String dDesDonac;
-
-    public void setupSOAPElements(SOAPElement gCamEsp) throws SOAPException {
-        SOAPElement gGrupSup = gCamEsp.addChildElement("gGrupSup");
-        if (this.dNomCaj != null)
-            gGrupSup.addChildElement("dNomCaj").setTextContent(this.dNomCaj);
-
-        if (this.dEfectivo != null)
-            gGrupSup.addChildElement("dEfectivo").setTextContent(String.valueOf(this.dEfectivo));
-
-        if (this.dVuelto != null)
-            gGrupSup.addChildElement("dVuelto").setTextContent(String.valueOf(this.dVuelto));
-
-        if (this.dDonac != null)
-            gGrupSup.addChildElement("dDonac").setTextContent(String.valueOf(this.dDonac));
-
-        if (this.dDesDonac != null)
-            gGrupSup.addChildElement("dDesDonac").setTextContent(this.dDesDonac);
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dNomCaj":
-                this.dNomCaj = ResponseUtil.getTextValue(value);
-                break;
-            case "dEfectivo":
-                this.dEfectivo = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dVuelto":
-                this.dVuelto = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dDonac":
-                this.dDonac = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesDonac":
-                this.dDesDonac = ResponseUtil.getTextValue(value);
-                break;
-        }
-    }
 
     public String getdNomCaj() {
         return dNomCaj;

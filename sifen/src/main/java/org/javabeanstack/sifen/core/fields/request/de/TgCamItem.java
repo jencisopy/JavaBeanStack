@@ -22,17 +22,10 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.*;
-import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
-import org.w3c.dom.Node;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 
 /**
@@ -64,155 +57,6 @@ public class TgCamItem extends SifenObjectBase {
     private TgRasMerc gRasMerc;
     private TgVehNuevo gVehNuevo;
 
-    public void setupSOAPElements(GenerationCtx generationCtx, SOAPElement gDtipDE, TTiDE iTiDE, TdDatGralOpe gDatGralOpe) throws SOAPException {
-        TiTiOpe iTiOpe = gDatGralOpe.getgDatRec().getiTiOpe();
-        TTipTra iTipTra = null;
-        TdCondTiCam dCondTiCam = null;
-        TTImp iTImp = null;
-        CMondT cMoneOpe = null;
-        if (gDatGralOpe.getgOpeCom() != null) {
-            iTipTra = gDatGralOpe.getgOpeCom().getiTipTra();
-            dCondTiCam = gDatGralOpe.getgOpeCom().getdCondTiCam();
-            iTImp = gDatGralOpe.getgOpeCom().getiTImp();
-            cMoneOpe = gDatGralOpe.getgOpeCom().getcMoneOpe();
-        }
-
-        SOAPElement gCamItem = gDtipDE.addChildElement("gCamItem");
-        gCamItem.addChildElement("dCodInt").setTextContent(this.dCodInt);
-
-        if (this.dParAranc != 0)
-            gCamItem.addChildElement("dParAranc").setTextContent(String.valueOf(this.dParAranc));
-
-        if (this.dNCM != 0)
-            gCamItem.addChildElement("dNCM").setTextContent(String.valueOf(this.dNCM));
-
-        // NT 026 (§1.1, p. 1: E704 y E705 «Opcional si D202 = 3», se excluyen E704 y E705): en B2G cada código DNCP
-        // se escribe si viene, sin depender del otro (I6-09: antes dDncpE sin dDncpG se perdía sin aviso); fuera de
-        // B2G no se escriben (JBS-E-62 y JBS-E-194 avisan)
-        if (iTiOpe.getVal() == 3) {
-            if (this.dDncpG != null && !this.dDncpG.isBlank()) {
-                gCamItem.addChildElement("dDncpG").setTextContent(this.dDncpG);
-            }
-            if (this.dDncpE != null && !this.dDncpE.isBlank()) {
-                gCamItem.addChildElement("dDncpE").setTextContent(this.dDncpE);
-            }
-        }
-
-        if (this.dGtin != 0)
-            gCamItem.addChildElement("dGtin").setTextContent(String.valueOf(this.dGtin));
-
-        if (this.dGtinPq != 0)
-            gCamItem.addChildElement("dGtinPq").setTextContent(String.valueOf(this.dGtinPq));
-
-        gCamItem.addChildElement("dDesProSer").setTextContent(this.dDesProSer);
-        gCamItem.addChildElement("cUniMed").setTextContent(String.valueOf(this.cUniMed.getVal()));
-        gCamItem.addChildElement("dDesUniMed").setTextContent(this.cUniMed.getAbreviatura());
-        gCamItem.addChildElement("dCantProSer").setTextContent(String.valueOf(this.dCantProSer));
-
-        if (this.cPaisOrig != null) {
-            gCamItem.addChildElement("cPaisOrig").setTextContent(this.cPaisOrig.name());
-            gCamItem.addChildElement("dDesPaisOrig").setTextContent(this.cPaisOrig.getNombre());
-        }
-
-        if (this.dInfItem != null)
-            gCamItem.addChildElement("dInfItem").setTextContent(this.dInfItem);
-
-        if (this.cRelMerc != null) {
-            gCamItem.addChildElement("cRelMerc").setTextContent(String.valueOf(this.cRelMerc.getVal()));
-            gCamItem.addChildElement("dDesRelMerc").setTextContent(this.cRelMerc.getDescripcion());
-        }
-
-        if ((iTiDE.getVal() == 7 && this.cRelMerc != null) || this.dCanQuiMer != null)
-            gCamItem.addChildElement("dCanQuiMer").setTextContent(String.valueOf(this.dCanQuiMer));
-
-        if ((iTiDE.getVal() == 7 && this.cRelMerc != null) || this.dPorQuiMer != null)
-            gCamItem.addChildElement("dPorQuiMer").setTextContent(String.valueOf(this.dPorQuiMer));
-
-        // E3-24 (MT E719): el CDC del anticipo va en la factura que APLICA el anticipo, cuando se informa;
-        // la línea base lo escribía vacío en la propia FE de anticipo (iTipTra 9) y SIFEN rechazaba con 0160.
-        if (this.dCDCAnticipo != null && !this.dCDCAnticipo.isBlank())
-            gCamItem.addChildElement("dCDCAnticipo").setTextContent(this.dCDCAnticipo);
-
-        if (iTiDE.getVal() != 7) {
-            this.gValorItem.setupSOAPElements(gCamItem, iTiDE, dCondTiCam, iTImp, this.dCantProSer, cMoneOpe);
-        }
-
-        if (iTImp != null && (iTImp.getVal() == 1 || iTImp.getVal() == 3 || iTImp.getVal() == 4 || iTImp.getVal() == 5) && iTiDE.getVal() != 4 && iTiDE.getVal() != 7)
-            this.gCamIVA.setupSOAPElements(generationCtx, gCamItem, cMoneOpe, this.gValorItem.getgValorRestaItem().getdTotOpeItem());
-
-        if (this.gRasMerc != null)
-            this.gRasMerc.setupSOAPElements(gCamItem);
-
-        if (this.gVehNuevo != null)
-            this.gVehNuevo.setupSOAPElements(gCamItem);
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dCodInt":
-                this.dCodInt = ResponseUtil.getTextValue(value);
-                break;
-            case "dParAranc":
-                this.dParAranc = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dNCM":
-                this.dNCM = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "dDncpG":
-                this.dDncpG = ResponseUtil.getTextValue(value);
-                break;
-            case "dDncpE":
-                this.dDncpE = ResponseUtil.getTextValue(value);
-                break;
-            case "dGtin":
-                this.dGtin = Long.parseLong(ResponseUtil.getTextValue(value));
-                break;
-            case "dGtinPq":
-                this.dGtinPq = Long.parseLong(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesProSer":
-                this.dDesProSer = ResponseUtil.getTextValue(value);
-                break;
-            case "cUniMed":
-                this.cUniMed = TcUniMed.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dCantProSer":
-                this.dCantProSer = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "cPaisOrig":
-                this.cPaisOrig = PaisType.getByName(ResponseUtil.getTextValue(value));
-                break;
-            case "dInfItem":
-                this.dInfItem = ResponseUtil.getTextValue(value);
-                break;
-            case "cRelMerc":
-                this.cRelMerc = TcRelMerc.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dCanQuiMer":
-                this.dCanQuiMer = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dPorQuiMer":
-                this.dPorQuiMer = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-            case "dCDCAnticipo":
-                this.dCDCAnticipo = ResponseUtil.getTextValue(value);
-                break;
-            case "gValorItem":
-                this.gValorItem = SifenObjectFactory.getFromNode(value, TgValorItem.class);
-                break;
-            case "gCamIVA":
-                this.gCamIVA = SifenObjectFactory.getFromNode(value, TgCamIVA.class);
-                break;
-            case "gRasMerc":
-                this.gRasMerc = SifenObjectFactory.getFromNode(value, TgRasMerc.class);
-                break;
-            case "gVehNuevo":
-                this.gVehNuevo = SifenObjectFactory.getFromNode(value, TgVehNuevo.class);
-                break;
-        }
-    }
-
     public String getdCodInt() {
         return dCodInt;
     }
@@ -243,7 +87,7 @@ public class TgCamItem extends SifenObjectBase {
 
     public void setdDncpG(String dDncpG) {
         // I6-09: null queda null (la línea base escribía «0000null» y el ítem salía con un código DNCP inválido)
-        this.dDncpG = dDncpG == null ? null : SifenUtil.leftPad(dDncpG, '0', 8);
+        this.dDncpG = internalRawOr(String.class, dDncpG == null ? null : SifenUtil.leftPad(dDncpG, '0', 8));
     }
 
     public String getdDncpE() {

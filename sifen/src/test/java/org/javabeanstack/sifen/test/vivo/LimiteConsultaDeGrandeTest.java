@@ -35,8 +35,7 @@ import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
 import org.javabeanstack.sifen.api.DEQueryResult;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
-import org.javabeanstack.sifen.internal.helpers.SoapHelper;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.request.SoapHelper;
 import org.javabeanstack.sifen.simulator.Scenario;
 import org.javabeanstack.sifen.simulator.SifenSimulator;
 import org.javabeanstack.sifen.simulator.SimulatedService;
@@ -135,13 +134,6 @@ public class LimiteConsultaDeGrandeTest {
             }
             lineas.add("MÁXIMO en línea con 120 '&' por ítem: " + okAmp + " pasan, " + fallaAmp + " fallan");
         }
-        // 4) la relectura desescapada de ResponseUtil con una 0422 en línea (el &amp; del dCarQR)
-        String enLinea = prefijo + rde + sufijo;
-        SOAPMessage m = SoapHelper.parseSoapMessage(new ByteArrayInputStream(enLinea.getBytes(StandardCharsets.UTF_8)));
-        SOAPMessage r = ResponseUtil.parseSoapMessage(m);
-        lineas.add("ResponseUtil.parseSoapMessage con la 0422 en línea: " + (r == m
-                ? "no pudo releer la versión desescapada y siguió con la original (JBS-RESP-03 en el log)"
-                : "releyó la versión desescapada"));
         Path out = Paths.get(salida);
         Files.createDirectories(out);
         Files.write(out.resolve("m5_07_medicion.txt"), lineas, StandardCharsets.UTF_8);

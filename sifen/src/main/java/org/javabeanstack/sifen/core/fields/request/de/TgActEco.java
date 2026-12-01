@@ -22,23 +22,11 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
 
 public class TgActEco extends SifenObjectBase {
     private String cActEco;
     private String dDesActEco;
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        if (value.getLocalName().equals("cActEco")) {
-            this.cActEco = ResponseUtil.getTextValue(value);
-        } else if (value.getLocalName().equals("dDesActEco")) {
-            this.dDesActEco = ResponseUtil.getTextValue(value);
-        }
-    }
 
     public String getcActEco() {
         return cActEco;

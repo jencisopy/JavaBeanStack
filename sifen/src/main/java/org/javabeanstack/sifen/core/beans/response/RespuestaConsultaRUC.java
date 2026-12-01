@@ -22,11 +22,8 @@
  */
 package org.javabeanstack.sifen.core.beans.response;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.response.ruc.TxContRuc;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.w3c.dom.Node;
 
 /**
  * Clase principal que contiene la respuesta de Sifen a la consulta de un RUC de un contribuyente.
@@ -36,21 +33,10 @@ import org.w3c.dom.Node;
  * org.javabeanstack.sifen.api.RucQueryResult}.</p>
  */
 public class RespuestaConsultaRUC extends BaseResponse {
-    private TxContRuc xContRUC;
-
-    /**
-     * Método interno, no usar.
-     */
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        if (value.getLocalName().equals("xContRUC")) {
-            xContRUC = SifenObjectFactory.getFromNode(value, TxContRuc.class);
-        } else {
-            super.setValueFromChildNode(value);
-        }
-    }
+    // Los datos sin setter de esta respuesta los carga la lectura y se guardan en la base (plan JBSSIF, §7.2.4,
+    // I7-74, paso (r0)); los getters leen de ahí.
 
     public TxContRuc getxContRUC() {
-        return xContRUC;
+        return internalRead("xContRUC", TxContRuc.class);
     }
 }

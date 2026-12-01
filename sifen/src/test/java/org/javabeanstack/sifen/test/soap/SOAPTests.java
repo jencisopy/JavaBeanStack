@@ -34,7 +34,7 @@ import org.javabeanstack.sifen.core.fields.request.event.TgGroupTiEvt;
 import org.javabeanstack.sifen.core.fields.request.event.TrGeVeDisconf;
 import org.javabeanstack.sifen.core.fields.request.event.TrGesEve;
 import org.javabeanstack.sifen.core.types.*;
-import org.javabeanstack.sifen.internal.helpers.SoapHelper;
+import org.javabeanstack.sifen.internal.request.SoapHelper;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 

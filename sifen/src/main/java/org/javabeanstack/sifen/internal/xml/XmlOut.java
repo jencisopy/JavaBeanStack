@@ -1,0 +1,189 @@
+/*
+* JavaBeanStack FrameWork
+*
+* Copyright (C) 2017 - 2027 Jorge Enciso
+* Email: jorge.enciso.r@gmail.com
+*        jenciso@javabeanstack.org
+*
+* This library is free software; you can redistribute it and/or
+* modify it under the terms of the GNU Lesser General Public
+* License as published by the Free Software Foundation; either
+* version 3 of the License, or (at your option) any later version.
+*
+* This library is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+* Lesser General Public License for more details.
+*
+* You should have received a copy of the GNU Lesser General Public
+* License along with this library; if not, write to the Free Software
+* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+* MA 02110-1301  USA
+ */
+package org.javabeanstack.sifen.internal.xml;
+
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+
+import org.w3c.dom.Attr;
+
+import jakarta.xml.soap.SOAPElement;
+import jakarta.xml.soap.SOAPException;
+
+/**
+ * Escritura de elementos del XML (plan JBSSIF, Fase 7, §7.2.3): el único lugar que crea elementos, da formato a
+ * los valores y decide qué pasa con un nulo.
+ *
+ * <p>En §7.2 reproduce lo que hacían los {@code setupSOAPElements}, sin cambios (regla «mueve, no corrige»):</p>
+ * <ul>
+ * <li>las mismas llamadas de SAAJ: {@link SOAPElement#addChildElement(String)} y
+ * {@link org.w3c.dom.Node#setTextContent(String)};</li>
+ * <li>dos tratos del nulo, que hoy conviven y no se unifican: {@link #text} lo pasa tal cual a
+ * {@code setTextContent}, y {@link #value} lo escribe como el texto {@code "null"}, que es lo que da
+ * {@link String#valueOf(Object)};</li>
+ * <li>las fechas con el formato de cada campo: {@link #date} con {@link LocalDate#toString()} y {@link #dateTime}
+ * con el patrón {@code yyyy-MM-dd'T'HH:mm:ss}. Una fecha nula da {@code NullPointerException}, como hoy;</li>
+ * <li>desde el lote (d), {@code dRedon} con {@link #rounding}, el formato de {@code FieldFormatUtil.formattdCRed}, y el
+ * atributo {@code Id} de un evento con {@link #idAttribute}, marcado como identificador para la firma.</li>
+ * </ul>
+ *
+ * <p><b>El orden de evaluación es el de antes.</b> El armado de hoy creaba el elemento y después calculaba su texto
+ * ({@code padre.addChildElement("x").setTextContent(valor)}); si el valor lanzaba, el elemento ya estaba en el
+ * árbol. Para conservarlo, el elemento se crea con {@link #add} y se pasa como primer argumento:
+ * {@code out.text(out.add(padre, "x"), valor)}. Java evalúa los argumentos de izquierda a derecha, así que
+ * {@code add} corre antes que la expresión del valor.</p>
+ *
+ * <p>No tiene estado: una instancia sirve para cualquier documento y cualquier hilo. En §7.3 cada escritura pasa a
+ * declararse obligatoria u opcional (E3-02, E3-03, E3-06), y eso se resuelve acá.</p>
+ */
+public final class XmlOut {
+
+    /** Formato de {@code dFeEmiDE} (D002), el de {@code TdDatGralOpe}: sin zona ni fracción de segundo. */
+    private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
+
+    /** Crea el escritor. */
+    public XmlOut() {
+    }
+
+    /**
+     * Agrega un elemento hijo vacío.
+     *
+     * @param parent elemento padre.
+     * @param name   nombre local del elemento, sin prefijo.
+     * @return el elemento nuevo, ya agregado al padre.
+     * @throws SOAPException si SAAJ no lo puede crear, como hoy.
+     */
+    public SOAPElement add(SOAPElement parent, String name) throws SOAPException {
+        return parent.addChildElement(name);
+    }
+
+    /**
+     * Fija el texto de un elemento tal cual: un {@code null} se pasa a {@code setTextContent} sin convertir, como
+     * hacía el armado con los campos de texto ({@code dEst}, {@code dTelEmi}, …).
+     *
+     * @param element elemento, creado con {@link #add}.
+     * @param value   texto; puede ser {@code null}.
+     */
+    public void text(SOAPElement element, String value) {
+        element.setTextContent(value);
+    }
+
+    /**
+     * Fija el texto de un elemento con {@link String#valueOf(Object)}: un número o un código queda con su
+     * {@code toString()}, y un {@code null}, como el texto {@code "null"} (así lo hacía el armado con
+     * {@code String.valueOf(campo)}). Para un primitivo da el mismo texto que la sobrecarga primitiva de
+     * {@code String.valueOf}.
+     *
+     * @param element elemento, creado con {@link #add}.
+     * @param value   valor; puede ser {@code null}.
+     */
+    public void value(SOAPElement element, Object value) {
+        element.setTextContent(String.valueOf(value));
+    }
+
+    /**
+     * Fija una fecha con {@link LocalDate#toString()} ({@code aaaa-mm-dd}), como {@code dFeIniT} (C008).
+     *
+     * @param element elemento, creado con {@link #add}.
+     * @param value   fecha.
+     * @throws NullPointerException si la fecha es {@code null}, como hoy.
+     */
+    public void date(SOAPElement element, LocalDate value) {
+        element.setTextContent(value.toString());
+    }
+
+    /**
+     * Fija una fecha y hora con el patrón {@code yyyy-MM-dd'T'HH:mm:ss}, como {@code dFeEmiDE} (D002).
+     *
+     * @param element elemento, creado con {@link #add}.
+     * @param value   fecha y hora.
+     * @throws NullPointerException si la fecha es {@code null}, como hoy.
+     */
+    public void dateTime(SOAPElement element, LocalDateTime value) {
+        element.setTextContent(value.format(DATE_TIME));
+    }
+
+    /**
+     * Fija un atributo y lo marca como identificador del elemento, como el {@code Id} de {@code rEve}: es lo que deja a
+     * la firma resolver la referencia {@code #Id}. Son las tres llamadas que hacía el armado: {@code setAttribute},
+     * {@code getAttributeNode} y {@code setIdAttributeNode(…, true)}, sin cambiar el trato de un valor nulo.
+     *
+     * @param element elemento, creado con {@link #add}.
+     * @param name    nombre del atributo.
+     * @param value   valor; puede ser {@code null}, como hoy.
+     */
+    public void idAttribute(SOAPElement element, String name, String value) {
+        element.setAttribute(name, value);
+        Attr attribute = element.getAttributeNode(name);
+        element.setIdAttributeNode(attribute, true);
+    }
+
+    /**
+     * Fija el texto de {@code dRedon} (F013) con {@link #roundingText}.
+     *
+     * @param element elemento, creado con {@link #add}.
+     * @param value   valor.
+     * @throws IllegalArgumentException si el valor es {@code null}, como hoy ({@code DecimalFormat} no formatea un
+     *                                  nulo).
+     */
+    public void rounding(SOAPElement element, BigDecimal value) {
+        element.setTextContent(roundingText(value));
+    }
+
+    /**
+     * Texto de {@code dRedon} (F013): hasta 4 decimales y 4 enteros, sin separador de miles ni punto decimal si no hay
+     * decimales ({@code 0.100} → {@code "0.1"}, {@code 39} → {@code "39"}). Es el formato de
+     * {@code core.fields.util.FieldFormatUtil.formattdCRed}, sin cambios: un formateador nuevo por llamada, así que es
+     * seguro entre hilos (E3-09), y los símbolos de {@link Locale#ROOT} con el punto decimal. Desde que el lote (d)
+     * de §7.2.3 delega, {@code formattdCRed} llama a este método.
+     *
+     * @param value valor.
+     * @return el texto del campo.
+     * @throws IllegalArgumentException si el valor es {@code null}, como hoy.
+     */
+    public static String roundingText(BigDecimal value) {
+        return newRoundingFormat().format(value);
+    }
+
+    /**
+     * Formateador de {@code dRedon}, uno nuevo por llamada (E3-09), con la configuración de {@code formattdCRed}.
+     *
+     * @return un formateador nuevo.
+     */
+    private static DecimalFormat newRoundingFormat() {
+        DecimalFormatSymbols dfs = DecimalFormatSymbols.getInstance(Locale.ROOT);
+        dfs.setDecimalSeparator('.');
+        DecimalFormat format = (DecimalFormat) DecimalFormat.getInstance(Locale.ROOT);
+        format.setDecimalSeparatorAlwaysShown(false);
+        format.setGroupingUsed(false);
+        format.setMaximumFractionDigits(4);
+        format.setMaximumIntegerDigits(4);
+        format.setDecimalFormatSymbols(dfs);
+        return format;
+    }
+}

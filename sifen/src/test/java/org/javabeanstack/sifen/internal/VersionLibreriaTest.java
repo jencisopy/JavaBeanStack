@@ -45,7 +45,7 @@ public class VersionLibreriaTest {
 
     /** {@code project/version} del pom del módulo o, si no la declara, la del padre. */
     private static String versionDelPom() throws Exception {
-        Document d = org.javabeanstack.sifen.internal.util.SifenUtil.newSecureDocumentBuilder().parse(Paths.get("pom.xml").toFile());
+        Document d = org.javabeanstack.sifen.internal.xml.XmlSecurity.newDocumentBuilder().parse(Paths.get("pom.xml").toFile());
         String propia = null;
         String padre = null;
         for (Node n = d.getDocumentElement().getFirstChild(); n != null; n = n.getNextSibling()) {

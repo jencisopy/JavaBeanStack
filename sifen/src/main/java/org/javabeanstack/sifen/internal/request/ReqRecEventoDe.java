@@ -35,10 +35,8 @@ import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.Constants;
 import org.javabeanstack.sifen.internal.SOAPResponse;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
-import org.javabeanstack.sifen.internal.helpers.SoapHelper;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.response.RespuestaRecepcionEventoXml;
 import org.w3c.dom.Node;
 
 import javax.xml.namespace.QName;
@@ -52,9 +50,12 @@ import org.apache.logging.log4j.Logger;
 
 /**
  * Clase encargada de la petición de Recepción de Eventos de Documentos Electrónicos.
+ *
+ * <p>Desde §7.2.7 (I7-116, I7-181) el motor le entrega quien escribe los eventos ({@link #setBody(BodyWriter)}), que
+ * recibe {@code gGroupGesEve}, sin llamar a la raíz.</p>
  */
 public class ReqRecEventoDe extends BaseRequest {
-    private EventosDE eventosDE;
+    private BodyWriter body;
     private static final Logger LOGGER = LogManager.getLogger(ReqRecEventoDe.class);
 
     public ReqRecEventoDe(long dId, SifenConfig sifenConfig) {
@@ -77,7 +78,7 @@ public class ReqRecEventoDe extends BaseRequest {
             gGroupGesEve.setAttributeNS("http://www.w3.org/2001/XMLSchema-instance", "xsi:schemaLocation", Constants.SIFEN_NS_URI_RECEP_EVENTO);
 
             // Se completa con los demás elementos del XML
-            this.eventosDE.setupSOAPElements(gGroupGesEve, this.getSifenConfig());
+            this.body.write(gGroupGesEve);
 
             return message;
         } catch (SOAPException e) {
@@ -88,11 +89,11 @@ public class ReqRecEventoDe extends BaseRequest {
     @Override
     BaseResponse processResponse(SOAPResponse soapResponse) throws SifenException {
         // §3.8: Fault, cuerpo vacío o nodo distinto lanzan JBS-RESP-01/02 (antes: WARN y respuesta vacía)
-        Node rRetEnviEventoDe = ResponseUtil.getMainNode(soapResponse.getSoapResponse(), "rRetEnviEventoDe");
+        Node rRetEnviEventoDe = SoapHelper.getMainNode(soapResponse.getSoapResponse(), "rRetEnviEventoDe");
 
         RespuestaRecepcionEvento respuestaRecepcionEvento = new RespuestaRecepcionEvento();
         if (rRetEnviEventoDe != null) {
-            respuestaRecepcionEvento = SifenObjectFactory.getFromNode(rRetEnviEventoDe, RespuestaRecepcionEvento.class);
+            respuestaRecepcionEvento = RespuestaRecepcionEventoXml.read(rRetEnviEventoDe);
         }
 
         respuestaRecepcionEvento.setCodigoEstado(soapResponse.getStatus());
@@ -100,8 +101,13 @@ public class ReqRecEventoDe extends BaseRequest {
         return respuestaRecepcionEvento;
     }
 
-    public void setEventoDE(EventosDE eventosDE) {
-        this.eventosDE = eventosDE;
+    /**
+     * Fija quien escribe los eventos dentro de {@code gGroupGesEve} (plan JBSSIF, §7.2.7): lo entrega el motor.
+     *
+     * @param body quien escribe el cuerpo.
+     */
+    public void setBody(BodyWriter body) {
+        this.body = body;
     }
 
     // ------------------------------------------------------------------ eventos del emisor (plan JBSSIF, §10.3, carril A)

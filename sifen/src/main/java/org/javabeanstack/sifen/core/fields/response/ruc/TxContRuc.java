@@ -22,8 +22,8 @@
  */
 package org.javabeanstack.sifen.core.fields.response.ruc;
 
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.w3c.dom.Node;
 
 /**
@@ -36,50 +36,35 @@ import org.w3c.dom.Node;
  * {@link org.javabeanstack.sifen.api.RucQueryResult}.</p>
  */
 public class TxContRuc extends SifenObjectBase {
-    private String dRUCCons;
-    private String dRazCons;
-    private String dCodEstCons;
-    private String dDesEstCons;
-    private String dRUCFactElec;
+    // Los datos sin setter de esta respuesta los carga la lectura y se guardan en la base (plan JBSSIF, §7.2.4,
+    // I7-74, paso (r0)); los getters leen de ahí.
 
     @Override
     public void setValueFromChildNode(Node value) {
-        switch (value.getLocalName()) {
-            case "dRUCCons":
-                dRUCCons = ResponseUtil.getTextValue(value);
-                break;
-            case "dRazCons":
-                dRazCons = ResponseUtil.getTextValue(value);
-                break;
-            case "dCodEstCons":
-                dCodEstCons = ResponseUtil.getTextValue(value);
-                break;
-            case "dDesEstCons":
-                dDesEstCons = ResponseUtil.getTextValue(value);
-                break;
-            case "dRUCFactElec":
-                dRUCFactElec = ResponseUtil.getTextValue(value);
-                break;
+        try {
+            super.setValueFromChildNode(value);
+        } catch (SifenException e) {            // la lectura de este tipo solo toma textos: no llega acá
+            throw new IllegalStateException(e);
         }
     }
 
     public String getdRUCCons() {
-        return dRUCCons;
+        return internalRead("dRUCCons", String.class);
     }
 
     public String getdRazCons() {
-        return dRazCons;
+        return internalRead("dRazCons", String.class);
     }
 
     public String getdCodEstCons() {
-        return dCodEstCons;
+        return internalRead("dCodEstCons", String.class);
     }
 
     public String getdDesEstCons() {
-        return dDesEstCons;
+        return internalRead("dDesEstCons", String.class);
     }
 
     public String getdRUCFactElec() {
-        return dRUCFactElec;
+        return internalRead("dRUCFactElec", String.class);
     }
 }

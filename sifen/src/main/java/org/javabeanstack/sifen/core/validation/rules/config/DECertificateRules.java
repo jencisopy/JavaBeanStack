@@ -31,7 +31,6 @@ import org.javabeanstack.sifen.core.validation.RuleSource;
 import org.javabeanstack.sifen.core.validation.RuleGroup;
 import org.javabeanstack.sifen.core.validation.Subject;
 import org.javabeanstack.sifen.core.validation.support.LoadedCertificate;
-import org.javabeanstack.sifen.internal.cert.CertificateStore;
 
 /**
  * Coherencia del DE con el certificado de firma: {@code JBS-CERT-11} (plan JBSSIF, §3.7, D33 Parte B).
@@ -47,6 +46,11 @@ import org.javabeanstack.sifen.internal.cert.CertificateStore;
  * trae y comparación exacta de RUC y DV. Un certificado cargado <b>sin ningún número</b> rechaza, como
  * {@code JBS-FIRMA-05} en la firma. Sin certificado cargado no evalúa: eso lo informan las
  * {@code JBS-CERT-*} de configuración. Nunca muestra una CI: el mensaje lista solo los RUC.</p>
+ *
+ * <p>El certificado se lee del almacén de la corrida, con {@code s.ctx().loadedCertificate(cfg)} (§7.2.5, I7-97): dos
+ * consultas, una al comprobar y otra al armar el mensaje. Corre con el almacén de su validador:
+ * {@code ConfigValidator.validateConsistency}, un {@code DEValidator} (E7-06) o un {@code EventValidator} con un grupo
+ * que delega en estas reglas (E7-08).</p>
  */
 final class DECertificateRules extends RuleSet<DocumentoElectronico, DocumentoElectronico> {
 
@@ -68,7 +72,7 @@ final class DECertificateRules extends RuleSet<DocumentoElectronico, DocumentoEl
         if (cfg == null || !cfg.isUseClientCertificate() || emisor == null || emisor.getdRucEm() == null) {
             return true;
         }
-        LoadedCertificate c = CertificateStore.get(cfg);
+        LoadedCertificate c = s.ctx().loadedCertificate(cfg);
         if (!c.isLoaded()) {
             return true;
         }
@@ -82,7 +86,7 @@ final class DECertificateRules extends RuleSet<DocumentoElectronico, DocumentoEl
         if (cfg == null) {
             return new Object[] {"—"};
         }
-        LoadedCertificate c = CertificateStore.get(cfg);
+        LoadedCertificate c = s.ctx().loadedCertificate(cfg);
         java.util.List<String> rucs = c.getRucs();
         if (rucs.isEmpty()) {
             return new Object[] {c.getDocumentNumbers().isEmpty() ? "el certificado no trae ningún número de documento"

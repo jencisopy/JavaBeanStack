@@ -40,8 +40,8 @@ import java.nio.file.Path;
 
 /**
  * Firma y validación de firma <b>a través de la librería</b> (plan JBSSIF, §2.5, M1-04): la firma la
- * pone {@code SignatureHelper.signDocument} dentro de {@code generarXml} y la valida
- * {@code Sifen.validarFirmaDE*} ({@code SignatureHelper.validateSignature}), con el certificado
+ * pone {@code XmlSigner} dentro de {@code generarXml} y la valida
+ * {@code Sifen.validarFirmaDE*} ({@code SignatureVerifier}), con el certificado
  * autofirmado del módulo (D11, emisor ficticio {@code 80123456-5}).
  *
  * <p>En la Fase 1 este test firmaba con {@code XMLSignatureFactory} directo y no ejercitaba la

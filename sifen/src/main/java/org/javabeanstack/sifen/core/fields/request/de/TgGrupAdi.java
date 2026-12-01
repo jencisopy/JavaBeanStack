@@ -22,16 +22,10 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -53,62 +47,6 @@ public class TgGrupAdi extends SifenObjectBase {
     private String dContrato;
     private String dCodConDncp;
     private BigDecimal dSalAnt;
-
-    public void setupSOAPElements(SOAPElement gCamEsp) throws SOAPException {
-        SOAPElement gGrupAdi = gCamEsp.addChildElement("gGrupAdi");
-        if (this.dCiclo != null) {
-            gGrupAdi.addChildElement("dCiclo").setTextContent(this.dCiclo);
-            gGrupAdi.addChildElement("dFecIniC").setTextContent(this.dFecIniC.toString());
-            gGrupAdi.addChildElement("dFecFinC").setTextContent(this.dFecFinC.toString());
-        }
-
-        if (this.dVencPagList != null) {
-            for (LocalDate dVencPag : this.dVencPagList) {
-                if (dVencPag != null) { // sin la validación previa, un nulo no da NPE (JBS-E-195 lo reporta; E12-02)
-                    gGrupAdi.addChildElement("dVencPag").setTextContent(dVencPag.toString());
-                }
-            }
-        }
-
-        if (this.dContrato != null)
-            gGrupAdi.addChildElement("dContrato").setTextContent(this.dContrato);
-
-        if (this.dCodConDncp != null)
-            gGrupAdi.addChildElement("dCodConDncp").setTextContent(this.dCodConDncp);
-
-        if (this.dSalAnt != null)
-            gGrupAdi.addChildElement("dSalAnt").setTextContent(String.valueOf(this.dSalAnt));
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dCiclo":
-                this.dCiclo = ResponseUtil.getTextValue(value);
-                break;
-            case "dFecIniC":
-                this.dFecIniC = ResponseUtil.getDateValue(value);
-                break;
-            case "dFecFinC":
-                this.dFecFinC = ResponseUtil.getDateValue(value);
-                break;
-            case "dVencPag":
-                if (this.dVencPagList == null) {
-                    this.dVencPagList = new ArrayList<>();
-                }
-                this.dVencPagList.add(ResponseUtil.getDateValue(value));
-                break;
-            case "dContrato":
-                this.dContrato = ResponseUtil.getTextValue(value);
-                break;
-            case "dCodConDncp":
-                this.dCodConDncp = ResponseUtil.getTextValue(value);
-                break;
-            case "dSalAnt":
-                this.dSalAnt = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-        }
-    }
 
     public String getdCiclo() {
         return dCiclo;

@@ -1,0 +1,3 @@
+# Faltas a la regla de capas de jbs-sifen (plan JBSSIF, Fase 7; LayerRulesTest, G8, CA7-08). Generado por LayerRulesTest.
+# Una línea por falta: <regla> <archivo de src/main/java> <dependencia o llamada>. La lista no puede crecer;
+# las que desaparecen se quitan al cerrar el paso de §7.2 que las resuelve. En §7.2.9 queda vacía.

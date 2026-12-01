@@ -34,12 +34,17 @@ import java.util.Set;
 import org.javabeanstack.sifen.core.beans.EventosDE;
 import org.javabeanstack.sifen.core.fields.request.event.TrGesEve;
 import org.javabeanstack.sifen.core.validation.rules.event.EventRuleSets;
+import org.javabeanstack.sifen.internal.cert.CertificateStore;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 
 /**
  * Validación previa de los eventos ({@code rEve}, tabla «Eventos» del catálogo): el mismo motor y el
  * mismo contrato que {@link DEValidator}, con la raíz {@link TrGesEve} (I3-06). Las rutas parten de
  * {@code rEve}; los errores internos del motor ({@code JBS-VAL-*}) también.
+ *
+ * <p>Certificado (plan JBSSIF, §7.2.5; E7-08; §7.2.7, Q63): cada evento que se valida le pasa a la corrida el almacén
+ * de la configuración de su contexto ({@code CertificateStore.of}), sin guardarlo. Un envío nulo o vacío da
+ * {@code JBS-VAL-01} y no corre grupos, así que no pide almacén.</p>
  *
  * <pre>{@code
  * ValidationResult r = EventValidator.standard().validate(eventosDE, generationCtx);
@@ -93,7 +98,15 @@ public final class EventValidator {
      * @return el resultado; nunca {@code null}.
      */
     public ValidationResult validate(TrGesEve evento, GenerationCtx generationCtx) {
-        return motor.validar(evento, generationCtx);
+        return motor.validar(evento, generationCtx, null, null, almacen(generationCtx));
+    }
+
+    /**
+     * El almacén de certificados de la configuración del contexto (plan JBSSIF, §7.2.7, Q63 (a)); con el contexto nulo,
+     * uno nuevo. No se guarda en ningún campo (M7-53).
+     */
+    private static CertificateStore almacen(GenerationCtx generationCtx) {
+        return CertificateStore.of(generationCtx == null ? null : generationCtx.getSifenConfig());
     }
 
     /**
@@ -131,8 +144,8 @@ public final class EventValidator {
         List<ValidationResult> resultados = new ArrayList<>();
         List<TrGesEve> lista = eventos.getrGesEveList();
         for (int i = 0; i < lista.size(); i++) {
-            resultados.add(motor.validar(lista.get(i), generationCtx, defaultSignatureDate, defaultEventId)
-                    .withPrefix("rGesEve[" + i + "]"));
+            resultados.add(motor.validar(lista.get(i), generationCtx, defaultSignatureDate, defaultEventId,
+                    almacen(generationCtx)).withPrefix("rGesEve[" + i + "]"));
         }
         return ValidationResult.combine(resultados);
     }

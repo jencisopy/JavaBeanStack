@@ -22,14 +22,9 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.*;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 
 /**
@@ -67,26 +62,6 @@ public class TgOblAfe extends SifenObjectBase {
      */
     public TgOblAfe(TcOblAfe cOblAfe) {
         this.cOblAfe = cOblAfe;
-    }
-
-    /**
-     * Método interno, no usar: escribe {@code gOblAfe} dentro de {@code gOpeCom}.
-     *
-     * @param gOpeCom nodo padre (D010).
-     * @throws SOAPException si falla el armado.
-     */
-    public void setupSOAPElements(SOAPElement gOpeCom) throws SOAPException {
-        SOAPElement gOblAfe = gOpeCom.addChildElement("gOblAfe");
-        gOblAfe.addChildElement("cOblAfe").setTextContent(String.valueOf(this.cOblAfe.getVal()));
-        gOblAfe.addChildElement("dDesOblAfe").setTextContent(this.cOblAfe.getDescripcion());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        // dDesOblAfe se deriva del código (D032)
-        if ("cOblAfe".equals(value.getLocalName())) {
-            this.cOblAfe = TcOblAfe.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-        }
     }
 
     /**

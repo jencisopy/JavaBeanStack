@@ -22,18 +22,12 @@
  */
 package org.javabeanstack.sifen.core.fields.request.event;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TiNatRec;
 import org.javabeanstack.sifen.core.types.TiTipDocRec;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 
 public class TrGeVeNotRec extends SifenObjectBase {
     private String Id;
@@ -46,64 +40,6 @@ public class TrGeVeNotRec extends SifenObjectBase {
     private TiTipDocRec dTipIDRec;
     private String dNumID;
     private BigDecimal dTotalGs;
-
-    public void setupSOAPElements(SOAPElement gGroupTiEvt) throws SOAPException {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
-
-        SOAPElement rGeVeNotRec = gGroupTiEvt.addChildElement("rGeVeNotRec");
-
-        rGeVeNotRec.addChildElement("Id").setTextContent(this.Id);
-        rGeVeNotRec.addChildElement("dFecEmi").setTextContent(this.dFecEmi.format(formatter));
-        rGeVeNotRec.addChildElement("dFecRecep").setTextContent(this.dFecRecep.format(formatter));
-        rGeVeNotRec.addChildElement("iTipRec").setTextContent(String.valueOf(this.iTipRec.getVal()));
-        rGeVeNotRec.addChildElement("dNomRec").setTextContent(this.dNomRec);
-
-        if (this.iTipRec.getVal() == 1) {
-            rGeVeNotRec.addChildElement("dRucRec").setTextContent(this.dRucRec);
-            rGeVeNotRec.addChildElement("dDVRec").setTextContent(this.dDVRec);
-        } else {
-            rGeVeNotRec.addChildElement("dTipIDRec").setTextContent(String.valueOf(this.dTipIDRec.getVal()));
-            rGeVeNotRec.addChildElement("dNumID").setTextContent(this.dNumID);
-        }
-
-        rGeVeNotRec.addChildElement("dTotalGs").setTextContent(String.valueOf(this.dTotalGs));
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "Id":
-                this.Id = ResponseUtil.getTextValue(value);
-                break;
-            case "dFecEmi":
-                this.dFecEmi = ResponseUtil.getDateTimeValue(value);
-                break;
-            case "dFecRecep":
-                this.dFecRecep = ResponseUtil.getDateTimeValue(value);
-                break;
-            case "iTipRec":
-                this.iTipRec = TiNatRec.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dNomRec":
-                this.dNomRec = ResponseUtil.getTextValue(value);
-                break;
-            case "dRucRec":
-                this.dRucRec = ResponseUtil.getTextValue(value);
-                break;
-            case "dDVRec":
-                this.dDVRec = ResponseUtil.getTextValue(value);
-                break;
-            case "dTipIDRec":
-                this.dTipIDRec = TiTipDocRec.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dNumID":
-                this.dNumID = ResponseUtil.getTextValue(value);
-                break;
-            case "dTotalGs":
-                this.dTotalGs = new BigDecimal(ResponseUtil.getTextValue(value));
-                break;
-        }
-    }
 
     public String getId() {
         return Id;

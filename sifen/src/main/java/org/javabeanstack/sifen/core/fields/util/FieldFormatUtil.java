@@ -22,10 +22,9 @@
  */
 package org.javabeanstack.sifen.core.fields.util;
 
+import org.javabeanstack.sifen.internal.xml.XmlOut;
+
 import java.math.BigDecimal;
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
-import java.util.Locale;
 
 /**
  * Formato de importes del DE.
@@ -33,8 +32,11 @@ import java.util.Locale;
  * <p>Plan JBSSIF, §4.3 (E3-09, D38 e): la línea base compartía un {@code DecimalFormat} estático, que el
  * JDK no garantiza seguro entre hilos (javadoc de {@code DecimalFormat}, «Synchronization»); desde la
  * Fase 4 se crea un formateador por llamada, con la misma configuración, así que el texto no cambia.
- * Los símbolos son los de {@link Locale#ROOT} (dígitos ASCII, signo {@code -}) con el punto decimal: el
+ * Los símbolos son los de {@link java.util.Locale#ROOT} (dígitos ASCII, signo {@code -}) con el punto decimal: el
  * texto ya no depende de la configuración regional por omisión de la JVM.</p>
+ *
+ * <p>Fase 7 (plan JBSSIF, lote (d) de §7.2.3, I7-62): el formato está en {@code internal.xml.XmlOut.roundingText},
+ * que es el que escribe {@code dRedon} en el XML, y {@link #formattdCRed} delega en él. El texto no cambia.</p>
  */
 public class FieldFormatUtil {
 
@@ -46,20 +48,7 @@ public class FieldFormatUtil {
      * @return el texto del campo.
      */
     public static String formattdCRed(BigDecimal val) {
-        return newTdCRedFormat().format(val);
-    }
-
-    /** Formateador de {@code dRedon}, uno nuevo por llamada (E3-09). */
-    private static DecimalFormat newTdCRedFormat() {
-        DecimalFormatSymbols dfs = DecimalFormatSymbols.getInstance(Locale.ROOT);
-        dfs.setDecimalSeparator('.');
-        DecimalFormat format = (DecimalFormat) DecimalFormat.getInstance(Locale.ROOT);
-        format.setDecimalSeparatorAlwaysShown(false);
-        format.setGroupingUsed(false);
-        format.setMaximumFractionDigits(4);
-        format.setMaximumIntegerDigits(4);
-        format.setDecimalFormatSymbols(dfs);
-        return format;
+        return XmlOut.roundingText(val);
     }
 
 }

@@ -25,8 +25,8 @@ package org.javabeanstack.sifen.internal.request;
 import org.javabeanstack.sifen.core.SifenConfig;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
-import org.javabeanstack.sifen.internal.helpers.SignatureHelper;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.facade.ClientCore;
+import org.javabeanstack.sifen.internal.facade.SignatureVerdicts;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
 import org.junit.jupiter.api.Assertions;
@@ -133,8 +133,8 @@ public class SinTemporalesTest {
         String marca = "jbs-sifen-E4-01-" + UUID.randomUUID();
         String xml = CasosDePrueba.documentos().get(4).construir().generateSignedXml(cfg) + "<!-- " + marca + " -->";
         Set<Path> antes = archivos();
-        Assertions.assertTrue(SignatureHelper.validateSignature(xml, "XML").isValido(), "la marca está fuera del rDE: la firma valida");
-        Assertions.assertTrue(SignatureHelper.validateSignatureOrThrow(xml, "XML").isValido());
+        Assertions.assertTrue(FirmaSinLanzar.validateSignature(xml, "XML").isValido(), "la marca está fuera del rDE: la firma valida");
+        Assertions.assertTrue(SignatureVerdicts.verify(xml, "XML").isValido());
         Assertions.assertEquals(List.of(), nuevosConMarca(antes, marca), "temporales con el XML validado (E4-01)");
     }
 
@@ -148,7 +148,7 @@ public class SinTemporalesTest {
         Set<Path> antes = archivos();
 
         ReqRecLoteDe heredado = new ReqRecLoteDe(1L, cfg);
-        heredado.setDEList(List.of(de));
+        heredado.setBody(ClientCore.batchBody(List.of(de), ctx, cfg));
         heredado.setupSoapMessage(ctx);
 
         DocumentoElectronico otro = CasosDePrueba.documentos().get(4).construir();
@@ -157,7 +157,7 @@ public class SinTemporalesTest {
         firmados.setSignedXmlList(List.of(otro.generateSignedXml(cfg)));
         firmados.setupSoapMessage(ctx);
 
-        SifenUtil.compressXmlToZip("<rLoteDE>" + cdc + "</rLoteDE>");
+        ZipHelper.compressXmlToZip("<rLoteDE>" + cdc + "</rLoteDE>");
         Assertions.assertEquals(List.of(), nuevosConMarca(antes, cdc), "temporales con el lote (E3-10)");
     }
 

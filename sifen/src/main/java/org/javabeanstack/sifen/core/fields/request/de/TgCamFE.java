@@ -22,19 +22,10 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TiIndPres;
-import org.javabeanstack.sifen.core.types.TiTiOpe;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
-import org.w3c.dom.Node;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.time.LocalDate;
-import java.util.Objects;
 
 /**
  * Grupo E010 {@code gCamFE}: campos de la factura electrónica.
@@ -48,38 +39,6 @@ public class TgCamFE extends SifenObjectBase {
     private String dDesIndPres;
     private LocalDate dFecEmNR;
     private TgCompPub gCompPub;
-
-    public void setupSOAPElements(SOAPElement gDtipDE, TiTiOpe iTiOpe) throws SOAPException {
-        SOAPElement gCamFE = gDtipDE.addChildElement("gCamFE");
-        gCamFE.addChildElement("iIndPres").setTextContent(String.valueOf(this.iIndPres.getVal()));
-        // E3-23: con 9 («Otro», E012) el texto libre del consumidor
-        gCamFE.addChildElement("dDesIndPres").setTextContent(SifenUtil.describeWithOther(this.iIndPres.getVal() == 9, this.iIndPres.getDescripcion(), this.dDesIndPres));
-
-        if (this.dFecEmNR != null)
-            gCamFE.addChildElement("dFecEmNR").setTextContent(this.dFecEmNR.toString());
-
-        if (this.gCompPub != null && iTiOpe.getVal() == 3) {
-            Objects.requireNonNull(this.gCompPub).setupSOAPElements(gCamFE);
-        }
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iIndPres":
-                this.iIndPres = TiIndPres.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dDesIndPres":
-                this.dDesIndPres = ResponseUtil.getTextValue(value);
-                break;
-            case "dFecEmNR":
-                this.dFecEmNR = ResponseUtil.getDateValue(value);
-                break;
-            case "gCompPub":
-                this.gCompPub = SifenObjectFactory.getFromNode(value, TgCompPub.class);
-                break;
-        }
-    }
 
     public TiIndPres getiIndPres() {
         return iIndPres;

@@ -27,7 +27,7 @@ import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.core.beans.EventosDE;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.facade.ClientCore;
 
 import jakarta.xml.soap.SOAPMessage;
 import java.io.ByteArrayInputStream;
@@ -64,9 +64,9 @@ public final class MensajesSifen {
      */
     public static String mensajeEvento(EventosDE eventos, SifenConfig config) throws SifenException {
         ReqRecEventoDe req = new ReqRecEventoDe(1L, config);
-        req.setEventoDE(eventos);
+        req.setBody(ClientCore.eventsBody(eventos, config));
         SOAPMessage mensaje = req.setupSoapMessage(GenerationCtx.getDefaultFromConfig(config));
-        return ResponseUtil.getXmlFromMessage(mensaje, true);
+        return SoapHelper.getXmlFromMessage(mensaje, true);
     }
 
     /**
@@ -82,9 +82,9 @@ public final class MensajesSifen {
      */
     public static String mensajeLote(List<DocumentoElectronico> documentos, GenerationCtx ctx, SifenConfig config) throws SifenException {
         ReqRecLoteDe req = new ReqRecLoteDe(1L, config);
-        req.setDEList(documentos);
+        req.setBody(ClientCore.batchBody(documentos, ctx, config));
         SOAPMessage mensaje = req.setupSoapMessage(ctx);
-        return ResponseUtil.getXmlFromMessage(mensaje, true);
+        return SoapHelper.getXmlFromMessage(mensaje, true);
     }
 
     /**

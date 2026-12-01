@@ -22,52 +22,15 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
-import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 
 public class TdDatGralOpe extends SifenObjectBase {
     private LocalDateTime dFeEmiDE;
     private TgOpeCom gOpeCom;
     private TgEmis gEmis;
     private TgDatRec gDatRec;
-
-    public void setupSOAPElements(SOAPElement DE, TTiDE iTiDE) throws SOAPException {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
-
-        SOAPElement gDatGralOpe = DE.addChildElement("gDatGralOpe");
-        gDatGralOpe.addChildElement("dFeEmiDE").setTextContent(this.dFeEmiDE.format(formatter));
-        if (iTiDE.getVal() != 7)
-            this.gOpeCom.setupSOAPElements(gDatGralOpe, iTiDE);
-        this.gEmis.setupSOAPElements(gDatGralOpe);
-        this.gDatRec.setupSOAPElements(gDatGralOpe, iTiDE);
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dFeEmiDE":
-                this.dFeEmiDE = ResponseUtil.getDateTimeValue(value);
-                break;
-            case "gOpeCom":
-                this.gOpeCom = SifenObjectFactory.getFromNode(value, TgOpeCom.class);
-                break;
-            case "gEmis":
-                this.gEmis = SifenObjectFactory.getFromNode(value, TgEmis.class);
-                break;
-            case "gDatRec":
-                this.gDatRec = SifenObjectFactory.getFromNode(value, TgDatRec.class);
-                break;
-        }
-    }
 
     public LocalDateTime getdFeEmiDE() {
         return dFeEmiDE;

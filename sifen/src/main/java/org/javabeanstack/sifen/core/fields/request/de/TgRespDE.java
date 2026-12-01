@@ -22,15 +22,8 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TiTipIDRespDE;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
-import org.w3c.dom.Node;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 public class TgRespDE extends SifenObjectBase {
     private TiTipIDRespDE iTipIDRespDE;
@@ -38,37 +31,6 @@ public class TgRespDE extends SifenObjectBase {
     private String dNumIDRespDE;
     private String dNomRespDE;
     private String dCarRespDE;
-
-    public void setupSOAPElements(SOAPElement gEmis) throws SOAPException {
-        SOAPElement gRespDE = gEmis.addChildElement("gRespDE");
-        gRespDE.addChildElement("iTipIDRespDE").setTextContent(String.valueOf(this.iTipIDRespDE.getVal()));
-        // E3-23: con 9 («Otro») el texto libre del consumidor
-        gRespDE.addChildElement("dDTipIDRespDE").setTextContent(SifenUtil.describeWithOther(this.iTipIDRespDE.getVal() == 9, this.iTipIDRespDE.getDescripcion(), this.dDTipIDRespDE));
-        gRespDE.addChildElement("dNumIDRespDE").setTextContent(this.dNumIDRespDE);
-        gRespDE.addChildElement("dNomRespDE").setTextContent(this.dNomRespDE);
-        gRespDE.addChildElement("dCarRespDE").setTextContent(this.dCarRespDE);
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iTipIDRespDE":
-                this.iTipIDRespDE = TiTipIDRespDE.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dDTipIDRespDE":
-                this.dDTipIDRespDE = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumIDRespDE":
-                this.dNumIDRespDE = ResponseUtil.getTextValue(value);
-                break;
-            case "dNomRespDE":
-                this.dNomRespDE = ResponseUtil.getTextValue(value);
-                break;
-            case "dCarRespDE":
-                this.dCarRespDE = ResponseUtil.getTextValue(value);
-                break;
-        }
-    }
 
     public TiTipIDRespDE getiTipIDRespDE() {
         return iTipIDRespDE;

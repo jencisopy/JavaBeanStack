@@ -35,7 +35,7 @@ import org.javabeanstack.sifen.core.beans.response.RespuestaConsultaRUC;
 import org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionDE;
 import org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento;
 import org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE;
-import org.javabeanstack.sifen.internal.http.SifenConnection;
+import org.javabeanstack.sifen.internal.facade.LegacyCores;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
@@ -172,7 +172,7 @@ public class SoapClientTest {
     private static void liberarConexiones(SifenConfig... configs) {
         for (SifenConfig c : configs) {
             if (c != null) {
-                SifenConnection.release(c);
+                LegacyCores.release(c);
             }
         }
     }

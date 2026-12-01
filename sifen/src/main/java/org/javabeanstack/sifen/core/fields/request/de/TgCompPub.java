@@ -22,13 +22,8 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.time.LocalDate;
 
 /**
@@ -45,36 +40,6 @@ public class TgCompPub extends SifenObjectBase {
     private short dAnoCont;
     private String dSecCont;
     private LocalDate dFeCodCont;
-
-    public void setupSOAPElements(SOAPElement gCamFE) throws SOAPException {
-        SOAPElement gCompPub = gCamFE.addChildElement("gCompPub");
-        gCompPub.addChildElement("dModCont").setTextContent(this.dModCont);
-        gCompPub.addChildElement("dEntCont").setTextContent(String.valueOf(this.dEntCont));
-        gCompPub.addChildElement("dAnoCont").setTextContent(String.valueOf(this.dAnoCont));
-        gCompPub.addChildElement("dSecCont").setTextContent(String.valueOf(this.dSecCont));
-        gCompPub.addChildElement("dFeCodCont").setTextContent(this.dFeCodCont.toString());
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dModCont":
-                this.dModCont = ResponseUtil.getTextValue(value);
-                break;
-            case "dEntCont":
-                this.dEntCont = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "dAnoCont":
-                this.dAnoCont = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dSecCont":
-                this.dSecCont = ResponseUtil.getTextValue(value);
-                break;
-            case "dFeCodCont":
-                this.dFeCodCont = ResponseUtil.getDateValue(value);
-                break;
-        }
-    }
 
     public String getdModCont() {
         return dModCont;

@@ -28,53 +28,26 @@ import org.javabeanstack.sifen.core.exceptions.ErrorCode;
 import org.javabeanstack.sifen.core.exceptions.Operation;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.*;
-import org.javabeanstack.sifen.core.types.TTiDE;
-import org.javabeanstack.sifen.core.validation.ConfigValidator;
-import org.javabeanstack.sifen.core.validation.DEValidator;
-import org.javabeanstack.sifen.internal.Constants;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
-import org.javabeanstack.sifen.internal.helpers.SignatureHelper;
-import org.javabeanstack.sifen.internal.helpers.SoapHelper;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.facade.DEPipeline;
 import org.javabeanstack.sifen.internal.facade.Operations;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
-import org.w3c.dom.Attr;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
-import org.xml.sax.InputSource;
-import org.xml.sax.SAXException;
 
-import javax.xml.crypto.dsig.Reference;
-import javax.xml.crypto.dsig.SignedInfo;
-import javax.xml.namespace.QName;
-import javax.xml.parsers.ParserConfigurationException;
 import jakarta.xml.soap.*;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.io.StringReader;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Base64;
-import java.util.LinkedHashMap;
 import java.util.List;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
-import static org.javabeanstack.sifen.internal.Constants.SIFEN_CURRENT_VERSION;
 
 /**
  * Clase que representa un Documento Electrónico, incluyendo todos los campos disponibles en un DE en formato XML.
  */
 public class DocumentoElectronico extends SifenObjectBase {
     private String Id;
-    private String dDVId;
-    private LocalDateTime dFecFirma;    // se debe serializar en el formato: yyyy-mm-ddThh:mi:ss
+    // dDVId no tiene setter: lo entregan calcularCDC y la lectura, y se guarda en la base (plan JBSSIF, §7.2.4, I7-74)
+    private LocalDateTime dFecFirma;   // se debe serializar en el formato: yyyy-mm-ddThh:mi:ss
     private short dSisFact;             // sistema que factura (1. Sistema del Cliente, 2. Sistema de facturación gratuita de la SET)
 
     private TgOpeDE gOpeDE;             // campos de operación del documento electrónico
@@ -86,8 +59,8 @@ public class DocumentoElectronico extends SifenObjectBase {
     private List<TgCamDEAsoc> gCamDEAsocList;
 
     private String enlaceQR;
-    /** {@code rDE} firmado por {@link #generateSignedXml(SifenConfig)}; {@code null} si se volvió a firmar por el camino heredado. */
-    private String signedXml;
+    // signedXml (el rDE firmado por generateSignedXml; null si se volvió a firmar por el camino heredado) no tiene
+    // setter: se guarda en la base y lo lee getSignedXml (plan JBSSIF, §7.2.6, I7-121)
     private static final Logger LOGGER = LogManager.getLogger(DocumentoElectronico.class);
 
     /**
@@ -143,36 +116,12 @@ public class DocumentoElectronico extends SifenObjectBase {
      * {@code JBS-XML-03} (antes {@code i403}), sin nodo {@code DE} ⇒ {@code JBS-XML-02} (antes
      * {@code NullPointerException}); un valor no convertible lo traduce la fachada a
      * {@code JBS-XML-05} con la ruta del nodo.
+     *
+     * <p>El cuerpo es {@code DEPipeline.read} (plan JBSSIF, Fase 7, §7.2.6, I7-118): la lectura pasa por el
+     * armado, como la escritura.</p>
      */
     private void leer(String xml) throws SifenException {
-        if (xml == null || xml.isBlank()) {
-            throw SifenException.of(ErrorCode.JBS_XML_01, "XML " + (xml == null ? "nulo" : "en blanco"), null);
-        }
-        xml = xml.replaceAll(">[\\s\r\n]*<", "><");
-
-        // Parseamos el xml
-        Document xmlDocument;
-        try {
-            // E4-02 (= F:E10-03, E0-09): parser endurecido, sin DOCTYPE ni entidades externas (XXE)
-            xmlDocument = SifenUtil.newSecureDocumentBuilder().parse(new InputSource(new StringReader(xml)));
-        } catch (ParserConfigurationException | IOException | SAXException e) {
-            throw SifenException.of(ErrorCode.JBS_XML_03, e.getClass().getName() + ": " + e.getMessage(), e);
-        }
-
-        // Obtenemos el nodo principal
-        Node mainNode = xmlDocument.getElementsByTagName("DE").item(0);
-        if (mainNode == null) {
-            throw SifenException.of(ErrorCode.JBS_XML_02, "sin nodo DE", null);
-        }
-
-        SifenObjectFactory.getFromNode(mainNode, this);
-
-        // §4.4 (E0-02): el QR del XML firmado (gCamFuFD/dCarQR, hermano de DE) es el del documento leído;
-        // antes getEnlaceQR() quedaba en null hasta volver a firmar
-        NodeList qr = xmlDocument.getElementsByTagNameNS(Constants.SIFEN_NS_URI, "dCarQR");
-        if (qr.getLength() > 0) {
-            this.enlaceQR = qr.item(0).getTextContent();
-        }
+        DEPipeline.read(xml, this);
     }
 
     /**
@@ -186,60 +135,13 @@ public class DocumentoElectronico extends SifenObjectBase {
         return Operations.execute(Operation.COMPUTE_CDC, null, this::calcularCDC);
     }
 
-    /** Cálculo del CDC, sin el envoltorio de la fachada (lo usan la lectura del XML y {@code setupDE}). */
+    /**
+     * Cálculo del CDC, sin el envoltorio de la fachada (lo usan la lectura del XML y {@link #obtenerCDC()}). Lo
+     * calcula y lo guarda en el documento {@code DEPipeline.computeCdc} (plan JBSSIF, Fase 7, §7.2.6, I7-155): el
+     * dígito verificador en la base y el {@code Id} con {@link #setId(String)}.
+     */
     private String calcularCDC() throws SifenException {
-        // I3-49 (§3.8 ciclo 2): un dato faltante es del documento (JBS-ENT-07, DE_CONTENT, legado i402),
-        // no un error interno; se nombran los que faltan. La línea base concatenaba «null» en el CDC en los
-        // de texto y el cálculo del DV lanzaba NumberFormatException (I3-62); en los demás daba i402.
-        java.util.List<String> faltan = faltantesDelCDC();
-        if (!faltan.isEmpty()) {
-            throw SifenException.of(ErrorCode.JBS_ENT_07, "faltan para el CDC: " + faltan, null, String.join(", ", faltan));
-        }
-        // Se intenta la generación del CDC
-        String CDC;
-        try {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
-            CDC = SifenUtil.leftPad(String.valueOf(this.getgTimb().getiTiDE().getVal()), '0', 2) +
-                    SifenUtil.leftPad(this.getgDatGralOpe().getgEmis().getdRucEm(), '0', 8) +
-                    this.getgDatGralOpe().getgEmis().getdDVEmi() +
-                    this.getgTimb().getdEst() +
-                    this.getgTimb().getdPunExp() +
-                    this.getgTimb().getdNumDoc() +
-                    this.getgDatGralOpe().getgEmis().getiTipCont().getVal() +
-                    this.getgDatGralOpe().getdFeEmiDE().format(formatter) +
-                    this.getgOpeDE().getiTipEmi().getVal() +
-                    this.getgOpeDE().getdCodSeg();
-        } catch (Exception e) {
-            // no debería ocurrir: faltantesDelCDC ya revisó cada dato
-            throw SifenException.of(ErrorCode.JBS_ENT_07, "Se produjo un error al generar el CDC: " + e.getClass().getName(),
-                    null, "un dato del CDC no se pudo leer");
-        }
-
-        // Se setean los valores generados en sus lugares correspondientes dentro de la clase
-        this.dDVId = SifenUtil.generateDv(CDC);
-        this.Id = CDC + this.dDVId;
-
-        return this.Id;
-    }
-
-    /** Datos del CDC que faltan, con su nombre del MT, en el orden en que forman el CDC (I3-49). */
-    private java.util.List<String> faltantesDelCDC() {
-        java.util.List<String> f = new java.util.ArrayList<>();
-        TgTimb t = this.getgTimb();
-        TdDatGralOpe g = this.getgDatGralOpe();
-        TgEmis em = g == null ? null : g.getgEmis();
-        TgOpeDE o = this.getgOpeDE();
-        if (t == null || t.getiTiDE() == null) f.add("iTiDE (tipo de documento)");
-        if (em == null || em.getdRucEm() == null) f.add("dRucEm (RUC del emisor)");
-        if (em == null || em.getdDVEmi() == null) f.add("dDVEmi (DV del emisor)");
-        if (t == null || t.getdEst() == null) f.add("dEst (establecimiento)");
-        if (t == null || t.getdPunExp() == null) f.add("dPunExp (punto de expedición)");
-        if (t == null || t.getdNumDoc() == null) f.add("dNumDoc (número del documento)");
-        if (em == null || em.getiTipCont() == null) f.add("iTipCont (tipo de contribuyente)");
-        if (g == null || g.getdFeEmiDE() == null) f.add("dFeEmiDE (fecha de emisión)");
-        if (o == null || o.getiTipEmi() == null) f.add("iTipEmi (tipo de emisión)");
-        if (o == null || o.getdCodSeg() == null) f.add("dCodSeg (código de seguridad)");
-        return f;
+        return DEPipeline.computeCdc(this);
     }
 
     //    INICIO CAMBIO AM
@@ -276,34 +178,7 @@ public class DocumentoElectronico extends SifenObjectBase {
 
     /** Cuerpo de {@code generarXml} (§3.8: nunca devuelve {@code null}). */
     private String generar(GenerationCtx generationCtx, SifenConfig sifenConfig) throws SifenException {
-        validarAntesDeFirmar(generationCtx, sifenConfig);
-        try {
-            SOAPMessage message = this.setupSOAPElements(generationCtx, 1, sifenConfig);
-            return ResponseUtil.getXmlFromMessage(message, true);
-        } catch (SOAPException e) {
-            // §3.8 (M3-13, inventario #68): la línea base imprimía la traza y devolvía null
-            throw SifenException.of(ErrorCode.JBS_INT_01, "Se produjo un error al generar el XML: "
-                    + e.getClass().getName() + ": " + e.getMessage(), e);
-        }
-    }
-
-    /**
-     * Configuración presente y validación previa (plan JBSSIF, §3.5, D20): con errores lanza
-     * {@code SifenValidationException} (una {@code SifenException}) y no llega a armar el XML; con
-     * validacionPrevia = false, la línea base. §3.7 (D33 Parte B): tres etapas sin mezclar resultados, lanza
-     * la primera con errores — configuración y certificado (i101), contenido (i405) y coherencia DE ↔
-     * certificado (JBS-CERT-11).
-     */
-    private void validarAntesDeFirmar(GenerationCtx generationCtx, SifenConfig sifenConfig) throws SifenException {
-        if (sifenConfig == null) {
-            // §3.8: JBS-CFG-01 (antes i101 con texto libre)
-            ConfigValidator.standard().require(null);
-        }
-        if (sifenConfig.isPreValidationEnabled()) {
-            ConfigValidator.standard().require(sifenConfig);
-            DEValidator.standard().validate(this, generationCtx).throwIfInvalid();
-            ConfigValidator.standard().requireConsistency(this, sifenConfig);
-        }
+        return DEPipeline.generate(this, generationCtx, sifenConfig);
     }
 
     /**
@@ -324,34 +199,7 @@ public class DocumentoElectronico extends SifenObjectBase {
      *                        validación previa falla; {@code JBS-FIRMA-*} si falla la firma o el QR.
      */
     public String generateSignedXml(SifenConfig sifenConfig) throws SifenException {
-        return Operations.execute(Operation.SIGN, this::getId, () -> {
-            if (sifenConfig == null) {
-                ConfigValidator.standard().require(null);   // JBS-CFG-01
-            }
-            GenerationCtx ctx = GenerationCtx.getDefaultFromConfig(sifenConfig);
-            validarAntesDeFirmar(ctx, sifenConfig);
-            try {
-                SOAPMessage message = SoapHelper.createSoapMessage();
-                // contenedor sin espacio de nombres (como el rLoteDE del lote): el rDE declara el suyo
-                SOAPElement contenedor = message.getSOAPBody().addChildElement("xDE");
-                this.setupDE(ctx, contenedor, sifenConfig);
-                Element rDE = null;
-                for (Node n = contenedor.getFirstChild(); n != null && rDE == null; n = n.getNextSibling()) {
-                    if (n instanceof Element e && "rDE".equals(e.getLocalName())) {
-                        rDE = e;
-                    }
-                }
-                if (rDE == null) {
-                    throw SifenException.of(ErrorCode.JBS_INT_01, "setupDE no dejó el rDE en el contenedor", null);
-                }
-                String xml = SifenUtil.serialize(rDE);
-                this.signedXml = xml;
-                return xml;
-            } catch (SOAPException e) {
-                throw SifenException.of(ErrorCode.JBS_INT_01, "Se produjo un error al armar el rDE: "
-                        + e.getClass().getName() + ": " + e.getMessage(), e);
-            }
-        });
+        return Operations.execute(Operation.SIGN, this::getId, () -> DEPipeline.sign(this, sifenConfig));
     }
 
     /**
@@ -362,7 +210,7 @@ public class DocumentoElectronico extends SifenObjectBase {
      * @return el XML firmado, o {@code null} si no hay uno vigente.
      */
     public String getSignedXml() {
-        return signedXml;
+        return internalRead("signedXml", String.class);
     }
 
     /**
@@ -418,19 +266,12 @@ public class DocumentoElectronico extends SifenObjectBase {
      * @return -
      * @throws SOAPException  -
      * @throws SifenException -
+     * @deprecated desde la 2.3.0; se retira en la 3.0. Lo reemplaza {@code ISifenClient.sign}, que arma y firma el DE,
+     *             y {@code ISifenClient.send}, que lo envía.
      */
+    @Deprecated
     public SOAPMessage setupSOAPElements(GenerationCtx generationCtx, long dId, SifenConfig sifenConfig) throws SOAPException, SifenException {
-        SOAPMessage message = SoapHelper.createSoapMessage();
-        SOAPBody soapBody = message.getSOAPBody();
-
-        // Main Element
-        SOAPBodyElement rResEnviDe = soapBody.addBodyElement(new QName(Constants.SIFEN_NS_URI, "rEnviDe"));
-        rResEnviDe.addChildElement("dId").setTextContent(String.valueOf(dId));
-
-        SOAPElement xDE = rResEnviDe.addChildElement("xDE");
-        this.setupDE(generationCtx, xDE, sifenConfig);
-
-        return message;
+        return DEPipeline.envelope(this, generationCtx, dId, sifenConfig);
     }
 
     /**
@@ -440,162 +281,32 @@ public class DocumentoElectronico extends SifenObjectBase {
      * @param sifenConfig -
      * @throws SOAPException  -
      * @throws SifenException -
+     * @deprecated desde la 2.3.0; se retira en la 3.0. Lo reemplaza {@code ISifenClient.sign}, que arma y firma el DE,
+     *             y {@code ISifenClient.send}, que lo envía.
      */
 //    INICIO CAMBIO AM
 //    se realizo un overload del metodo  setupDE para que reciba receivedCDC
+    @Deprecated
     public void setupDE(GenerationCtx generationCtx, SOAPElement parentNode, SifenConfig sifenConfig, String receivedCDC) throws SOAPException, SifenException {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
-        // §4.1: una firma nueva invalida el rDE firmado que se conservaba
-        this.signedXml = null;
-
-        SOAPElement rDE = parentNode.addChildElement(new QName(Constants.SIFEN_NS_URI, "rDE"));
-
-        rDE.addNamespaceDeclaration("xsi", "http://www.w3.org/2001/XMLSchema-instance");
-        rDE.setAttributeNS("http://www.w3.org/2001/XMLSchema-instance", "xsi:schemaLocation", Constants.SIFEN_NS_URI_RECEP_DE);
-        rDE.addChildElement("dVerFor").setTextContent(SIFEN_CURRENT_VERSION);
-
-        this.obtenerCDC(receivedCDC);
-
-        SOAPElement DE = rDE.addChildElement("DE");
-        DE.setAttribute("Id", this.getId());
-        Attr idAttribute = DE.getAttributeNode("Id");
-        DE.setIdAttributeNode(idAttribute, true);
-
-        DE.addChildElement("dDVId").setTextContent(this.getdDVId());
-        DE.addChildElement("dFecFirma").setTextContent(this.getdFecFirma().format(formatter));
-        DE.addChildElement("dSisFact").setTextContent(String.valueOf(this.getdSisFact()));
-
-        // Se prepara el cuerpo del documento electrónico
-        TTiDE iTiDE = this.gTimb.getiTiDE();
-
-        this.gOpeDE.setupSOAPElements(DE, iTiDE);
-        this.gTimb.setupSOAPElements(DE);
-        this.gDatGralOpe.setupSOAPElements(DE, iTiDE);
-        this.gDtipDE.setupSOAPElements(generationCtx, DE, iTiDE, this.gDatGralOpe);
-
-        if (iTiDE.getVal() != 7)
-            this.gTotSub.setupSOAPElements(DE, iTiDE, this.getgDtipDE(), this.gDatGralOpe.getgOpeCom());
-
-        if (this.gCamGen != null)
-            this.gCamGen.setupSOAPElements(DE, iTiDE);
-
-        if (iTiDE.getVal() == 4 || iTiDE.getVal() == 5 || iTiDE.getVal() == 6 || ((iTiDE.getVal() == 1 || iTiDE.getVal() == 7 || iTiDE.getVal() == 8) && this.gCamDEAsocList != null)) {
-            boolean withholdingExists = false; // Retención
-            if ((iTiDE.getVal() == 1 || iTiDE.getVal() == 4) && this.gDtipDE.getgCamCond().getgPaConEIniList() != null) {
-                for (TgPaConEIni gPaConEIni : this.gDtipDE.getgCamCond().getgPaConEIniList()) {
-                    if (gPaConEIni.getiTiPago().getVal() == 10) {
-                        withholdingExists = true;
-                        break;
-                    }
-                }
-            }
-
-            for (TgCamDEAsoc gCamDEAsoc : this.gCamDEAsocList) {
-                gCamDEAsoc.setupSOAPElements(DE, this.gDatGralOpe.getgOpeCom() != null ? this.gDatGralOpe.getgOpeCom().getiTipTra() : null, withholdingExists);
-            }
-        }
-
-        // Firma Digital del XML
-        SignedInfo signedInfo = SignatureHelper.signDocument(sifenConfig, rDE, this.getId());
-
-        // Preparación de la URL del QR (§3.8: una falla es JBS-FIRMA-04, no una excepción cruda)
-        try {
-            this.enlaceQR = this.generateQRLink(signedInfo, sifenConfig);
-        } catch (RuntimeException e) {
-            throw SifenException.of(ErrorCode.JBS_FIRMA_04, "QR: " + e.getClass().getName(), e);
-        }
-        SOAPElement gCamFuFD = rDE.addChildElement("gCamFuFD");
-        gCamFuFD.addChildElement("dCarQR").setTextContent(this.enlaceQR);
+        DEPipeline.assemble(this, generationCtx, parentNode, sifenConfig, receivedCDC);
     }
 
     //    FIN CAMBIO
-    public void setupDE(GenerationCtx generationCtx, SOAPElement parentNode, SifenConfig sifenConfig) throws SOAPException, SifenException {
-        this.setupDE(generationCtx, parentNode, sifenConfig, this.calcularCDC());
-    }
 
     /**
      * Método interno, no usar.
      *
-     * @param value -
+     * @param generationCtx -
+     * @param parentNode    -
+     * @param sifenConfig   -
+     * @throws SOAPException  -
      * @throws SifenException -
+     * @deprecated desde la 2.3.0; se retira en la 3.0. Lo reemplaza {@code ISifenClient.sign}, que arma y firma el DE,
+     *             y {@code ISifenClient.send}, que lo envía.
      */
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dDVId":
-                this.dDVId = ResponseUtil.getTextValue(value);
-                break;
-            case "dFecFirma":
-                this.dFecFirma = ResponseUtil.getDateTimeValue(value);
-                break;
-            case "dSisFact":
-                this.dSisFact = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "gOpeDE":
-                this.gOpeDE = SifenObjectFactory.getFromNode(value, TgOpeDE.class);
-                break;
-            case "gTimb":
-                this.gTimb = SifenObjectFactory.getFromNode(value, TgTimb.class);
-                break;
-            case "gDatGralOpe":
-                this.gDatGralOpe = SifenObjectFactory.getFromNode(value, TdDatGralOpe.class);
-                break;
-            case "gDtipDE":
-                this.gDtipDE = SifenObjectFactory.getFromNode(value, TgDtipDE.class);
-                break;
-            case "gTotSub":
-                this.gTotSub = SifenObjectFactory.getFromNode(value, TgTotSub.class);
-                break;
-            case "gCamGen":
-                this.gCamGen = SifenObjectFactory.getFromNode(value, TgCamGen.class);
-                break;
-            case "gCamDEAsoc":
-                if (this.gCamDEAsocList == null) {
-                    this.gCamDEAsocList = new ArrayList<>();
-                }
-                this.gCamDEAsocList.add(SifenObjectFactory.getFromNode(value, TgCamDEAsoc.class));
-                break;
-        }
-    }
-
-    private String generateQRLink(SignedInfo signedInfo, SifenConfig sifenConfig) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
-        LinkedHashMap<String, String> queryParams = new LinkedHashMap<>();
-
-        queryParams.put("nVersion", SIFEN_CURRENT_VERSION);
-        queryParams.put("Id", this.getId());
-        queryParams.put("dFeEmiDE", SifenUtil.bytesToHex(this.getgDatGralOpe().getdFeEmiDE().format(formatter).getBytes(StandardCharsets.UTF_8)));
-
-        if (this.getgDatGralOpe().getgDatRec().getiNatRec().getVal() == 1) {
-            queryParams.put("dRucRec", this.getgDatGralOpe().getgDatRec().getdRucRec());
-        } else if (this.getgDatGralOpe().getgDatRec().getdNumIDRec() != null) {
-            queryParams.put("dNumIDRec", this.getgDatGralOpe().getgDatRec().getdNumIDRec());
-        } else {
-            queryParams.put("dNumIDRec", "0");
-        }
-
-        if (this.getgTimb().getiTiDE().getVal() != 7) {
-            queryParams.put("dTotGralOpe", String.valueOf(this.getgTotSub().getdTotGralOpe()));
-            queryParams.put("dTotIVA",
-                    this.getgDatGralOpe().getgOpeCom().getiTImp().getVal() == 1 || this.getgDatGralOpe().getgOpeCom().getiTImp().getVal() == 5
-                            ? String.valueOf(this.getgTotSub().getdTotIVA())
-                            : "0"
-            );
-        } else {
-            queryParams.put("dTotGralOpe", "0");
-            queryParams.put("dTotIVA", "0");
-        }
-
-        queryParams.put("cItems", String.valueOf(this.getgDtipDE().getgCamItemList().size()));
-
-        byte[] digestValue = Base64.getEncoder().encode(((Reference) signedInfo.getReferences().get(0)).getDigestValue());
-        queryParams.put("DigestValue", SifenUtil.bytesToHex(digestValue));
-        queryParams.put("IdCSC", sifenConfig.getCscId());
-
-        String urlParamsString = SifenUtil.buildUrlParams(queryParams);
-        String hashedParams = SifenUtil.sha256Hex(urlParamsString + sifenConfig.getCsc());
-
-        return sifenConfig.getQRQueryUrl() + urlParamsString + "&cHashQR=" + hashedParams;
+    @Deprecated
+    public void setupDE(GenerationCtx generationCtx, SOAPElement parentNode, SifenConfig sifenConfig) throws SOAPException, SifenException {
+        DEPipeline.assemble(this, generationCtx, parentNode, sifenConfig);
     }
 
     public String getId() {
@@ -607,7 +318,7 @@ public class DocumentoElectronico extends SifenObjectBase {
     }
 
     public String getdDVId() {
-        return dDVId;
+        return internalRead("dDVId", String.class);
     }
 
     public LocalDateTime getdFecFirma() {

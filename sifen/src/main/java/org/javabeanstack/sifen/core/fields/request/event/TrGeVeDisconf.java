@@ -22,33 +22,11 @@
  */
 package org.javabeanstack.sifen.core.fields.request.event;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 public class TrGeVeDisconf extends SifenObjectBase {
     private String Id;
     private String mOtEve;
-
-    public void setupSOAPElements(SOAPElement gGroupTiEvt) throws SOAPException {
-        SOAPElement rGeVeDisconf = gGroupTiEvt.addChildElement("rGeVeDisconf");
-
-        rGeVeDisconf.addChildElement("Id").setTextContent(this.Id);
-        rGeVeDisconf.addChildElement("mOtEve").setTextContent(this.mOtEve);
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        if (value.getLocalName().equals("Id")) {
-            this.Id = ResponseUtil.getTextValue(value);
-        } else if (value.getLocalName().equals("mOtEve")) {
-            this.mOtEve = ResponseUtil.getTextValue(value);
-        }
-    }
 
     public String getId() {
         return Id;

@@ -50,9 +50,9 @@ import org.apache.logging.log4j.Logger;
  *
  * <p>Fase 5 (plan JBSSIF, §5.2 y §5.4):</p>
  * <ul>
- *   <li>el envío va por una {@link SifenConnection}: la que se pasa a
- *       {@link #makeRequest(GenerationCtx, String, SifenConnection)} (una por cliente) o, sin ella, la
- *       de la instancia de configuración;</li>
+ *   <li>el envío va por la {@link SifenConnection} que se pasa a
+ *       {@link #makeRequest(GenerationCtx, String, SifenConnection)}: desde §7.2.7, siempre la del motor
+ *       ({@code internal.facade.ClientCore});</li>
  *   <li>una <b>consulta</b> ({@link #isRetryable()} en {@code true}, solo las {@code ReqCons*}) se
  *       reintenta ante una falla rápida de transporte según {@code SifenConfig.getMaxRetries()}
  *       ({@link Retries}); una recepción nunca (D41);</li>
@@ -110,23 +110,11 @@ abstract class BaseRequest {
     }
 
     /**
-     * Arma, envía e interpreta la petición por la conexión de la configuración.
-     *
-     * @param generationCtx contexto de generación.
-     * @param url           ruta del servicio (se agrega a la URL base).
-     * @return la respuesta interpretada.
-     * @throws SifenException con el código de la falla.
-     */
-    public BaseResponse makeRequest(GenerationCtx generationCtx, String url) throws SifenException {
-        return makeRequest(generationCtx, url, null);
-    }
-
-    /**
      * Arma, envía e interpreta la petición por la conexión indicada (§5.2).
      *
      * @param generationCtx contexto de generación.
      * @param url           ruta del servicio (se agrega a la URL base).
-     * @param connection    conexión del cliente; {@code null} = la de la configuración.
+     * @param connection    conexión del motor; no puede ser {@code null}.
      * @return la respuesta interpretada.
      * @throws SifenException con el código de la falla.
      */
@@ -157,8 +145,7 @@ abstract class BaseRequest {
             }
             // Realizamos la consulta
             String requestUrl = SifenUtil.coalesce(sifenConfig.getBaseUrl(), sifenConfig.getLocalBaseUrl()) + url;
-            SifenConnection c = connection != null ? connection : SifenConnection.of(sifenConfig);
-            BaseResponse response = exchange(c, requestUrl, message, xml, id);
+            BaseResponse response = exchange(connection, requestUrl, message, xml, id);
             response.setRequestSent(xml);
             LOGGER.info("[{}] Petición realizada, se formatea la respuesta", id);
             return response;

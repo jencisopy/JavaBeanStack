@@ -22,12 +22,8 @@
  */
 package org.javabeanstack.sifen.core.beans.response;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.response.batch.TgResProcLote;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
-import org.javabeanstack.sifen.internal.response.SifenObjectFactory;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -41,42 +37,20 @@ import java.util.List;
  * org.javabeanstack.sifen.api.BatchQueryResult}.</p>
  */
 public class RespuestaConsultaLoteDE extends BaseResponse {
-    private LocalDateTime dFecProc;
-    private String dCodResLot;
-    private String dMsgResLot;
+    // Los datos sin setter de esta respuesta los carga la lectura y se guardan en la base (plan JBSSIF, §7.2.4,
+    // I7-74, paso (r0)); los getters leen de ahí.
     private final List<TgResProcLote> gResProcLoteList = new ArrayList<>();
 
-    /**
-     * Método interno, no usar.
-     */
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "dFecProc":
-                dFecProc = ResponseUtil.getDateTimeValue(value);
-                break;
-            case "dCodResLot":
-                dCodResLot = ResponseUtil.getTextValue(value);
-                break;
-            case "dMsgResLot":
-                dMsgResLot = ResponseUtil.getTextValue(value);
-                break;
-            case "gResProcLote":
-                gResProcLoteList.add(SifenObjectFactory.getFromNode(value, TgResProcLote.class));
-                break;
-        }
-    }
-
     public LocalDateTime getdFecProc() {
-        return dFecProc;
+        return internalRead("dFecProc", LocalDateTime.class);
     }
 
     public String getdCodResLot() {
-        return dCodResLot;
+        return internalRead("dCodResLot", String.class);
     }
 
     public String getdMsgResLot() {
-        return dMsgResLot;
+        return internalRead("dMsgResLot", String.class);
     }
 
     public List<TgResProcLote> getgResProcLoteList() {

@@ -101,7 +101,7 @@ public class SifenVivoFase3Test {
      */
     static ValidationResult diagnostico(SifenConfig cfg, String ruc, String dv, java.io.PrintStream out) {
         org.javabeanstack.sifen.core.validation.support.LoadedCertificate c =
-                org.javabeanstack.sifen.internal.cert.CertificateStore.get(cfg);
+                org.javabeanstack.sifen.internal.cert.CertificateStore.of(cfg).loaded(cfg);
         out.println("certificado ⇒ cargado=" + c.isLoaded() + " numeroDocumento=" + enmascarar(c.getDocumentNumber()));
         if (c.getCertificate() != null) {
             for (org.javabeanstack.sifen.internal.cert.CertificateSubjects.CertificateSubject s
@@ -186,10 +186,9 @@ public class SifenVivoFase3Test {
             pago.setdDesTiPag("Pago con QR de billetera");
             return de;
         });
-        // §2.1.6: cierre del IVA en PYG con decimales (como hoy) y con enteros (como el fork antes del ajuste).
+        // §2.1.6: cierre del IVA en PYG con decimales (como hoy).
         for (long monto : new long[] {1015839L, 1055434L, 1102948L}) {
-            muestra.put("CIE-" + monto + "-DEC lote 5 % sobre el 30 % con decimales", () -> cierre(monto, false));
-            muestra.put("CIE-" + monto + "-ENT lote 5 % sobre el 30 % con enteros", () -> cierre(monto, true));
+            muestra.put("CIE-" + monto + "-DEC lote 5 % sobre el 30 % con decimales", () -> cierre(monto));
         }
         // C:M3-44: varios ítems parciales con el subtotal a ±0,02/±0,03 (ejemplos del barrido), con decimales.
         muestra.put("MULTI-1 3 lotes 5 %/30 % + 10 % + exento (dSub5 −0,03)",
@@ -365,7 +364,7 @@ public class SifenVivoFase3Test {
     }
 
     /** DE-26 reducido al lote (5 % sobre el 30 %, PYG, sin redondeo) con el importe dado. */
-    static DocumentoElectronico cierre(long monto, boolean enteros) {
+    static DocumentoElectronico cierre(long monto) {
         DocumentoElectronico de = CasosDePrueba.documentos().stream().filter(c -> c.getId().equals("DE-26"))
                 .findFirst().orElseThrow().construir();
         List<TgCamItem> items = de.getgDtipDE().getgCamItemList();
@@ -374,8 +373,7 @@ public class SifenVivoFase3Test {
         items.add(lote);
         lote.getgValorItem().setdPUniProSer(java.math.BigDecimal.valueOf(monto));
         de.getgDtipDE().getgCamCond().getgPaConEIniList().get(0).setdMonTiPag(java.math.BigDecimal.valueOf(monto));
-        de.setgTotSub(enteros ? new org.javabeanstack.sifen.test.calculo.TgTotSubEnteros(false)
-                : new org.javabeanstack.sifen.core.fields.request.de.TgTotSub(false));
+        de.setgTotSub(new org.javabeanstack.sifen.core.fields.request.de.TgTotSub(false));
         return de;
     }
 

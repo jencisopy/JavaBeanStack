@@ -37,6 +37,8 @@ import org.javabeanstack.sifen.core.fields.request.de.TgTransp;
 import org.javabeanstack.sifen.core.fields.request.de.TgValorItem;
 import org.javabeanstack.sifen.core.fields.request.de.TgValorRestaItem;
 import org.javabeanstack.sifen.core.types.CMondT;
+import org.javabeanstack.sifen.internal.calc.ItemCalculator;
+import org.javabeanstack.sifen.internal.calc.TotalsCalculator;
 
 /**
  * Variables de condición del catálogo (sección «Variables de condición») leídas del DE sin tocar un
@@ -46,7 +48,9 @@ import org.javabeanstack.sifen.core.types.CMondT;
  *
  * <p>También calcula el {@code total} de la operación con la fórmula de {@code TgTotSub}
  * (D208c, JBS-E-30, JBS-E-51): los totales del DE los escribe la librería al generar y antes de eso
- * no están cargados.</p>
+ * no están cargados. Desde §7.2.2 (plan JBSSIF, I7-02) la aritmética —total del ítem, comisión que suma y
+ * conversión a guaraníes— es la de {@code internal.calc} ({@code ItemCalculator} y {@code TotalsCalculator}), la
+ * misma del armado; acá queda solo la lectura sin tocar un nulo.</p>
  */
 public final class DEData {
     /** Puesta en producción de SIFEN (D002a, E909a). */
@@ -311,10 +315,6 @@ public final class DEData {
         return m == null || m == CMondT.PYG;
     }
 
-    private static BigDecimal cero(BigDecimal v) {
-        return v == null ? BigDecimal.ZERO : v;
-    }
-
     /**
      * Total de un ítem como lo calcula {@code TgValorRestaItem}: (precio − descuento − descuento global −
      * anticipo − anticipo global) × cantidad; en la autofactura, precio × cantidad.
@@ -331,13 +331,12 @@ public final class DEData {
         if (v.getdPUniProSer() == null || item.getdCantProSer() == null) {
             return null;
         }
-        BigDecimal precio = v.getdPUniProSer();
         TgValorRestaItem r = v.getgValorRestaItem();
         if (iTiDE(de) != 4 && r != null) {
-            precio = precio.subtract(cero(r.getdDescItem())).subtract(cero(r.getdDescGloItem()))
-                    .subtract(cero(r.getdAntPreUniIt())).subtract(cero(r.getdAntGloPreUniIt()));
+            return ItemCalculator.netTotal(v.getdPUniProSer(), item.getdCantProSer(), r.getdDescItem(),
+                    r.getdDescGloItem(), r.getdAntPreUniIt(), r.getdAntGloPreUniIt());
         }
-        return precio.multiply(item.getdCantProSer());
+        return ItemCalculator.undiscountedTotal(v.getdPUniProSer(), item.getdCantProSer());
     }
 
     /**
@@ -359,7 +358,7 @@ public final class DEData {
         }
         // E12-01: como TgTotSub, la autofactura no suma la comisión (F001: con C002 = 4 no se informa F025)
         if (de.getgTotSub() != null && iTiDE(de) != 4) {
-            total = total.add(cero(de.getgTotSub().getdComi()));
+            total = total.add(TotalsCalculator.commission(iTiDE(de), de.getgTotSub().getdComi()));
         }
         return total;
     }
@@ -378,7 +377,7 @@ public final class DEData {
         if (dCondTiCam(de) == 1) {
             BigDecimal total = operationTotal(de);
             BigDecimal cambio = gOpeCom(de).getdTiCam();
-            return total == null || cambio == null ? null : total.multiply(cambio);
+            return total == null || cambio == null ? null : TotalsCalculator.totalGs(total, cambio);
         }
         if (dCondTiCam(de) == 2) {
             BigDecimal total = BigDecimal.ZERO;
@@ -387,7 +386,7 @@ public final class DEData {
                 if (t == null || item.getgValorItem().getdTiCamIt() == null) {
                     return null;
                 }
-                total = total.add(t.multiply(item.getgValorItem().getdTiCamIt()));
+                total = total.add(ItemCalculator.totOpeGs(t, item.getgValorItem().getdTiCamIt()));
             }
             return total;
         }

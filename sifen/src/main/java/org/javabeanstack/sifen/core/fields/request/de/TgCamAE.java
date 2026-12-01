@@ -22,16 +22,10 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TDepartamento;
 import org.javabeanstack.sifen.core.types.TiNatVen;
 import org.javabeanstack.sifen.core.types.TiTipDoc;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.w3c.dom.Node;
-
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 
 /**
  * AUTOFACTURA ELECTRÓNICA
@@ -54,96 +48,6 @@ public class TgCamAE extends SifenObjectBase {
     private String dDesDisProv;
     private int cCiuProv;
     private String dDesCiuProv;
-
-    public void setupSOAPElements(SOAPElement gDtipDE) throws SOAPException {
-        SOAPElement gCamAE = gDtipDE.addChildElement("gCamAE");
-        gCamAE.addChildElement("iNatVen").setTextContent(String.valueOf(this.iNatVen.getVal()));
-        gCamAE.addChildElement("dDesNatVen").setTextContent(this.iNatVen.getDescripcion());
-        gCamAE.addChildElement("iTipIDVen").setTextContent(String.valueOf(this.iTipIDVen.getVal()));
-        gCamAE.addChildElement("dDTipIDVen").setTextContent(this.iTipIDVen.getDescripcion());
-        gCamAE.addChildElement("dNumIDVen").setTextContent(this.dNumIDVen);
-        gCamAE.addChildElement("dNomVen").setTextContent(this.dNomVen);
-        gCamAE.addChildElement("dDirVen").setTextContent(this.dDirVen);
-        gCamAE.addChildElement("dNumCasVen").setTextContent(String.valueOf(this.dNumCasVen));
-        gCamAE.addChildElement("cDepVen").setTextContent(String.valueOf(this.cDepVen.getVal()));
-        gCamAE.addChildElement("dDesDepVen").setTextContent(this.cDepVen.getDescripcion());
-
-        if (this.cDisVen != 0) {
-            gCamAE.addChildElement("cDisVen").setTextContent(String.valueOf(this.cDisVen));
-            gCamAE.addChildElement("dDesDisVen").setTextContent(this.dDesDisVen);
-        }
-
-        gCamAE.addChildElement("cCiuVen").setTextContent(String.valueOf(this.cCiuVen));
-        gCamAE.addChildElement("dDesCiuVen").setTextContent(this.dDesCiuVen);
-        gCamAE.addChildElement("dDirProv").setTextContent(this.dDirProv);
-        gCamAE.addChildElement("cDepProv").setTextContent(String.valueOf(this.cDepProv.getVal()));
-        gCamAE.addChildElement("dDesDepProv").setTextContent(this.cDepProv.getDescripcion());
-
-        if (this.cDisProv != 0) {
-            gCamAE.addChildElement("cDisProv").setTextContent(String.valueOf(this.cDisProv));
-            gCamAE.addChildElement("dDesDisProv").setTextContent(this.dDesDisProv);
-        }
-
-        gCamAE.addChildElement("cCiuProv").setTextContent(String.valueOf(this.cCiuProv));
-        gCamAE.addChildElement("dDesCiuProv").setTextContent(this.dDesCiuProv);
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "iNatVen":
-                this.iNatVen = TiNatVen.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "iTipIDVen":
-                this.iTipIDVen = TiTipDoc.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dNumIDVen":
-                this.dNumIDVen = ResponseUtil.getTextValue(value);
-                break;
-            case "dNomVen":
-                this.dNomVen = ResponseUtil.getTextValue(value);
-                break;
-            case "dDirVen":
-                this.dDirVen = ResponseUtil.getTextValue(value);
-                break;
-            case "dNumCasVen":
-                this.dNumCasVen = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "cDepVen":
-                this.cDepVen = TDepartamento.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "cDisVen":
-                this.cDisVen = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesDisVen":
-                this.dDesDisVen = ResponseUtil.getTextValue(value);
-                break;
-            case "cCiuVen":
-                this.cCiuVen = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesCiuVen":
-                this.dDesCiuVen = ResponseUtil.getTextValue(value);
-                break;
-            case "dDirProv":
-                this.dDirProv = ResponseUtil.getTextValue(value);
-                break;
-            case "cDepProv":
-                this.cDepProv = TDepartamento.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "cDisProv":
-                this.cDisProv = Short.parseShort(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesDisProv":
-                this.dDesDisProv = ResponseUtil.getTextValue(value);
-                break;
-            case "cCiuProv":
-                this.cCiuProv = Integer.parseInt(ResponseUtil.getTextValue(value));
-                break;
-            case "dDesCiuProv":
-                this.dDesCiuProv = ResponseUtil.getTextValue(value);
-                break;
-        }
-    }
 
     public TiNatVen getiNatVen() {
         return iNatVen;

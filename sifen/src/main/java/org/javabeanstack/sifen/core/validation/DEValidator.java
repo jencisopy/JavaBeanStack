@@ -33,6 +33,7 @@ import java.util.Objects;
 import java.util.Set;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.core.validation.rules.de.DERuleSets;
+import org.javabeanstack.sifen.internal.cert.CertificateStore;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 
 /**
@@ -42,6 +43,9 @@ import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
  * <p>Inmutable y seguro entre hilos (si sus grupos cumplen el contrato de {@link GroupValidator}):
  * se construye una vez y se reutiliza. {@link #validate} nunca lanza por un dato del documento ni
  * devuelve {@code null}; el detalle de esa garantía está en el javadoc del paquete.</p>
+ *
+ * <p>Certificado (plan JBSSIF, §7.2.5; E7-06; §7.2.7, Q63): cada {@link #validate} le pasa a la corrida el almacén
+ * de la configuración de su contexto ({@code CertificateStore.of}), sin guardarlo.</p>
  *
  * <p>Uso:</p>
  * <pre>{@code
@@ -107,7 +111,7 @@ public final class DEValidator {
      *                               declara (defecto del grupo, nunca del documento).
      */
     public ValidationResult validate(DocumentoElectronico de, GenerationCtx generationCtx) {
-        return motor.validar(de, generationCtx);
+        return motor.validar(de, generationCtx, null, null, almacen(generationCtx));
     }
 
     /**
@@ -126,7 +130,15 @@ public final class DEValidator {
      */
     public ValidationResult validate(DocumentoElectronico de, GenerationCtx generationCtx,
             LocalDateTime defaultSignatureDate) {
-        return motor.validar(de, generationCtx, defaultSignatureDate);
+        return motor.validar(de, generationCtx, defaultSignatureDate, null, almacen(generationCtx));
+    }
+
+    /**
+     * El almacén de certificados de la configuración del contexto (plan JBSSIF, §7.2.7, Q63 (a)); con el contexto nulo,
+     * uno nuevo. No se guarda en ningún campo (M7-53).
+     */
+    private static CertificateStore almacen(GenerationCtx generationCtx) {
+        return CertificateStore.of(generationCtx == null ? null : generationCtx.getSifenConfig());
     }
 
     /**

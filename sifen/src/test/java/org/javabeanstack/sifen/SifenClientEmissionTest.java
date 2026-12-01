@@ -199,8 +199,8 @@ public class SifenClientEmissionTest {
         Assertions.assertEquals(doc.getQRLink(), p.get(0).text("dCarQR").replace("&amp;", "&"), "el QR del documento es el transmitido");
         // CA4-02 (app-developer, 2026-11-24): el rDE recibido tiene el mismo C14N que el SignedDocument enviado
         Assertions.assertArrayEquals(XmlCanonico.canonico(doc.getXml()),
-                XmlCanonico.canonico(org.javabeanstack.sifen.internal.util.SifenUtil.serialize(
-                        org.javabeanstack.sifen.internal.util.SifenUtil.parseRDE(p.get(0).getBody()))),
+                XmlCanonico.canonico(org.javabeanstack.sifen.internal.xml.XmlText.serialize(
+                        org.javabeanstack.sifen.internal.xml.XmlText.parseRDE(p.get(0).getBody()))),
                 "C14N del rDE recibido = el del documento firmado (CA4-02)");
     }
 
@@ -652,12 +652,12 @@ public class SifenClientEmissionTest {
         Field cfg = SifenClient.class.getDeclaredField("config");
         cfg.setAccessible(true);
         Object propia = cfg.get(c);
-        Class<?> dc = Class.forName("org.javabeanstack.sifen.internal.http.DefaultConnections");
+        Class<?> dc = Class.forName("org.javabeanstack.sifen.internal.facade.LegacyCores");
         Field by = dc.getDeclaredField("BY_CONFIG");
         by.setAccessible(true);
         Map<?, ?> mapa = (Map<?, ?>) by.get(null);
         synchronized (mapa) {
-            Assertions.assertFalse(mapa.containsKey(propia), "DefaultConnections no tiene la configuración del cliente");
+            Assertions.assertFalse(mapa.containsKey(propia), "LegacyCores no tiene la configuración del cliente");
         }
         c.close();
         c.close();

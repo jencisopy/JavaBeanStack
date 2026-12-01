@@ -24,7 +24,6 @@ package org.javabeanstack.sifen.internal.http;
 
 import jakarta.xml.soap.SOAPException;
 import jakarta.xml.soap.SOAPMessage;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -44,6 +43,7 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
+import javax.xml.parsers.ParserConfigurationException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.javabeanstack.sifen.core.SifenConfig;
@@ -51,9 +51,10 @@ import org.javabeanstack.sifen.core.exceptions.ErrorCode;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.validation.ValidationMessages;
 import org.javabeanstack.sifen.internal.SOAPResponse;
+import org.javabeanstack.sifen.internal.cert.CertificateStore;
 import org.javabeanstack.sifen.internal.facade.ExceptionTranslator;
-import org.javabeanstack.sifen.internal.helpers.SoapHelper;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.w3c.dom.Document;
+import org.xml.sax.SAXException;
 
 /**
  * {@link SifenConnection} sobre {@code HttpURLConnection}/{@code HttpsURLConnection} del JDK (plan
@@ -76,6 +77,12 @@ import org.javabeanstack.sifen.internal.util.SifenUtil;
  * {@code GET} y la página del portal daba el mismo código). Los mismos bytes van a la traza
  * ({@link ExchangeTrace}).</p>
  *
+ * <p>Lectura de la respuesta (§7.2.8; ADR, «Lectura de respuestas: lo que se fija para §7.2.8»): el cuerpo se lee hasta
+ * el tope de {@link ResponseEnvelope#MAX_BYTES} (64 MiB) y el sobre, con {@link ResponseEnvelope#read}, sin SAAJ. Una
+ * respuesta que pasa el tope da {@code JBS-RESP-09} con HTTP 2xx y {@code JBS-CONEX-08}/{@code -09} con 4xx/5xx; no se
+ * guardan sus bytes. Cada intercambio se entrega al {@link ExchangeListener} de la conexión (D66), en el punto donde
+ * antes se escribía la traza: la traza es ahora uno de sus suscriptores ({@link ExchangeTrace#subscriber()}).</p>
+ *
  * <p>Proxy efectivo (E5-03): si la configuración no declara proxy, la falla al conectar se compara con
  * el que elegiría el {@code ProxySelector} de la JVM ({@code https.proxyHost}, {@code net.properties}): si
  * hay uno, la falla es {@code JBS-CONEX-02} y el error nombra ese proxy, en vez de culpar a SIFEN. Con el
@@ -97,10 +104,17 @@ import org.javabeanstack.sifen.internal.util.SifenUtil;
 final class UrlSifenConnection implements SifenConnection {
     private static final Logger LOGGER = LogManager.getLogger(UrlSifenConnection.class);
 
-    private final TlsContext tls = new TlsContext();
-    private final ExchangeTrace.State trace = new ExchangeTrace.State();
+    // §7.2.5 (I7-96): un almacén de certificados nuevo por conexión, como el que antes creaba TlsContext.
+    private final TlsContext tls = new TlsContext(new CertificateStore());
+    // §7.2.8 (D66): el receptor de los eventos de transporte; la traza es uno de sus suscriptores
+    private final ExchangeListener listener;
 
     UrlSifenConnection() {
+        this(ExchangeTrace.subscriber());
+    }
+
+    UrlSifenConnection(ExchangeListener listener) {
+        this.listener = java.util.Objects.requireNonNull(listener, "listener");
     }
 
     /** Proxy por el que sale el pedido: el de la configuración, el de la JVM o ninguno (directo). */
@@ -138,17 +152,40 @@ final class UrlSifenConnection implements SifenConnection {
             throw SifenException.of(ErrorCode.JBS_INT_01, "Excepción de mensajería SOAP: " + e.getLocalizedMessage(), e);
         }
         SOAPResponse soapResponse = new SOAPResponse();
+        Progress progress = new Progress();
+        long inicio = System.nanoTime();
         try {
-            exchange(config, url, bytes, soapResponse);
-            ExchangeTrace.record(config, trace, urlString, bytes, soapResponse.getRawData(), soapResponse.getStatus(), null);
+            exchange(config, url, bytes, soapResponse, progress);
+            publish(new ExchangeEvent(config, urlString, progress.stage, elapsedMs(inicio), soapResponse.getStatus(), null,
+                    bytes, soapResponse.getRawData()));
             return soapResponse;
         } catch (SifenException e) {
-            ExchangeTrace.record(config, trace, urlString, bytes, soapResponse.getRawData(), soapResponse.getStatus(), e.getCode());
+            publish(new ExchangeEvent(config, urlString, progress.stage, elapsedMs(inicio), soapResponse.getStatus(),
+                    e.getCode(), bytes, soapResponse.getRawData()));
             throw e;
         }
     }
 
-    private void exchange(SifenConfig config, URL url, byte[] bytes, SOAPResponse soapResponse) throws SifenException {
+    /** Etapa a la que llegó un intercambio (§7.2.8, D66). */
+    private static final class Progress {
+        private ExchangeEvent.Stage stage = ExchangeEvent.Stage.CONNECT;
+    }
+
+    private static long elapsedMs(long inicio) {
+        return (System.nanoTime() - inicio) / 1_000_000L;
+    }
+
+    /** Entrega el evento al receptor; una falla del receptor no corta la operación. */
+    private void publish(ExchangeEvent event) {
+        try {
+            listener.onExchange(event);
+        } catch (RuntimeException e) {
+            LOGGER.debug("El receptor de eventos de transporte falló ({})", e.getClass().getName());
+        }
+    }
+
+    private void exchange(SifenConfig config, URL url, byte[] bytes, SOAPResponse soapResponse, Progress progress)
+            throws SifenException {
         String id = OperationContext.label(null);
         Route route = route(config, url);
         ProxyAuthenticator auth = ProxyAuthenticator.of(config, route.configured());
@@ -175,6 +212,7 @@ final class UrlSifenConnection implements SifenConnection {
             }
             connection.connect();
             conectado = true;
+            progress.stage = ExchangeEvent.Stage.SEND;
 
             // Petición
             LOGGER.info("[{}] Enviando mensaje SOAP", id);
@@ -184,6 +222,7 @@ final class UrlSifenConnection implements SifenConnection {
             try (OutputStream out = connection.getOutputStream()) {
                 out.write(bytes);
             }
+            progress.stage = ExchangeEvent.Stage.RECEIVE;
 
             // Respuesta
             int estado = connection.getResponseCode();
@@ -205,8 +244,21 @@ final class UrlSifenConnection implements SifenConnection {
             }
             InputStream inputStream = soapResponse.isRequestSuccessful() ? connection.getInputStream()
                     : connection.getErrorStream();
-            // E3-12: getErrorStream() es nulo en un 4xx/5xx sin cuerpo.
-            byte[] readData = inputStream == null ? new byte[0] : SifenUtil.getByteArrayFromInputStream(inputStream);
+            // E3-12: getErrorStream() es nulo en un 4xx/5xx sin cuerpo. §7.2.8: la lectura se corta en el tope.
+            byte[] readData = inputStream == null ? new byte[0]
+                    : ResponseEnvelope.readCapped(inputStream, connection.getContentLengthLong(),
+                            ResponseEnvelope.MAX_BYTES);
+            if (readData == null) {
+                // §7.2.8 (I7-197, I7-200): la respuesta pasa el tope; sus bytes no se guardan
+                soapResponse.setRawData(new byte[0]);
+                String detalle = "HTTP " + estado + ", respuesta de más de " + ResponseEnvelope.MAX_BYTES + " bytes";
+                if (estado >= 400) {
+                    throw SifenException.of(estado >= 500 ? ErrorCode.JBS_CONEX_09 : ErrorCode.JBS_CONEX_08, detalle, null,
+                            estado);
+                }
+                throw SifenException.of(ErrorCode.JBS_RESP_09, detalle, null,
+                        String.valueOf(ResponseEnvelope.MAX_BYTES));
+            }
             soapResponse.setRawData(readData);
 
             if (readData.length == 0) {
@@ -216,16 +268,17 @@ final class UrlSifenConnection implements SifenConnection {
                 }
                 throw SifenException.ofResponse(ErrorCode.JBS_RESP_02, "HTTP " + estado + " sin cuerpo", null);
             }
-            SOAPMessage recibido;
+            Document recibido;
             try {
-                recibido = SoapHelper.parseSoapMessage(new ByteArrayInputStream(readData));
-                recibido.getSOAPPart().getEnvelope(); // SAAJ parsea en diferido: se fuerza acá
-            } catch (SOAPException | RuntimeException e) {
+                // §7.2.8: el sobre se lee con la fábrica de respuestas de la librería, sin SAAJ
+                recibido = ResponseEnvelope.read(readData);
+            } catch (ParserConfigurationException | SAXException | IOException | RuntimeException e) {
                 ErrorCode codigo = estado >= 500 ? ErrorCode.JBS_CONEX_09
                         : estado >= 400 ? ErrorCode.JBS_CONEX_08 : ErrorCode.JBS_CONEX_10;
                 throw SifenException.of(codigo, "HTTP " + estado + ", cuerpo no SOAP: " + inicio(readData), e, estado);
             }
             soapResponse.setSoapResponse(recibido);
+            progress.stage = ExchangeEvent.Stage.COMPLETED;
         } catch (SifenException e) {
             throw enviado ? e.markSent() : e;
         } catch (IOException e) {

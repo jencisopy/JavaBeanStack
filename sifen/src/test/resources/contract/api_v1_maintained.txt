@@ -1,0 +1,365 @@
+# Firmas que jbs-sifen mantiene en 2.x sin ser contrato v1 (plan JBSSIF, Fase 7, §7.2.1; M8-20, M7-01, CA7-07).
+# Generado por ApiMaintainedSignaturesTest. Quitar o cambiar una línea falla; agregar es libre. Las líneas «!abstract»
+# tienen la regla al revés: un tipo o un método que pasa a abstracto falla.
+org.javabeanstack.sifen.Sifen public <init>()
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.SifenConfig getSifenConfig()
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.ValidezFirmaDigital validarFirmaDE(java.io.File)
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.ValidezFirmaDigital validarFirmaDE(java.lang.String)
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.ValidezFirmaDigital validarFirmaDEDesdeXml(java.lang.String)
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE consultaDE(java.lang.String) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE consultaDE(java.lang.String,org.javabeanstack.sifen.core.SifenConfig) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE consultaDE(java.lang.String,org.javabeanstack.sifen.core.SifenConfig,org.javabeanstack.sifen.internal.ctx.GenerationCtx) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE consultaLoteDE(java.lang.String) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE consultaLoteDE(java.lang.String,org.javabeanstack.sifen.core.SifenConfig) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE consultaLoteDE(java.lang.String,org.javabeanstack.sifen.core.SifenConfig,org.javabeanstack.sifen.internal.ctx.GenerationCtx) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.response.RespuestaConsultaRUC consultaRUC(java.lang.String) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.response.RespuestaConsultaRUC consultaRUC(java.lang.String,org.javabeanstack.sifen.core.SifenConfig) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.response.RespuestaConsultaRUC consultaRUC(java.lang.String,org.javabeanstack.sifen.core.SifenConfig,org.javabeanstack.sifen.internal.ctx.GenerationCtx) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionDE recepcionDE(org.javabeanstack.sifen.core.beans.DocumentoElectronico) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionDE recepcionDE(org.javabeanstack.sifen.core.beans.DocumentoElectronico,org.javabeanstack.sifen.core.SifenConfig) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionDE recepcionDE(org.javabeanstack.sifen.core.beans.DocumentoElectronico,org.javabeanstack.sifen.core.SifenConfig,org.javabeanstack.sifen.internal.ctx.GenerationCtx) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento recepcionEvento(org.javabeanstack.sifen.core.beans.EventosDE) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento recepcionEvento(org.javabeanstack.sifen.core.beans.EventosDE,org.javabeanstack.sifen.core.SifenConfig) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento recepcionEvento(org.javabeanstack.sifen.core.beans.EventosDE,org.javabeanstack.sifen.core.SifenConfig,org.javabeanstack.sifen.internal.ctx.GenerationCtx) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE recepcionLoteDE(java.util.List<org.javabeanstack.sifen.core.beans.DocumentoElectronico>) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE recepcionLoteDE(java.util.List<org.javabeanstack.sifen.core.beans.DocumentoElectronico>,org.javabeanstack.sifen.core.SifenConfig) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE recepcionLoteDE(java.util.List<org.javabeanstack.sifen.core.beans.DocumentoElectronico>,org.javabeanstack.sifen.core.SifenConfig,org.javabeanstack.sifen.internal.ctx.GenerationCtx) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.validation.ValidationResult validarConfiguracion(org.javabeanstack.sifen.core.SifenConfig)
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.validation.ValidationResult validarDE(org.javabeanstack.sifen.core.beans.DocumentoElectronico)
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.validation.ValidationResult validarDE(org.javabeanstack.sifen.core.beans.DocumentoElectronico,org.javabeanstack.sifen.internal.ctx.GenerationCtx)
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.validation.ValidationResult validarEvento(org.javabeanstack.sifen.core.beans.EventosDE)
+org.javabeanstack.sifen.Sifen public static org.javabeanstack.sifen.core.validation.ValidationResult validarEvento(org.javabeanstack.sifen.core.beans.EventosDE,org.javabeanstack.sifen.internal.ctx.GenerationCtx)
+org.javabeanstack.sifen.Sifen public static void setSifenConfig(org.javabeanstack.sifen.core.SifenConfig) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.Sifen type public class
+org.javabeanstack.sifen.core.beans.DocumentoElectronico extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.beans.DocumentoElectronico public boolean generarXml(org.javabeanstack.sifen.internal.ctx.GenerationCtx,java.lang.String) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.core.beans.DocumentoElectronico public boolean generarXml(org.javabeanstack.sifen.internal.ctx.GenerationCtx,java.lang.String,org.javabeanstack.sifen.core.SifenConfig) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.core.beans.DocumentoElectronico public java.lang.String generarXml(org.javabeanstack.sifen.internal.ctx.GenerationCtx) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.core.beans.DocumentoElectronico public java.lang.String generarXml(org.javabeanstack.sifen.internal.ctx.GenerationCtx,org.javabeanstack.sifen.core.SifenConfig) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.core.beans.DocumentoElectronico public java.lang.String obtenerCDC() throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.core.beans.DocumentoElectronico public java.lang.String obtenerCDC(java.lang.String) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.core.beans.DocumentoElectronico type public class
+org.javabeanstack.sifen.core.beans.EventosDE extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.beans.EventosDE type public class
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital public boolean isValido()
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital public java.lang.String getCode()
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital public java.lang.String getCorrelationId()
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital public java.lang.String getMotivoInvalidez()
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital public java.util.List<org.javabeanstack.sifen.core.beans.ValidezFirmaDigital$SujetoCertificado> getSujetosCertificado()
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital public org.javabeanstack.sifen.core.exceptions.ErrorCategory getCategory()
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital public static org.javabeanstack.sifen.core.beans.ValidezFirmaDigital create(boolean,java.lang.String)
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital public static org.javabeanstack.sifen.core.beans.ValidezFirmaDigital create(boolean,java.lang.String,java.util.List<org.javabeanstack.sifen.core.beans.ValidezFirmaDigital$SujetoCertificado>)
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital public static org.javabeanstack.sifen.core.beans.ValidezFirmaDigital create(boolean,java.util.List<org.javabeanstack.sifen.core.beans.ValidezFirmaDigital$SujetoCertificado>)
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital public static org.javabeanstack.sifen.core.beans.ValidezFirmaDigital ofCode(org.javabeanstack.sifen.core.exceptions.ErrorCode,java.util.List<org.javabeanstack.sifen.core.beans.ValidezFirmaDigital$SujetoCertificado>)
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital public static org.javabeanstack.sifen.core.beans.ValidezFirmaDigital ofError(org.javabeanstack.sifen.core.exceptions.SifenException)
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital public void setEsValido(boolean)
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital public void setMotivoInvalidez(java.lang.String)
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital public void setSujetosCertificado(java.util.List<org.javabeanstack.sifen.core.beans.ValidezFirmaDigital$SujetoCertificado>)
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital type public class
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital$SujetoCertificado public java.lang.String getNumeroDocumento()
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital$SujetoCertificado public java.lang.String getRazonSocial()
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital$SujetoCertificado public static org.javabeanstack.sifen.core.beans.ValidezFirmaDigital$SujetoCertificado create(java.lang.String,java.lang.String)
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital$SujetoCertificado public void setNumeroDocumento(java.lang.String)
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital$SujetoCertificado public void setRazonSocial(java.lang.String)
+org.javabeanstack.sifen.core.beans.ValidezFirmaDigital$SujetoCertificado type public static class
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE extends org.javabeanstack.sifen.internal.response.BaseResponse
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE public <init>()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE public int getCodigoEstado()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE public java.lang.String getRequestSent()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE public java.lang.String getRespuestaBruta()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE public java.lang.String getdCodRes()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE public java.lang.String getdMsgRes()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE public java.time.LocalDateTime getdFecProc()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE public org.javabeanstack.sifen.core.fields.response.de.TxContenDE getxContenDE()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE public void setCodigoEstado(int)
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE public void setRequestSent(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE public void setRespuestaBruta(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE public void setValueFromChildNode(org.w3c.dom.Node) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE public void setdCodRes(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE public void setdMsgRes(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE type public class
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE extends org.javabeanstack.sifen.internal.response.BaseResponse
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE public <init>()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE public int getCodigoEstado()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE public java.lang.String getRequestSent()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE public java.lang.String getRespuestaBruta()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE public java.lang.String getdCodRes()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE public java.lang.String getdCodResLot()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE public java.lang.String getdMsgRes()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE public java.lang.String getdMsgResLot()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE public java.time.LocalDateTime getdFecProc()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE public java.util.List<org.javabeanstack.sifen.core.fields.response.batch.TgResProcLote> getgResProcLoteList()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE public void setCodigoEstado(int)
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE public void setRequestSent(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE public void setRespuestaBruta(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE public void setValueFromChildNode(org.w3c.dom.Node) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE public void setdCodRes(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE public void setdMsgRes(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaLoteDE type public class
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaRUC extends org.javabeanstack.sifen.internal.response.BaseResponse
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaRUC public <init>()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaRUC public int getCodigoEstado()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaRUC public java.lang.String getRequestSent()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaRUC public java.lang.String getRespuestaBruta()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaRUC public java.lang.String getdCodRes()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaRUC public java.lang.String getdMsgRes()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaRUC public org.javabeanstack.sifen.core.fields.response.ruc.TxContRuc getxContRUC()
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaRUC public void setCodigoEstado(int)
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaRUC public void setRequestSent(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaRUC public void setRespuestaBruta(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaRUC public void setValueFromChildNode(org.w3c.dom.Node) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaRUC public void setdCodRes(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaRUC public void setdMsgRes(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaConsultaRUC type public class
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionDE extends org.javabeanstack.sifen.internal.response.BaseResponse
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionDE public <init>()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionDE public int getCodigoEstado()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionDE public java.lang.String getRequestSent()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionDE public java.lang.String getRespuestaBruta()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionDE public java.lang.String getdCodRes()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionDE public java.lang.String getdMsgRes()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionDE public org.javabeanstack.sifen.core.fields.response.TxProtDe getxProtDE()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionDE public void setCodigoEstado(int)
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionDE public void setRequestSent(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionDE public void setRespuestaBruta(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionDE public void setValueFromChildNode(org.w3c.dom.Node) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionDE public void setdCodRes(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionDE public void setdMsgRes(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionDE type public class
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento extends org.javabeanstack.sifen.internal.response.BaseResponse
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento public <init>()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento public int getCodigoEstado()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento public java.lang.String getRequestSent()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento public java.lang.String getRespuestaBruta()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento public java.lang.String getdCodRes()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento public java.lang.String getdMsgRes()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento public java.time.LocalDateTime getdFecProc()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento public java.util.List<org.javabeanstack.sifen.core.fields.response.event.TgResProcEVe> getgResProcEVe()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento public void setCodigoEstado(int)
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento public void setRequestSent(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento public void setRespuestaBruta(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento public void setValueFromChildNode(org.w3c.dom.Node) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento public void setdCodRes(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento public void setdMsgRes(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento type public class
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE extends org.javabeanstack.sifen.internal.response.BaseResponse
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE public <init>()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE public int getCodigoEstado()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE public int getdTpoProces()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE public java.lang.String getRequestSent()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE public java.lang.String getRespuestaBruta()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE public java.lang.String getdCodRes()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE public java.lang.String getdMsgRes()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE public java.lang.String getdProtConsLote()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE public java.time.LocalDateTime getdFecProc()
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE public void setCodigoEstado(int)
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE public void setRequestSent(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE public void setRespuestaBruta(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE public void setValueFromChildNode(org.w3c.dom.Node) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE public void setdCodRes(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE public void setdMsgRes(java.lang.String)
+org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE type public class
+org.javabeanstack.sifen.core.fields.request.de.TdDatGralOpe extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TdDatGralOpe type public class
+org.javabeanstack.sifen.core.fields.request.de.TgActEco extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgActEco type public class
+org.javabeanstack.sifen.core.fields.request.de.TgCamAE extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgCamAE type public class
+org.javabeanstack.sifen.core.fields.request.de.TgCamCarg extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgCamCarg type public class
+org.javabeanstack.sifen.core.fields.request.de.TgCamCond extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgCamCond type public class
+org.javabeanstack.sifen.core.fields.request.de.TgCamDEAsoc extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgCamDEAsoc type public class
+org.javabeanstack.sifen.core.fields.request.de.TgCamEnt extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgCamEnt type public class
+org.javabeanstack.sifen.core.fields.request.de.TgCamEsp extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgCamEsp type public class
+org.javabeanstack.sifen.core.fields.request.de.TgCamFE extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgCamFE type public class
+org.javabeanstack.sifen.core.fields.request.de.TgCamGen extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgCamGen type public class
+org.javabeanstack.sifen.core.fields.request.de.TgCamIVA extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgCamIVA type public class
+org.javabeanstack.sifen.core.fields.request.de.TgCamItem extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgCamItem type public class
+org.javabeanstack.sifen.core.fields.request.de.TgCamNCDE extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgCamNCDE type public class
+org.javabeanstack.sifen.core.fields.request.de.TgCamNRE extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgCamNRE type public class
+org.javabeanstack.sifen.core.fields.request.de.TgCamSal extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgCamSal type public class
+org.javabeanstack.sifen.core.fields.request.de.TgCamTrans extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgCamTrans type public class
+org.javabeanstack.sifen.core.fields.request.de.TgCompPub extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgCompPub type public class
+org.javabeanstack.sifen.core.fields.request.de.TgCuotas extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgCuotas type public class
+org.javabeanstack.sifen.core.fields.request.de.TgDatRec extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgDatRec type public class
+org.javabeanstack.sifen.core.fields.request.de.TgDtipDE extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgDtipDE type public class
+org.javabeanstack.sifen.core.fields.request.de.TgEmis extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgEmis type public class
+org.javabeanstack.sifen.core.fields.request.de.TgGrupAdi extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgGrupAdi type public class
+org.javabeanstack.sifen.core.fields.request.de.TgGrupEner extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgGrupEner type public class
+org.javabeanstack.sifen.core.fields.request.de.TgGrupPolSeg extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgGrupPolSeg type public class
+org.javabeanstack.sifen.core.fields.request.de.TgGrupSeg extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgGrupSeg type public class
+org.javabeanstack.sifen.core.fields.request.de.TgGrupSup extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgGrupSup type public class
+org.javabeanstack.sifen.core.fields.request.de.TgOblAfe extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgOblAfe type public class
+org.javabeanstack.sifen.core.fields.request.de.TgOpeCom extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgOpeCom type public class
+org.javabeanstack.sifen.core.fields.request.de.TgOpeDE extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgOpeDE type public class
+org.javabeanstack.sifen.core.fields.request.de.TgPaConEIni extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgPaConEIni type public class
+org.javabeanstack.sifen.core.fields.request.de.TgPagCheq extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgPagCheq type public class
+org.javabeanstack.sifen.core.fields.request.de.TgPagCred extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgPagCred type public class
+org.javabeanstack.sifen.core.fields.request.de.TgPagTarCD extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgPagTarCD type public class
+org.javabeanstack.sifen.core.fields.request.de.TgRasMerc extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgRasMerc type public class
+org.javabeanstack.sifen.core.fields.request.de.TgRespDE extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgRespDE type public class
+org.javabeanstack.sifen.core.fields.request.de.TgTimb extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgTimb type public class
+org.javabeanstack.sifen.core.fields.request.de.TgTotSub extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgTotSub type public class
+org.javabeanstack.sifen.core.fields.request.de.TgTransp extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgTransp type public class
+org.javabeanstack.sifen.core.fields.request.de.TgValorItem extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgValorItem type public class
+org.javabeanstack.sifen.core.fields.request.de.TgValorRestaItem extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgValorRestaItem type public class
+org.javabeanstack.sifen.core.fields.request.de.TgVehNuevo extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgVehNuevo type public class
+org.javabeanstack.sifen.core.fields.request.de.TgVehTras extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.de.TgVehTras type public class
+org.javabeanstack.sifen.core.fields.request.event.TgGroupTiEvt extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.event.TgGroupTiEvt type public class
+org.javabeanstack.sifen.core.fields.request.event.TrGeDevCCFFCue extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.event.TrGeDevCCFFCue type public class
+org.javabeanstack.sifen.core.fields.request.event.TrGeDevCCFFDev extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.event.TrGeDevCCFFDev type public class
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeAnt extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeAnt type public class
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeCCFF extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeCCFF type public class
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeCan extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeCan type public class
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeConf extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeConf type public class
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeDescon extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeDescon type public class
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeDisconf extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeDisconf type public class
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeInu extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeInu type public class
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeNom extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeNom type public class
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeNotRec extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeNotRec type public class
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeRem extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeRem type public class
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeRetAce extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeRetAce type public class
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeRetAnu extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeRetAnu type public class
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeTr extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.event.TrGeVeTr type public class
+org.javabeanstack.sifen.core.fields.request.event.TrGesEve extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.request.event.TrGesEve type public class
+org.javabeanstack.sifen.core.fields.response.TgResProc extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.response.TgResProc public <init>()
+org.javabeanstack.sifen.core.fields.response.TgResProc public java.lang.String getdCodRes()
+org.javabeanstack.sifen.core.fields.response.TgResProc public java.lang.String getdMsgRes()
+org.javabeanstack.sifen.core.fields.response.TgResProc public void setValueFromChildNode(org.w3c.dom.Node)
+org.javabeanstack.sifen.core.fields.response.TgResProc type public class
+org.javabeanstack.sifen.core.fields.response.TxProtDe extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.response.TxProtDe public <init>()
+org.javabeanstack.sifen.core.fields.response.TxProtDe public java.lang.String getId()
+org.javabeanstack.sifen.core.fields.response.TxProtDe public java.lang.String getdDigVal()
+org.javabeanstack.sifen.core.fields.response.TxProtDe public java.lang.String getdEstRes()
+org.javabeanstack.sifen.core.fields.response.TxProtDe public java.lang.String getdProtAut()
+org.javabeanstack.sifen.core.fields.response.TxProtDe public java.time.LocalDateTime getdFecProc()
+org.javabeanstack.sifen.core.fields.response.TxProtDe public java.util.List<org.javabeanstack.sifen.core.fields.response.TgResProc> getgResProc()
+org.javabeanstack.sifen.core.fields.response.TxProtDe public void setValueFromChildNode(org.w3c.dom.Node) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.core.fields.response.TxProtDe type public class
+org.javabeanstack.sifen.core.fields.response.batch.TgResProcLote extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.response.batch.TgResProcLote public <init>()
+org.javabeanstack.sifen.core.fields.response.batch.TgResProcLote public java.lang.String getId()
+org.javabeanstack.sifen.core.fields.response.batch.TgResProcLote public java.lang.String getdEstRes()
+org.javabeanstack.sifen.core.fields.response.batch.TgResProcLote public java.lang.String getdProtAut()
+org.javabeanstack.sifen.core.fields.response.batch.TgResProcLote public java.util.List<org.javabeanstack.sifen.core.fields.response.TgResProc> getgResProc()
+org.javabeanstack.sifen.core.fields.response.batch.TgResProcLote public void setValueFromChildNode(org.w3c.dom.Node) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.core.fields.response.batch.TgResProcLote type public class
+org.javabeanstack.sifen.core.fields.response.de.TrContEv extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.response.de.TrContEv public <init>()
+org.javabeanstack.sifen.core.fields.response.de.TrContEv public org.javabeanstack.sifen.core.beans.EventosDE getxEvento()
+org.javabeanstack.sifen.core.fields.response.de.TrContEv public org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionEvento getrResEnviEventoDe()
+org.javabeanstack.sifen.core.fields.response.de.TrContEv public void setValueFromChildNode(org.w3c.dom.Node) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.core.fields.response.de.TrContEv type public class
+org.javabeanstack.sifen.core.fields.response.de.TxContenDE extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.response.de.TxContenDE public <init>()
+org.javabeanstack.sifen.core.fields.response.de.TxContenDE public java.lang.String getdProtAut()
+org.javabeanstack.sifen.core.fields.response.de.TxContenDE public org.javabeanstack.sifen.core.beans.DocumentoElectronico getDE()
+org.javabeanstack.sifen.core.fields.response.de.TxContenDE public org.javabeanstack.sifen.core.fields.response.de.TxContenEv getxContEv()
+org.javabeanstack.sifen.core.fields.response.de.TxContenDE public void setValueFromChildNode(org.w3c.dom.Node) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.core.fields.response.de.TxContenDE type public class
+org.javabeanstack.sifen.core.fields.response.de.TxContenEv extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.response.de.TxContenEv public <init>()
+org.javabeanstack.sifen.core.fields.response.de.TxContenEv public java.util.List<org.javabeanstack.sifen.core.fields.response.de.TrContEv> getrContEvList()
+org.javabeanstack.sifen.core.fields.response.de.TxContenEv public void setValueFromChildNode(org.w3c.dom.Node) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.core.fields.response.de.TxContenEv type public class
+org.javabeanstack.sifen.core.fields.response.event.TgResProcEVe extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.response.event.TgResProcEVe public <init>()
+org.javabeanstack.sifen.core.fields.response.event.TgResProcEVe public java.lang.String getId()
+org.javabeanstack.sifen.core.fields.response.event.TgResProcEVe public java.lang.String getdEstRes()
+org.javabeanstack.sifen.core.fields.response.event.TgResProcEVe public java.lang.String getdProtAut()
+org.javabeanstack.sifen.core.fields.response.event.TgResProcEVe public java.util.List<org.javabeanstack.sifen.core.fields.response.TgResProc> getgResProc()
+org.javabeanstack.sifen.core.fields.response.event.TgResProcEVe public void setValueFromChildNode(org.w3c.dom.Node) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.core.fields.response.event.TgResProcEVe type public class
+org.javabeanstack.sifen.core.fields.response.ruc.TxContRuc extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.core.fields.response.ruc.TxContRuc public <init>()
+org.javabeanstack.sifen.core.fields.response.ruc.TxContRuc public java.lang.String getdCodEstCons()
+org.javabeanstack.sifen.core.fields.response.ruc.TxContRuc public java.lang.String getdDesEstCons()
+org.javabeanstack.sifen.core.fields.response.ruc.TxContRuc public java.lang.String getdRUCCons()
+org.javabeanstack.sifen.core.fields.response.ruc.TxContRuc public java.lang.String getdRUCFactElec()
+org.javabeanstack.sifen.core.fields.response.ruc.TxContRuc public java.lang.String getdRazCons()
+org.javabeanstack.sifen.core.fields.response.ruc.TxContRuc public void setValueFromChildNode(org.w3c.dom.Node)
+org.javabeanstack.sifen.core.fields.response.ruc.TxContRuc type public class
+org.javabeanstack.sifen.internal.ctx.GenerationCtx public <init>()
+org.javabeanstack.sifen.internal.ctx.GenerationCtx public java.lang.String getForzarCDC()
+org.javabeanstack.sifen.internal.ctx.GenerationCtx public org.javabeanstack.sifen.core.SifenConfig getSifenConfig()
+org.javabeanstack.sifen.internal.ctx.GenerationCtx public static org.javabeanstack.sifen.internal.ctx.GenerationCtx getDefaultFromConfig(org.javabeanstack.sifen.core.SifenConfig)
+org.javabeanstack.sifen.internal.ctx.GenerationCtx public void setForzarCDC(java.lang.String)
+org.javabeanstack.sifen.internal.ctx.GenerationCtx public void setSifenConfig(org.javabeanstack.sifen.core.SifenConfig)
+org.javabeanstack.sifen.internal.ctx.GenerationCtx type public class
+org.javabeanstack.sifen.internal.response.BaseResponse !abstract type
+org.javabeanstack.sifen.internal.response.BaseResponse extends org.javabeanstack.sifen.internal.response.SifenObjectBase
+org.javabeanstack.sifen.internal.response.BaseResponse public <init>()
+org.javabeanstack.sifen.internal.response.BaseResponse public int getCodigoEstado()
+org.javabeanstack.sifen.internal.response.BaseResponse public java.lang.String getRequestSent()
+org.javabeanstack.sifen.internal.response.BaseResponse public java.lang.String getRespuestaBruta()
+org.javabeanstack.sifen.internal.response.BaseResponse public java.lang.String getdCodRes()
+org.javabeanstack.sifen.internal.response.BaseResponse public java.lang.String getdMsgRes()
+org.javabeanstack.sifen.internal.response.BaseResponse public void setCodigoEstado(int)
+org.javabeanstack.sifen.internal.response.BaseResponse public void setRequestSent(java.lang.String)
+org.javabeanstack.sifen.internal.response.BaseResponse public void setRespuestaBruta(java.lang.String)
+org.javabeanstack.sifen.internal.response.BaseResponse public void setValueFromChildNode(org.w3c.dom.Node) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.internal.response.BaseResponse public void setdCodRes(java.lang.String)
+org.javabeanstack.sifen.internal.response.BaseResponse public void setdMsgRes(java.lang.String)
+org.javabeanstack.sifen.internal.response.BaseResponse type public class
+org.javabeanstack.sifen.internal.response.SifenObjectBase !abstract setValueFromChildNode(org.w3c.dom.Node)
+org.javabeanstack.sifen.internal.response.SifenObjectBase !abstract type
+org.javabeanstack.sifen.internal.response.SifenObjectBase public <init>()
+org.javabeanstack.sifen.internal.response.SifenObjectBase public void setValueFromChildNode(org.w3c.dom.Node) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.internal.response.SifenObjectBase type public class

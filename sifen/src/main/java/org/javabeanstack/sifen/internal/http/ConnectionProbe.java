@@ -96,14 +96,14 @@ public final class ConnectionProbe {
      * Diagnostica la conexión de la configuración.
      *
      * @param config      configuración.
-     * @param connection  conexión del cliente (su contexto TLS); {@code null} = la de la configuración.
+     * @param connection  conexión del motor (su contexto TLS); no puede ser {@code null}.
      * @param operationId id de operación que va en el resultado.
      * @return el diagnóstico; nunca {@code null} ni lanza.
      */
     public static ConnectionDiagnosis diagnose(SifenConfig config, SifenConnection connection, String operationId) {
         List<ConnectionDiagnosis.Step> steps = new ArrayList<>();
         try {
-            run(config, connection != null ? connection : SifenConnection.of(config), steps);
+            run(config, connection, steps);
         } catch (RuntimeException e) {
             LOGGER.error("[{}] {} en el diagnóstico de conexión ({})", OperationContext.label(operationId),
                     ErrorCode.JBS_INT_00.getCode(), e.getClass().getName());

@@ -22,16 +22,10 @@
  */
 package org.javabeanstack.sifen.core.fields.request.de;
 
-import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TcUniMed;
 import org.javabeanstack.sifen.core.types.TiCarCarga;
 import org.javabeanstack.sifen.internal.response.SifenObjectBase;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
-import org.javabeanstack.sifen.internal.util.SifenUtil;
-import org.w3c.dom.Node;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
 import java.math.BigInteger;
 
 public class TgCamCarg extends SifenObjectBase {
@@ -41,53 +35,6 @@ public class TgCamCarg extends SifenObjectBase {
     private BigInteger dTotPesMerc;
     private TiCarCarga iCarCarga;
     private String dDesCarCarga;
-
-    public void setupSOAPElements(SOAPElement gCamGen) throws SOAPException {
-        SOAPElement gCamCarg = gCamGen.addChildElement("gCamCarg");
-        if (this.cUniMedTotVol != null) {
-            gCamCarg.addChildElement("cUniMedTotVol").setTextContent(String.valueOf(this.cUniMedTotVol.getVal()));
-            gCamCarg.addChildElement("dDesUniMedTotVol").setTextContent(this.cUniMedTotVol.getAbreviatura());
-        }
-        if (this.dTotVolMerc != null)
-            gCamCarg.addChildElement("dTotVolMerc").setTextContent(String.valueOf(this.dTotVolMerc));
-
-        if (this.cUniMedTotPes != null) {
-            gCamCarg.addChildElement("cUniMedTotPes").setTextContent(String.valueOf(this.cUniMedTotPes.getVal()));
-            gCamCarg.addChildElement("dDesUniMedTotPes").setTextContent(this.cUniMedTotPes.getAbreviatura());
-        }
-        if (this.dTotPesMerc != null)
-            gCamCarg.addChildElement("dTotPesMerc").setTextContent(String.valueOf(this.dTotPesMerc));
-
-        if (this.iCarCarga != null) {
-            gCamCarg.addChildElement("iCarCarga").setTextContent(String.valueOf(this.iCarCarga.getVal()));
-            // E3-23: con 3 («Otro») el texto libre del consumidor
-            gCamCarg.addChildElement("dDesCarCarga").setTextContent(SifenUtil.describeWithOther(this.iCarCarga.getVal() == 3, this.iCarCarga.getDescripcion(), this.dDesCarCarga));
-        }
-    }
-
-    @Override
-    public void setValueFromChildNode(Node value) throws SifenException {
-        switch (value.getLocalName()) {
-            case "cUniMedTotVol":
-                this.cUniMedTotVol = TcUniMed.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dTotVolMerc":
-                this.dTotVolMerc = new BigInteger(ResponseUtil.getTextValue(value));
-                break;
-            case "cUniMedTotPes":
-                this.cUniMedTotPes = TcUniMed.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dTotPesMerc":
-                this.dTotPesMerc = new BigInteger(ResponseUtil.getTextValue(value));
-                break;
-            case "iCarCarga":
-                this.iCarCarga = TiCarCarga.getByVal(Short.parseShort(ResponseUtil.getTextValue(value)));
-                break;
-            case "dDesCarCarga":
-                this.dDesCarCarga = ResponseUtil.getTextValue(value);
-                break;
-        }
-    }
 
     public TcUniMed getcUniMedTotVol() {
         return cUniMedTotVol;
