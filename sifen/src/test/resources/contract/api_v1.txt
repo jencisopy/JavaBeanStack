@@ -520,6 +520,7 @@ org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabe
 org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_RESP_06
 org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_RESP_07
 org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_RESP_08
+org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_RESP_09
 org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_XML_01
 org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_XML_02
 org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_XML_03

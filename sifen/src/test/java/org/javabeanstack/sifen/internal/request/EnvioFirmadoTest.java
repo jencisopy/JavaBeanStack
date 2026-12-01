@@ -29,7 +29,6 @@ import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.facade.ClientCore;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.internal.xml.SignedRDE;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
@@ -77,7 +76,7 @@ public class EnvioFirmadoTest {
     }
 
     private static String cuerpo(SOAPMessage m) {
-        return ResponseUtil.getXmlFromMessage(m, false);
+        return SoapHelper.getXmlFromMessage(m, false);
     }
 
     private static void codigo(String esperado, ThrowingRunnable r) {

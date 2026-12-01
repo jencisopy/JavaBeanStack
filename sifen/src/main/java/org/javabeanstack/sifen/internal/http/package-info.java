@@ -36,5 +36,11 @@
  * transporte, I10-09), {@link org.javabeanstack.sifen.internal.http.ConnectionProbe} (diagnóstico por
  * etapas de {@code checkConnection}, §5.3) y {@link org.javabeanstack.sifen.internal.http.BatchChecks}
  * (lote de un solo tipo y emisor, {@code JBS-ENT-09}, §5.5).</p>
+ *
+ * <p>Desde §7.2.8: la respuesta se lee con {@link org.javabeanstack.sifen.internal.http.ResponseEnvelope}, con el
+ * parser de la librería y un tope de 64 MiB ({@code JBS-RESP-09}), sin SAAJ; y cada intercambio se entrega a un {@link
+ * org.javabeanstack.sifen.internal.http.ExchangeListener} (D66), que recibe la conexión al crearse ({@link
+ * org.javabeanstack.sifen.internal.http.SifenConnection#create(ExchangeListener)}). La traza ({@link
+ * org.javabeanstack.sifen.internal.http.ExchangeTrace}) es uno de sus suscriptores.</p>
  */
 package org.javabeanstack.sifen.internal.http;

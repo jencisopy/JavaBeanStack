@@ -80,7 +80,7 @@ public class SifenClientHallazgosBetaTest {
 
     private static final List<LogEvent> LOG4J = Collections.synchronizedList(new ArrayList<>());
     private static final List<LogRecord> JUL = Collections.synchronizedList(new ArrayList<>());
-    private static final String RESPONSE_UTIL = "org.javabeanstack.sifen.internal.util.ResponseUtil";
+    private static final String RESPONSE_UTIL = "org.javabeanstack.sifen.internal.xml.response.EmbeddedContentXml";
     private static AbstractAppender captura;
     private static final Handler JUL_CAPTURA = new Handler() {
         @Override

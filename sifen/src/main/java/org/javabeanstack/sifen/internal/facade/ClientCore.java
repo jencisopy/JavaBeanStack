@@ -37,6 +37,7 @@ import org.javabeanstack.sifen.core.beans.response.RespuestaRecepcionLoteDE;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.cert.CertificateStore;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
+import org.javabeanstack.sifen.internal.http.ExchangeTrace;
 import org.javabeanstack.sifen.internal.http.SifenConnection;
 import org.javabeanstack.sifen.internal.request.BodyWriter;
 import org.javabeanstack.sifen.internal.request.ReqConsDe;
@@ -86,12 +87,20 @@ public final class ClientCore {
      * @return el motor.
      */
     public static ClientCore create(Clock clock) {
-        return new ClientCore(SifenConnection.create(), clock == null ? Clock.systemUTC() : clock);
+        return new ClientCore(connection(), clock == null ? Clock.systemUTC() : clock);
     }
 
     /** Motor heredado: con su conexión propia y el reloj del sistema. Lo guarda {@link LegacyCores}. */
     static ClientCore legacy() {
-        return new ClientCore(SifenConnection.create(), Clock.systemUTC());
+        return new ClientCore(connection(), Clock.systemUTC());
+    }
+
+    /**
+     * La conexión de un motor, con el receptor de los eventos de transporte (plan JBSSIF, §7.2.8; D66). En 2.3 el único
+     * suscriptor es la traza; las métricas son de §8.9.
+     */
+    private static SifenConnection connection() {
+        return SifenConnection.create(ExchangeTrace.subscriber());
     }
 
     // ------------------------------------------------------------------ estado del motor

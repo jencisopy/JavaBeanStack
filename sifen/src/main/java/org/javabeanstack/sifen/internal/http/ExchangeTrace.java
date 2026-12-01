@@ -108,6 +108,18 @@ public final class ExchangeTrace {
     }
 
     /**
+     * La traza como suscriptor de los eventos de transporte (plan JBSSIF, §7.2.8; D66): cada evento se escribe con
+     * {@link #record}, igual que antes, con un {@link State} propio. Uno por conexión: la conexión lo recibe al
+     * crearse.
+     *
+     * @return un receptor nuevo, con su estado.
+     */
+    public static ExchangeListener subscriber() {
+        State state = new State();
+        return e -> record(e.config(), state, e.url(), e.request(), e.response(), e.httpStatus(), e.errorCode());
+    }
+
+    /**
      * Indica si la traza está encendida para esta configuración.
      *
      * @param config configuración; puede ser {@code null}.

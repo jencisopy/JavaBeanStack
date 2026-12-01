@@ -22,15 +22,18 @@
  */
 package org.javabeanstack.sifen.internal;
 
-import jakarta.xml.soap.SOAPMessage;
 import java.net.HttpURLConnection;
+import org.w3c.dom.Document;
 
 /**
  * Clase interna que almacena la respuesta SOAP proveída por Sifen.
+ *
+ * <p>Plan JBSSIF, §7.2.8: {@link #getSoapResponse()} conserva el nombre y devuelve el documento que leyó la conexión
+ * con el parser de la librería ({@code internal.http.ResponseEnvelope}), en lugar del mensaje de SAAJ.</p>
  */
 public class SOAPResponse {
     private int status;
-    private SOAPMessage soapResponse;
+    private Document soapResponse;
     private byte[] rawData;
 
     public int getStatus() {
@@ -41,11 +44,11 @@ public class SOAPResponse {
         this.status = status;
     }
 
-    public SOAPMessage getSoapResponse() {
+    public Document getSoapResponse() {
         return soapResponse;
     }
 
-    public void setSoapResponse(SOAPMessage soapResponse) {
+    public void setSoapResponse(Document soapResponse) {
         this.soapResponse = soapResponse;
     }
 

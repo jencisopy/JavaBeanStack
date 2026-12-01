@@ -35,8 +35,8 @@
  * del tipo ({@code internalStore}, paso (r0) de I7-74), con la clave que lee su getter; las listas {@code final} se
  * cargan por su getter, y los tipos hijos con el {@code read} de su clase {@code Xml}. {@code BaseResponseXml} no
  * tiene {@code read}, porque {@code BaseResponse} es abstracta: los {@code Respuesta*} que hoy llaman a
- * {@code super.setValueFromChildNode} llaman a su {@code readChild} en la misma rama, y los que no lo llaman siguen
- * sin cargar {@code dCodRes} ni {@code dMsgRes} (su corrección es de §7.2.8).</p>
+ * {@code super.setValueFromChildNode} llaman a su {@code readChild} en la misma rama; los tres que no lo llamaban lo
+ * llaman desde §7.2.8 (punto 8 del ADR) y cargan {@code dCodRes} y {@code dMsgRes}.</p>
  *
  * <p><b>Regla de §7.2: «mueve, no corrige».</b> Un hijo que no reconoce se ignora, como hoy; un elemento sin espacio
  * de nombres da el mismo {@code NullPointerException}; y los recorridos que hoy no saltean los nodos que no son
@@ -48,5 +48,9 @@
  * redefiniciones de {@code setValueFromChildNode} de las respuestas se quitaron (salvo las de {@code TgResProc} y
  * {@code TxContRuc}, que delegan por la base, G5) y los quince tipos están registrados en
  * {@link org.javabeanstack.sifen.internal.xml.XmlReaders}, {@code BaseResponse} entre ellos (I7-88).</p>
+ *
+ * <p>Desde §7.2.8 (E3-13, I7-196) el contenido de {@code xContenDE} lo entrega {@link
+ * org.javabeanstack.sifen.internal.xml.response.EmbeddedContentXml}: en línea, tal cual; escapado, leído aparte. El
+ * resto de la respuesta ya no se desescapa.</p>
  */
 package org.javabeanstack.sifen.internal.xml.response;

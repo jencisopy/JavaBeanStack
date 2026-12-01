@@ -63,6 +63,18 @@ public interface SifenConnection extends AutoCloseable {
     }
 
     /**
+     * Crea una conexión nueva con el receptor de eventos de transporte que le entrega quien la crea (plan JBSSIF,
+     * §7.2.8; D66): lo llama una vez por intercambio. {@link #create()} es esta misma con la traza ({@link
+     * ExchangeTrace#subscriber()}).
+     *
+     * @param listener receptor de los eventos; no puede ser {@code null}.
+     * @return la conexión.
+     */
+    static SifenConnection create(ExchangeListener listener) {
+        return new UrlSifenConnection(listener);
+    }
+
+    /**
      * Envía el mensaje y devuelve la respuesta (plan JBSSIF, §3.8 y §5.2).
      *
      * <p>Clasificación: {@code JBS-CFG-03/04} si la URL no sirve; las {@code IOException} pasan por
@@ -70,13 +82,15 @@ public interface SifenConnection extends AutoCloseable {
      * llegar al proxy es {@code JBS-CONEX-02}); un 407 del proxy, {@code JBS-CONEX-02}; un cuerpo que no
      * es SOAP, {@code JBS-CONEX-08} (4xx), {@code JBS-CONEX-09} (5xx) o {@code JBS-CONEX-10} (2xx); un 4xx/5xx
      * sin cuerpo, {@code JBS-CONEX-08}/{@code JBS-CONEX-09}; un 2xx sin cuerpo, {@code JBS-RESP-02}. Un
-     * 4xx/5xx con cuerpo SOAP se devuelve: lo interpreta la petición. Toda falla posterior a escribir el
+     * 4xx/5xx con cuerpo SOAP se devuelve: lo interpreta la petición. Desde §7.2.8 el sobre se lee con {@link
+     * ResponseEnvelope}, sin SAAJ, y una respuesta que pasa el tope de 64 MiB da {@code JBS-RESP-09} con 2xx y {@code
+     * JBS-CONEX-08}/{@code JBS-CONEX-09} con 4xx/5xx. Toda falla posterior a escribir el
      * pedido sale marcada como enviada ({@code isOutcomeUnknown()}, I3-48).</p>
      *
      * @param config  configuración del pedido.
      * @param url     URL completa del servicio.
      * @param message mensaje a enviar.
-     * @return la respuesta con estado, mensaje SOAP y bytes recibidos.
+     * @return la respuesta con estado, documento leído y bytes recibidos.
      * @throws SifenException con el código de la falla.
      */
     SOAPResponse exchange(SifenConfig config, String url, SOAPMessage message) throws SifenException;

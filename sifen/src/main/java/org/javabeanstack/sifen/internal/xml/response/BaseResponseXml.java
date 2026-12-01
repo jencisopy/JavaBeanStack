@@ -33,7 +33,9 @@ import org.w3c.dom.Node;
  * <ul>
  * <li>directo, los {@code readChild} de los tres {@code Respuesta*} cuya redefinición vieja llamaba a
  * {@code super.setValueFromChildNode}: {@code RespuestaConsultaDE}, {@code RespuestaConsultaRUC} y
- * {@code RespuestaRecepcionLoteDE};</li>
+ * {@code RespuestaRecepcionLoteDE}; y desde §7.2.8 (punto 8 del ADR, I7-75) los de las otras tres, que hasta ahí no
+ * cargaban la parte común: {@code RespuestaRecepcionDE}, {@code RespuestaRecepcionEvento} y {@code
+ * RespuestaConsultaLoteDE};</li>
  * <li>por la fila {@code BaseResponse} de {@code XmlReaders} (I7-88), las subclases de {@code BaseResponse} que no
  * son de la librería. Antes heredaban la redefinición de {@code BaseResponse} o la llamaban con {@code super}, y con
  * la fila siguen leyendo {@code dCodRes} y {@code dMsgRes}. Ninguna clase de la librería pasa por esa fila.</li>

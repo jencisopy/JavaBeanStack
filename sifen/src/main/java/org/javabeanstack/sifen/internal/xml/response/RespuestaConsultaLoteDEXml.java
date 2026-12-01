@@ -32,8 +32,9 @@ import org.w3c.dom.Node;
  * lectura. Sus tres datos no tienen setter y se guardan en la base (paso (r0), I7-74); cada {@code gResProcLote} va a
  * su lista {@code final}.
  *
- * <p>Como hoy, no carga la parte común: {@code RespuestaConsultaLoteDE.setValueFromChildNode} no llama a
- * {@code super}, así que {@code dCodRes} y {@code dMsgRes} quedan sin cargar. Corregirlo es de §7.2.8.</p>
+ * <p>Hasta §7.2.7 no cargaba la parte común ({@code RespuestaConsultaLoteDE.setValueFromChildNode} no llamaba a {@code
+ * super}). Desde §7.2.8 (punto 8 del ADR, I7-75) un hijo que no es propio va a {@link BaseResponseXml#readChild}: carga
+ * {@code dCodRes} y {@code dMsgRes} cuando el nodo los trae.</p>
  */
 public final class RespuestaConsultaLoteDEXml {
 
@@ -61,8 +62,8 @@ public final class RespuestaConsultaLoteDEXml {
     /**
      * Carga en la respuesta un hijo: era el cuerpo de {@code RespuestaConsultaLoteDE.setValueFromChildNode}, con la
      * misma forma y el mismo orden. Guarda los datos en la base, con la clave que lee el getter, y agrega cada
-     * {@code gResProcLote}, leído con {@link TgResProcLoteXml}, a la lista del getter. Un hijo que no reconoce se
-     * ignora, como hoy.
+     * {@code gResProcLote}, leído con {@link TgResProcLoteXml}, a la lista del getter. Desde §7.2.8 cualquier otro hijo
+     * va a {@link BaseResponseXml#readChild}.
      *
      * @param response la respuesta que se está leyendo.
      * @param value    el elemento hijo.
@@ -81,6 +82,10 @@ public final class RespuestaConsultaLoteDEXml {
                 break;
             case G_RES_PROC_LOTE:
                 response.getgResProcLoteList().add(TgResProcLoteXml.read(value));
+                break;
+            default:
+                // §7.2.8 (punto 8 del ADR, I7-75): la parte común, dCodRes y dMsgRes
+                BaseResponseXml.readChild(response, value);
                 break;
         }
     }

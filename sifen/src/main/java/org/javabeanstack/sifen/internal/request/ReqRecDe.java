@@ -31,7 +31,6 @@ import org.javabeanstack.sifen.internal.Constants;
 import org.javabeanstack.sifen.internal.SOAPResponse;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.XmlText;
 import org.javabeanstack.sifen.internal.xml.response.RespuestaRecepcionDEXml;
 import org.w3c.dom.Node;
@@ -80,7 +79,7 @@ public class ReqRecDe extends BaseRequest {
     @Override
     BaseResponse processResponse(SOAPResponse soapResponse) throws SifenException {
         // §3.8: Fault, cuerpo vacío o nodo distinto lanzan JBS-RESP-01/02 (antes: WARN y respuesta vacía)
-        Node rRetEnviDe = ResponseUtil.getMainNode(soapResponse.getSoapResponse(), "rRetEnviDe");
+        Node rRetEnviDe = SoapHelper.getMainNode(soapResponse.getSoapResponse(), "rRetEnviDe");
 
         RespuestaRecepcionDE respuestaRecepcionDE = new RespuestaRecepcionDE();
         if (rRetEnviDe != null) {

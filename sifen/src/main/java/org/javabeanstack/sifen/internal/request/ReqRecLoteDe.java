@@ -30,7 +30,6 @@ import org.javabeanstack.sifen.internal.Constants;
 import org.javabeanstack.sifen.internal.SOAPResponse;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.internal.xml.XmlText;
 import org.javabeanstack.sifen.internal.xml.response.RespuestaRecepcionLoteDEXml;
@@ -120,7 +119,7 @@ public class ReqRecLoteDe extends BaseRequest {
     @Override
     BaseResponse processResponse(SOAPResponse soapResponse) throws SifenException {
         // §3.8: Fault, cuerpo vacío o nodo distinto lanzan JBS-RESP-01/02 (antes: WARN y respuesta vacía)
-        Node rResEnviLoteDe = ResponseUtil.getMainNode(soapResponse.getSoapResponse(), "rResEnviLoteDe");
+        Node rResEnviLoteDe = SoapHelper.getMainNode(soapResponse.getSoapResponse(), "rResEnviLoteDe");
 
         RespuestaRecepcionLoteDE respuestaRecepcionLoteDE = new RespuestaRecepcionLoteDE();
         if (rResEnviLoteDe != null) {

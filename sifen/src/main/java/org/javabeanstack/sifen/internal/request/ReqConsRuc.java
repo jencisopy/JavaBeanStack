@@ -30,7 +30,6 @@ import org.javabeanstack.sifen.internal.Constants;
 import org.javabeanstack.sifen.internal.SOAPResponse;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.response.RespuestaConsultaRUCXml;
 import org.w3c.dom.Node;
 
@@ -75,7 +74,7 @@ public class ReqConsRuc extends BaseRequest {
     @Override
     BaseResponse processResponse(SOAPResponse soapResponse) throws SifenException {
         // §3.8: Fault, cuerpo vacío o nodo distinto lanzan JBS-RESP-01/02 (antes: WARN y respuesta vacía)
-        Node rResEnviConsRuc = ResponseUtil.getMainNode(soapResponse.getSoapResponse(), "rResEnviConsRuc");
+        Node rResEnviConsRuc = SoapHelper.getMainNode(soapResponse.getSoapResponse(), "rResEnviConsRuc");
 
         RespuestaConsultaRUC respuestaConsultaRUC = new RespuestaConsultaRUC();
         if (rResEnviConsRuc != null) {

@@ -30,8 +30,8 @@ import org.javabeanstack.sifen.internal.Constants;
 import org.javabeanstack.sifen.internal.SOAPResponse;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.response.RespuestaConsultaDEXml;
+import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 
 import javax.xml.namespace.QName;
@@ -39,6 +39,7 @@ import jakarta.xml.soap.SOAPBody;
 import jakarta.xml.soap.SOAPBodyElement;
 import jakarta.xml.soap.SOAPException;
 import jakarta.xml.soap.SOAPMessage;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -75,9 +76,8 @@ public class ReqConsDe extends BaseRequest {
     @Override
     BaseResponse processResponse(SOAPResponse soapResponse) throws SifenException {
         // §3.8: Fault, cuerpo vacío o nodo distinto lanzan JBS-RESP-01/02 (antes: WARN y respuesta vacía)
-        SOAPMessage soapMessage = ResponseUtil.parseSoapMessage(soapResponse.getSoapResponse());
-        Node rEnviConsDe = ResponseUtil.getMainNode(soapMessage, "rEnviConsDeResponse");
-        String rawResponse = ResponseUtil.getXmlFromMessage(soapMessage, false);
+        // §7.2.8 (E3-13): sin desescape ni relectura; el xContenDE escapado se lee aparte (RespuestaConsultaDEXml)
+        Node rEnviConsDe = SoapHelper.getMainNode(soapResponse.getSoapResponse(), "rEnviConsDeResponse");
 
         RespuestaConsultaDE respuestaConsultaDE = new RespuestaConsultaDE();
         if (rEnviConsDe != null) {
@@ -85,8 +85,26 @@ public class ReqConsDe extends BaseRequest {
         }
 
         respuestaConsultaDE.setCodigoEstado(soapResponse.getStatus());
-        respuestaConsultaDE.setRespuestaBruta(rawResponse != null ? rawResponse : new String(soapResponse.getRawData(), StandardCharsets.UTF_8));
+        // §7.2.8 (I7-199): lo recibido, decodificado con la codificación que leyó el parser (UTF-8 si no informa
+        // ninguna)
+        respuestaConsultaDE.setRespuestaBruta(new String(soapResponse.getRawData(), charsetOf(soapResponse)));
         return respuestaConsultaDE;
+    }
+
+    /**
+     * Codificación con la que el parser leyó el sobre (§7.2.8, sección 68.2): la de su declaración si la tiene (el parser
+     * detecta la familia por los primeros bytes y lee con la declarada) y, si no, la que detectó; UTF-8 si no informa una
+     * que se conozca.
+     */
+    private static Charset charsetOf(SOAPResponse soapResponse) {
+        Document leido = soapResponse.getSoapResponse();
+        String nombre = leido == null ? null : leido.getXmlEncoding() != null ? leido.getXmlEncoding()
+                : leido.getInputEncoding();
+        try {
+            return nombre == null ? StandardCharsets.UTF_8 : Charset.forName(nombre);
+        } catch (IllegalArgumentException e) {
+            return StandardCharsets.UTF_8;
+        }
     }
 
     public void setdCDC(String dCDC) {

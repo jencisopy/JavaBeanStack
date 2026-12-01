@@ -725,12 +725,4 @@ public class FachadaFallasTest {
         Assertions.assertEquals("Monto < 100 $ y A", r.getdMsgRes());
     }
 
-    /** E3-13: las referencias numéricas hexadecimales, inválidas y con {@code $} no lanzan. */
-    @org.junit.jupiter.api.Test
-    public void elDesescapeNoLanza() {
-        Assertions.assertEquals("A", org.javabeanstack.sifen.internal.util.SifenUtil.unescapeXML("&#x41;"));
-        Assertions.assertEquals("$", org.javabeanstack.sifen.internal.util.SifenUtil.unescapeXML("&#36;"));
-        Assertions.assertEquals("&#xZZ;", org.javabeanstack.sifen.internal.util.SifenUtil.unescapeXML("&#xZZ;"));
-        Assertions.assertEquals("<a>", org.javabeanstack.sifen.internal.util.SifenUtil.unescapeXML("&lt;a&gt;"));
-    }
 }

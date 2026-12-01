@@ -184,6 +184,13 @@ public enum ErrorCode {
      * {@code isOutcomeUnknown()} verdadero y el código de SIFEN en {@code getSifenResponseCode()}.
      */
     JBS_RESP_08("JBS-RESP-08", ErrorCategory.SIFEN_RESPONSE, null),
+    /**
+     * La respuesta de SIFEN, con HTTP 2xx, pasa el tamaño máximo que la librería lee: 64 MiB (plan JBSSIF, §7.2.8;
+     * desde la 2.3.0). Con 4xx o 5xx el código sigue siendo {@code JBS-CONEX-08} o {@code JBS-CONEX-09}. Sale marcada
+     * como enviada: {@code isOutcomeUnknown()} verdadero en una recepción y en {@code resolve}, falso en una consulta.
+     * El tamaño es el argumento {0} del mensaje.
+     */
+    JBS_RESP_09("JBS-RESP-09", ErrorCategory.SIFEN_RESPONSE, null),
 
     // ------------------------------------------------------------------ INTERNAL
     /** Falla imprevista: se diagnostica con el id de correlación en el log. */

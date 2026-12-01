@@ -34,15 +34,11 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.Random;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -116,62 +112,6 @@ public class SifenUtil {
      */
     public static String describeWithOther(boolean esOtro, String descripcion, String libre) {
         return esOtro && libre != null && !libre.isBlank() ? libre : descripcion;
-    }
-
-    public static String unescapeXML(final String xml) {
-        Pattern xmlEntityRegex = Pattern.compile("&(#?)([^;]+);");
-        StringBuffer unescapedOutput = new StringBuffer(xml.length());
-
-        Matcher m = xmlEntityRegex.matcher(xml);
-        Map<String, String> builtinEntities = buildBuiltinXMLEntityMap();
-        String entity;
-        String hashMark;
-        String ent;
-        int code;
-
-        while (m.find()) {
-            ent = m.group(2);
-            hashMark = m.group(1);
-            if (hashMark != null && hashMark.length() > 0) {
-                // §3.8 (E3-13): &#x41; (hexadecimal) y una referencia inválida ya no lanzan
-                // NumberFormatException; la inválida queda como estaba.
-                try {
-                    code = ent.startsWith("x") || ent.startsWith("X") ? Integer.parseInt(ent.substring(1), 16)
-                            : Integer.parseInt(ent);
-                    entity = Character.isValidCodePoint(code) ? new String(Character.toChars(code)) : "&#" + ent + ';';
-                } catch (NumberFormatException e) {
-                    entity = "&#" + ent + ';';
-                }
-            } else {
-                entity = builtinEntities.get(ent);
-                if (entity == null) {
-                    entity = "&" + ent + ';';
-                }
-            }
-            // §3.8 (E3-13): un $ o una \ en el texto no son referencias de grupo.
-            m.appendReplacement(unescapedOutput, Matcher.quoteReplacement(entity));
-        }
-        m.appendTail(unescapedOutput);
-        return unescapedOutput.toString();
-    }
-
-    private static Map<String, String> buildBuiltinXMLEntityMap() {
-        Map<String, String> entities = new HashMap<>(5);
-        entities.put("lt", "<");
-        entities.put("gt", ">");
-        entities.put("amp", "&");
-        entities.put("apos", "'");
-        entities.put("quot", "\"");
-        return entities;
-    }
-
-    public static byte[] getByteArrayFromInputStream(InputStream inputStream) throws IOException {
-        ByteArrayOutputStream result = new ByteArrayOutputStream();
-        byte[] buffer = new byte[1024];
-        for (int length; (length = inputStream.read(buffer)) != -1; ) {
-            result.write(buffer, 0, length);
-        }
-        return result.toByteArray();
     }
 
     /** §7.2.2: delega en {@code internal.calc.QrLinkCalculator.urlParams}. */

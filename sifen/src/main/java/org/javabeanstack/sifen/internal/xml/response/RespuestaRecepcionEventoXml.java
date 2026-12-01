@@ -32,8 +32,9 @@ import org.w3c.dom.Node;
  * lectura. Su dato propio no tiene setter y se guarda en la base (paso (r0), I7-74); cada {@code gResProcEVe} va a su
  * lista {@code final}.
  *
- * <p>Como hoy, no carga la parte común: {@code RespuestaRecepcionEvento.setValueFromChildNode} no llama a
- * {@code super}, así que {@code dCodRes} y {@code dMsgRes} quedan sin cargar. Corregirlo es de §7.2.8.</p>
+ * <p>Hasta §7.2.7 no cargaba la parte común ({@code RespuestaRecepcionEvento.setValueFromChildNode} no llamaba a {@code
+ * super}). Desde §7.2.8 (punto 8 del ADR, I7-75) un hijo que no es propio va a {@link BaseResponseXml#readChild}: carga
+ * {@code dCodRes} y {@code dMsgRes} cuando el nodo los trae.</p>
  */
 public final class RespuestaRecepcionEventoXml {
 
@@ -60,7 +61,8 @@ public final class RespuestaRecepcionEventoXml {
     /**
      * Carga en la respuesta un hijo: era el cuerpo de {@code RespuestaRecepcionEvento.setValueFromChildNode}, con la
      * misma forma y el mismo orden. {@code dFecProc} se guarda en la base y cada {@code gResProcEVe}, leído con
-     * {@link TgResProcEVeXml}, va a la lista del getter. Un hijo que no reconoce se ignora, como hoy.
+     * {@link TgResProcEVeXml}, va a la lista del getter. Desde §7.2.8 cualquier otro hijo va a {@link
+     * BaseResponseXml#readChild}.
      *
      * @param response la respuesta que se está leyendo.
      * @param value    el elemento hijo.
@@ -71,6 +73,9 @@ public final class RespuestaRecepcionEventoXml {
             response.internalStore("dFecProc", XmlIn.dateTime(value));
         } else if (value.getLocalName().equals(G_RES_PROC_EVE)) {
             response.getgResProcEVe().add(TgResProcEVeXml.read(value));
+        } else {
+            // §7.2.8 (punto 8 del ADR, I7-75): la parte común, dCodRes y dMsgRes
+            BaseResponseXml.readChild(response, value);
         }
     }
 }

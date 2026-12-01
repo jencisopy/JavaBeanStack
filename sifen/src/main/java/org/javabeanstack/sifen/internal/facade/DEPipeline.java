@@ -37,7 +37,6 @@ import org.javabeanstack.sifen.internal.request.SoapHelper;
 import org.javabeanstack.sifen.internal.http.TlsContext;
 import org.javabeanstack.sifen.internal.request.ReqRecDe;
 import org.javabeanstack.sifen.internal.signature.XmlSigner;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.DEXml;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.javabeanstack.sifen.internal.xml.XmlText;
@@ -92,7 +91,7 @@ public final class DEPipeline {
         validate(de, generationCtx, sifenConfig);
         try {
             SOAPMessage message = envelope(de, generationCtx, 1, sifenConfig);
-            return ResponseUtil.getXmlFromMessage(message, true);
+            return SoapHelper.getXmlFromMessage(message, true);
         } catch (SOAPException e) {
             throw SifenException.of(ErrorCode.JBS_INT_01, "Se produjo un error al generar el XML: "
                     + e.getClass().getName() + ": " + e.getMessage(), e);

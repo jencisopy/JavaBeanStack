@@ -56,7 +56,9 @@ public final class RespuestaConsultaDEXml {
     /**
      * Carga en la respuesta un hijo: era el cuerpo de {@code RespuestaConsultaDE.setValueFromChildNode}, con la misma
      * forma y el mismo orden. {@code dFecProc} y {@code xContenDE} (leído con {@link TxContenDEXml}) se guardan en la
-     * base; cualquier otro hijo va a {@link BaseResponseXml#readChild}, que es la llamada a {@code super} de hoy.
+     * base; cualquier otro hijo va a {@link BaseResponseXml#readChild}, que es la llamada a {@code super} de hoy. Desde
+     * §7.2.8 el contenido de {@code xContenDE} se toma con {@link EmbeddedContentXml#read}: si viene escapado se lee
+     * aparte, y si no se puede leer avisa con {@code JBS-RESP-03} y queda vacío, como hoy.
      *
      * @param response la respuesta que se está leyendo.
      * @param value    el elemento hijo.
@@ -66,7 +68,8 @@ public final class RespuestaConsultaDEXml {
         if (value.getLocalName().equals(D_FEC_PROC)) {
             response.internalStore("dFecProc", XmlIn.dateTime(value));
         } else if (value.getLocalName().equals(X_CONTEN_DE)) {
-            response.internalStore("xContenDE", TxContenDEXml.read(value));
+            // §7.2.8 (E3-13): el contenido, en línea o escapado, se lee aparte con EmbeddedContentXml
+            response.internalStore("xContenDE", TxContenDEXml.read(EmbeddedContentXml.read(value, true)));
         } else {
             BaseResponseXml.readChild(response, value);
         }

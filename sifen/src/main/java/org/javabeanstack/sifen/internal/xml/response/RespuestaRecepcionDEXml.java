@@ -31,8 +31,9 @@ import org.w3c.dom.Node;
  * Respuesta a la recepción de un DE, {@code rRetEnviDe} (plan JBSSIF, Fase 7, §7.2.4, renglón 4): solo la lectura. Su
  * dato propio no tiene setter y se guarda en la base (paso (r0), I7-74).
  *
- * <p>Como hoy, no carga la parte común: {@code RespuestaRecepcionDE.setValueFromChildNode} no llama a
- * {@code super}, así que {@code dCodRes} y {@code dMsgRes} quedan sin cargar. Corregirlo es de §7.2.8.</p>
+ * <p>Hasta §7.2.7 no cargaba la parte común ({@code RespuestaRecepcionDE.setValueFromChildNode} no llamaba a {@code
+ * super}). Desde §7.2.8 (punto 8 del ADR, I7-75) un hijo que no es propio va a {@link BaseResponseXml#readChild}: carga
+ * {@code dCodRes} y {@code dMsgRes} cuando el nodo los trae.</p>
  */
 public final class RespuestaRecepcionDEXml {
 
@@ -57,7 +58,7 @@ public final class RespuestaRecepcionDEXml {
     /**
      * Carga en la respuesta un hijo: era el cuerpo de {@code RespuestaRecepcionDE.setValueFromChildNode}, con la misma
      * forma. {@code rProtDe}, leído con {@link TxProtDeXml}, se guarda en la base con la clave {@code xProtDE}, la que
-     * lee el getter. Un hijo que no reconoce se ignora, como hoy.
+     * lee el getter. Desde §7.2.8 cualquier otro hijo va a {@link BaseResponseXml#readChild}.
      *
      * @param response la respuesta que se está leyendo.
      * @param value    el elemento hijo.
@@ -66,6 +67,9 @@ public final class RespuestaRecepcionDEXml {
     public static void readChild(RespuestaRecepcionDE response, Node value) throws SifenException {
         if (value.getLocalName().equals(R_PROT_DE)) {
             response.internalStore("xProtDE", TxProtDeXml.read(value));
+        } else {
+            // §7.2.8 (punto 8 del ADR, I7-75): la parte común, dCodRes y dMsgRes
+            BaseResponseXml.readChild(response, value);
         }
     }
 }

@@ -32,7 +32,7 @@ import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.facade.SignatureVerdicts;
 import org.javabeanstack.sifen.internal.request.SoapHelper;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
+import org.javabeanstack.sifen.internal.xml.response.EmbeddedContentXml;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
@@ -203,7 +203,7 @@ public class XxeTest {
         sinEfectos(caso, () -> rechazo(caso, () -> new DocumentoElectronico(xml).getId()));
     }
 
-    /** Respuesta de SIFEN con DOCTYPE: SAAJ la rechaza sin resolver nada. */
+    /** Respuesta de SIFEN con DOCTYPE: la lectura del sobre de la conexión la rechaza sin resolver nada. */
     @ParameterizedTest(name = "respuesta SOAP: {0}")
     @MethodSource("maliciosos")
     public void respuestaSoap(String caso, String xml) throws Exception {
@@ -214,8 +214,7 @@ public class XxeTest {
                 + "</env:Body></env:Envelope>";
         sinEfectos(caso, false, () -> {
             Exception x = Assertions.assertThrows(Exception.class, () -> {
-                SOAPMessage m = SoapHelper.parseSoapMessage(new ByteArrayInputStream(sobre.getBytes(StandardCharsets.UTF_8)));
-                m.getSOAPBody();
+                org.javabeanstack.sifen.internal.http.ResponseEnvelope.read(sobre.getBytes(StandardCharsets.UTF_8));
             }, caso);
             return String.valueOf(x.getMessage());
         });
@@ -232,8 +231,8 @@ public class XxeTest {
         String sobre = "<env:Envelope xmlns:env=\"http://www.w3.org/2003/05/soap-envelope\"><env:Body>"
                 + "<ns2:rEnviConsDeResponse xmlns:ns2=\"http://ekuatia.set.gov.py/sifen/xsd\"><ns2:dCodRes>0422</ns2:dCodRes>"
                 + "<ns2:xContenDE>" + escapado + "</ns2:xContenDE></ns2:rEnviConsDeResponse></env:Body></env:Envelope>";
-        SOAPMessage original = SoapHelper.parseSoapMessage(new ByteArrayInputStream(sobre.getBytes(StandardCharsets.UTF_8)));
-        original.getSOAPBody();
-        sinEfectos(caso, false, () -> ResponseUtil.getXmlFromMessage(ResponseUtil.parseSoapMessage(original), false));
+        org.w3c.dom.Node original = org.javabeanstack.sifen.internal.http.ResponseEnvelope.read(sobre.getBytes(StandardCharsets.UTF_8))
+                .getElementsByTagNameNS("*", "xContenDE").item(0);
+        sinEfectos(caso, false, () -> String.valueOf(EmbeddedContentXml.read(original, true).getTextContent()));
     }
 }

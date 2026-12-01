@@ -30,7 +30,6 @@ import org.javabeanstack.sifen.internal.Constants;
 import org.javabeanstack.sifen.internal.SOAPResponse;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
-import org.javabeanstack.sifen.internal.util.ResponseUtil;
 import org.javabeanstack.sifen.internal.xml.response.RespuestaConsultaLoteDEXml;
 import org.w3c.dom.Node;
 
@@ -75,8 +74,8 @@ public class ReqConsLoteDe extends BaseRequest {
     @Override
     BaseResponse processResponse(SOAPResponse soapResponse) throws SifenException {
         // §3.8: Fault, cuerpo vacío o nodo distinto lanzan JBS-RESP-01/02 (antes: WARN y respuesta vacía)
-        SOAPMessage soapMessage = ResponseUtil.parseSoapMessage(soapResponse.getSoapResponse());
-        Node rResEnviConsLoteDe = ResponseUtil.getMainNode(soapMessage, "rResEnviConsLoteDe");
+        // §7.2.8: sin relectura; el documento es el que leyó la conexión
+        Node rResEnviConsLoteDe = SoapHelper.getMainNode(soapResponse.getSoapResponse(), "rResEnviConsLoteDe");
 
         RespuestaConsultaLoteDE respuestaConsultaLoteDE = new RespuestaConsultaLoteDE();
         if (rResEnviConsLoteDe != null) {

@@ -26,6 +26,7 @@ import org.xml.sax.ErrorHandler;
 import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 
+import java.util.List;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -37,13 +38,32 @@ import javax.xml.parsers.ParserConfigurationException;
  * rasgos, los mismos atributos, el mismo {@code EntityResolver} y el mismo {@code ErrorHandler}, así que acepta y
  * rechaza exactamente lo mismo.
  *
- * <p>Desde el renglón 5 de §7.2.4 (I7-76), los cinco lugares que parsean XML lo hacen con esta clase: la lectura de la
- * raíz ({@code DEXml}), {@link XmlText#parseRDE}, los dos parseos de {@code SignatureVerifier} y la relectura de
- * {@code SifenClientResults}. {@code SifenUtil.newSecureDocumentBuilder} delega acá hasta §7.2.9; lo que acepta y
- * rechaza lo fija {@code XmlSecurityParityTest} (M7-38). Esta clase no reúne ningún otro parser: ni el de SAAJ de las
- * respuestas ni el de {@code ResponseUtil} (eso es §7.2.8).</p>
+ * <p>Desde el renglón 5 de §7.2.4 (I7-76), los cuatro lugares que parsean XML de entrada lo hacen con {@link
+ * #newDocumentBuilder}: la lectura de la raíz ({@code DEXml}), {@link XmlText#parseRDE} y los dos parseos de {@code
+ * SignatureVerifier}. {@code SifenUtil.newSecureDocumentBuilder} delega acá hasta §7.2.9; lo que acepta y rechaza lo
+ * fija {@code XmlSecurityParityTest} (M7-38).</p>
+ *
+ * <p>Desde §7.2.8 (E3-13, M5-07, I8-07) las respuestas de SIFEN se leen con la segunda fábrica, {@link
+ * #newResponseDocumentBuilder}: el sobre que recibe la conexión, el texto de un {@code xContenDE} escapado y la
+ * relectura de {@code SifenClientResults}. Ya no hay parser de SAAJ ni desescape global en la lectura.</p>
  */
 public final class XmlSecurity {
+
+    /**
+     * Tope de bytes de una respuesta de SIFEN: 64 MiB (plan JBSSIF, §7.2.8; I7-200, I7-201, sección 65.4 del informe de
+     * aprobaciones). Es 19 veces la mayor respuesta medida en §8.7 (3 530 136 bytes). Es el único literal del tope: de
+     * él salen el corte de la lectura de la conexión ({@code internal.http}) y los límites de JAXP de {@link
+     * #newResponseDocumentBuilder}.
+     */
+    public static final int MAX_RESPONSE_BYTES = 64 * 1024 * 1024;
+
+    /**
+     * Límites de JAXP que cuentan las referencias de entidad: sin {@code DOCTYPE} solo hay referencias predefinidas y
+     * de carácter, y su tamaño nunca pasa el de los bytes leídos. Con los valores del JDK 25 ({@code jaxp.properties})
+     * una respuesta con más de 100 000 referencias se cortaba (M5-07, I8-07).
+     */
+    private static final List<String> RESPONSE_LIMITS = List.of("jdk.xml.entityExpansionLimit",
+            "jdk.xml.totalEntitySizeLimit", "jdk.xml.maxGeneralEntitySizeLimit", "jdk.xml.entityReplacementLimit");
 
     private XmlSecurity() {
     }
@@ -74,6 +94,52 @@ public final class XmlSecurity {
         f.setExpandEntityReferences(false);
         optionalAttribute(f, XMLConstants.ACCESS_EXTERNAL_DTD);
         optionalAttribute(f, XMLConstants.ACCESS_EXTERNAL_SCHEMA);
+        DocumentBuilder b = f.newDocumentBuilder();
+        b.setEntityResolver((publicId, systemId) -> {
+            throw new SAXException("recurso externo no permitido: " + systemId);
+        });
+        b.setErrorHandler(SILENT);
+        return b;
+    }
+
+    /**
+     * Parser de las respuestas de SIFEN (plan JBSSIF, §7.2.8; ADR, «Lectura de respuestas: lo que se fija para §7.2.8»,
+     * punto 1). Tiene el mismo endurecimiento que {@link #newDocumentBuilder} —sin DOCTYPE, {@code
+     * FEATURE_SECURE_PROCESSING}, sin entidades ni DTD externas, sin XInclude ni expansión de entidades, {@code
+     * ACCESS_EXTERNAL_DTD}/{@code SCHEMA} vacíos, el {@code EntityResolver} que niega y el {@code ErrorHandler}
+     * silencioso—, escrito aparte para que la fábrica de {@link #newDocumentBuilder} no cambie. Suma dos cosas:
+     * <ul>
+     * <li>los límites de JAXP que cuentan las referencias de entidad, puestos como <b>atributos de esta fábrica</b>
+     * (nunca por propiedad del sistema) con el valor de {@link #MAX_RESPONSE_BYTES}; si la implementación de JAXP no
+     * conoce un atributo, tampoco tiene ese límite y se sigue sin él;</li>
+     * <li>{@code coalescing}: no es endurecimiento, es la forma del árbol. Junta las secciones {@code CDATA} con el
+     * texto vecino, como el árbol que armaba SAAJ, para que la lectura de los campos no cambie.</li>
+     * </ul>
+     * Un {@code DocumentBuilder} no es seguro entre hilos: uno nuevo por lectura.
+     *
+     * @return un parser nuevo.
+     * @throws ParserConfigurationException si la implementación de JAXP no admite {@code disallow-doctype-decl}.
+     */
+    public static DocumentBuilder newResponseDocumentBuilder() throws ParserConfigurationException {
+        DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
+        f.setNamespaceAware(true);
+        f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        f.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        optionalFeature(f, "http://xml.org/sax/features/external-general-entities", false);
+        optionalFeature(f, "http://xml.org/sax/features/external-parameter-entities", false);
+        optionalFeature(f, "http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+        f.setXIncludeAware(false);
+        f.setExpandEntityReferences(false);
+        optionalAttribute(f, XMLConstants.ACCESS_EXTERNAL_DTD);
+        optionalAttribute(f, XMLConstants.ACCESS_EXTERNAL_SCHEMA);
+        f.setCoalescing(true);
+        for (String limite : RESPONSE_LIMITS) {
+            try {
+                f.setAttribute(limite, String.valueOf(MAX_RESPONSE_BYTES));
+            } catch (IllegalArgumentException e) {
+                // la implementación no tiene ese límite
+            }
+        }
         DocumentBuilder b = f.newDocumentBuilder();
         b.setEntityResolver((publicId, systemId) -> {
             throw new SAXException("recurso externo no permitido: " + systemId);

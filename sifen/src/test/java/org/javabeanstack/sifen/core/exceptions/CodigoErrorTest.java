@@ -64,9 +64,9 @@ public class CodigoErrorTest {
     }
 
     @Test
-    public void sonCincuentaYDosConstantesPorFamilia() {
-        Assertions.assertEquals(52, ErrorCode.values().length);
-        int[] esperado = {14, 7, 5, 11, 8, 5, 2};
+    public void sonCincuentaYTresConstantesPorFamilia() {
+        Assertions.assertEquals(53, ErrorCode.values().length);
+        int[] esperado = {14, 7, 5, 11, 9, 5, 2};
         String[] familias = {"ENT", "XML", "FIRMA", "CONEX", "RESP", "INT", "EST"};
         for (int i = 0; i < familias.length; i++) {
             String f = familias[i];
@@ -76,7 +76,7 @@ public class CodigoErrorTest {
     }
 
     @Test
-    public void conLasVeintinueveDeConfiguracionYCertificadoSonOchentaYUno() {
+    public void conLasVeintinueveDeConfiguracionYCertificadoSonOchentaYDos() {
         List<ValidationRule> reglas = RuleCatalog.all().stream()
                 .filter(r -> r.getGroup() == RuleGroup.CFG || r.getGroup() == RuleGroup.CERT)
                 .collect(Collectors.toList());
@@ -92,8 +92,8 @@ public class CodigoErrorTest {
             Assertions.assertTrue(ValidationMessages.hasMessage(c), "sin mensaje: " + c);
             Assertions.assertNotEquals(ErrorCategory.DE_CONTENT, SifenException.categoryOf(c), c);
         }
-        // 67 de D33 + JBS-ENT-06 (M3-32) y JBS-ENT-07 (I3-49), §3.8 ciclo 2, + JBS-ENT-08/09 y JBS-INT-04 (§10.2)
-        Assertions.assertEquals(81, ErrorCode.values().length + codigos.size());
+        // 67 de D33 + JBS-ENT-06 (M3-32) y JBS-ENT-07 (I3-49), §3.8 ciclo 2, + JBS-ENT-08/09 y JBS-INT-04 (§10.2) + JBS-RESP-09 (§7.2.8)
+        Assertions.assertEquals(82, ErrorCode.values().length + codigos.size());
     }
 
     @Test
