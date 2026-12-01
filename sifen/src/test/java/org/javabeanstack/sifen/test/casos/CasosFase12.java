@@ -288,6 +288,12 @@ public final class CasosFase12 {
      * {@code OP-31-NC}, {@code OP-32-FE} y {@code OP-32-NC}; la NC de cada una asocia el CDC de su FE del catálogo (en
      * vivo, el de la FE aprobada en la corrida).
      *
+     * <p>2026-11-26 (§12.3.13, I12-34, cambio de alcance aprobado por el usuario): {@code OP-33-FE}/{@code OP-33-NC} y
+     * {@code OP-34-FE}/{@code OP-34-NC}, para cancelar <b>primero la NC y después la FE</b>. Repiten los montos de OP-30
+     * (150.000 con NC parcial de 50.000) y de OP-31 (80.000 con NC por el total), con números de catálogo propios
+     * (0000330/0000331 y 0000340/0000341): el CDC del catálogo es la clave con la que la corrida remapea el
+     * {@code dCdCDERef} de la NC, y un CDC compartido con OP-30 u OP-31 haría que la NC citara la FE de otra operación.</p>
+     *
      * @return mapa inmutable, en orden.
      */
     public static Map<String, Supplier<DocumentoElectronico>> cancelacionConNotas() {
@@ -298,6 +304,10 @@ public final class CasosFase12 {
         m.put("OP-31-NC", c(CasosFase12::op31NotaTotal));
         m.put("OP-32-FE", c(CasosFase12::op32Factura));
         m.put("OP-32-NC", c(CasosFase12::op32Nota));
+        m.put("OP-33-FE", c(CasosFase12::op33Factura));
+        m.put("OP-33-NC", c(CasosFase12::op33NotaParcial));
+        m.put("OP-34-FE", c(CasosFase12::op34Factura));
+        m.put("OP-34-NC", c(CasosFase12::op34NotaTotal));
         return Collections.unmodifiableMap(m);
     }
 
@@ -344,6 +354,39 @@ public final class CasosFase12 {
     static DocumentoElectronico op32Nota() {
         DocumentoElectronico de = notaCredito("0000321", CMondT.PYG, receptorContribuyente(TiTiOpe.B2B), cdc(leyendas(op32Factura())));
         de.getgDtipDE().getgCamItemList().add(gravado10("ITEM-3201", "PRODUCTO DE PRUEBA 3201", "1", "60000"));
+        return de;
+    }
+
+    // ------------------------------------------------------------------ OP-33 y OP-34 (§12.3.13, I12-34, 2026-11-26)
+
+    /** OP-33: FE de dos ítems al 10 % (100.000 + 50.000 = 150.000), contado en efectivo; se cancela después de su NC. */
+    static DocumentoElectronico op33Factura() {
+        DocumentoElectronico de = base(TTiDE.FACTURA_ELECTRONICA, "0000330", CMondT.PYG, TTipTra.VENTA_MERCADERIA, receptorContribuyente(TiTiOpe.B2B));
+        de.getgDtipDE().getgCamItemList().add(gravado10("ITEM-3301", "PRODUCTO DE PRUEBA 3301", "1", "100000"));
+        de.getgDtipDE().getgCamItemList().add(gravado10("ITEM-3302", "PRODUCTO DE PRUEBA 3302", "1", "50000"));
+        contado(de, pago(TiTiPago.EFECTIVO, "150000", CMondT.PYG, null));
+        return de;
+    }
+
+    /** OP-33: NC parcial sobre la FE de OP-33 (50.000 de 150.000); se cancela primero, antes que su FE. */
+    static DocumentoElectronico op33NotaParcial() {
+        DocumentoElectronico de = notaCredito("0000331", CMondT.PYG, receptorContribuyente(TiTiOpe.B2B), cdc(leyendas(op33Factura())));
+        de.getgDtipDE().getgCamItemList().add(gravado10("ITEM-3302", "PRODUCTO DE PRUEBA 3302", "1", "50000"));
+        return de;
+    }
+
+    /** OP-34: FE de un ítem al 10 % (80.000), contado en efectivo; se cancela después de su NC (contraprueba de OP-31). */
+    static DocumentoElectronico op34Factura() {
+        DocumentoElectronico de = base(TTiDE.FACTURA_ELECTRONICA, "0000340", CMondT.PYG, TTipTra.VENTA_MERCADERIA, receptorContribuyente(TiTiOpe.B2B));
+        de.getgDtipDE().getgCamItemList().add(gravado10("ITEM-3401", "PRODUCTO DE PRUEBA 3401", "1", "80000"));
+        contado(de, pago(TiTiPago.EFECTIVO, "80000", CMondT.PYG, null));
+        return de;
+    }
+
+    /** OP-34: NC por el total de la FE de OP-34 (80.000); se cancela primero, antes que su FE. */
+    static DocumentoElectronico op34NotaTotal() {
+        DocumentoElectronico de = notaCredito("0000341", CMondT.PYG, receptorContribuyente(TiTiOpe.B2B), cdc(leyendas(op34Factura())));
+        de.getgDtipDE().getgCamItemList().add(gravado10("ITEM-3401", "PRODUCTO DE PRUEBA 3401", "1", "80000"));
         return de;
     }
 

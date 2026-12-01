@@ -312,11 +312,16 @@ public class BateriaFacturacionSimulatorTest {
 
     // ------------------------------------------------------------------ OP-30 a OP-32 (pedido del usuario, 2026-11-25)
 
-    /** Cada documento de OP-30..OP-32 pasa la validación previa sin errores ni avisos (local: «acepta»). */
+    /**
+     * Cada documento de OP-30..OP-32 pasa la validación previa sin errores ni avisos (local: «acepta»). Desde el 2026-11-26
+     * también los de OP-33 y OP-34 (§12.3.13, I12-34), y los diez CDC del mapa son distintos entre sí (OP-34 repite los
+     * montos de OP-31: un CDC compartido haría que la corrida remapeara la NC a la FE de otra operación).
+     */
     @Test
     public void losDocumentosDeOp30aOp32PasanLaValidacionPrevia() {
         Map<String, java.util.function.Supplier<DocumentoElectronico>> docs = CasosFase12.cancelacionConNotas();
-        Assertions.assertEquals(List.of("OP-30-FE", "OP-30-NC", "OP-31-FE", "OP-31-NC", "OP-32-FE", "OP-32-NC"), List.copyOf(docs.keySet()));
+        Assertions.assertEquals(List.of("OP-30-FE", "OP-30-NC", "OP-31-FE", "OP-31-NC", "OP-32-FE", "OP-32-NC", "OP-33-FE", "OP-33-NC",
+                "OP-34-FE", "OP-34-NC"), List.copyOf(docs.keySet()));
         for (Map.Entry<String, java.util.function.Supplier<DocumentoElectronico>> e : docs.entrySet()) {
             org.javabeanstack.sifen.core.validation.ValidationResult v = EsperadosFase12.validador().validate(e.getValue().get(),
                     org.javabeanstack.sifen.test.casos.FixturesSifen.contexto(org.javabeanstack.sifen.test.casos.FixturesSifen.configuracion()));
@@ -332,10 +337,13 @@ public class BateriaFacturacionSimulatorTest {
                 otros.add(cdc(k.construir()));
             }
         }
+        java.util.Set<String> propios = new java.util.HashSet<>();
         for (Map.Entry<String, java.util.function.Supplier<DocumentoElectronico>> e : docs.entrySet()) {
-            Assertions.assertFalse(otros.contains(cdc(e.getValue().get())), e.getKey() + ": el CDC es de otro caso");
+            String c = cdc(e.getValue().get());
+            Assertions.assertFalse(otros.contains(c), e.getKey() + ": el CDC es de otro caso");
+            Assertions.assertTrue(propios.add(c), e.getKey() + ": el CDC es el de otro documento de OP-30..OP-34");
         }
-        paso("S9-OP-30..32", "validación previa", "acepta", "seis documentos propios, sin errores ni avisos");
+        paso("S9-OP-30..34", "validación previa", "acepta", "diez documentos propios, con CDC distintos, sin errores ni avisos");
     }
 
     /** OP-30 y OP-31: FE + NC (parcial o total) aprobadas y después el cancel de la FE (el MT no lo frena con un código). */

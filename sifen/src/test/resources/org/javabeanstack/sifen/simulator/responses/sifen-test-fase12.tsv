@@ -1,0 +1,33 @@
+# Respuestas de SIFEN-test de la batería ampliada (plan JBSSIF, Fase 12, §12.3; grabadas en §12.4.4, 2026-12-01).
+# Una fila por cada par (servicio, dCodRes, dMsgRes) que dio SIFEN-test en la Fase 12 y que el simulador no tenía grabado.
+# Lo lee RecordedResponses, que arma cada respuesta sobre las plantillas del simulador (Scenario.rejected,
+# Scenario.approvedWithObservation, Scenario.eventRejected): de SIFEN-test salen solo dCodRes, dMsgRes y el estado que dio
+# la librería; dEstRes, la estructura, dFecProc y el protocolo son los de la plantilla. Sin datos del emisor ni de
+# terceros: el CDC y el digest de una recepción son los del DE que recibe el simulador.
+# Columnas (TAB):
+#   id        clave de la respuesta (RecordedResponses.scenario(id))
+#   servicio  SimulatedService: RECEIVE_DE (send) o EVENT (cancelación, inutilización, eventos del receptor)
+#   plantilla rejected | approvedWithObservation | eventRejected
+#   dCodRes   código de SIFEN-test
+#   estado    ResultStatus que dio la librería en vivo (0100: UNRECOGNIZED, I8-08 e I8-10)
+#   casos     casos de la batería que la recibieron (CasosFase12 y operaciones de §12.3)
+#   dMsgRes   mensaje de SIFEN-test, tal cual
+id	servicio	plantilla	dCodRes	estado	casos	dMsgRes
+evento-0100	EVENT	eventRejected	0100	UNRECOGNIZED	OP-31 cancel	Error Inesperado
+evento-4003	EVENT	eventRejected	4003	REJECTED	OP-04	TEST - CDC ya se encuentra con el mismo evento solicitado
+evento-4009	EVENT	eventRejected	4009	REJECTED	OP-01	TEST - Plazo de solicitud de cancelación de una FE extemporáneo
+evento-4010	EVENT	eventRejected	4010	REJECTED	OP-02	TEST - Plazo de solicitud de cancelación distinto a una FE es extemporáneo
+evento-4065	EVENT	eventRejected	4065	REJECTED	OP-03	TEST - Existe DTE en el rango informado
+recepcion-0100	RECEIVE_DE	rejected	0100	UNRECOGNIZED	DE-67	Error Inesperado en validaciones. [2055 - fechas-comparacion-vencimiento-pago](10100, Falla al evaluar)
+recepcion-0160-de-12	RECEIVE_DE	rejected	0160	REJECTED	DE-12	XML malformado [El valor Exonerado (Art. 83- Ley 125/91) del elemento: dDesAfecIVA es invalido]
+recepcion-0160-de-68	RECEIVE_DE	rejected	0160	REJECTED	DE-68	XML malformado [El elemento esperado es: dNumReg en lugar de: dNomImp]
+recepcion-0160-de-56	RECEIVE_DE	rejected	0160	REJECTED	DE-56, DE-56s	XML Mal Formado.
+recepcion-1005	RECEIVE_DE	approvedWithObservation	1005	APPROVED_WITH_OBSERVATION	OP-20, OP-21	TEST - Transmisión extemporánea del DE
+recepcion-1150	RECEIVE_DE	rejected	1150	REJECTED	OP-22	TEST - La fecha y hora de emisión del DE informada es inválida por retraso
+recepcion-1318	RECEIVE_DE	rejected	1318	REJECTED	ID-F06	TEST - Dirección del receptor no informado para el tipo de documento electrónico
+recepcion-1320	RECEIVE_DE	rejected	1320	REJECTED	ID-F04	TEST - Código de país del receptor inválido para el tipo de operación informado
+recepcion-1331	RECEIVE_DE	rejected	1331	REJECTED	ID-I06	TEST - El adquiriente del comprobante de venta informado no se encuentra identificado. Favor verifique el dato ingresado.
+recepcion-1862	RECEIVE_DE	rejected	1862	REJECTED	DE-13	TEST - El descuento global sobre el precio unitario por ítem no coincidente con lo informado
+recepcion-2404	RECEIVE_DE	rejected	2404	REJECTED	OP-32-NC	TEST - El CDC informado corresponde a un DTE cancelado
+recepcion-2417	RECEIVE_DE	rejected	2417	REJECTED	DE-39c	TEST - Sumatoria de los documentos asociados supera el monto total del documento electrónico referenciado
+recepcion-2438	RECEIVE_DE	rejected	2438	REJECTED	DE-37n	TEST - Moneda de la operación informada no coincidente con la moneda del para el documento asociado
