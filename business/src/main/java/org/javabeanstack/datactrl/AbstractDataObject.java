@@ -692,11 +692,13 @@ public abstract class AbstractDataObject<T extends IDataRow> implements IDataObj
             IDBFilter dbFilter = getDAO().getUserSession().getDBFilter();
             if (dbFilter != null) {
                 filtro = dbFilter.getFilterExpr(getType(), "");
-                String separador = "";
+                // El filtro va entre paréntesis: sus "or" no deben saltear el
+                // filtro de la empresa (igual que en AbstractDataService.getSelectCmd)
                 if (!Strings.isNullorEmpty(filter) && !Strings.isNullorEmpty(filtro)) {
-                    separador = " and ";
+                    filtro += " and (" + filter + ")";
+                } else {
+                    filtro = Fn.nvl(filtro, "") + filter;
                 }
-                filtro += separador + filter;
             }
         } else {
             filtro = filter;

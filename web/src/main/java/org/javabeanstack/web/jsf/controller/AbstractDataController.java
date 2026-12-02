@@ -22,6 +22,7 @@
 package org.javabeanstack.web.jsf.controller;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -66,6 +67,27 @@ import org.javabeanstack.web.util.AppResourceSearcher;
  */
 public abstract class AbstractDataController<T extends IDataRow> extends AbstractDataObject<T> {
     private static final Logger LOGGER = LogManager.getLogger(AbstractDataController.class);
+
+    /**
+     * Nombre del parámetro que lleva el texto del autocompletado, tal como lo
+     * escribió el usuario, a los campos de búsqueda con un operador distinto de
+     * "like".
+     */
+    public static final String COMPLETE_TEXT_PARAM = "jbsCompleteText";
+
+    /**
+     * Nombre del parámetro que lleva el patrón del autocompletado a los campos
+     * de búsqueda con operador "like": el texto recortado, en minúsculas, con
+     * los comodines escapados y entre %.
+     */
+    public static final String COMPLETE_TEXT_LIKE_PARAM = "jbsCompleteTextLike";
+
+    /**
+     * Carácter de escape de los comodines en el patrón del "like". Se evita la
+     * barra invertida, que cada capa (Java, JPQL, SQL Server, PostgreSQL)
+     * interpreta a su manera.
+     */
+    private static final char LIKE_ESCAPE = '!';
     
     /**
      * Lista de registros de la selección de datos en un proceso que trae los
@@ -479,23 +501,72 @@ public abstract class AbstractDataController<T extends IDataRow> extends Abstrac
 
     /**
      * Su función es crear el filtro que se utilizado en la selección de datos.
+     * El texto del usuario no entra en la sentencia: el filtro lo referencia con
+     * los parámetros {@link #COMPLETE_TEXT_LIKE_PARAM} (campos con "like") y
+     * {@link #COMPLETE_TEXT_PARAM} (los demás operadores), cuyos valores arma
+     * {@link #getCompleteTextParams(String)}. Quien use este filtro fuera de
+     * {@link #onCompleteText(String)} tiene que agregar también esos
+     * parámetros. El filtro va entre paréntesis para que sus "or" no se
+     * mezclen con el "and" de otros filtros (por ejemplo el DBFilter de la
+     * empresa).
      *
-     * @param text dato introducido.
-     * @return filtro que se utilizará en la selección de datos en el where.
+     * @param text dato introducido (no se usa: viaja en los parámetros; se
+     * conserva en la firma por compatibilidad con las clases derivadas).
+     * @return filtro que se utilizará en la selección de datos en el where, o
+     * vacío si no hay campos de búsqueda.
      */
     protected String getCompleteTextFilter(String text) {
         String filter = "";
         String separador = "";
         for (Map.Entry<String, String> entry : completeTextSearchFields.entrySet()) {
-            if ("like".equalsIgnoreCase(entry.getValue().trim())) {
-                filter += separador + "LOWER(" + entry.getKey() + ")" + " ";
-                filter += entry.getValue() + " '%" + text.trim().toLowerCase() + "%' ";
+            String operator = entry.getValue().trim();
+            if ("like".equalsIgnoreCase(operator)) {
+                filter += separador + "LOWER(" + entry.getKey() + ") like :" + COMPLETE_TEXT_LIKE_PARAM
+                        + " escape '" + LIKE_ESCAPE + "'";
             } else {
-                filter += separador + entry.getKey() + " " + entry.getValue() + "'" + text + "'";
+                filter += separador + entry.getKey() + " " + operator + " :" + COMPLETE_TEXT_PARAM;
             }
             separador = " or ";
         }
-        return filter;
+        if (filter.isEmpty()) {
+            return filter;
+        }
+        return "(" + filter + ")";
+    }
+
+    /**
+     * Devuelve los valores de los parámetros que usa el filtro de
+     * {@link #getCompleteTextFilter(String)}.
+     *
+     * @param text dato introducido.
+     * @return mapa nuevo y modificable con {@link #COMPLETE_TEXT_PARAM} (el
+     * texto tal cual) y {@link #COMPLETE_TEXT_LIKE_PARAM} (el patrón del
+     * "like").
+     */
+    protected Map<String, Object> getCompleteTextParams(String text) {
+        Map<String, Object> params = new HashMap<>();
+        params.put(COMPLETE_TEXT_PARAM, text);
+        params.put(COMPLETE_TEXT_LIKE_PARAM, "%" + escapeLike(text.trim().toLowerCase()) + "%");
+        return params;
+    }
+
+    /**
+     * Escapa, con {@link #LIKE_ESCAPE}, los caracteres que el "like" toma como
+     * comodines: {@code %}, {@code _}, {@code [} (SQL Server) y el propio
+     * carácter de escape.
+     *
+     * @param value texto a escapar.
+     * @return texto que el "like" compara literalmente.
+     */
+    static String escapeLike(String value) {
+        StringBuilder result = new StringBuilder(value.length());
+        for (char c : value.toCharArray()) {
+            if (c == LIKE_ESCAPE || c == '%' || c == '_' || c == '[') {
+                result.append(LIKE_ESCAPE);
+            }
+            result.append(c);
+        }
+        return result.toString();
     }
 
     /**
@@ -1035,6 +1106,15 @@ public abstract class AbstractDataController<T extends IDataRow> extends Abstrac
             } else {
                 String filter = getCompleteTextFilter(text);
                 setFilter(filter);
+                // El texto viaja como parámetro, nunca dentro de la sentencia.
+                // Se copia a un mapa propio: el que tenía el controlador puede
+                // ser inmutable
+                Map<String, Object> params = new HashMap<>();
+                if (getFilterParams() != null) {
+                    params.putAll(getFilterParams());
+                }
+                params.putAll(getCompleteTextParams(text));
+                setFilterParams(params);
             }
             requery();
             List<T> rows = getDataRows();
