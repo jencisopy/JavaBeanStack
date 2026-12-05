@@ -51,6 +51,9 @@ public class ColumnModel implements IColumnModel {
     private String title;
     private String dataSourceParams;
     private String tag;
+    private String icon;
+    private String color;
+    private Boolean copy = Boolean.FALSE;
 
     /**
      * Constructor por defecto.
@@ -534,6 +537,71 @@ public class ColumnModel implements IColumnModel {
     @Override
     public void setTag(String tag) {
         this.tag = tag;
+    }
+
+    /**
+     * Devuelve la especificación de ícono PrimeIcons configurada para la
+     * columna.
+     *
+     * @return especificación del ícono, o {@code null} si la columna no usa
+     *         ícono.
+     */
+    @Override
+    public String getIcon() {
+        return this.icon;
+    }
+
+    /**
+     * Establece la especificación de ícono PrimeIcons de la columna.
+     *
+     * @param icon especificación del ícono (p. ej.
+     *             {@code true:pi-check-circle:success:Confirmado}).
+     */
+    @Override
+    public void setIcon(String icon) {
+        this.icon = icon;
+    }
+
+    /**
+     * Devuelve las reglas de color condicional configuradas para la columna.
+     *
+     * @return especificación de color condicional, o {@code null} si no aplica.
+     */
+    @Override
+    public String getColor() {
+        return this.color;
+    }
+
+    /**
+     * Establece las reglas de color condicional de la columna.
+     *
+     * @param color especificación de color condicional.
+     */
+    @Override
+    public void setColor(String color) {
+        this.color = color;
+    }
+
+    /**
+     * Indica si la columna muestra un botón para copiar su valor al
+     * portapapeles.
+     *
+     * @return {@code Boolean.TRUE} si habilita el botón de copia;
+     *         {@code Boolean.FALSE} por defecto.
+     */
+    @Override
+    public Boolean getCopy() {
+        return this.copy;
+    }
+
+    /**
+     * Establece si la columna habilita el botón de copia al portapapeles.
+     *
+     * @param copy {@code Boolean.TRUE} para mostrar el botón de copia.
+     */
+    @Override
+    public void setCopy(Boolean copy) {
+        this.copy = copy;
     }
     
     /**

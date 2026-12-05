@@ -307,4 +307,63 @@ public interface IColumnModel extends Serializable {
      */
     default void setTag(String tag) {
     }
+
+    /**
+     * Devuelve la especificación de ícono PrimeIcons configurada para la
+     * columna en el XML (mapa {@code VALOR:pi-icono[:severidad][:tooltip]},
+     * expresión {@code {propiedad}} o literal {@code pi-icono[:severidad]}).
+     *
+     * @return especificación del ícono, o {@code null} si la columna no usa
+     *         ícono.
+     */
+    default String getIcon() {
+        return null;
+    }
+
+    /**
+     * Establece la especificación de ícono PrimeIcons de la columna.
+     *
+     * @param icon especificación del ícono (p. ej.
+     *             {@code true:pi-check-circle:success:Confirmado}).
+     */
+    default void setIcon(String icon) {
+    }
+
+    /**
+     * Devuelve las reglas de color condicional configuradas para la columna en
+     * el XML (p. ej. {@code neg:danger, zero:secondary, pos:success},
+     * comparadores numéricos o expresión {@code {propiedad}}).
+     *
+     * @return especificación de color condicional, o {@code null} si no aplica.
+     */
+    default String getColor() {
+        return null;
+    }
+
+    /**
+     * Establece las reglas de color condicional de la columna.
+     *
+     * @param color especificación de color condicional.
+     */
+    default void setColor(String color) {
+    }
+
+    /**
+     * Indica si la columna muestra un botón para copiar su valor al
+     * portapapeles.
+     *
+     * @return {@code Boolean.TRUE} si habilita el botón de copia;
+     *         {@code Boolean.FALSE} por defecto.
+     */
+    default Boolean getCopy() {
+        return Boolean.FALSE;
+    }
+
+    /**
+     * Establece si la columna habilita el botón de copia al portapapeles.
+     *
+     * @param copy {@code Boolean.TRUE} para mostrar el botón de copia.
+     */
+    default void setCopy(Boolean copy) {
+    }
 }

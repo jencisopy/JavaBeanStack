@@ -330,6 +330,134 @@ public interface IDatatable <O extends IDataObject,T extends IDataRow>{
         return "mk-tag-grid";
     }
     /**
+     * Devuelve el tipo de renderizado que corresponde a la celda indicada
+     * ({@code "link"}, {@code "avatar"}, {@code "progress"}, {@code "tag"},
+     * {@code "icon"}, {@code "checkbox"} o {@code "text"}).
+     *
+     * @param row fila de datos.
+     * @param column columna del datatable.
+     * @return nombre de la rama de renderizado; por defecto {@code "text"}.
+     */
+    default String getColumnRenderType(Object row, IColumnModel column) {
+        return "text";
+    }
+    /**
+     * Devuelve la clase de ícono PrimeIcons ({@code "pi pi-..."}) asociada a la
+     * etiqueta visual ({@code p:tag}) de una celda, o cadena vacía si no lleva
+     * ícono.
+     *
+     * @param row fila de datos.
+     * @param column columna del datatable.
+     * @return clase de ícono para el atributo {@code icon} de {@code p:tag}, o
+     *         cadena vacía.
+     */
+    default String getColumnTagIcon(Object row, IColumnModel column) {
+        return "";
+    }
+    /**
+     * Devuelve las clases CSS del ícono PrimeIcons para una celda renderizada
+     * como ícono (incluyendo {@code mk-col-icon} y, si aplica, la clase de
+     * severidad {@code mk-col-sev-*}).
+     *
+     * @param row fila de datos.
+     * @param column columna del datatable.
+     * @return clases CSS del elemento {@code <i>}, o cadena vacía si no aplica.
+     */
+    default String getColumnIconClass(Object row, IColumnModel column) {
+        return "";
+    }
+    /**
+     * Devuelve el valor porcentual entero (acotado entre {@code 0} y
+     * {@code 100}) para una celda renderizada como barra de progreso
+     * ({@code p:progressBar}).
+     *
+     * @param row fila de datos.
+     * @param column columna del datatable.
+     * @return porcentaje entre {@code 0} y {@code 100}; por defecto {@code 0}.
+     */
+    default Integer getColumnProgressValue(Object row, IColumnModel column) {
+        return 0;
+    }
+    /**
+     * Devuelve la severidad nativa de PrimeFaces ({@code info}, {@code success},
+     * {@code warning}, {@code danger}) para una barra de progreso, o cadena
+     * vacía cuando aplica el estilo base o secundario.
+     *
+     * @param row fila de datos.
+     * @param column columna del datatable.
+     * @return severidad de {@code p:progressBar}, o cadena vacía.
+     */
+    default String getColumnProgressSeverity(Object row, IColumnModel column) {
+        return "";
+    }
+    /**
+     * Devuelve las clases CSS aplicables a una celda renderizada como barra de
+     * progreso ({@code p:progressBar}).
+     *
+     * @param row fila de datos.
+     * @param column columna del datatable.
+     * @return clases CSS; por defecto {@code "mk-col-progress"}.
+     */
+    default String getColumnProgressStyleClass(Object row, IColumnModel column) {
+        return "mk-col-progress";
+    }
+    /**
+     * Devuelve la clase CSS de color condicional ({@code mk-col-sev-*}) para
+     * una celda de texto o número, o cadena vacía si no aplica.
+     *
+     * @param row fila de datos.
+     * @param column columna del datatable.
+     * @return clase CSS semántica de color, o cadena vacía.
+     */
+    default String getColumnColorClass(Object row, IColumnModel column) {
+        return "";
+    }
+    /**
+     * Indica si la celda indicada debe mostrar el botón de copia al
+     * portapapeles.
+     *
+     * @param row fila de datos.
+     * @param column columna del datatable.
+     * @return {@code true} si corresponde mostrar el botón de copia.
+     */
+    default boolean isColumnCopy(Object row, IColumnModel column) {
+        return false;
+    }
+    /**
+     * Devuelve el texto recortado que se copiará al portapapeles desde la celda
+     * indicada.
+     *
+     * @param row fila de datos.
+     * @param column columna del datatable.
+     * @return texto a copiar, o cadena vacía si no hay valor.
+     */
+    default String getColumnCopyValue(Object row, IColumnModel column) {
+        return "";
+    }
+    /**
+     * Devuelve la URL o data URI segura de imagen para una celda renderizada
+     * como avatar ({@code p:avatar}), o cadena vacía si debe dibujarse con
+     * iniciales.
+     *
+     * @param row fila de datos.
+     * @param column columna del datatable.
+     * @return URL segura de imagen, o cadena vacía.
+     */
+    default String getColumnAvatarImage(Object row, IColumnModel column) {
+        return "";
+    }
+    /**
+     * Devuelve la etiqueta base para calcular las iniciales y el color
+     * determinista de una celda renderizada como avatar ({@code p:avatar}).
+     *
+     * @param row fila de datos.
+     * @param column columna del datatable.
+     * @return etiqueta del avatar, o cadena vacía si no hay valor.
+     */
+    default String getColumnAvatarLabel(Object row, IColumnModel column) {
+        return "";
+    }
+    /**
      * Aplica una máscara de formato a un valor.
      *
      * @param value valor.
