@@ -50,6 +50,7 @@ public class ColumnModel implements IColumnModel {
     private String type;    
     private String title;
     private String dataSourceParams;
+    private String tag;
 
     /**
      * Constructor por defecto.
@@ -510,6 +511,29 @@ public class ColumnModel implements IColumnModel {
     @Override
     public void setDataSourceParams(String dataSourceParams) {
         this.dataSourceParams = dataSourceParams;
+    }
+
+    /**
+     * Devuelve la especificación de etiqueta visual ({@code p:tag}) configurada
+     * para la columna.
+     *
+     * @return especificación del tag, o {@code null} si la columna no usa tag.
+     */
+    @Override
+    public String getTag() {
+        return this.tag;
+    }
+
+    /**
+     * Establece la especificación de etiqueta visual ({@code p:tag}) de la
+     * columna.
+     *
+     * @param tag especificación del tag (p. ej. {@code ALTA:success, BAJA:danger}
+     *            o {@code {estadoSeverity}}).
+     */
+    @Override
+    public void setTag(String tag) {
+        this.tag = tag;
     }
     
     /**

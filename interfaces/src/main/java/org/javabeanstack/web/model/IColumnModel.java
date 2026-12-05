@@ -286,4 +286,25 @@ public interface IColumnModel extends Serializable {
      * @param dataSource parámetros de la fuente de datos.
      */
     public void setDataSourceParams(String dataSource);
+
+    /**
+     * Devuelve la especificación de etiqueta visual ({@code p:tag}) configurada
+     * para la columna en el XML (mapa {@code VALOR:severidad}, expresión
+     * {@code {propiedad}} o severidad literal).
+     *
+     * @return especificación del tag, o {@code null} si la columna no usa tag.
+     */
+    default String getTag() {
+        return null;
+    }
+
+    /**
+     * Establece la especificación de etiqueta visual ({@code p:tag}) de la
+     * columna.
+     *
+     * @param tag especificación del tag (p. ej. {@code ALTA:success, BAJA:danger}
+     *            o {@code {estadoSeverity}}).
+     */
+    default void setTag(String tag) {
+    }
 }

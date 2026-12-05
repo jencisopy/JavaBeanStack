@@ -293,6 +293,43 @@ public interface IDatatable <O extends IDataObject,T extends IDataRow>{
      */
     String getColumnValueWithMask(Object row, IColumnModel column);
     /**
+     * Indica si la celda indicada debe renderizarse como una etiqueta visual
+     * ({@code p:tag}) en lugar de texto plano.
+     *
+     * @param row fila de datos.
+     * @param column columna del datatable.
+     * @return {@code true} si la celda debe mostrarse como tag; {@code false} en
+     *         caso contrario.
+     */
+    default boolean isColumnTag(Object row, IColumnModel column) {
+        return false;
+    }
+    /**
+     * Devuelve la severidad nativa de PrimeFaces ({@code info}, {@code success},
+     * {@code warning}, {@code danger}) para la etiqueta visual de una celda, o
+     * cadena vacía ({@code ""}) cuando corresponde el estilo base o secundario.
+     *
+     * @param row fila de datos.
+     * @param column columna del datatable.
+     * @return severidad de {@code p:tag}, o cadena vacía si no aplica severidad
+     *         nativa.
+     */
+    default String getColumnTagSeverity(Object row, IColumnModel column) {
+        return "";
+    }
+    /**
+     * Devuelve las clases CSS aplicables a la etiqueta visual ({@code p:tag}) de
+     * una celda (por defecto {@code mk-tag-grid}, añadiendo
+     * {@code mk-tag-secondary} cuando la severidad resuelta es secundaria).
+     *
+     * @param row fila de datos.
+     * @param column columna del datatable.
+     * @return clases CSS para el atributo {@code styleClass} de {@code p:tag}.
+     */
+    default String getColumnTagStyleClass(Object row, IColumnModel column) {
+        return "mk-tag-grid";
+    }
+    /**
      * Aplica una máscara de formato a un valor.
      *
      * @param value valor.
