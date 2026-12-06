@@ -88,10 +88,12 @@ final class CarrierRules extends RuleSet<DocumentoElectronico, TgCamTrans> {
                 requiredWithLength(TgCamTrans::getdNumIDChof, 1, 20));
         declare(rule("JBS-E-185").field("dNomChof").error().lengthOnly(),
                 requiredWithLength(TgCamTrans::getdNomChof, 4, 60));
+        // I7-09 (§7.3.7): la NT 010 (1.5) pasó dDomFisc (E992) y dDirChof (E993) a 1-1, «Obligatorio por RG N° 41/2014», y
+        // el XSD vigente los declara con minOccurs 1 (sin ellos SIFEN da 0160): presencia y largo, como JBS-E-181
         declare(rule("JBS-E-186").field("dDomFisc").error().lengthOnly().source(RuleSource.NT_010),
-                length(TgCamTrans::getdDomFisc, 1, 150));
-        declare(rule("JBS-E-187").field("dDirChof").error().lengthOnly(),
-                length(TgCamTrans::getdDirChof, 1, 255));
+                requiredWithLength(TgCamTrans::getdDomFisc, 1, 150));
+        declare(rule("JBS-E-187").field("dDirChof").error().lengthOnly().source(RuleSource.NT_010),
+                requiredWithLength(TgCamTrans::getdDirChof, 1, 255));
         declare(rule("JBS-E-188").field("dNombAg").error().lengthOnly(),
                 length(TgCamTrans::getdNombAg, 4, 60));
         declare(rule("JBS-E-189").field("dRucAg").error().omitValue(),

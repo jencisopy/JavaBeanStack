@@ -47,6 +47,8 @@ import org.javabeanstack.sifen.core.types.CMondT;
  * Migrado de los grupos de §3.3 sin cambio de comportamiento (§3.6, CA3-07).</p>
  */
 final class OperationConditionRules extends RuleSet<DocumentoElectronico, TgCamCond> {
+    /** M12-02: tolerancia de JBS-E-30 en la moneda de la operación (0,50, la base de {@code toleranciaGuaranies}). */
+    private static final BigDecimal TOLERANCIA_EN_MONEDA = new BigDecimal("0.50");
 
     OperationConditionRules() {
         super("E-gCamCond", RuleGroup.E, "gDtipDE.gCamCond");
@@ -91,8 +93,16 @@ final class OperationConditionRules extends RuleSet<DocumentoElectronico, TgCamC
         return s.e().getgPagCred() != null && s.e().getgPagCred().getdMonEnt() != null;
     }
 
-    /** JBS-E-30 (aviso): Σ formas de pago, en guaraníes, contra el total (contado) o la entrega (crédito). */
+    /**
+     * JBS-E-30 (aviso): Σ formas de pago contra el total (contado) o la entrega (crédito). Con todos los pagos en la
+     * moneda de la operación, distinta de PYG, se compara en esa moneda, sin convertir, con tolerancia de 0,50 (M12-02,
+     * §7.3.7); si no, en guaraníes.
+     */
     private static boolean sumaPagosCoincide(DocumentoElectronico de, List<TgPaConEIni> pagos, int condicion, TgPagCred cred) {
+        Boolean enMoneda = sumaPagosCoincideEnMoneda(de, pagos, condicion, cred);
+        if (enMoneda != null) {
+            return enMoneda;
+        }
         BigDecimal objetivo;
         if (condicion == 1) {
             objetivo = DEData.totalInGuaranies(de);
@@ -118,6 +128,36 @@ final class OperationConditionRules extends RuleSet<DocumentoElectronico, TgCamC
             return true;
         }
         return suma.subtract(objetivo).abs().compareTo(toleranciaGuaranies(de)) <= 0;
+    }
+
+    /**
+     * M12-02: la comparación de JBS-E-30 en la moneda de la operación, sin el tipo de cambio. Solo se aplica si la
+     * moneda no es PYG, todos los pagos tienen monto y están en esa moneda y hay contra qué comparar.
+     *
+     * @return si coinciden dentro de 0,50 de la moneda, o {@code null} si no se aplica (sigue la comparación en guaraníes).
+     */
+    private static Boolean sumaPagosCoincideEnMoneda(DocumentoElectronico de, List<TgPaConEIni> pagos, int condicion,
+            TgPagCred cred) {
+        CMondT moneda = DEData.cMoneOpe(de);
+        if (moneda == null || moneda == CMondT.PYG || pagos.isEmpty()) {
+            return null;
+        }
+        BigDecimal suma = BigDecimal.ZERO;
+        for (TgPaConEIni p : pagos) {
+            if (p == null || p.getdMonTiPag() == null || p.getcMoneTiPag() != moneda) {
+                return null;
+            }
+            suma = suma.add(p.getdMonTiPag());
+        }
+        BigDecimal objetivo;
+        if (condicion == 1) {
+            objetivo = DEData.operationTotal(de);
+        } else if (condicion == 2 && cred != null) {
+            objetivo = cred.getdMonEnt();
+        } else {
+            return null;
+        }
+        return objetivo == null ? null : suma.subtract(objetivo).abs().compareTo(TOLERANCIA_EN_MONEDA) <= 0;
     }
 
     private static BigDecimal aGuaranies(DocumentoElectronico de, BigDecimal monto) {

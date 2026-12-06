@@ -123,8 +123,16 @@ final class NominationRules extends RuleSet<TrGesEve, TrGeVeNom> {
                 passes(s -> true));
         // E8-01: GENFE022 dDesCiuRec (A1-30), obligatoria si se informa GENFE021 cCiuRec (NT 014); como JBS-EVENTO-41
         // para el distrito. Sin descripción la librería no escribe tampoco cCiuRec
-        declare(rule("JBS-EVENTO-56").field("dDesCiuRec").error().showValue().source(RuleSource.NT_014).replaces("JBS-EVENTO-43"),
+        // I6-10 (§7.3.7): la fuente es la NT 014 más la librería, porque la obligación «si se informa GENFE021» es de la
+        // librería: sin descripción no escribe la ciudad
+        declare(rule("JBS-EVENTO-56").field("dDesCiuRec").error().showValue().source(RuleSource.NT_014, RuleSource.JBS)
+                        .replaces("JBS-EVENTO-43"),
                 passes(s -> !mal(s.e().getcCiuRec() > 0, s.e().getdDesCiuRec(), 1, 30)));
+        // I6-10 (§7.3.7): la NT 014 hace a GENFE021 independiente de GENFE015 (dDirRec), pero TrGeVeNom solo escribe la
+        // ciudad con la dirección — aviso: el dato no llega al XML
+        declare(rule("JBS-EVENTO-57").field("cCiuRec").warning().showValue().source(RuleSource.NT_014, RuleSource.JBS),
+                passes(s -> !(s.e().getcCiuRec() > 0 && (s.e().getdDirRec() == null || s.e().getdDirRec().isEmpty())),
+                        s -> s.e().getcCiuRec()));
         declare(rule("JBS-EVENTO-44").field("dTelRec").error().lengthOnly().source(RuleSource.NT_014),
                 length(TrGeVeNom::getdTelRec, 6, 15));
         declare(rule("JBS-EVENTO-45").field("dCelRec").error().lengthOnly().source(RuleSource.NT_014),

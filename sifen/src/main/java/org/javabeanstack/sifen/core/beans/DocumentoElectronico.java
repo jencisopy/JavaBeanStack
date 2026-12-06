@@ -314,10 +314,22 @@ public class DocumentoElectronico extends SifenObjectBase {
         return internalRead("dDVId", String.class);
     }
 
+    /**
+     * Devuelve la fecha y hora de la firma ({@code dFecFirma}, A004): la hora civil de Asunción, sin zona, que es la que
+     * escribe el XML (M3-23).
+     *
+     * @return la fecha de la firma, o {@code null} si no se cargó.
+     */
     public LocalDateTime getdFecFirma() {
         return dFecFirma;
     }
 
+    /**
+     * Fija la fecha y hora de la firma ({@code dFecFirma}, A004). La librería la toma como hora civil de Asunción, sin
+     * zona y sin convertirla: el valor se escribe tal cual en el XML (M3-23).
+     *
+     * @param dFecFirma la fecha de la firma en hora de Asunción, o {@code null} para que la complete el cliente al firmar.
+     */
     public void setdFecFirma(LocalDateTime dFecFirma) {
         this.dFecFirma = dFecFirma;
     }

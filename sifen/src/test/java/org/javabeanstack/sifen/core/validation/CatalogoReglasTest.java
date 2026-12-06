@@ -69,7 +69,7 @@ public class CatalogoReglasTest {
     @Test
     public void elCatalogoSeArmaDeLosConjuntosSinRepetidos() {
         List<ValidationRule> todas = RuleCatalog.all();
-        Assertions.assertEquals(700, todas.size(), "649 del catálogo de §3.1 + JBS-VAL-00..02 + 14 JBS-CFG + 15 JBS-CERT (§3.7) + D208g (I3-31) + 6 de formato del número de documento (E3-26) + 2 en eventos (I3-43) + 7 de la Fase 6 (D031, D031a, D032, JBS-D-62, JBS-H-12, H018, H018a) + JBS-E-194 (I6-09) + JBS-EVENTO-56 (E8-01) + JBS-E-195 (E12-02)");
+        Assertions.assertEquals(703, todas.size(), "649 del catálogo de §3.1 + JBS-VAL-00..02 + 14 JBS-CFG + 15 JBS-CERT (§3.7) + D208g (I3-31) + 6 de formato del número de documento (E3-26) + 2 en eventos (I3-43) + 7 de la Fase 6 (D031, D031a, D032, JBS-D-62, JBS-H-12, H018, H018a) + JBS-E-194 (I6-09) + JBS-EVENTO-56 (E8-01) + JBS-E-195 (E12-02) + 3 de §7.3.7 (JBS-D-63, JBS-F-09, JBS-EVENTO-57)");
         Set<String> codigos = new HashSet<>();
         for (ValidationRule r : todas) {
             Assertions.assertTrue(codigos.add(r.getCode()), "repetido: " + r);

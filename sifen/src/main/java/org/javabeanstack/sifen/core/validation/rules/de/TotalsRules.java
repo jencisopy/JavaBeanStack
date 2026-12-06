@@ -90,6 +90,11 @@ final class TotalsRules extends RuleSet<DocumentoElectronico, TgTotSub> {
                 NotEvaluatedReason.COMPUTED);
         declare(rule("JBS-F-08").field("dComi").error().showValue(),
                 decimal(TgTotSub::getdComi, 15, 8, false));
+        // M12-07 (§7.3.7): en la autofactura no se informa la comisión (F001: F025 y F026 no van con C002 = 4) y TgTotSub
+        // no escribe dComi — aviso: el dato no llega al XML (como F001a)
+        declare(rule("JBS-F-09").field("dComi").warning().showValue(),
+                passes(s -> !(DEData.iTiDE(s.root()) == 4 && s.e().getdComi() != null && s.e().getdComi().signum() != 0),
+                        s -> s.e().getdComi()));
         declareNotEvaluated(rule("F014").field("dTotGralOpe").error().dCodRes("2365").showValue(),
                 NotEvaluatedReason.COMPUTED);
         declareNotEvaluated(rule("F015").field("dIVA5").error().dCodRes("2366").showValue(),

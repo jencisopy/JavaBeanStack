@@ -675,3 +675,6 @@ JBS-H-12	ERROR
 H018	ERROR
 H018a	ERROR
 JBS-E-195	ERROR
+JBS-D-63	WARNING	se envía con «0» (I7-07, ESC-82 (b): SIFEN-test aprobó el B2F con «0», I3-39)
+JBS-F-09	WARNING	no-se-envia (M12-07: TgTotSub no escribe dComi en la autofactura)
+JBS-EVENTO-57	WARNING	no-se-envia (I6-10: TrGeVeNom escribe la ciudad solo con dDirRec)

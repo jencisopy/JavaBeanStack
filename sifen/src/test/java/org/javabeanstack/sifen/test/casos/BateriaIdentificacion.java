@@ -163,8 +163,8 @@ public final class BateriaIdentificacion {
                 "1310; D208g (1335) solo en B2F desde M3-38, para no duplicar el mismo hecho"));
         // ---- innominado (D208 = 5)
         l.add(new Combinacion("ID-I01", "Innominado PYG, total 47.789 (< 7.000.000)", B2C, BateriaIdentificacion::innominado, s(), ""));
-        l.add(new Combinacion("ID-I02", "Innominado PYG, total 6.999.999", B2C, de -> { innominado(de); precio(de, "6999999"); }, s(), "NT 024: el umbral es ≥ 7.000.000"));
-        l.add(new Combinacion("ID-I03", "Innominado PYG, total 7.000.000", B2C, de -> { innominado(de); precio(de, "7000000"); }, s("D208c"), "1321 (NT 021/024)"));
+        l.add(new Combinacion("ID-I02", "Innominado PYG, total 6.999.999", B2C, de -> { innominado(de); precio(de, "6999999"); }, s(), "NT 021/024: el umbral es «mayor que» 7.000.000 (I7-06)"));
+        l.add(new Combinacion("ID-I03", "Innominado PYG, total 7.000.000", B2C, de -> { innominado(de); precio(de, "7000000"); }, s(), "NT 021/024: mayor que; 7.000.000 exactos se aceptan, como en SIFEN-test (I3-38, I7-06)"));
         l.add(new Combinacion("ID-I04", "Innominado USD, 958,82 × 7300,25 = 6.999.625,6 Gs (< umbral por F023)", EXT, de -> {
             comoNoContribuyente(de, TiTiOpe.B2C); r(de).setcPaisRec(PaisType.PRY); innominado(de); precio(de, "958.82");
         }, s(), "el umbral se mide en guaraníes (F023)"));
@@ -177,7 +177,7 @@ public final class BateriaIdentificacion {
         l.add(new Combinacion("ID-I09", "Innominado con nombre distinto de «Sin Nombre»", B2C, de -> { innominado(de); r(de).setdNomRec("Juan Perez"); }, s("JBS-D-46"), ""));
         l.add(new Combinacion("ID-I10", "Innominado sin número (la librería completa con «0»)", B2C, de -> { innominado(de); r(de).setdNumIDRec(null); }, s(), ""));
         // ---- extranjero (B2F)
-        l.add(new Combinacion("ID-F01", "B2F, pasaporte, sin número (DE-24)", B2F, de -> { }, s(), "D210 opcional en B2F (NT 023); la librería escribe dNumIDRec «0»"));
+        l.add(new Combinacion("ID-F01", "B2F, pasaporte, sin número (DE-24)", B2F, de -> { }, s(), "D210 no se exige como error en B2F; la librería escribe dNumIDRec «0» (SIFEN-test lo aprobó, I3-39) y JBS-D-63 avisa (I7-07)"));
         l.add(new Combinacion("ID-F02", "B2F, pasaporte con número", B2F, de -> r(de).setdNumIDRec("AB123456"), s(),
                 "MT v150 D210a (1323) decía no informar en B2F; la NT 023 no la repite: en vivo"));
         l.add(new Combinacion("ID-F03", "B2F sin iTipIDRec", B2F, de -> r(de).setiTipIDRec(null), s("D208g"), "1335 (NT 023): ERROR desde el 2026-11-24"));

@@ -100,10 +100,11 @@ final class ReceiverRules extends RuleSet<DocumentoElectronico, TgDatRec> {
         // M3-38: D208 (1310) fuera de B2F y D208g (1335) en B2F (o sin iTiOpe): un solo error por el mismo hecho
         declare(rule("D208").field("iTipIDRec").error().dCodRes("1310").showValue().source(RuleSource.NT_023),
                 requiredIf(s -> ope(s) != 0 && ope(s) != 4, TgDatRec::getiTipIDRec)); // M3-59: iNatRec ≠ 2 lo excluye notWrittenIf
-        // D208g (NT 023, validación 1335; Decreto 872/2023, art. 6°, num. 1): la tabla de campos exime a
-        // B2F (D208), pero la validación exige el tipo de documento a todo no contribuyente (I3-31).
-        // Decisión del usuario (2026-11-24): ERROR, rechazo local también en B2F; la prueba en vivo en
-        // SIFEN-test la confirma. D210 (número) sigue opcional en B2F.
+        // D208g (NT 023, validación 1335; Decreto 872/2023, art. 6°, num. 1): la NT 023 quitó la excepción de
+        // B2F de D208 y D210 (en rojo, borrado, «y D202 ≠ 4»; relectura con colores, I7-07) y su validación exige
+        // el tipo de documento a todo no contribuyente (I3-31). Decisión del usuario (2026-11-24): ERROR, rechazo
+        // local también en B2F; la prueba en vivo en SIFEN-test la confirma. D210 (número) no se exige como error
+        // en B2F: SIFEN-test aprobó el «0» que escribe la librería (I3-39); JBS-D-63 avisa (ESC-82).
         declare(rule("D208g").field("iTipIDRec").error().dCodRes("1335").showValue().source(RuleSource.NT_023),
                 requiredIf(s -> ope(s) == 0 || ope(s) == 4, TgDatRec::getiTipIDRec)); // M3-59: iNatRec ≠ 2 lo excluye notWrittenIf
         // I3-37: la librería no escribe iTipIDRec de un contribuyente (solo iNatRec = 2): aviso, no rechazo
@@ -121,6 +122,10 @@ final class ReceiverRules extends RuleSet<DocumentoElectronico, TgDatRec> {
                 passes(s -> doc(s) != 9 || (present(s.e().getdDTipIDRec()) && ValueChecks.length(s.e().getdDTipIDRec(), 9, 41)), s -> s.e().getdDTipIDRec()));
         declare(rule("D210").field("dNumIDRec").error().dCodRes("1314").omitValue().source(RuleSource.NT_002, RuleSource.NT_023),
                 requiredIf(s -> ope(s) != 0 && ope(s) != 4 && doc(s) != 5, TgDatRec::getdNumIDRec)); // M3-59: iNatRec ≠ 2 lo excluye notWrittenIf
+        // I7-07 (§7.3.7, decisión del usuario ESC-82 (b)): la NT 023 exige el número también en B2F (1314 sin «diferente
+        // a B2F»); sin él la librería escribe «0», que SIFEN-test aprobó (I3-39). Aviso, no rechazo: D210 no cambia
+        declare(rule("JBS-D-63").field("dNumIDRec").warning().omitValue().source(RuleSource.NT_023, RuleSource.JBS),
+                passes(s -> !(nat(s) == 2 && ope(s) == 4 && doc(s) != 0 && doc(s) != 5 && !present(s.e().getdNumIDRec()))));
         // E3-26: el XSD (tdNumDocId) solo admite letras, dígitos y guion; con puntos SIFEN da 0160 (001-001-0001013)
         declare(rule("JBS-D-60").field("dNumIDRec").error().omitValue().source(RuleSource.MT_V150),
                 passes(s -> ValueChecks.validDocumentNumber(s.e().getdNumIDRec()), s -> s.e().getdNumIDRec()));
@@ -143,7 +148,10 @@ final class ReceiverRules extends RuleSet<DocumentoElectronico, TgDatRec> {
                 length(TgDatRec::getdDirRec, 1, 255));
         declare(rule("D218").field("dNumCasRec").error().dCodRes("1330").omitValue(),
                 passes(s -> !present(s.e().getdDirRec()) || maxDigits(s.e().getdNumCasRec(), 6), s -> s.e().getdNumCasRec()));
-        declare(rule("JBS-D-49").field("cDepRec").error().showValue().source(RuleSource.NT_003),
+        // I7-08 (§7.3.7, decisión del usuario ESC-83 (c)): la NT 003 borró la obligación (1324 y D219 «obligatorio si se
+        // informa D213»); la regla es de la librería porque el armado escribe cDepRec con la dirección. Sigue ERROR: que
+        // deje de frenar, con el armado que omita lo no cargado, va a §7.8
+        declare(rule("JBS-D-49").field("cDepRec").error().showValue().source(RuleSource.JBS),
                 requiredIf(s -> present(s.e().getdDirRec()) && ope(s) != 0, TgDatRec::getcDepRec)); // M3-59: B2F lo excluye notWrittenIf
         // I3-42: TgDatRec escribe cDepRec solo con iTiOpe ≠ 4 — aviso: el dato no llega al XML
         declare(rule("JBS-D-50").field("cDepRec").warning().showValue().source(RuleSource.NT_003),
@@ -154,7 +162,8 @@ final class ReceiverRules extends RuleSet<DocumentoElectronico, TgDatRec> {
                 passes(s -> maxDigits(s.e().getcDisRec(), 4), s -> s.e().getcDisRec()));
         declare(rule("JBS-D-52").field("dDesDisRec").error().showValue().source(RuleSource.NT_017),
                 passes(s -> present(s.e().getdDesDisRec()) && ValueChecks.length(s.e().getdDesDisRec(), 1, 30))); // M3-59: cDisRec = 0 lo excluye notWrittenIf
-        declare(rule("JBS-D-53").field("cCiuRec").error().showValue().source(RuleSource.NT_003),
+        // I7-08 (§7.3.7, ESC-83 (c)): como JBS-D-49; la NT 003 borró 1327 (D223 «obligatorio si se informa D213»)
+        declare(rule("JBS-D-53").field("cCiuRec").error().showValue().source(RuleSource.JBS),
                 passes(s -> !(present(s.e().getdDirRec()) && ope(s) != 0 && s.e().getcCiuRec() == 0)
                 && maxDigits(s.e().getcCiuRec(), 5), s -> s.e().getcCiuRec()));
         // I3-42: TgDatRec escribe cCiuRec solo con iTiOpe ≠ 4 — aviso: el dato no llega al XML
@@ -200,9 +209,12 @@ final class ReceiverRules extends RuleSet<DocumentoElectronico, TgDatRec> {
         return present(s.e().getdRucRec()) && present(rucEm) && !s.e().getdRucRec().equals(rucEm);
     }
 
-    /** D208c: total en guaraníes de 7.000.000 o más, salvo muestras médicas (iTipTra 13). */
+    /**
+     * D208c: total en guaraníes mayor que 7.000.000, también en muestras médicas (I7-06: la NT 021 y la NT 024 borraron
+     * el «o igual» y la excepción de iTipTra 13; SIFEN-test aprobó 7.000.000 exactos, I3-38).
+     */
     private static boolean superaUmbral(Subject<DocumentoElectronico, TgDatRec> s) {
         BigDecimal total = DEData.totalInGuaranies(s.root());
-        return DEData.iTipTra(s.root()) != 13 && total != null && total.compareTo(DEData.UNNAMED_RECEIVER_THRESHOLD) >= 0;
+        return total != null && total.compareTo(DEData.UNNAMED_RECEIVER_THRESHOLD) > 0;
     }
 }
