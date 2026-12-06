@@ -59,8 +59,8 @@ public final class TrContEvXml {
     /**
      * Carga en el tipo un hijo de {@code rContEv}: era el cuerpo de {@code TrContEv.setValueFromChildNode}, con la
      * misma forma y el mismo orden. {@code xEvento} se lee con {@link EventsXml#read}. En {@code rResEnviEventoDe}
-     * recorre todos sus hijos directamente, sin {@link XmlIn#children} y sin saltear los que no son elementos, como
-     * hoy: un espacio o un salto de línea entre ellos da {@code NullPointerException}. Cada
+     * recorre sus hijos directamente, sin {@link XmlIn#children}, y saltea los que no son elementos (§7.3.3, E7-04:
+     * hasta 2.2 un espacio o un salto de línea entre ellos daba {@code NullPointerException}). Cada
      * {@code rRetEnviEventoDe} se lee con {@link RespuestaRecepcionEventoXml#read} y queda el último. Un hijo que no
      * reconoce se ignora, como hoy.
      *
@@ -77,6 +77,9 @@ public final class TrContEvXml {
                 NodeList childNodes = value.getChildNodes();
                 for (int i = 0; i < childNodes.getLength(); i++) {
                     Node node = childNodes.item(i);
+                    if (node.getNodeType() != Node.ELEMENT_NODE) {
+                        continue;
+                    }
                     if (node.getLocalName().equals(R_RET_ENVI_EVENTO_DE)) {
                         rContEv.internalStore("rResEnviEventoDe", RespuestaRecepcionEventoXml.read(node));
                     }

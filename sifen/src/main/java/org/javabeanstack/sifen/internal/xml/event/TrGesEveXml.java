@@ -103,8 +103,9 @@ public final class TrGesEveXml {
     /**
      * Carga en el evento un hijo de {@code rGesEve}: era el cuerpo de {@code TrGesEve.setValueFromChildNode}, con la
      * misma forma y el mismo orden. Solo reconoce {@code rEve}: toma su atributo {@code Id} y recorre sus hijos
-     * directamente, sin {@link XmlIn#children}, como hoy. Por eso un hijo de {@code rEve} que no es un elemento (el
-     * espacio entre elementos) da {@code NullPointerException}, una fecha que no se puede convertir sale con la ruta
+     * directamente, sin {@link XmlIn#children}, como hoy, pero salteando los que no son elementos, como {@link
+     * XmlIn#children} (§7.3.3, E7-03: hasta 2.2 el espacio entre dos hijos daba {@code NullPointerException}). Una
+     * fecha que no se puede convertir sale con la ruta
      * {@code rGesEve.rEve} y un dato de {@code gGroupTiEvt}, con {@code rGesEve.gGroupTiEvt.<dato>}. Carga los datos
      * por los setters públicos del evento y lee {@code gGroupTiEvt} con {@link TgGroupTiEvtXml#read}. Un hijo que no
      * reconoce se ignora, como hoy.
@@ -121,6 +122,9 @@ public final class TrGesEveXml {
             NodeList childNodes = value.getChildNodes();
             for (int i = 0; i < childNodes.getLength(); i++) {
                 Node node = childNodes.item(i);
+                if (node.getNodeType() != Node.ELEMENT_NODE) {
+                    continue;
+                }
                 if (node.getLocalName().equals(D_FEC_FIRMA)) {
                     rGesEve.setdFecFirma(XmlIn.dateTime(node));
                 } else if (node.getLocalName().equals(G_GROUP_TI_EVT)) {
