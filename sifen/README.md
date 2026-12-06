@@ -46,6 +46,11 @@ Qué ofrece:
 - **Lote** (`sendBatch`, `queryBatch`), **eventos** (`cancel`, `invalidateNumbers`, `sendEvents`),
   **consultas** (`queryDE`, `queryRuc`) y **verificación de firma** de un XML recibido
   (`verifySignature`).
+  La verificación comprueba la integridad del documento firmado y que el RUC del certificado coincide
+  con el del emisor; **no** comprueba la confianza en el certificado (cadena, vigencia, revocación), así
+  que un certificado autofirmado que declare el RUC del emisor da firma válida. Para decidir si un XML
+  recibido de un tercero es auténtico no alcanza con ella: hay que confirmarlo consultándolo en SIFEN
+  por su CDC (`queryDE`).
 - **Conciliación** (provisional): `SifenReconciler` recorre una lista de documentos firmados con una
   pausa entre consultas y un tope por pasada, y dice por cada uno si SIFEN lo tiene igual (`MATCH`), no lo
   tiene aprobado (`NOT_FOUND`, «Sin aprobación en SIFEN (0420)»), lo tiene con otro digest
@@ -241,3 +246,6 @@ Respecto de `rshk-jsifenlib`:
 | 2.3.0 | Los registros de la firma y de su verificación salen con la categoría de registro de `internal.signature` | Quien filtre el registro por una clase interna: tiene que filtrar por `org.javabeanstack.sifen` |
 | 2.3.0 | La caché de certificados de la validación y de la firma deja de ser una sola por proceso: hay una por objeto `SifenConfig`. Cada cliente tiene la suya | Quien arma una `SifenConfig` nueva en cada llamada, o valida con la que devuelve `getConfig()`, que es una copia nueva cada vez: el PKCS#12 se lee en cada una, y el aviso `JBS-CERT-15` deja de aparecer en ese uso. Con una configuración por empresa, o con `SifenClientRegistry`, los envíos no cambian. Al crear un cliente el PKCS#12 se lee una vez más que antes: una al validar la configuración recibida y otra en la primera operación, que usa la copia del cliente. Si el archivo cambia entre esos dos momentos, el cliente usa el nuevo sin el aviso `JBS-CERT-15`. `close()` suelta la caché del cliente; la de la configuración recibida se libera cuando la aplicación suelta ese objeto |
 | 2.3.0 | Las respuestas de SIFEN se leen con el parser de la librería, con un tope de 64 MiB. El contenido de la consulta de un DE (`xContenDE`) se lee aparte, sin desescapar el resto de la respuesta. Código nuevo `JBS-RESP-09` para una respuesta que pasa el tope | Quien consulta documentos grandes: la consulta de un DE con más de 100 000 referencias ya no falla con `JBS-CONEX-10`. Quien guarda la respuesta cruda de la consulta de un DE (`getRespuestaBruta()`, `getRawResponse()`): pasa a ser lo recibido, sin volver a serializar; si SIFEN mandó el DE escapado, queda escapado. `RespuestaRecepcionDE`, `RespuestaRecepcionEvento` y `RespuestaConsultaLoteDE` pasan a cargar `dCodRes` y `dMsgRes` cuando la respuesta los trae. Quien filtre el registro por una clase interna: tiene que filtrar por `org.javabeanstack.sifen` |
+| 2.3.0 | La verificación de firma lee el emisor solo dentro del `DE` firmado (`gDatGralOpe`/`gEmis`), exige una sola firma hija de `rDE` con una sola referencia al `DE` y acepta RSA-SHA256, 384 y 512 con clave de 2048 bits o más. Un XML que no cumple da veredicto inválido (`JBS-FIRMA-07`, o el motivo de firma ilegible) | Quien verifica XML recibidos de terceros |
+| 2.3.0 | Un XML firmado sin certificado en la firma da veredicto inválido `JBS-FIRMA-06`; antes, la falla `JBS-INT-00` | Quien distinguía falla de veredicto con `isFailure()` o con el código |
+| 2.3.0 | El nombre y el número del titular se leen completos, también con punto, coma o acento; se acepta la firma con prefijo `ds:` | Quien mostraba o comparaba el nombre del primer sujeto |

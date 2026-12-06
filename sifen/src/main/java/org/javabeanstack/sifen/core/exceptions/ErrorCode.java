@@ -134,6 +134,17 @@ public enum ErrorCode {
     JBS_FIRMA_04("JBS-FIRMA-04", ErrorCategory.INTERNAL, null),
     /** El certificado de la firma del XML no trae el número de documento (RUC) del titular. */
     JBS_FIRMA_05("JBS-FIRMA-05", ErrorCategory.CERTIFICATE, null),
+    /**
+     * La firma del XML no trae el certificado del firmante: falta el {@code KeyInfo} o no lleva un
+     * {@code X509Certificate} (plan JBSSIF, §7.3.2, E7-05). Es un veredicto, no una falla.
+     */
+    JBS_FIRMA_06("JBS-FIRMA-06", ErrorCategory.CERTIFICATE, null),
+    /**
+     * La firma del XML o su referencia no son las esperadas: no es la única firma hija del {@code rDE}, no tiene una
+     * sola {@code Reference} al {@code Id} del {@code DE}, o sus transformaciones o su digest no están admitidos
+     * (plan JBSSIF, §7.3.2, E3-08). Es un veredicto, no una falla.
+     */
+    JBS_FIRMA_07("JBS-FIRMA-07", ErrorCategory.INPUT, null),
 
     // ------------------------------------------------------------------ CONNECTION (↔ Type de §5.4)
     /** El nombre del servidor no se resuelve (DNS). */

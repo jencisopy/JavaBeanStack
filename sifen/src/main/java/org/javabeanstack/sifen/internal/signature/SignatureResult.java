@@ -34,16 +34,17 @@ import org.javabeanstack.sifen.internal.cert.CertificateSubjects;
  * <p>Lleva lo mismo que hoy llega a ese veredicto, sin normalizar nada:</p>
  * <ul>
  *   <li>si la firma es válida;</li>
- *   <li>el motivo, con el texto de hoy, o {@code null} si la firma es válida. Con {@code JBS-FIRMA-05} es el mensaje
- *       del código;</li>
- *   <li>el código, o {@code null}. Hoy solo lo lleva {@code JBS-FIRMA-05};</li>
+ *   <li>el motivo, o {@code null} si la firma es válida. Si el veredicto lleva código, es el mensaje del
+ *       código;</li>
+ *   <li>el código, o {@code null}. Lo llevan solo {@code JBS-FIRMA-05}, {@code JBS-FIRMA-06} y
+ *       {@code JBS-FIRMA-07};</li>
  *   <li>los sujetos del certificado <b>como vienen</b>: el {@code SERIALNUMBER} con su prefijo ({@code RUC} o
  *       {@code CI}) y el nombre, primero el del sujeto y después los del SAN. El número se normaliza recién al armar el
  *       veredicto público, con la misma función que usa el verificador para compararlo con el emisor.</li>
  * </ul>
  *
- * <p>La lista de sujetos puede venir vacía aunque el certificado se haya leído: es lo que pasa hoy cuando la firma no
- * se puede interpretar. Es inmutable: quien arma el veredicto público la copia en una lista nueva.</p>
+ * <p>La lista de sujetos viene vacía si el veredicto se decide antes de leer el certificado de la firma. Es inmutable:
+ * quien arma el veredicto público la copia en una lista nueva.</p>
  *
  * @param valid    si la firma es válida y el certificado coincide con el emisor.
  * @param reason   el motivo de invalidez, o {@code null}.

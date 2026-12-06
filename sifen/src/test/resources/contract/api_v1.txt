@@ -507,6 +507,8 @@ org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabe
 org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_FIRMA_03
 org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_FIRMA_04
 org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_FIRMA_05
+org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_FIRMA_06
+org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_FIRMA_07
 org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_INT_00
 org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_INT_01
 org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_INT_02

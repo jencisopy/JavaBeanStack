@@ -28,23 +28,23 @@
  * entrega una {@link org.javabeanstack.sifen.internal.signature.XmlSigner.MaterialSource}. La llama una sola vez, en el
  * mismo punto que hoy: después de armar el {@code SignedInfo} y antes del {@code KeyInfo}, así que el orden de los
  * errores no cambia (I7-98). No recibe la configuración ni busca el material en un estático.
- * {@link org.javabeanstack.sifen.internal.signature.SignatureVerifier} verifica la firma de un texto, de una ruta o de un
- * archivo y devuelve un {@link org.javabeanstack.sifen.internal.signature.SignatureResult}, con los sujetos del
- * certificado como vienen. El veredicto público, {@code ValidezFirmaDigital}, lo arma la fachada desde ese resultado
+ * {@link org.javabeanstack.sifen.internal.signature.SignatureVerifier} verifica la integridad de la firma de un texto,
+ * de una ruta o de un archivo, con la lista de controles de su javadoc, y devuelve un
+ * {@link org.javabeanstack.sifen.internal.signature.SignatureResult}, con los sujetos del certificado como vienen. El
+ * veredicto público, {@code ValidezFirmaDigital}, lo arma la fachada desde ese resultado
  * ({@code internal.facade.SignatureVerdicts}, I7-24).</p>
  *
- * <p><b>Regla de §7.2: «mueve, no corrige».</b> Las dos clases copian lo que eran {@code SignatureHelper.signDocument} y
- * su verificación: los mismos algoritmos (RSA-SHA256, digest SHA-256, {@code ENVELOPED} y C14N exclusiva), los mismos
- * códigos, mensajes y causas, y los mismos textos de los veredictos. Lo que hoy se pierde o falla sigue igual: el
- * veredicto de una firma que no se puede interpretar no lleva los sujetos, y una firma sin {@code KeyInfo} termina en
- * una {@code NullPointerException} (E7-05). Las correcciones van en §7.3. Lo único que cambió, desde que
- * {@code SignatureHelper} delegaba, fue la categoría de sus dos registros, que pasó a la de cada clase (sexta excepción
- * a la regla 1, I7-98).</p>
+ * <p>La firma usa RSA-SHA256, digest SHA-256, {@code ENVELOPED} y C14N exclusiva. La verificación admite además
+ * RSA-SHA384 y RSA-SHA512 con clave RSA de 2048 bits o más, los digest SHA-384 y SHA-512 y la C14N 1.0; lo que admite
+ * lo dice {@code SignaturePolicy}, sin estado. Una firma sin certificado es un veredicto con {@code JBS-FIRMA-06}, y
+ * una firma o una referencia que no son las esperadas, uno con {@code JBS-FIRMA-07}. La verificación comprueba la
+ * integridad, no la confianza en el certificado (plan JBSSIF, §7.3.2; E3-08). Los registros de las dos clases salen
+ * con la categoría de cada una (I7-98).</p>
  *
  * <p>Sin estáticos mutables ni fábricas en caché (I10-14): la fábrica de firma y las transformaciones se crean en cada
  * firma o verificación. Solo el {@code Logger} es estático.</p>
  *
  * <p>Dependencias (R3 y R3-util de {@code LayerRulesTest}): {@code internal.xml}, {@code internal.cert} y lo
- * transversal. No usa el modelo, la configuración ni la fachada. De {@code SifenUtil}, solo {@code coalesce}.</p>
+ * transversal. No usa el modelo, la configuración, la fachada ni {@code SifenUtil}.</p>
  */
 package org.javabeanstack.sifen.internal.signature;
