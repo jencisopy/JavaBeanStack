@@ -35,6 +35,7 @@ import java.net.MalformedURLException;
 import java.net.PasswordAuthentication;
 import java.net.Proxy;
 import java.net.ProxySelector;
+import java.net.URI;
 import java.net.URL;
 import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
@@ -133,8 +134,15 @@ final class UrlSifenConnection implements SifenConnection {
     public SOAPResponse exchange(SifenConfig config, String urlString, SOAPMessage soapMessage) throws SifenException {
         URL url;
         try {
-            url = new URL(urlString);
-        } catch (MalformedURLException e) {
+            // §7.3.3 (D12): URI.create(…).toURL() en vez de new URL(String), deprecado. Las dos fallas de sintaxis
+            // (MalformedURLException de toURL; IllegalArgumentException de URI.create o de una URI relativa) dan el
+            // mismo error de configuración, y una URL nula también, como con new URL. Desde 2.3.0 una URL con un
+            // carácter que URI no admite (un espacio) da JBS-CFG-03 acá, antes de conectar (I7-251).
+            if (urlString == null) {
+                throw new MalformedURLException("URL nula");
+            }
+            url = URI.create(urlString).toURL();
+        } catch (MalformedURLException | IllegalArgumentException e) {
             throw SifenException.ofRule("JBS-CFG-03", ValidationMessages.message("JBS-CFG-03"),
                     "El URL " + urlString + " es inválido: " + e.getLocalizedMessage(), e);
         }

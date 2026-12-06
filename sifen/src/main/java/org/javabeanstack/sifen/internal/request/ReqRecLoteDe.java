@@ -30,6 +30,7 @@ import org.javabeanstack.sifen.internal.Constants;
 import org.javabeanstack.sifen.internal.SOAPResponse;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.response.BaseResponse;
+import org.javabeanstack.sifen.internal.xml.XmlSecurity;
 import org.javabeanstack.sifen.internal.xml.XmlText;
 import org.javabeanstack.sifen.internal.xml.response.RespuestaRecepcionLoteDEXml;
 import org.w3c.dom.Node;
@@ -37,17 +38,13 @@ import org.w3c.dom.Node;
 import javax.xml.namespace.QName;
 import jakarta.xml.soap.*;
 import javax.xml.transform.TransformerException;
-import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Paths;
 import java.util.Base64;
 import java.util.List;
-import java.util.Properties;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -63,9 +60,6 @@ public class ReqRecLoteDe extends BaseRequest {
     private List<String> signedXmlList;
     private BodyWriter body;
     private static final Logger LOGGER = LogManager.getLogger(ReqRecLoteDe.class);
-//    @Value("#{new Boolean('${useReceivedCDC}')}")
-//    public Boolean useReceivedCDC;
-//    private Boolean useReceivedCDC = true;
 
     public ReqRecLoteDe(long dId, SifenConfig sifenConfig) {
         super(dId, sifenConfig);
@@ -92,12 +86,11 @@ public class ReqRecLoteDe extends BaseRequest {
             } else {
                 this.body.write(rLoteDE);
             }
-//            FIN CAMBIO
 
             // Obtenemos el XML
             final StringWriter sw = new StringWriter();
             try {
-                TransformerFactory.newInstance().newTransformer().transform(new DOMSource(rLoteDE), new StreamResult(sw));
+                XmlSecurity.newTransformerFactory().newTransformer().transform(new DOMSource(rLoteDE), new StreamResult(sw));
             } catch (TransformerException e) {
                 throw SifenException.of(ErrorCode.JBS_INT_02, "serialización del lote: " + e.getClass().getName(), e);
             }

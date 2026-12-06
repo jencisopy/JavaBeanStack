@@ -91,7 +91,8 @@ public final class DEXml {
      * <ul>
      * <li>XML nulo o en blanco ⇒ {@code JBS-XML-01}; mal formado o con DOCTYPE ⇒ {@code JBS-XML-03}; sin nodo
      * {@code DE} ⇒ {@code JBS-XML-02}.</li>
-     * <li>Antes de leer se quitan los espacios entre elementos.</li>
+     * <li>Antes de leer se quitan la marca de orden de bytes inicial, con {@link XmlSecurity#withoutByteOrderMark}
+     * (§7.3.3, M7-43; hasta 2.2 daba {@code JBS-XML-03}), y los espacios entre elementos.</li>
      * <li>Parsea con {@link XmlSecurity#newDocumentBuilder()}, el parser endurecido de la librería.</li>
      * <li>Recorre los hijos del primer {@code DE} con {@link XmlIn#children} llamando al
      * {@code setValueFromChildNode} del documento (regla 2 de I7-75).</li>
@@ -110,7 +111,8 @@ public final class DEXml {
         if (xml == null || xml.isBlank()) {
             throw SifenException.of(ErrorCode.JBS_XML_01, "XML " + (xml == null ? "nulo" : "en blanco"), null);
         }
-        xml = xml.replaceAll(">[\\s\r\n]*<", "><");
+        // §7.3.3 (M7-43): sin la marca de orden de bytes inicial, que el parser no acepta en un texto
+        xml = XmlSecurity.withoutByteOrderMark(xml).replaceAll(">[\\s\r\n]*<", "><");
 
         Document xmlDocument;
         try {

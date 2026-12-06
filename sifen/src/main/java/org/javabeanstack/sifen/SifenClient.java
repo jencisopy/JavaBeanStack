@@ -43,7 +43,6 @@ import org.javabeanstack.sifen.api.ConnectionDiagnosis;
 import org.javabeanstack.sifen.api.DEQueryResult;
 import org.javabeanstack.sifen.api.EventResult;
 import org.javabeanstack.sifen.api.NumberRange;
-import org.javabeanstack.sifen.api.ResultStatus;
 import org.javabeanstack.sifen.api.RucQueryResult;
 import org.javabeanstack.sifen.api.SendResult;
 import org.javabeanstack.sifen.api.SignatureVerification;
@@ -81,6 +80,7 @@ import org.javabeanstack.sifen.internal.http.OperationContext;
 import org.javabeanstack.sifen.internal.request.ReqRecEventoDe;
 import org.javabeanstack.sifen.internal.xml.SignedRDE;
 import org.javabeanstack.sifen.internal.xml.SignedRDEReader;
+import org.javabeanstack.sifen.internal.xml.XmlSecurity;
 import org.javabeanstack.sifen.spi.ISendRegistry;
 
 /**
@@ -232,7 +232,7 @@ public final class SifenClient implements ISifenClient {
         String id = Operations.newId();
         active.incrementAndGet();
         try (OperationContext.Scope scope = OperationContext.open(id)) {
-            return ConnectionProbe.diagnose(config, core.connection(config), id);
+            return ConnectionProbe.diagnose(config, core.connection(), id);
         } catch (RuntimeException e) {
             LOGGER.error("[{}] {} en el diagnóstico de la conexión ({})", id, ErrorCode.JBS_INT_00.getCode(),
                     e.getClass().getName());
@@ -318,11 +318,14 @@ public final class SifenClient implements ISifenClient {
      *
      * <p>El ambiente del documento sale de la URL del QR (consulta de pruebas o de producción); si no es
      * ninguna de las dos, el de la configuración del cliente (el envío lo rechaza igual: {@code JBS-ENT-12}).</p>
+     *
+     * <p>Desde 2.3.0 (plan JBSSIF, §7.3.3, M7-43) se quita antes la marca de orden de bytes inicial: el documento
+     * guarda el XML sin ella.</p>
      */
     @Override
     public SignedDocument readSigned(String signedXml) throws SifenException {
         return operation(Operation.READ_XML, null, (id, start) -> {
-            SignedRDE r = SignedRDEReader.readSignedRDE(signedXml);
+            SignedRDE r = SignedRDEReader.readSignedRDE(XmlSecurity.withoutByteOrderMark(signedXml));
             SifenConfig.Environment env = environmentOf(r.qrLink());
             return signed(r, env != null ? env : config.getEnvironment());
         });

@@ -23,13 +23,9 @@
 package org.javabeanstack.sifen.internal.response;
 
 import org.javabeanstack.sifen.core.exceptions.SifenException;
-import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.internal.xml.XmlReaders;
 import org.w3c.dom.Node;
 
-import jakarta.xml.soap.SOAPElement;
-import jakarta.xml.soap.SOAPException;
-import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
@@ -225,7 +221,9 @@ public class SifenObjectBase {
      * @param field el nombre del campo.
      * @param type  el tipo del dato.
      * @return el dato, o {@code null} si no está, si es de otro tipo, si la base no tiene almacén o si
-     * {@code field} es {@code null}. No lanza.
+     * {@code field} es {@code null}. Con el almacén de {@link #internalStore} no lanza. Con un mapa ajeno puesto por
+     * {@link #internalDerived(Object)} (por ejemplo, un {@code TreeMap} cuyas claves no son {@code String}), su
+     * {@code get} puede lanzar {@code ClassCastException}; la librería no pone mapas ajenos (§7.3.3, M7-51).
      */
     protected final <T> T internalRead(String field, Class<T> type) {
         if (field != null && derived instanceof Map<?, ?> stored) {

@@ -34,11 +34,11 @@ import org.javabeanstack.sifen.internal.response.BaseResponse;
 import org.javabeanstack.sifen.internal.facade.Operations;
 import org.javabeanstack.sifen.internal.facade.ExceptionTranslator;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.internal.xml.XmlSecurity;
 
 import jakarta.xml.soap.SOAPException;
 import jakarta.xml.soap.SOAPMessage;
 import javax.xml.transform.TransformerException;
-import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import java.io.StringWriter;
@@ -131,7 +131,7 @@ abstract class BaseRequest {
             final StringWriter sw = new StringWriter();
 
             try {
-                TransformerFactory.newInstance().newTransformer().transform(
+                XmlSecurity.newTransformerFactory().newTransformer().transform(
                         new DOMSource(message.getSOAPPart()),
                         new StreamResult(sw));
             } catch (TransformerException e) {

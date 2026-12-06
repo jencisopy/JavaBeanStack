@@ -144,13 +144,10 @@ public class DocumentoElectronico extends SifenObjectBase {
         return DEPipeline.computeCdc(this);
     }
 
-    //    INICIO CAMBIO AM
-//    se agrego un overload del metodo obtener CDC para que reciba el parametro ReceivedCDC
     public String obtenerCDC(String ReceivedCDC) throws SifenException {
         this.Id = ReceivedCDC;
         return this.Id;
     }
-//            FIN CAMBIO
 
     /**
      * Genera un XML completo en base al Documento Electrónico actual.
@@ -284,14 +281,10 @@ public class DocumentoElectronico extends SifenObjectBase {
      * @deprecated desde la 2.3.0; se retira en la 3.0. Lo reemplaza {@code ISifenClient.sign}, que arma y firma el DE,
      *             y {@code ISifenClient.send}, que lo envía.
      */
-//    INICIO CAMBIO AM
-//    se realizo un overload del metodo  setupDE para que reciba receivedCDC
     @Deprecated
     public void setupDE(GenerationCtx generationCtx, SOAPElement parentNode, SifenConfig sifenConfig, String receivedCDC) throws SOAPException, SifenException {
         DEPipeline.assemble(this, generationCtx, parentNode, sifenConfig, receivedCDC);
     }
-
-    //    FIN CAMBIO
 
     /**
      * Método interno, no usar.

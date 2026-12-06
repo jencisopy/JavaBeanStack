@@ -20,7 +20,28 @@
 * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 * MA 02110-1301  USA
  */
+package org.javabeanstack.sifen.internal.util;
+
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+
 /**
- * Clases de uso común que contienen una lógica avanzada.
+ * {@link SifenUtil#generateRandomNumber()}, el {@code dCodSeg} de un DE nuevo, da nueve dígitos entre
+ * {@code 000000001} y {@code 999999998} (plan JBSSIF, Fase 7, §7.3.3, M3-18). Desde 2.3.0 se sortea con
+ * {@code SecureRandom}; la forma del número no cambia.
  */
-package org.javabeanstack.sifen.internal.helpers;
+class SifenUtilRandomTest {
+
+    @Test
+    void randomNumberHasNineDigitsWithinRange() {
+        for (int i = 0; i < 1000; i++) {
+            // When
+            String n = SifenUtil.generateRandomNumber();
+
+            // Then
+            Assertions.assertTrue(n.matches("\\d{9}"), n);
+            long valor = Long.parseLong(n);
+            Assertions.assertTrue(valor >= 1 && valor <= 999_999_998L, n);
+        }
+    }
+}

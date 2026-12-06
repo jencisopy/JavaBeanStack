@@ -115,7 +115,9 @@ public final class SignatureVerifier {
     }
 
     /**
-     * Verifica la firma de un XML (texto o ruta de archivo) y lanza cuando la verificación no se puede hacer.
+     * Verifica la firma de un XML (texto o ruta de archivo) y lanza cuando la verificación no se puede hacer. Al texto
+     * se le quita antes la marca de orden de bytes inicial, con {@link XmlSecurity#withoutByteOrderMark} (§7.3.3,
+     * M7-43).
      *
      * @param xml  el XML ({@code type} = {@code "XML"}) o la ruta del archivo.
      * @param type {@code "XML"}; cualquier otro valor ({@code "PATH"}) toma {@code xml} como ruta.
@@ -135,7 +137,8 @@ public final class SignatureVerifier {
         }
         // §4.7 (E4-01): el XML se valida en memoria, sin archivos temporales.
         try {
-            return validateParsed(XmlSecurity.newDocumentBuilder().parse(new InputSource(new StringReader(xml))));
+            return validateParsed(XmlSecurity.newDocumentBuilder().parse(
+                    new InputSource(new StringReader(XmlSecurity.withoutByteOrderMark(xml)))));
         } catch (SAXException e) {
             throw SifenException.of(ErrorCode.JBS_XML_03, e.getClass().getName() + ": " + e.getMessage(), e);
         } catch (IOException e) {

@@ -21,7 +21,10 @@
         -->
         <sifen.test.grupos></sifen.test.grupos>
         <sifen.test.excluidos>sifen-live</sifen.test.excluidos>
-        <!-- -Dmaven.test.skip=true no compila los tests, y la verificación de los avisos vive ahí. -->
+        <!--
+            -Dmaven.test.skip=true no compila los tests ni arma el -tests.jar: con él la verificación de los
+            avisos (abajo) revisa solo el jar principal (plan JBSSIF, §7.3.3, M8-06).
+        -->
         <maven.test.skip>false</maven.test.skip>
     </properties>
     <!--
@@ -180,8 +183,12 @@
             </plugin>
             <!--
                 Verificación del empaquetado: en verify, después de package y antes de install,
-                abre los dos jars y exige los tres avisos iguales byte a byte a los del repositorio; si falta
-                uno, el build falla. El verificador está en los fuentes de test (no entra en ningún jar).
+                abre los jars y exige los tres avisos iguales byte a byte a los del repositorio; si falta
+                uno, el build falla. El verificador está en los fuentes de test (no entra en ningún jar) y
+                usa solo java.*: desde §7.3.3 (M8-06) se corre con el lanzador de un solo archivo del JDK
+                (exec:exec, java <fuente>.java), sin depender de la compilación de los tests, así que
+                -Dmaven.test.skip=true no lo saltea. Dos ejecuciones: el jar principal, siempre; el
+                -tests.jar, salvo con maven.test.skip, que no lo arma.
                 exec-maven-plugin 3.1.0: la versión disponible sin red en el repositorio local.
             -->
             <plugin>
@@ -193,17 +200,33 @@
                         <id>verificar-avisos-de-licencia</id>
                         <phase>verify</phase>
                         <goals>
-                            <goal>java</goal>
+                            <goal>exec</goal>
                         </goals>
                         <configuration>
-                            <skip>${maven.test.skip}</skip>
-                            <mainClass>org.javabeanstack.sifen.build.VerificarAvisosJar</mainClass>
-                            <classpathScope>test</classpathScope>
+                            <executable>${java.home}/bin/java</executable>
                             <arguments>
+                                <argument>${project.basedir}/src/test/java/org/javabeanstack/sifen/build/VerificarAvisosJar.java</argument>
                                 <argument>${project.basedir}/../LICENSE</argument>
                                 <argument>${project.basedir}/../NOTICE</argument>
                                 <argument>${project.basedir}/LICENSE-rshk-jsifenlib.md</argument>
                                 <argument>${project.build.directory}/${project.build.finalName}.jar</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>verificar-avisos-de-licencia-tests</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${maven.test.skip}</skip>
+                            <executable>${java.home}/bin/java</executable>
+                            <arguments>
+                                <argument>${project.basedir}/src/test/java/org/javabeanstack/sifen/build/VerificarAvisosJar.java</argument>
+                                <argument>${project.basedir}/../LICENSE</argument>
+                                <argument>${project.basedir}/../NOTICE</argument>
+                                <argument>${project.basedir}/LICENSE-rshk-jsifenlib.md</argument>
                                 <argument>${project.build.directory}/${project.build.finalName}-tests.jar</argument>
                             </arguments>
                         </configuration>

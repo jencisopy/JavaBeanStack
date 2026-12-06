@@ -22,7 +22,7 @@
  */
 package org.javabeanstack.sifen.internal.util;
 
-import java.util.Random;
+import java.security.SecureRandom;
 
 /**
  * Util con propósitos generales.
@@ -60,8 +60,15 @@ public class SifenUtil {
         return String.valueOf((total % 11) > 1 ? 11 - (total % 11) : 0);
     }
 
+    /**
+     * Un número al azar de nueve dígitos, con ceros a la izquierda, entre {@code 000000001} y {@code 999999998}: el
+     * {@code dCodSeg} de un DE nuevo. Desde §7.3.3 (M3-18) se sortea con {@link SecureRandom}, con la misma expresión
+     * que antes usaba {@code java.util.Random}.
+     *
+     * @return el número, de nueve caracteres.
+     */
     public static String generateRandomNumber() {
-        return leftPad(String.valueOf(new Random().ints(1, 1, 999999999).distinct().toArray()[0]), '0', 9);
+        return leftPad(String.valueOf(new SecureRandom().ints(1, 1, 999999999).distinct().toArray()[0]), '0', 9);
     }
 
     @SafeVarargs
