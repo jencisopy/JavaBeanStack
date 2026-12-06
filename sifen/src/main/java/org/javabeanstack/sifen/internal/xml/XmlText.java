@@ -35,7 +35,6 @@ import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerException;
-import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import java.io.IOException;
@@ -47,7 +46,7 @@ import java.io.StringWriter;
  * «I7-76 — {@code XmlText}, {@code SignedRDE} y {@code SignedRDEReader}»): leer el {@code rDE} de un texto con el
  * parser endurecido y serializar un elemento.
  *
- * <p>El parser es {@link XmlSecurity#newDocumentBuilder()}.</p>
+ * <p>El parser es {@link XmlSecurity#newDocumentBuilder()}; el transformador, {@link XmlSecurity#newTransformerFactory()}.</p>
  */
 public final class XmlText {
 
@@ -57,7 +56,8 @@ public final class XmlText {
     /**
      * Lee el {@code rDE} de un XML con un parser endurecido (sin DOCTYPE ni entidades externas) para
      * insertarlo tal cual en un pedido (plan JBSSIF, §4.1): devuelve el elemento {@code rDE} —la raíz o el
-     * primero que encuentre— de un documento nuevo; quien lo usa lo importa con {@code importNode}.
+     * primero que encuentre— de un documento nuevo; quien lo usa lo importa con {@code importNode}. Antes de parsear
+     * quita la marca de orden de bytes inicial, con {@link XmlSecurity#withoutByteOrderMark} (§7.3.3, M7-43).
      *
      * @param xml el XML que contiene el {@code rDE}.
      * @return el elemento {@code rDE}.
@@ -70,7 +70,7 @@ public final class XmlText {
         }
         Document doc;
         try {
-            doc = XmlSecurity.newDocumentBuilder().parse(new InputSource(new StringReader(xml)));
+            doc = XmlSecurity.newDocumentBuilder().parse(new InputSource(new StringReader(XmlSecurity.withoutByteOrderMark(xml))));
         } catch (ParserConfigurationException | IOException | SAXException e) {
             throw SifenException.of(ErrorCode.JBS_XML_03, e.getClass().getName() + ": " + e.getMessage(), e);
         }
@@ -87,7 +87,8 @@ public final class XmlText {
 
     /**
      * Serializa un elemento sin declaración XML ni sangría: el texto que se guarda es el que se firmó (los
-     * espacios de nombres que usa se declaran en él).
+     * espacios de nombres que usa se declaran en él). El transformador sale de {@link XmlSecurity#newTransformerFactory}
+     * (§7.3.3, punto 8).
      *
      * @param element elemento.
      * @return el XML del elemento.
@@ -95,7 +96,7 @@ public final class XmlText {
      */
     public static String serialize(Element element) throws SifenException {
         try {
-            Transformer t = TransformerFactory.newInstance().newTransformer();
+            Transformer t = XmlSecurity.newTransformerFactory().newTransformer();
             t.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
             t.setOutputProperty(OutputKeys.INDENT, "no");
             t.setOutputProperty(OutputKeys.ENCODING, "UTF-8");

@@ -32,12 +32,10 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import javax.xml.XMLConstants;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerException;
-import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import org.javabeanstack.sifen.api.BatchQueryResult;
@@ -529,7 +527,7 @@ final class SifenClientResults {
             // E4-02: endurecida (sin DOCTYPE ni entidades externas). §7.2.8: la fábrica de respuestas, con los límites
             // del tope, porque desde ahora es lo recibido; sin la marca de orden de bytes, que un lector de caracteres
             // no acepta
-            String texto = xml.startsWith("\uFEFF") ? xml.substring(1) : xml;
+            String texto = XmlSecurity.withoutByteOrderMark(xml);
             return XmlSecurity.newResponseDocumentBuilder().parse(new InputSource(new StringReader(texto)));
         } catch (ParserConfigurationException | SAXException | IOException e) {
             throw SifenException.of(ErrorCode.JBS_RESP_03, "relectura de la respuesta: " + e.getClass().getName(), e);
@@ -570,10 +568,8 @@ final class SifenClientResults {
 
     private static String serialize(Node node) throws SifenException {
         try {
-            TransformerFactory tf = TransformerFactory.newInstance();
-            tf.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-            tf.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "");
-            Transformer t = tf.newTransformer();
+            // §7.3.3 (punto 8): la fábrica única de XmlSecurity, con los mismos dos atributos
+            Transformer t = XmlSecurity.newTransformerFactory().newTransformer();
             t.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
             t.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
             StringWriter sw = new StringWriter();

@@ -35,28 +35,28 @@ import org.apache.logging.log4j.core.config.Property;
 import org.javabeanstack.sifen.Sifen;
 import org.javabeanstack.sifen.core.beans.ValidezFirmaDigital;
 import org.javabeanstack.sifen.core.exceptions.ErrorCategory;
+import org.javabeanstack.sifen.core.exceptions.ErrorCode;
 import org.javabeanstack.sifen.internal.facade.Operations;
 import org.javabeanstack.sifen.internal.facade.SignatureVerdicts;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * Caracterización de un <b>defecto conocido</b>, E7-05 (plan JBSSIF, §7.2.6, M7-64): la verificación de una firma sin
- * {@code KeyInfo}. Esta clase <b>fija el comportamiento conocido, no el correcto</b>, y se corrige en §7.3, donde estas
- * pruebas tienen que cambiar junto con el defecto:
+ * La verificación de una firma sin {@code KeyInfo} es un veredicto inválido con {@code JBS-FIRMA-06}, sin sujetos, y
+ * no una falla (plan JBSSIF, §7.3.2; E7-05):
  * <ul>
  *   <li>por debajo de la fachada ({@link SignatureVerifier#verify(String, String)} y
- *       {@link SignatureVerdicts#verify(String, String)}) sale una {@link NullPointerException} sin envolver;</li>
- *   <li>por la fachada ({@link Sifen#validarFirmaDEDesdeXml(String)}) la NPE llega como {@code JBS-INT-00}, categoría
- *       {@code INTERNAL}, con un único registro de error de {@link Operations}.</li>
+ *       {@link SignatureVerdicts#verify(String, String)}) se devuelve sin lanzar;</li>
+ *   <li>por la fachada ({@link Sifen#validarFirmaDEDesdeXml(String)}) llega {@code JBS-FIRMA-06} con la categoría del
+ *       código, {@code CERTIFICATE}, sin ningún registro de error de {@link Operations}.</li>
  * </ul>
  *
  * <p>El XML es un {@code rDE} firmado en memoria con el autofirmado del módulo ({@link FirmaEnMemoria}); el caso sin
  * {@code KeyInfo} es el mismo XML con el {@code ds:KeyInfo} quitado. El control positivo comprueba que con
- * {@code KeyInfo} ese XML verifica sin lanzar, así la NPE no viene del armado de la prueba. El registro de la fachada se
+ * {@code KeyInfo} ese XML verifica, así el veredicto no viene del armado de la prueba. El registro de la fachada se
  * captura en la prueba, sin aditividad, para que no llegue a la salida de la corrida. No imprime nada.</p>
  */
-public class SignatureWithoutKeyInfoKnownDefectTest {
+public class SignatureWithoutKeyInfoTest {
 
     @Test
     public void signatureWithKeyInfoVerifiesWithoutThrowing() throws Exception {
@@ -75,31 +75,33 @@ public class SignatureWithoutKeyInfoKnownDefectTest {
     }
 
     /**
-     * Defecto conocido E7-05, que se corrige en §7.3: sin {@code KeyInfo}, la verificación por debajo de la fachada
-     * lanza una {@link NullPointerException} sin envolver.
+     * Sin {@code KeyInfo}, la verificación por debajo de la fachada devuelve un veredicto inválido con
+     * {@code JBS-FIRMA-06}, sin sujetos y sin lanzar (E7-05).
      */
     @Test
-    public void knownDefectE705WithoutKeyInfoThrowsUnwrappedNpeBelowFacadeUntilFixedInSection7_3() throws Exception {
+    public void withoutKeyInfoIsInvalidWithFirma06BelowFacade() throws Exception {
         // Given
         String xml = FirmaEnMemoria.texto(FirmaEnMemoria.sinKeyInfo(FirmaEnMemoria.firmado()));
 
         // When
-        NullPointerException enVerificador = Assertions.assertThrows(NullPointerException.class,
-                () -> SignatureVerifier.verify(xml, "XML"));
-        NullPointerException enVeredicto = Assertions.assertThrows(NullPointerException.class,
-                () -> SignatureVerdicts.verify(xml, "XML"));
+        SignatureResult enVerificador = SignatureVerifier.verify(xml, "XML");
+        ValidezFirmaDigital enVeredicto = SignatureVerdicts.verify(xml, "XML");
 
-        // Then: la clase exacta, sin envoltorio
-        Assertions.assertEquals(NullPointerException.class, enVerificador.getClass());
-        Assertions.assertEquals(NullPointerException.class, enVeredicto.getClass());
+        // Then: inválido, JBS-FIRMA-06 y sin sujetos, en los dos
+        Assertions.assertFalse(enVerificador.valid());
+        Assertions.assertEquals(ErrorCode.JBS_FIRMA_06, enVerificador.code());
+        Assertions.assertEquals(0, enVerificador.subjects().size());
+        Assertions.assertFalse(enVeredicto.isValido());
+        Assertions.assertEquals("JBS-FIRMA-06", enVeredicto.getCode());
+        Assertions.assertEquals(0, enVeredicto.getSujetosCertificado().size());
     }
 
     /**
-     * Defecto conocido E7-05, que se corrige en §7.3: sin {@code KeyInfo}, la fachada convierte la
-     * {@link NullPointerException} en {@code JBS-INT-00} ({@code INTERNAL}) y registra un único error.
+     * Sin {@code KeyInfo}, la fachada devuelve el veredicto {@code JBS-FIRMA-06} ({@code CERTIFICATE}) y no registra
+     * ningún error (E7-05).
      */
     @Test
-    public void knownDefectE705WithoutKeyInfoIsInternalThroughFacadeUntilFixedInSection7_3() throws Exception {
+    public void withoutKeyInfoIsAVerdictThroughFacadeWithoutErrorLog() throws Exception {
         // Given
         String xml = FirmaEnMemoria.texto(FirmaEnMemoria.sinKeyInfo(FirmaEnMemoria.firmado()));
         List<String> errores = Collections.synchronizedList(new ArrayList<>());
@@ -132,12 +134,8 @@ public class SignatureWithoutKeyInfoKnownDefectTest {
 
         // Then
         Assertions.assertFalse(v.isValido());
-        Assertions.assertEquals("JBS-INT-00", v.getCode());
-        Assertions.assertEquals(ErrorCategory.INTERNAL, v.getCategory());
-        Assertions.assertEquals(1, errores.size(), "registros de error de la fachada");
-        String linea = errores.get(0);
-        Assertions.assertTrue(linea.contains("JBS-INT-00"), "código en el registro");
-        Assertions.assertTrue(linea.contains("VERIFY_SIGNATURE"), "operación en el registro");
-        Assertions.assertTrue(linea.contains("(java.lang.NullPointerException)"), "causa en el registro");
+        Assertions.assertEquals("JBS-FIRMA-06", v.getCode());
+        Assertions.assertEquals(ErrorCategory.CERTIFICATE, v.getCategory());
+        Assertions.assertEquals(0, errores.size(), "registros de error de la fachada");
     }
 }

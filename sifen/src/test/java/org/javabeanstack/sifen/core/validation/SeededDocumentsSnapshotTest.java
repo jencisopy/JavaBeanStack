@@ -23,7 +23,9 @@
 package org.javabeanstack.sifen.core.validation;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
@@ -107,11 +109,14 @@ public class SeededDocumentsSnapshotTest {
         int ok = 0;
         int conOblAfe = 0;
         int conRespDE = 0;
+        Map<String, String> volcado = new LinkedHashMap<>();
         for (int i = 0; i < foto.size(); i++) {
             GeneradosLoteA.Generado d = GeneradosLoteA.generar(i, bases);
             String resultado;
+            String generado = null;
             try {
                 String xml = d.de().generarXml(ctx, cfg);
+                generado = xml;
                 resultado = "OK " + Caracterizacion.sha256(xml);
                 ok++;
                 conOblAfe += G_OBL_AFE.matcher(xml).find() ? 1 : 0;
@@ -120,10 +125,12 @@ public class SeededDocumentsSnapshotTest {
                 resultado = "ERROR " + Caracterizacion.error(t);
             }
             String linea = GeneradosLoteA.linea(d, resultado);
+            volcado.put(linea, generado);
             if (!linea.equals(foto.get(i))) {
                 diferencias.add("foto:   " + foto.get(i) + "\n    actual: " + linea);
             }
         }
+        VolcadoGenerados.volcar(FOTO, volcado);
         System.out.println("SeededDocumentsSnapshotTest " + FOTO + ": " + foto.size() + " documentos, " + ok
                 + " con XML; de esos, con gOblAfe " + conOblAfe + " y con gRespDE " + conRespDE + "; diferencias "
                 + diferencias.size());

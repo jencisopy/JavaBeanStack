@@ -34,7 +34,8 @@ import org.javabeanstack.sifen.core.exceptions.ErrorCategory;
  * <b>falla</b> de la verificación (XML vacío o mal formado, error interno): {@link #isFailure()}
  * verdadero, con {@link #getCode()}, {@link #getCategory()} y {@link #getCorrelationId()}. Un veredicto
  * puede llevar código sin ser una falla: {@code JBS-FIRMA-05} (el certificado no informa el RUC del
- * titular) trae código y categoría, pero no id de correlación. Límite
+ * titular), {@code JBS-FIRMA-06} (la firma no trae el certificado) y {@code JBS-FIRMA-07} (la firma o su
+ * referencia no son las esperadas) traen código y categoría, pero no id de correlación. Límite
  * conocido: comprueba la integridad y el RUC del certificado, no la cadena contra las autoridades
  * habilitadas (E3-08, Fase 7).</p>
  */
@@ -105,7 +106,7 @@ public final class SignatureVerification implements Serializable {
 
     /**
      * Devuelve el código de la falla ({@code JBS-XML-01}, {@code JBS-XML-03}…) o del veredicto con código
-     * ({@code JBS-FIRMA-05}).
+     * ({@code JBS-FIRMA-05}, {@code JBS-FIRMA-06} o {@code JBS-FIRMA-07}).
      *
      * @return el código; vacío si el veredicto no lleva código.
      */

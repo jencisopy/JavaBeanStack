@@ -129,11 +129,14 @@ public class SeededDocumentsSnapshotLotCTest {
         }
         List<String> diferencias = new ArrayList<>();
         int ok = 0;
+        Map<String, String> volcado = new LinkedHashMap<>();
         for (int i = 0; i < foto.size(); i++) {
             GeneradosLoteC.Generado d = GeneradosLoteC.generar(i, bases);
             String resultado;
+            String generado = null;
             try {
                 String xml = d.de().generarXml(ctx, cfg);
+                generado = xml;
                 resultado = "OK " + Caracterizacion.sha256(xml);
                 ok++;
                 for (Map.Entry<String, Pattern> e : patrones.entrySet()) {
@@ -145,10 +148,12 @@ public class SeededDocumentsSnapshotLotCTest {
                 resultado = "ERROR " + Caracterizacion.error(t);
             }
             String linea = GeneradosLoteC.linea(d, resultado);
+            volcado.put(linea, generado);
             if (!linea.equals(foto.get(i))) {
                 diferencias.add("foto:   " + foto.get(i) + "\n    actual: " + linea);
             }
         }
+        VolcadoGenerados.volcar(FOTO, volcado);
         System.out.println("SeededDocumentsSnapshotLotCTest " + FOTO + ": " + foto.size() + " documentos, " + ok
                 + " con XML; de esos, con cada elemento: " + con + "; diferencias " + diferencias.size());
         Assertions.assertTrue(diferencias.isEmpty(), () -> diferencias.size() + " líneas distintas de la foto\n"

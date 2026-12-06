@@ -100,8 +100,8 @@ envía todavía) está en la columna `tanda` de `esperados.tsv`.
 | ID-I06 | (`BateriaIdentificacion`) | existente | rechaza D208e | 1331 | N | innominado en NC, sobre la FE innominada de DE-16 de la corrida: D208e · 1331 es la única regla que incumple |
 | ID-I08 | (`BateriaIdentificacion`) | existente | rechaza JBS-D-44 | ? | N | exploratorio: innominado con número distinto de 0 |
 | ID-I09 | (`BateriaIdentificacion`) | existente | rechaza JBS-D-46 | ? | N | exploratorio: innominado con nombre distinto de Sin Nombre |
-| ID-F04 | (`BateriaIdentificacion`) | existente | rechaza D203 | 1320 | N | B2F con país PRY |
-| ID-F06 | (`BateriaIdentificacion`) | existente | rechaza D213 | 1318 | N | B2F sin dirección |
+| ID-F04 | (`BateriaIdentificacion`) | existente | rechaza D203 · aviso JBS-D-63 | 1320 | N | B2F con país PRY |
+| ID-F06 | (`BateriaIdentificacion`) | existente | rechaza D213 · aviso JBS-D-63 | 1318 | N | B2F sin dirección |
 | DE-09 | (`CasosDePrueba`) | existente | acepta | 0260 | V | FE base de las NC parciales |
 | DE-39 | `f12-nc-parcial-1` | positivo | acepta | 0260 | V | NC parcial 1 (H004d · 2417, H004f · 2438 solo servidor) |
 | DE-39b | `f12-nc-parcial-2` | positivo | acepta | 0260 | V | NC parcial 2 |

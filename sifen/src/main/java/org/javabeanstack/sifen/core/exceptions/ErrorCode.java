@@ -134,6 +134,17 @@ public enum ErrorCode {
     JBS_FIRMA_04("JBS-FIRMA-04", ErrorCategory.INTERNAL, null),
     /** El certificado de la firma del XML no trae el número de documento (RUC) del titular. */
     JBS_FIRMA_05("JBS-FIRMA-05", ErrorCategory.CERTIFICATE, null),
+    /**
+     * La firma del XML no trae el certificado del firmante: falta el {@code KeyInfo} o no lleva un
+     * {@code X509Certificate} (plan JBSSIF, §7.3.2, E7-05). Es un veredicto, no una falla.
+     */
+    JBS_FIRMA_06("JBS-FIRMA-06", ErrorCategory.CERTIFICATE, null),
+    /**
+     * La firma del XML o su referencia no son las esperadas: no es la única firma hija del {@code rDE}, no tiene una
+     * sola {@code Reference} al {@code Id} del {@code DE}, o sus transformaciones o su digest no están admitidos
+     * (plan JBSSIF, §7.3.2, E3-08). Es un veredicto, no una falla.
+     */
+    JBS_FIRMA_07("JBS-FIRMA-07", ErrorCategory.INPUT, null),
 
     // ------------------------------------------------------------------ CONNECTION (↔ Type de §5.4)
     /** El nombre del servidor no se resuelve (DNS). */
@@ -186,7 +197,7 @@ public enum ErrorCode {
     JBS_RESP_08("JBS-RESP-08", ErrorCategory.SIFEN_RESPONSE, null),
     /**
      * La respuesta de SIFEN, con HTTP 2xx, pasa el tamaño máximo que la librería lee: 64 MiB (plan JBSSIF, §7.2.8;
-     * desde la 2.3.0). Con 4xx o 5xx el código sigue siendo {@code JBS-CONEX-08} o {@code JBS-CONEX-09}. Sale marcada
+     * desde la 2.2.0). Con 4xx o 5xx el código sigue siendo {@code JBS-CONEX-08} o {@code JBS-CONEX-09}. Sale marcada
      * como enviada: {@code isOutcomeUnknown()} verdadero en una recepción y en {@code resolve}, falso en una consulta.
      * El tamaño es el argumento {0} del mensaje.
      */

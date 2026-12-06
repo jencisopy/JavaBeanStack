@@ -176,7 +176,7 @@ public class ConsultaReintentosTest {
         try (ServidoresFase5.Crudo s = crudo(n -> n == 1 ? Accion.RESPONDER_503 : Accion.RESPONDER)) {
             SifenConfig c = cfg(s);
             c.setMaxRetries(1);
-            Assertions.assertEquals("0502", consulta(c, LegacyCores.of(c).connection(c)).getdCodRes());
+            Assertions.assertEquals("0502", consulta(c, LegacyCores.of(c).connection()).getdCodRes());
             Assertions.assertEquals(2, s.conexiones());
         }
     }
@@ -215,7 +215,7 @@ public class ConsultaReintentosTest {
             c.setMaxRetries(3);
             c.setHttpReadTimeout(150);
             SifenException e = Assertions.assertThrows(SifenException.class,
-                    () -> consulta(c, LegacyCores.of(c).connection(c)));
+                    () -> consulta(c, LegacyCores.of(c).connection()));
             Assertions.assertEquals("JBS-CONEX-05", e.getCode());
             Assertions.assertEquals(1, s.conexiones());
         }
@@ -227,7 +227,7 @@ public class ConsultaReintentosTest {
             SifenConfig c = cfg(s);
             c.setMaxRetries(3);
             SifenException e = Assertions.assertThrows(SifenException.class,
-                    () -> consulta(c, LegacyCores.of(c).connection(c)));
+                    () -> consulta(c, LegacyCores.of(c).connection()));
             Assertions.assertEquals("JBS-CONEX-10", e.getCode());
             Assertions.assertEquals(1, s.conexiones());
         }
@@ -253,7 +253,7 @@ public class ConsultaReintentosTest {
             c.setRetryBackoffMs(5000);
             Thread.currentThread().interrupt();
             try {
-                Assertions.assertThrows(SifenException.class, () -> consulta(c, LegacyCores.of(c).connection(c)));
+                Assertions.assertThrows(SifenException.class, () -> consulta(c, LegacyCores.of(c).connection()));
                 Assertions.assertTrue(Thread.currentThread().isInterrupted(), "la marca se conserva");
             } finally {
                 Thread.interrupted();
@@ -269,7 +269,7 @@ public class ConsultaReintentosTest {
         try (ServidoresFase5.Crudo s = crudo(n -> Accion.RESPONDER);
                 OperationContext.Scope scope = OperationContext.open("abcd1234")) {
             SifenConfig c = cfg(s);
-            consulta(c, LegacyCores.of(c).connection(c));
+            consulta(c, LegacyCores.of(c).connection());
         }
         Assertions.assertFalse(LOG.isEmpty());
         for (LogEvent e : LOG) {
@@ -288,7 +288,7 @@ public class ConsultaReintentosTest {
             ReqConsRuc r = new ReqConsRuc(1, c);
             r.setdRUCCons("80123456");
             r.setOperationId("1234abcd");
-            r.makeRequest(GenerationCtx.getDefaultFromConfig(c), c.getQueryRucPath(), LegacyCores.of(c).connection(c));
+            r.makeRequest(GenerationCtx.getDefaultFromConfig(c), c.getQueryRucPath(), LegacyCores.of(c).connection());
         }
         Assertions.assertTrue(LOG.stream().anyMatch(e -> e.getMessage().getFormattedMessage().startsWith("[1234abcd]")));
     }
@@ -310,10 +310,10 @@ public class ConsultaReintentosTest {
         try (ServidoresFase5.Crudo s = crudo(n -> Accion.RESPONDER)) {
             SifenConfig c = cfg(s);
             c.setTraceFolder(dir.toString());
-            consulta(c, LegacyCores.of(c).connection(c));
+            consulta(c, LegacyCores.of(c).connection());
             Assertions.assertTrue(archivos(dir).isEmpty(), "apagada no escribe nada");
             c.setTraceEnabled(true); // la misma instancia, sin recrear la configuración
-            consulta(c, LegacyCores.of(c).connection(c));
+            consulta(c, LegacyCores.of(c).connection());
             List<Path> a = archivos(dir);
             Assertions.assertEquals(2, a.size(), a.toString());
             Path pedido = a.stream().filter(p -> p.toString().endsWith("_pedido.xml")).findFirst().orElseThrow();
@@ -329,14 +329,14 @@ public class ConsultaReintentosTest {
         Path dir = tmp.resolve("traza-sistema");
         try (ServidoresFase5.Crudo s = crudo(n -> Accion.RESPONDER)) {
             SifenConfig c = cfg(s).copy(); // como la copia de un SifenClient: el setter de la original no le llega
-            consulta(c, LegacyCores.of(c).connection(c));
+            consulta(c, LegacyCores.of(c).connection());
             Assertions.assertTrue(archivos(dir).isEmpty());
             System.setProperty(SifenConfig.TRACE_ENABLED_KEY, "true");
             System.setProperty(SifenConfig.TRACE_FOLDER_KEY, dir.toString());
-            consulta(c, LegacyCores.of(c).connection(c));
+            consulta(c, LegacyCores.of(c).connection());
             Assertions.assertEquals(2, archivos(dir).size());
             System.setProperty(SifenConfig.TRACE_ENABLED_KEY, "false");
-            consulta(c, LegacyCores.of(c).connection(c));
+            consulta(c, LegacyCores.of(c).connection());
             Assertions.assertEquals(2, archivos(dir).size(), "apagada de nuevo en caliente");
         }
     }
@@ -348,7 +348,7 @@ public class ConsultaReintentosTest {
             SifenConfig c = cfg(s);
             c.setTraceEnabled(true);
             c.setTraceFolder(dir.toString());
-            Assertions.assertThrows(SifenException.class, () -> consulta(c, LegacyCores.of(c).connection(c)));
+            Assertions.assertThrows(SifenException.class, () -> consulta(c, LegacyCores.of(c).connection()));
             List<Path> a = archivos(dir);
             Assertions.assertEquals(2, a.size(), a.toString());
             Path error = a.stream().filter(p -> p.toString().endsWith("_error.txt")).findFirst().orElseThrow();
@@ -404,7 +404,7 @@ public class ConsultaReintentosTest {
             System.setProperty(SifenConfig.TRACE_ENABLED_KEY, "true");
             System.setProperty(SifenConfig.TRACE_FOLDER_KEY, tmp.resolve("traza-global").toString());
             SifenConfig c = cfg(s);
-            consulta(c, LegacyCores.of(c).connection(c));
+            consulta(c, LegacyCores.of(c).connection());
         }
         Assertions.assertTrue(avisos().stream().anyMatch(a -> a.contains("todas las empresas de la JVM")), avisos().toString());
     }
@@ -418,10 +418,10 @@ public class ConsultaReintentosTest {
             System.setProperty(SifenConfig.TRACE_FOLDER_KEY, dir.toString());
             SifenConfig apagada = cfg(s);
             apagada.setTraceEnabled(false);
-            consulta(apagada, LegacyCores.of(apagada).connection(apagada));
+            consulta(apagada, LegacyCores.of(apagada).connection());
             Assertions.assertTrue(archivos(dir).isEmpty(), "la empresa que la apaga no escribe");
             SifenConfig c = cfg(s);
-            consulta(c, LegacyCores.of(c).connection(c));
+            consulta(c, LegacyCores.of(c).connection());
             Assertions.assertEquals(2, archivos(dir).size(), "la que no la define sigue la propiedad del sistema");
         }
     }
@@ -442,7 +442,7 @@ public class ConsultaReintentosTest {
             c.setTraceEnabled(true);
             c.setTraceFolder(propia.toString());
             c.setTraceRetentionDays(30);
-            consulta(c, LegacyCores.of(c).connection(c));
+            consulta(c, LegacyCores.of(c).connection());
         }
         Assertions.assertFalse(Files.exists(global), "la carpeta de la propiedad del sistema no se usa");
         Assertions.assertTrue(Files.exists(viejo), "rige la retención de 30 días de la configuración, no la de 1 día");
@@ -460,7 +460,7 @@ public class ConsultaReintentosTest {
             SifenConfig c = cfg(s);
             c.setTraceEnabled(true);
             c.setTraceFolder(dir.toString());
-            consulta(c, LegacyCores.of(c).connection(c));
+            consulta(c, LegacyCores.of(c).connection());
         }
         Assertions.assertFalse(Files.exists(viejo), "sin valor propio rige la propiedad del sistema (1 día)");
     }
@@ -474,7 +474,7 @@ public class ConsultaReintentosTest {
             SifenConfig c = cfg(s);
             c.setTraceEnabled(true);
             c.setTraceFolder(dir.toString());
-            consulta(c, LegacyCores.of(c).connection(c));
+            consulta(c, LegacyCores.of(c).connection());
         }
         Assertions.assertEquals("rwxr-xr-x", java.nio.file.attribute.PosixFilePermissions.toString(Files.getPosixFilePermissions(dir)));
         Assertions.assertTrue(avisos().stream().anyMatch(a -> a.contains("ATENCIÓN") && a.contains("rwxr-xr-x")), avisos().toString());
@@ -497,7 +497,7 @@ public class ConsultaReintentosTest {
             c.setTraceEnabled(true);
             c.setTraceFolder(dir.toString());
             c.setTraceRetentionDays(2);
-            consulta(c, LegacyCores.of(c).connection(c));
+            consulta(c, LegacyCores.of(c).connection());
         }
         Assertions.assertFalse(Files.exists(propioViejo), "propio de hace 3 días con retención de 2: se borra");
         Assertions.assertTrue(Files.exists(propioNuevo));
@@ -516,7 +516,7 @@ public class ConsultaReintentosTest {
             c.setTraceEnabled(true);
             c.setTraceFolder(dir.toString());
             c.setTraceRetentionDays(0);
-            consulta(c, LegacyCores.of(c).connection(c));
+            consulta(c, LegacyCores.of(c).connection());
         }
         Assertions.assertTrue(Files.exists(viejo));
     }
@@ -526,7 +526,7 @@ public class ConsultaReintentosTest {
         try (ServidoresFase5.Crudo s = crudo(n -> Accion.RESPONDER)) {
             SifenConfig c = cfg(s);
             c.setTraceEnabled(true);
-            consulta(c, LegacyCores.of(c).connection(c));
+            consulta(c, LegacyCores.of(c).connection());
         }
         Assertions.assertTrue(LOG.stream().anyMatch(e -> ExchangeTrace.TRACE_LOGGER.equals(e.getLoggerName())
                 && e.getMessage().getFormattedMessage().contains("<dRUCCons>80123456</dRUCCons>")));

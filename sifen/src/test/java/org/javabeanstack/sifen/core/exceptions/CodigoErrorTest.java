@@ -36,10 +36,10 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * CA3-10 (plan JBSSIF, §3.8, D33 Parte C): los 81 códigos del modelo de errores tienen mensaje.
+ * CA3-10 (plan JBSSIF, §3.8, D33 Parte C): los 84 códigos del modelo de errores tienen mensaje.
  *
- * <p>52 de {@link ErrorCode} (ENT 14, XML 7, FIRMA 5, CONEX 11, RESP 8, INT 5, EST 2; 38 de D33 más
- * JBS-ENT-06 y JBS-ENT-07 del ciclo 2, y JBS-ENT-08, JBS-ENT-09 y JBS-INT-04 de §10.2; JBS-ENT-10, JBS-ENT-11, JBS-XML-06 y JBS-XML-07 de §10.3; JBS-ENT-12/13/14, JBS-CONEX-11 y JBS-RESP-08 de §10.7) con mensaje y
+ * <p>55 de {@link ErrorCode} (ENT 14, XML 7, FIRMA 7, CONEX 11, RESP 9, INT 5, EST 2; 38 de D33 más
+ * JBS-ENT-06 y JBS-ENT-07 del ciclo 2, y JBS-ENT-08, JBS-ENT-09 y JBS-INT-04 de §10.2; JBS-ENT-10, JBS-ENT-11, JBS-XML-06 y JBS-XML-07 de §10.3; JBS-ENT-12/13/14, JBS-CONEX-11 y JBS-RESP-08 de §10.7; JBS-RESP-09 de §7.2.8; JBS-FIRMA-06 y JBS-FIRMA-07 de §7.3.2) con mensaje y
  * acción en {@code error_messages.properties}, sin claves huérfanas, y 29 reglas de configuración
  * y certificado (JBS-CFG-01..14, JBS-CERT-01..15) con mensaje en el recurso de validación.</p>
  */
@@ -64,9 +64,9 @@ public class CodigoErrorTest {
     }
 
     @Test
-    public void sonCincuentaYTresConstantesPorFamilia() {
-        Assertions.assertEquals(53, ErrorCode.values().length);
-        int[] esperado = {14, 7, 5, 11, 9, 5, 2};
+    public void sonCincuentaYCincoConstantesPorFamilia() {
+        Assertions.assertEquals(55, ErrorCode.values().length);
+        int[] esperado = {14, 7, 7, 11, 9, 5, 2};
         String[] familias = {"ENT", "XML", "FIRMA", "CONEX", "RESP", "INT", "EST"};
         for (int i = 0; i < familias.length; i++) {
             String f = familias[i];
@@ -76,7 +76,7 @@ public class CodigoErrorTest {
     }
 
     @Test
-    public void conLasVeintinueveDeConfiguracionYCertificadoSonOchentaYDos() {
+    public void conLasVeintinueveDeConfiguracionYCertificadoSonOchentaYCuatro() {
         List<ValidationRule> reglas = RuleCatalog.all().stream()
                 .filter(r -> r.getGroup() == RuleGroup.CFG || r.getGroup() == RuleGroup.CERT)
                 .collect(Collectors.toList());
@@ -92,8 +92,8 @@ public class CodigoErrorTest {
             Assertions.assertTrue(ValidationMessages.hasMessage(c), "sin mensaje: " + c);
             Assertions.assertNotEquals(ErrorCategory.DE_CONTENT, SifenException.categoryOf(c), c);
         }
-        // 67 de D33 + JBS-ENT-06 (M3-32) y JBS-ENT-07 (I3-49), §3.8 ciclo 2, + JBS-ENT-08/09 y JBS-INT-04 (§10.2) + JBS-RESP-09 (§7.2.8)
-        Assertions.assertEquals(82, ErrorCode.values().length + codigos.size());
+        // 67 de D33 + JBS-ENT-06 (M3-32) y JBS-ENT-07 (I3-49), §3.8 ciclo 2, + JBS-ENT-08/09 y JBS-INT-04 (§10.2) + JBS-RESP-09 (§7.2.8) + JBS-FIRMA-06/07 (§7.3.2)
+        Assertions.assertEquals(84, ErrorCode.values().length + codigos.size());
     }
 
     @Test

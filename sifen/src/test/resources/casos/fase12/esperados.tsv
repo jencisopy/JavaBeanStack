@@ -27,8 +27,8 @@ DE-16	existente	casos	-	-	0260	V	12.3.2	FE a receptor innominado (35.000 Gs), si
 ID-I06	existente	bateria	D208e	-	1331	N	12.3.10	innominado en NC, sobre la FE innominada de DE-16 de la corrida: D208e · 1331 es la única regla que incumple
 ID-I08	existente	bateria	JBS-D-44	-	?	N	12.3.10	exploratorio: innominado con número distinto de 0
 ID-I09	existente	bateria	JBS-D-46	-	?	N	12.3.10	exploratorio: innominado con nombre distinto de Sin Nombre
-ID-F04	existente	bateria	D203	-	1320	N	12.3.10	B2F con país PRY
-ID-F06	existente	bateria	D213	-	1318	N	12.3.10	B2F sin dirección
+ID-F04	existente	bateria	D203	JBS-D-63	1320	N	12.3.10	B2F con país PRY
+ID-F06	existente	bateria	D213	JBS-D-63	1318	N	12.3.10	B2F sin dirección
 DE-09	existente	casos	-	-	0260	V	12.3.3	FE base de las NC parciales
 DE-39	positivo	f12	-	-	0260	V	12.3.3	NC parcial 1 (H004d · 2417, H004f · 2438 solo servidor)
 DE-39b	positivo	f12	-	-	0260	V	12.3.3	NC parcial 2

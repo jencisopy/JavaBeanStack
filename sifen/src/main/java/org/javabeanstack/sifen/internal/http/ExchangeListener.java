@@ -21,7 +21,7 @@ package org.javabeanstack.sifen.internal.http;
  * «Eventos de transporte»): la conexión lo llama una vez por intercambio, en el punto donde antes escribía la traza.
  *
  * <p>Lo entrega quien crea la conexión ({@code internal.facade.ClientCore}, con {@link
- * SifenConnection#create(ExchangeListener)}). En 2.3 el único suscriptor es la traza ({@link
+ * SifenConnection#create(ExchangeListener)}). En 2.2 el único suscriptor es la traza ({@link
  * ExchangeTrace#subscriber()}); las métricas son de §8.9. El número de intento no va en el evento: lo conoce {@code
  * BaseRequest}, y pasarlo pediría cambiar {@link SifenConnection#exchange} (M7-89, diferido a §8.9).</p>
  *

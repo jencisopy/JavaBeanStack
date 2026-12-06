@@ -39,7 +39,8 @@ import java.util.List;
  * {@link #getCode() código}, {@link #getCategory() categoría} e {@link #getCorrelationId() id de
  * correlación}, igual que en una {@link SifenException}. Un <b>veredicto</b> (firma inválida, RUC que
  * no coincide, documento sin firma) no lleva código, salvo {@code JBS-FIRMA-05} (certificado sin
- * número de documento del titular).</p>
+ * número de documento del titular), {@code JBS-FIRMA-06} (firma sin certificado) y {@code JBS-FIRMA-07}
+ * (firma o referencia que no son las esperadas).</p>
  *
  * <p>Deprecada en favor de {@link org.javabeanstack.sifen.ISifenClient} (D42): se mantiene sin cambios de
  * firma en 2.x y se retira en 3.0; no recibe operaciones nuevas. Su reemplazo es {@link

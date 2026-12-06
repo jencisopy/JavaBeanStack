@@ -87,32 +87,32 @@ public final class ClientCore {
      * @return el motor.
      */
     public static ClientCore create(Clock clock) {
-        return new ClientCore(connection(), clock == null ? Clock.systemUTC() : clock);
+        return new ClientCore(newConnection(), clock == null ? Clock.systemUTC() : clock);
     }
 
     /** Motor heredado: con su conexión propia y el reloj del sistema. Lo guarda {@link LegacyCores}. */
     static ClientCore legacy() {
-        return new ClientCore(connection(), Clock.systemUTC());
+        return new ClientCore(newConnection(), Clock.systemUTC());
     }
 
     /**
-     * La conexión de un motor, con el receptor de los eventos de transporte (plan JBSSIF, §7.2.8; D66). En 2.3 el único
-     * suscriptor es la traza; las métricas son de §8.9.
+     * La conexión de un motor, con el receptor de los eventos de transporte (plan JBSSIF, §7.2.8; D66). En 2.2 el único
+     * suscriptor es la traza; las métricas son de §8.9. Se llamaba {@code connection()}; desde §7.3.3 ese nombre es
+     * el del método público, que perdió su parámetro.
      */
-    private static SifenConnection connection() {
+    private static SifenConnection newConnection() {
         return SifenConnection.create(ExchangeTrace.subscriber());
     }
 
     // ------------------------------------------------------------------ estado del motor
 
     /**
-     * La conexión con que este motor envía los pedidos: la propia. El parámetro no se usa: la configuración no elige la
-     * conexión, que no la guarda y la recibe en cada pedido. Se conserva en la firma porque lo llaman las pruebas.
+     * La conexión con que este motor envía los pedidos: la propia. Hasta §7.3.3 recibía la configuración del pedido,
+     * que no usaba (M7-87): la configuración no elige la conexión.
      *
-     * @param config configuración del pedido; no se usa.
      * @return la conexión.
      */
-    public SifenConnection connection(SifenConfig config) {
+    public SifenConnection connection() {
         return connection;
     }
 
@@ -228,7 +228,7 @@ public final class ClientCore {
             throws SifenException {
         ReqConsRuc request = new ReqConsRuc(dId, config);
         request.setdRUCCons(ruc);
-        return (RespuestaConsultaRUC) request.makeRequest(generationCtx, config.getQueryRucPath(), connection(config));
+        return (RespuestaConsultaRUC) request.makeRequest(generationCtx, config.getQueryRucPath(), connection());
     }
 
     /**
@@ -245,7 +245,7 @@ public final class ClientCore {
             throws SifenException {
         ReqConsDe request = new ReqConsDe(dId, config);
         request.setdCDC(cdc);
-        return (RespuestaConsultaDE) request.makeRequest(generationCtx, config.getQueryDEPath(), connection(config));
+        return (RespuestaConsultaDE) request.makeRequest(generationCtx, config.getQueryDEPath(), connection());
     }
 
     /**
@@ -263,7 +263,7 @@ public final class ClientCore {
         ReqConsLoteDe request = new ReqConsLoteDe(dId, config);
         request.setdProtConsLote(batchNumber);
         return (RespuestaConsultaLoteDE) request.makeRequest(generationCtx, config.getQueryBatchPath(),
-                connection(config));
+                connection());
     }
 
     // ------------------------------------------------------------------ recepciones
@@ -282,7 +282,7 @@ public final class ClientCore {
             throws SifenException {
         ReqRecDe request = new ReqRecDe(dId, config);
         request.setSignedXml(signedXml);
-        return (RespuestaRecepcionDE) request.makeRequest(generationCtx, config.getSendPath(), connection(config));
+        return (RespuestaRecepcionDE) request.makeRequest(generationCtx, config.getSendPath(), connection());
     }
 
     /**
@@ -299,7 +299,7 @@ public final class ClientCore {
             throws SifenException {
         ReqRecDe request = new ReqRecDe(dId, config);
         request.setBody(documentBody(de, generationCtx, config));
-        return (RespuestaRecepcionDE) request.makeRequest(generationCtx, config.getSendPath(), connection(config));
+        return (RespuestaRecepcionDE) request.makeRequest(generationCtx, config.getSendPath(), connection());
     }
 
     /**
@@ -317,7 +317,7 @@ public final class ClientCore {
         ReqRecLoteDe request = new ReqRecLoteDe(dId, config);
         request.setSignedXmlList(signedXmlList);
         return (RespuestaRecepcionLoteDE) request.makeRequest(generationCtx, config.getSendBatchPath(),
-                connection(config));
+                connection());
     }
 
     /**
@@ -335,7 +335,7 @@ public final class ClientCore {
         ReqRecLoteDe request = new ReqRecLoteDe(dId, config);
         request.setBody(batchBody(documents, generationCtx, config));
         return (RespuestaRecepcionLoteDE) request.makeRequest(generationCtx, config.getSendBatchPath(),
-                connection(config));
+                connection());
     }
 
     /**
@@ -352,7 +352,7 @@ public final class ClientCore {
             throws SifenException {
         ReqRecEventoDe request = new ReqRecEventoDe(dId, config);
         request.setBody(eventsBody(events, config));
-        return (RespuestaRecepcionEvento) request.makeRequest(generationCtx, config.getEventPath(), connection(config));
+        return (RespuestaRecepcionEvento) request.makeRequest(generationCtx, config.getEventPath(), connection());
     }
 
     // ------------------------------------------------------------------ cierre

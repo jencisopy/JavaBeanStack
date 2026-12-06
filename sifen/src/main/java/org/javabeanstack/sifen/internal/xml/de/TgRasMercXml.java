@@ -112,6 +112,9 @@ public final class TgRasMercXml {
      * @param value   el elemento hijo.
      * @throws SifenException no la lanza: la firma es la de la lectura vieja.
      */
+    // §7.3.3 (I7-252, decisión del usuario): dNomImp, dDirImp y dNumFir se leen con sus setters deprecados porque
+    // un XML anterior a la NT 010 todavía los trae; los setters se conservan en 2.x y salen en la 3.0 (E12-08)
+    @SuppressWarnings("deprecation")
     public static void readChild(TgRasMerc gRasMerc, Node value) throws SifenException {
         switch (value.getLocalName()) {
             case D_NUM_LOTE:

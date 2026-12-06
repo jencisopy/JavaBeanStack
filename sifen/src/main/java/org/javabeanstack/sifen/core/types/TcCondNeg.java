@@ -43,6 +43,14 @@ public enum TcCondNeg {
         this.descripcion = descripcion;
     }
 
+    /**
+     * Busca la constante por su <b>código</b> ({@code FOB}), sin distinguir mayúsculas, y no por la descripción que dice
+     * el nombre: así lo heredó la librería del fork original y se conserva por compatibilidad (CA7-02, I7-21). Para
+     * buscar por la descripción se compara con {@link #getDescripcion()}.
+     *
+     * @param description el código de la constante ({@code FOB}); la descripción da {@code null}.
+     * @return la constante con ese código, o {@code null} si no hay ninguna.
+     */
     public static TcCondNeg getByDescription(String description) {
         return Arrays.stream(TcCondNeg.values()).filter(e -> e.name().equalsIgnoreCase(description)).findFirst().orElse(null);
     }

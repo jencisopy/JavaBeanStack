@@ -35,10 +35,10 @@ import org.junit.jupiter.api.Test;
 /**
  * E3-07 e I3-31 (plan JBSSIF, §3.8): un receptor no contribuyente en B2F sin tipo de documento.
  *
- * <p>La tabla de campos de la NT 023 exime a B2F de D208/D210, pero su validación D208g (1335) exige el
- * tipo de documento a todo no contribuyente. Decisión del usuario (2026-11-24, I3-31): D208g es
- * ERROR, así que <b>con la validación previa se rechaza localmente</b>; el número (D210) sigue
- * opcional en B2F. <b>Sin la validación</b>, la guarda de {@code TgDatRec} (E3-07) evita la
+ * <p>La NT 023 quitó la excepción de B2F de D208/D210 (relectura con colores, I7-07) y su validación D208g (1335)
+ * exige el tipo de documento a todo no contribuyente. Decisión del usuario (2026-11-24, I3-31): D208g es
+ * ERROR, así que <b>con la validación previa se rechaza localmente</b>; el número (D210) no se exige como
+ * error en B2F (JBS-D-63 avisa si hay tipo y falta el número). <b>Sin la validación</b>, la guarda de {@code TgDatRec} (E3-07) evita la
  * {@code NullPointerException} de la línea base y omite {@code iTipIDRec}/{@code dDTipIDRec}.</p>
  *
  * <p>Base: DE-17 con sus desvíos corregidos ({@link SoporteValidacion#CORRECCIONES}: B2F). El caso

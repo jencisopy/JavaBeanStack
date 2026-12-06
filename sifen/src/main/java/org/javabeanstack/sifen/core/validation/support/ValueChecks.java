@@ -38,9 +38,13 @@ import org.javabeanstack.sifen.internal.util.SifenUtil;
  * usan desde sus chequeos.</p>
  */
 public final class ValueChecks {
-    /** Patrón {@code tEmail} del XSD (el mismo de {@code SifenTestEnv}). */
+    /**
+     * Patrón {@code tEmail} del XSD vigente ({@code DE_Types_v150.xsd}, líneas 7 a 11), entero (I12-28, §7.3.7): el del XSD
+     * de 2019 admitía {@code #}, {@code $}, {@code %} y {@code '} en la parte local y exigía dos caracteres por etiqueta
+     * de dominio; el vigente no admite los primeros y acepta etiquetas de un carácter.
+     */
     private static final Pattern EMAIL = Pattern.compile(
-            "([0-9a-zA-Z#$%]([-.\\w]*[0-9a-zA-Z#$%'\\.\\-_])*@([0-9a-zA-Z][-\\w]*[0-9a-zA-Z]\\.)+[a-zA-Z]{2,9})");
+            "([0-9a-zA-Z]([0-9a-zA-Z\\.\\-_])*@([0-9a-zA-Z][0-9a-zA-Z\\-_]*\\.)+[a-zA-Z]{2,9})");
     private static final Pattern DIGITOS = Pattern.compile("[0-9]+");
 
     private ValueChecks() {
@@ -221,7 +225,8 @@ public final class ValueChecks {
     }
 
     /**
-     * {@code true} si está ausente o tiene formato de correo y entre 3 y 80 caracteres.
+     * {@code true} si está ausente o tiene formato de correo ({@code tEmail} del XSD vigente) y entre 3 y 80 caracteres (el
+     * largo es de la librería: el XSD no lo fija).
      *
      * @param correo correo electrónico.
      * @return {@code true} si se cumple.

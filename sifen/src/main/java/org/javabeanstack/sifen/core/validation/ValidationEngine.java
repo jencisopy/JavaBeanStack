@@ -215,7 +215,7 @@ final class ValidationEngine<T> {
     /**
      * Valida una raíz.
      *
-     * @param raiz          raíz a validar; puede ser {@code null}.
+     * @param raizValidada  raíz a validar; puede ser {@code null}.
      * @param generationCtx contexto de generación; puede ser {@code null}.
      * @return el resultado; nunca {@code null}.
      * @throws IllegalStateException solo en modo estricto, si un grupo reporta una regla que no

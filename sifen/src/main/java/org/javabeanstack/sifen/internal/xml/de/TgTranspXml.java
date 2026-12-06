@@ -178,7 +178,7 @@ public final class TgTranspXml {
                 gTransp.setiRespFlete(TiRespFlete.getByVal(Short.parseShort(XmlIn.text(value))));
                 break;
             case C_COND_NEG:
-                gTransp.setcCondNeg(TcCondNeg.getByDescription(XmlIn.text(value)));
+                gTransp.setcCondNeg(condicionNegociacion(XmlIn.text(value)));
                 break;
             case D_NU_MANIF:
                 gTransp.setdNuManif(XmlIn.text(value));
@@ -222,5 +222,22 @@ public final class TgTranspXml {
                 gTransp.setgCamTrans(TgCamTransXml.read(value));
                 break;
         }
+    }
+
+    /**
+     * I7-21 (§7.3.7): la condición de negociación por el código de la constante ({@code FOB}), que es lo que escribe el
+     * armado ({@code name()}); sin distinguir mayúsculas, como hasta ahora. No depende de
+     * {@link TcCondNeg#getByDescription(String)}, que también busca por el código aunque su nombre diga otra cosa.
+     *
+     * @param codigo texto de {@code cCondNeg}.
+     * @return la constante, o {@code null} si no corresponde a ninguna.
+     */
+    private static TcCondNeg condicionNegociacion(String codigo) {
+        for (TcCondNeg c : TcCondNeg.values()) {
+            if (c.name().equalsIgnoreCase(codigo)) {
+                return c;
+            }
+        }
+        return null;
     }
 }

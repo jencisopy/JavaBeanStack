@@ -633,3 +633,11 @@ H018	DE-21	set:80000005	gCamDEAsoc[].dRucFus	=
 H018a	DE-20	set:80123456	gCamDEAsoc[].dRucFus	=
 # E12-02 (app-developer, 2026-11-25): elemento nulo en la lista de vencimientos del pago
 JBS-E-195	DE-05	lista:2026-12-01@gDtipDE.gCamEsp.gGrupAdi.dVencPag ; +nulo@gDtipDE.gCamEsp.gGrupAdi.dVencPag	-	gDtipDE.gCamEsp.gGrupAdi.dVencPag[1]
+# §7.3.7 (plan JBSSIF, app-developer, 2026-12-06): reglas nuevas (JBS-D-63, JBS-F-09, JBS-EVENTO-57) y cambios de JBS-E-186/187, D208c y JBS-D-58; al final para no correr los ids L<n> de la foto
+JBS-D-63	DE-17/obj	nulo	gDatGralOpe.gDatRec.dNumIDRec	=
+JBS-F-09	DE-20/obj	set:110000	gTotSub.dComi	=
+JBS-EVENTO-57	EV-05	nulo	rEve.gGroupTiEvt.rGEveNom.dDirRec	rEve.gGroupTiEvt.rGEveNom.cCiuRec
+JBS-E-186	DE-23/obj	nulo	gDtipDE.gTransp.gCamTrans.dDomFisc	=
+JBS-E-187	DE-23/obj	nulo	gDtipDE.gTransp.gCamTrans.dDirChof	=
+D208c	DE-16/obj	set:8000000@gDtipDE.gCamItem[0].gValorItem.dPUniProSer ; set:MUESTRAS_MEDICAS@gDatGralOpe.gOpeCom.iTipTra	-	gDatGralOpe.gDatRec.iTipIDRec
+JBS-D-58	DE-01/xml	set:a#b@xx.com@gDatGralOpe.gDatRec.dEmailRec	-	gDatGralOpe.gDatRec.dEmailRec

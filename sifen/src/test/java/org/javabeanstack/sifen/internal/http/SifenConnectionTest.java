@@ -187,20 +187,20 @@ public class SifenConnectionTest {
             SifenConfig conCertificado = FixturesSifen.configuracion();
             SifenConfig sinCertificado = conCertificado.copy();
             sinCertificado.setUseClientCertificate(false);
-            Assertions.assertEquals(200, LegacyCores.of(conCertificado).connection(conCertificado)
+            Assertions.assertEquals(200, LegacyCores.of(conCertificado).connection()
                     .exchange(conCertificado, https(s), mensaje()).getStatus());
             // la línea base devolvía acá el contexto estático de la otra configuración y el pedido pasaba
             SifenException e = Assertions.assertThrows(SifenException.class,
-                    () -> LegacyCores.of(sinCertificado).connection(sinCertificado)
+                    () -> LegacyCores.of(sinCertificado).connection()
                             .exchange(sinCertificado, https(s), mensaje()));
             Assertions.assertTrue(Set.of("JBS-CONEX-06", "JBS-CONEX-07").contains(e.getCode()), e.getCode());
             Assertions.assertNotSame(
-                    LegacyCores.of(conCertificado).connection(conCertificado).tlsContext(conCertificado),
-                    LegacyCores.of(sinCertificado).connection(sinCertificado).tlsContext(sinCertificado));
+                    LegacyCores.of(conCertificado).connection().tlsContext(conCertificado),
+                    LegacyCores.of(sinCertificado).connection().tlsContext(sinCertificado));
             Assertions.assertSame(SSLContext.getDefault(),
-                    LegacyCores.of(sinCertificado).connection(sinCertificado).tlsContext(sinCertificado));
+                    LegacyCores.of(sinCertificado).connection().tlsContext(sinCertificado));
             Assertions.assertEquals(1, pedidos.get());
-            Assertions.assertEquals(200, LegacyCores.of(conCertificado).connection(conCertificado)
+            Assertions.assertEquals(200, LegacyCores.of(conCertificado).connection()
                     .exchange(conCertificado, https(s), mensaje()).getStatus());
         } finally {
             s.stop(0);
@@ -211,13 +211,13 @@ public class SifenConnectionTest {
     public void unaConexionPorInstanciaDeConfiguracion() {
         SifenConfig a = FixturesSifen.configuracion();
         SifenConfig copia = a.copy();
-        Assertions.assertSame(LegacyCores.of(a).connection(a), LegacyCores.of(a).connection(a));
-        Assertions.assertNotSame(LegacyCores.of(a).connection(a), LegacyCores.of(copia).connection(copia),
+        Assertions.assertSame(LegacyCores.of(a).connection(), LegacyCores.of(a).connection());
+        Assertions.assertNotSame(LegacyCores.of(a).connection(), LegacyCores.of(copia).connection(),
                 "identidad, no igualdad (E3-31)");
         Assertions.assertNotSame(SifenConnection.create(), SifenConnection.create());
-        SifenConnection vieja = LegacyCores.of(a).connection(a);
+        SifenConnection vieja = LegacyCores.of(a).connection();
         LegacyCores.release(a);
-        Assertions.assertNotSame(vieja, LegacyCores.of(a).connection(a), "release olvida la conexión de la instancia");
+        Assertions.assertNotSame(vieja, LegacyCores.of(a).connection(), "release olvida la conexión de la instancia");
     }
 
     @Test

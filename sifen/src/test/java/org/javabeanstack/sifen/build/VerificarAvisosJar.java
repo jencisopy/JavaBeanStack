@@ -41,11 +41,14 @@ import java.util.zip.ZipEntry;
  * {@code NOTICE} (con el aviso MIT de Roshka S.A. + Taxare S.A.) y {@code LICENSE-rshk-jsifenlib.md} (la
  * licencia MIT del proyecto de origen, que exige el aviso en cada copia).
  *
- * <p>La corre el build de {@code sifen/} en la fase {@code verify} ({@code exec:java}, después de
- * {@code package} y antes de {@code install}): si un jar no trae un aviso, o trae otro texto, el build
- * falla. {@code VerificarAvisosJarTest} prueba que la verificación detecta lo que falta.</p>
+ * <p>La corre el build de {@code sifen/} en la fase {@code verify} (después de {@code package} y antes de
+ * {@code install}): si un jar no trae un aviso, o trae otro texto, el build falla. Desde §7.3.3 (M8-06) se corre con
+ * el lanzador de un solo archivo del JDK ({@code exec:exec}, {@code java VerificarAvisosJar.java …}), sin depender de
+ * la compilación de los tests: por eso usa solo {@code java.*}. Con {@code -Dmaven.test.skip=true} verifica el jar
+ * principal, porque el {@code -tests.jar} no se arma. {@code VerificarAvisosJarTest} prueba que la verificación detecta
+ * lo que falta.</p>
  *
- * <p>Uso: {@code VerificarAvisosJar <LICENSE> <NOTICE> <LICENSE-rshk-jsifenlib.md> <jar>...}. Vive en los
+ * <p>Uso: {@code java VerificarAvisosJar.java <LICENSE> <NOTICE> <LICENSE-rshk-jsifenlib.md> <jar>...}. Vive en los
  * fuentes de test y no entra en ningún jar publicado (el {@code -tests.jar} solo lleva el simulador).</p>
  */
 public final class VerificarAvisosJar {

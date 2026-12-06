@@ -32,10 +32,23 @@ public class TdDatGralOpe extends SifenObjectBase {
     private TgEmis gEmis;
     private TgDatRec gDatRec;
 
+    /**
+     * Devuelve la fecha y hora de emisión ({@code dFeEmiDE}, D002): la hora civil de Asunción, sin zona, que es la que
+     * escribe el XML (M3-23).
+     *
+     * @return la fecha de emisión, o {@code null} si no se cargó.
+     */
     public LocalDateTime getdFeEmiDE() {
         return dFeEmiDE;
     }
 
+    /**
+     * Fija la fecha y hora de emisión ({@code dFeEmiDE}, D002). La librería la toma como hora civil de Asunción, sin
+     * zona y sin convertirla: el valor se escribe tal cual en el XML y las reglas de plazo la comparan con el reloj de
+     * Asunción (M3-23).
+     *
+     * @param dFeEmiDE la fecha de emisión en hora de Asunción.
+     */
     public void setdFeEmiDE(LocalDateTime dFeEmiDE) {
         this.dFeEmiDE = dFeEmiDE;
     }

@@ -108,9 +108,9 @@ public final class TgDatRecXml {
         }
 
         if (gDatRec.getiNatRec().getVal() == 2 && gDatRec.getiTipIDRec() == null && gDatRec.getiTiOpe().getVal() == 4) {
-            // E3-07 (plan JBSSIF, §3.8, D33 §4.4): en B2F el MT con la NT 023 hace opcionales D208-D210
-            // («obligatorio si D201 = 2 y D202 ≠ 4»); sin tipo de documento no se escriben iTipIDRec ni
-            // dDTipIDRec, y dNumIDRec solo si viene (el «0» es el del innominado, que pide D208 = 5).
+            // E3-07 (plan JBSSIF, §3.8, D33 §4.4): guarda del B2F sin tipo de documento, que D208g (1335) rechaza con la
+            // validación previa: la NT 023 quitó la excepción de B2F de D208-D210 (en rojo, borrado, «y D202 ≠ 4»; I7-07).
+            // Sin la validación no se escriben iTipIDRec ni dDTipIDRec, y dNumIDRec solo si viene (el «0» es el del innominado).
             if (gDatRec.getdNumIDRec() != null) {
                 out.text(out.add(g, D_NUM_ID_REC), gDatRec.getdNumIDRec());
             }

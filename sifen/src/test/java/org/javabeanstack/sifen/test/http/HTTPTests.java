@@ -23,7 +23,6 @@
 package org.javabeanstack.sifen.test.http;
 
 import org.javabeanstack.sifen.core.SifenConfig;
-import org.javabeanstack.sifen.internal.helpers.HttpHelper;
 import org.javabeanstack.sifen.internal.facade.LegacyCores;
 import org.javabeanstack.sifen.test.SifenTestEnv;
 import org.junit.jupiter.api.Assertions;
@@ -31,9 +30,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
+import java.io.InputStream;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import javax.net.ssl.HttpsURLConnection;
 
 /**
  * Test en vivo contra el ambiente de pruebas de SIFEN (plan JBSSIF, §1.8): requiere la configuración
@@ -41,9 +41,10 @@ import java.nio.charset.StandardCharsets;
  *
  * <p>§2.5 (M1-04): el test original no afirmaba nada y, con {@code null} como fábrica de sockets,
  * {@code HttpsURLConnection.setSSLSocketFactory} lanzaba {@code IllegalArgumentException} que
- * {@code HttpHelper} no captura. Ahora usa el contexto TLS de la librería (con el certificado de
- * cliente) y afirma que la respuesta es el WSDL. {@code HttpHelper.request} no devuelve nada y
- * escribe en {@code System.out} (M0-05): se captura esa salida.</p>
+ * {@code HttpHelper} no capturaba. Ahora usa el contexto TLS de la librería (con el certificado de
+ * cliente) y afirma que la respuesta es el WSDL. Desde §7.3.3 (M0-05) pide el WSDL con
+ * {@code HttpsURLConnection} y el contexto TLS de la conexión del motor ({@code SifenConnection.tlsContext}):
+ * {@code HttpHelper}, que escribía en {@code System.out}, se borró, y ya no hay salida que capturar.</p>
  */
 @Tag("sifen-live")
 public class HTTPTests {
@@ -57,15 +58,15 @@ public class HTTPTests {
     @Test
     public void testWSDLConnection() throws Exception {
         String url = "https://sifen-test.set.gov.py/de/ws/consultas/consulta-ruc.wsdl?wsdl";
-        ByteArrayOutputStream capturado = new ByteArrayOutputStream();
-        PrintStream original = System.out;
-        System.setOut(new PrintStream(capturado, true, StandardCharsets.UTF_8));
-        try {
-            HttpHelper.request(LegacyCores.of(config).connection(config).tlsContext(config).getSocketFactory(), url);
+        HttpsURLConnection connection = (HttpsURLConnection) URI.create(url).toURL().openConnection();
+        connection.setInstanceFollowRedirects(false);
+        connection.setSSLSocketFactory(LegacyCores.of(config).connection().tlsContext(config).getSocketFactory());
+        String salida;
+        try (InputStream in = connection.getInputStream()) {
+            salida = new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } finally {
-            System.setOut(original);
+            connection.disconnect();
         }
-        String salida = capturado.toString(StandardCharsets.UTF_8);
         Assertions.assertTrue(salida.contains("definitions"),
                 "La respuesta de " + url + " no es un WSDL (primeros 300 caracteres): "
                         + salida.substring(0, Math.min(300, salida.length())));

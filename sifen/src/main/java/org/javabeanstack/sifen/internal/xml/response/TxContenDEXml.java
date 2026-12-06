@@ -63,8 +63,8 @@ public final class TxContenDEXml {
      * Carga en el tipo un hijo de {@code xContenDE}: era el cuerpo de {@code TxContenDE.setValueFromChildNode}, con
      * la misma forma y el mismo orden.
      * <ul>
-     * <li>En {@code rDE} recorre todos sus hijos directamente, sin {@link XmlIn#children} y sin saltear los que no son
-     * elementos, como hoy: un espacio entre ellos da {@code NullPointerException}. El {@code DE} se lee con
+     * <li>En {@code rDE} recorre sus hijos directamente, sin {@link XmlIn#children}, y saltea los que no son elementos
+     * (§7.3.3, E7-04: hasta 2.2 un espacio entre ellos daba {@code NullPointerException}). El {@code DE} se lee con
      * {@link DEXml#read(Node)}, se guarda en la base y recién después se le calcula el CDC con su
      * {@code obtenerCDC()}: si el cálculo lanza, el DE queda guardado, como hoy queda asignado el campo. Del
      * {@code gCamFuFD} se toma el {@code dCarQR} como enlace del QR del DE guardado; si todavía no hay DE, da
@@ -83,6 +83,9 @@ public final class TxContenDEXml {
                 NodeList childNodes = value.getChildNodes();
                 for (int i = 0; i < childNodes.getLength(); i++) {
                     Node node = childNodes.item(i);
+                    if (node.getNodeType() != Node.ELEMENT_NODE) {
+                        continue;
+                    }
                     if (node.getLocalName().equals(DE)) {
                         xContenDE.internalStore("DE", DEXml.read(node));
                         xContenDE.getDE().obtenerCDC();
@@ -100,11 +103,17 @@ public final class TxContenDEXml {
         }
     }
 
-    /** Es {@code TxContenDE.getQrLink}: recorre todos los hijos de {@code gCamFuFD}, sin saltear ninguno, como hoy. */
+    /**
+     * Es {@code TxContenDE.getQrLink}: recorre los hijos de {@code gCamFuFD} y saltea los que no son elementos (§7.3.3,
+     * E7-04: hasta 2.2 un espacio entre ellos daba {@code NullPointerException}).
+     */
     private static void qrLink(TxContenDE xContenDE, Node gCamFuFD) {
         NodeList childNodes = gCamFuFD.getChildNodes();
         for (int i = 0; i < childNodes.getLength(); i++) {
             Node node = childNodes.item(i);
+            if (node.getNodeType() != Node.ELEMENT_NODE) {
+                continue;
+            }
             if (node.getLocalName().equals(D_CAR_QR)) {
                 xContenDE.getDE().setEnlaceQR(XmlIn.text(node));
             }

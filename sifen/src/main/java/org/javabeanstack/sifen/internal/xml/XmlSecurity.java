@@ -31,6 +31,7 @@ import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.TransformerFactory;
 
 /**
  * El parser XML endurecido de la librería (plan JBSSIF, Fase 7, §7.2.4; ADR {@code Jbs_sifen_arquitectura.md},
@@ -44,6 +45,10 @@ import javax.xml.parsers.ParserConfigurationException;
  * <p>Las respuestas de SIFEN se leen con la segunda fábrica, {@link #newResponseDocumentBuilder} (E3-13, M5-07,
  * I8-07): el sobre que recibe la conexión, el texto de un {@code xContenDE} escapado y la relectura de
  * {@code SifenClientResults}. No hay parser de SAAJ ni desescape global en la lectura.</p>
+ *
+ * <p>Desde §7.3.3 (plan JBSSIF, Fase 7) suma dos cosas: {@link #withoutByteOrderMark}, que quita la marca de orden de
+ * bytes inicial en las lecturas desde texto (M7-43), y {@link #newTransformerFactory}, la única fábrica de
+ * transformadores del módulo (punto 8 del ADR; RNF7).</p>
  */
 public final class XmlSecurity {
 
@@ -145,6 +150,44 @@ public final class XmlSecurity {
         return b;
     }
 
+    /**
+     * El texto de un XML sin la marca de orden de bytes inicial, U+FEFF (plan JBSSIF, Fase 7, §7.3.3, M7-43). Un lector
+     * de caracteres no la acepta: el parser la toma como contenido antes del prólogo y el XML da {@code JBS-XML-03}.
+     * Solo se quita la del principio: una U+FEFF en otro lugar sigue siendo un XML mal formado. La usan las lecturas
+     * desde texto: {@code DEXml.read}, {@link XmlText#parseRDE}, la verificación de firma desde texto
+     * ({@code SignatureVerifier.verify}), {@code SifenClient.readSigned} y la relectura de {@code SifenClientResults},
+     * que ya la quitaba.
+     *
+     * @param xml el texto; puede ser {@code null}.
+     * @return el mismo texto sin la marca inicial; {@code null} si {@code xml} lo es.
+     */
+    public static String withoutByteOrderMark(String xml) {
+        return xml != null && xml.startsWith("\uFEFF") ? xml.substring(1) : xml;
+    }
+
+    /**
+     * La fábrica de transformadores de la librería (plan JBSSIF, Fase 7, §7.3.3, punto 8; hallazgo (c) del ADR; RNF7),
+     * con {@code ACCESS_EXTERNAL_DTD} y {@code ACCESS_EXTERNAL_STYLESHEET} vacíos, los dos atributos que ponía
+     * {@code SifenClientResults}. Es la única {@code TransformerFactory} del módulo; la usan las cinco serializaciones:
+     * la del pedido ({@code BaseRequest}), la del lote ({@code ReqRecLoteDe}), {@code SoapHelper.getXmlFromMessage},
+     * {@link XmlText#serialize} y la de {@code SifenClientResults}.
+     *
+     * <p><b>Tolerante</b> (I7-253): si la implementación de JAXP no conoce uno de los dos atributos
+     * ({@code IllegalArgumentException} de {@code setAttribute}), sigue sin él, como {@link #newDocumentBuilder} con
+     * los suyos. Las cinco transforman un {@code DOMSource} sin hoja de estilo, con árboles que arma o ya leyó la
+     * librería: no piden DTD ni hoja de estilo externa, y ahí los dos atributos no actúan. Con una fábrica estricta,
+     * un JAXP que no los conozca cortaría la serialización de todos los pedidos. Una {@code TransformerFactory} no es
+     * segura entre hilos: una nueva por serialización.</p>
+     *
+     * @return una fábrica nueva.
+     */
+    public static TransformerFactory newTransformerFactory() {
+        TransformerFactory f = TransformerFactory.newInstance();
+        optionalAttribute(f, XMLConstants.ACCESS_EXTERNAL_DTD);
+        optionalAttribute(f, XMLConstants.ACCESS_EXTERNAL_STYLESHEET);
+        return f;
+    }
+
     /** {@code ErrorHandler} que no escribe en {@code System.err}: los errores fatales y los de validación lanzan. */
     private static final ErrorHandler SILENT = new ErrorHandler() {
         @Override
@@ -178,6 +221,19 @@ public final class XmlSecurity {
             f.setAttribute(attribute, "");
         } catch (IllegalArgumentException e) {
             // cubierto por disallow-doctype-decl, que es obligatorio
+        }
+    }
+
+    /**
+     * Atributo de la fábrica de transformadores que una implementación de JAXP puede no conocer: si no lo admite, se
+     * sigue sin él (I7-253; ver {@link #newTransformerFactory}). Solo se atrapa el {@code IllegalArgumentException}
+     * que {@code setAttribute} lanza en ese caso.
+     */
+    private static void optionalAttribute(TransformerFactory f, String attribute) {
+        try {
+            f.setAttribute(attribute, "");
+        } catch (IllegalArgumentException e) {
+            // la implementación no conoce el atributo; el árbol que se serializa no pide nada externo
         }
     }
 }

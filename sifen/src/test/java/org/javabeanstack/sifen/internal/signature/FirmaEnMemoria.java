@@ -45,9 +45,9 @@ import org.w3c.dom.NodeList;
  * {@link XmlSigner} y lo serializa, sin archivos temporales.
  *
  * <p>El {@code DE} lleva un {@code Id} que no es un CDC, registrado como atributo de identidad como lo hace
- * {@code DocumentoElectronico}, y el RUC ficticio del certificado autofirmado ({@code 80123456-5}) como emisor. El
- * material es el del autofirmado del módulo, por {@link FixturesSifen#configuracion()}, cargado en un
- * {@link CertificateStore} propio: no toca el almacén de ninguna configuración. No imprime nada.</p>
+ * {@code DocumentoElectronico}, y como emisor el RUC ficticio del autofirmado ({@code 80123456-5}), en
+ * {@code gDatGralOpe} → {@code gEmis}, donde lo lee la verificación (E7-07). El material es el del autofirmado, por
+ * {@link FixturesSifen#configuracion()}, en un {@link CertificateStore} propio, sin tocar otro. No imprime nada.</p>
  */
 public final class FirmaEnMemoria {
 
@@ -71,7 +71,7 @@ public final class FirmaEnMemoria {
     }
 
     /**
-     * Arma un {@code rDE} sin firmar, con su {@code DE} y el emisor.
+     * Arma un {@code rDE} sin firmar, con su {@code DE} y el emisor dentro de {@code gDatGralOpe} → {@code gEmis}.
      *
      * @param ruc el RUC del emisor, sin DV.
      * @param dv  su DV.
@@ -85,7 +85,7 @@ public final class FirmaEnMemoria {
         de.setAttribute("Id", ID);
         Attr id = de.getAttributeNode("Id");
         de.setIdAttributeNode(id, true);
-        SOAPElement emisor = de.addChildElement("gEmis");
+        SOAPElement emisor = de.addChildElement("gDatGralOpe").addChildElement("gEmis");
         emisor.addChildElement("dRucEm").setTextContent(ruc);
         emisor.addChildElement("dDVEmi").setTextContent(dv);
         return rDE;

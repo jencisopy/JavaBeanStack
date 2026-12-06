@@ -24,6 +24,7 @@ package org.javabeanstack.sifen.test.fase4;
 
 import com.sun.net.httpserver.HttpServer;
 import org.javabeanstack.sifen.ISifenClient;
+import org.javabeanstack.sifen.Sifen;
 import org.javabeanstack.sifen.SifenClient;
 import org.javabeanstack.sifen.api.SignatureVerification;
 import org.javabeanstack.sifen.api.SignedDocument;
@@ -47,6 +48,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import jakarta.xml.soap.SOAPMessage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.PrintStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -63,8 +65,11 @@ import java.util.stream.Stream;
  * <p>Por cada XML malicioso —entidad {@code file://} a un archivo con un secreto, entidad {@code http://} y DTD
  * externa contra un servidor local, y «billion laughs»— y por cada entrada —{@code verifySignature} (y
  * {@code SignatureVerdicts} por texto y por archivo), {@code readSigned}, {@code SignedDocument.getDocument()},
- * {@code new DocumentoElectronico(xml)} y la lectura de respuestas (el sobre, con {@code ResponseEnvelope.read}, y el
- * contenido escapado de {@code xContenDE}, con {@code EmbeddedContentXml})— se exige: rechazo ({@code JBS-XML-03},
+ * {@code new DocumentoElectronico(xml)} y {@code new DocumentoElectronico(xml, cdc)}, las tres de la fachada heredada
+ * ({@code Sifen.validarFirmaDEDesdeXml(String)}, {@code Sifen.validarFirmaDE(String ruta)} y
+ * {@code Sifen.validarFirmaDE(File)}; §7.3.3, E0-09) y la lectura de respuestas (el sobre, con
+ * {@code ResponseEnvelope.read}, y el contenido escapado de {@code xContenDE}, con {@code EmbeddedContentXml})— se
+ * exige: rechazo ({@code JBS-XML-03},
  * veredicto de falla o excepción del parser), <b>ningún</b> pedido al servidor local, el secreto en ningún lado y, en
  * los parsers de la librería, nada escrito en {@code System.err} (M4-02). La lectura de respuestas rechaza el DOCTYPE:
  * esos dos casos fijan que siga así. La línea base hacía el pedido HTTP y leía el archivo en {@code verifySignature} y
@@ -201,6 +206,33 @@ public class XxeTest {
     @MethodSource("maliciosos")
     public void documentoElectronico(String caso, String xml) throws Exception {
         sinEfectos(caso, () -> rechazo(caso, () -> new DocumentoElectronico(xml).getId()));
+    }
+
+    /**
+     * Las tres entradas de la fachada heredada que verifican una firma (§7.3.3, E0-09): el texto, la ruta y el
+     * archivo. Dan un veredicto inválido con {@code JBS-XML-03}, sin lanzar.
+     */
+    @ParameterizedTest(name = "fachada validarFirmaDE: {0}")
+    @MethodSource("maliciosos")
+    public void fachadaValidarFirma(String caso, String xml) throws Exception {
+        File f = Files.writeString(carpeta.resolve(UUID.randomUUID() + ".xml"), xml).toFile();
+        sinEfectos(caso, () -> invalida(caso + " (texto)", Sifen.validarFirmaDEDesdeXml(xml))
+                + invalida(caso + " (ruta)", Sifen.validarFirmaDE(f.getPath()))
+                + invalida(caso + " (archivo)", Sifen.validarFirmaDE(f)));
+    }
+
+    /** {@code new DocumentoElectronico(xml, cdc)}, con el CDC recibido (§7.3.3, E0-09). */
+    @ParameterizedTest(name = "new DocumentoElectronico con CDC: {0}")
+    @MethodSource("maliciosos")
+    public void documentoElectronicoConCdc(String caso, String xml) throws Exception {
+        sinEfectos(caso, () -> rechazo(caso, () -> new DocumentoElectronico(xml, CasosDePrueba.CDC_FACTURA_SIMPLE).getId()));
+    }
+
+    /** Veredicto de la fachada heredada: inválido, con {@code JBS-XML-03}; devuelve el motivo para buscar el secreto. */
+    private static String invalida(String caso, org.javabeanstack.sifen.core.beans.ValidezFirmaDigital v) {
+        Assertions.assertFalse(v.isValido(), caso);
+        Assertions.assertEquals("JBS-XML-03", v.getCode(), caso + ": " + v.getMotivoInvalidez());
+        return v.getMotivoInvalidez() + " ";
     }
 
     /** Respuesta de SIFEN con DOCTYPE: la lectura del sobre de la conexión la rechaza sin resolver nada. */

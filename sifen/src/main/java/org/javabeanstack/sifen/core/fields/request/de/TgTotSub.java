@@ -110,15 +110,6 @@ public class TgTotSub extends SifenObjectBase {
         this.redondeo = redondeo == null ? Boolean.TRUE : redondeo;
     }
 
-    private void resetValues() {
-        internalDerived(DETotals.zeros());
-        // E12-01: dComi es dato de entrada (setdComi o el XML leído), no un acumulado; solo el nulo pasa a
-        // cero, como antes, para que dComi y dIVAComi se sigan escribiendo
-        if (dComi == null) {
-            dComi = BigDecimal.ZERO;
-        }
-    }
-
     public BigDecimal getdSubExe() {
         return totals().dSubExe();
     }

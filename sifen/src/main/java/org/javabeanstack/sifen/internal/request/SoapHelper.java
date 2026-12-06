@@ -28,11 +28,11 @@ import jakarta.xml.soap.SOAPException;
 import jakarta.xml.soap.SOAPMessage;
 import java.io.StringWriter;
 import javax.xml.transform.TransformerException;
-import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import org.javabeanstack.sifen.core.exceptions.ErrorCode;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
+import org.javabeanstack.sifen.internal.xml.XmlSecurity;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -73,7 +73,8 @@ public class SoapHelper {
     }
 
     /**
-     * Serializa un mensaje SOAP (era {@code ResponseUtil.getXmlFromMessage}, sin cambios).
+     * Serializa un mensaje SOAP (era {@code ResponseUtil.getXmlFromMessage}; desde §7.3.3, punto 8, el transformador
+     * sale de {@link XmlSecurity#newTransformerFactory}).
      *
      * @param soapMessage  mensaje.
      * @param removeSpaces si quita los espacios entre etiquetas.
@@ -82,7 +83,7 @@ public class SoapHelper {
     public static String getXmlFromMessage(SOAPMessage soapMessage, boolean removeSpaces) {
         final StringWriter sw = new StringWriter();
         try {
-            TransformerFactory.newInstance().newTransformer().transform(new DOMSource(soapMessage.getSOAPPart()), new StreamResult(sw));
+            XmlSecurity.newTransformerFactory().newTransformer().transform(new DOMSource(soapMessage.getSOAPPart()), new StreamResult(sw));
         } catch (TransformerException e) {
             throw new RuntimeException(e);
         }
