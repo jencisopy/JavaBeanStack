@@ -132,12 +132,14 @@ public class SeededDocumentsSnapshotLotDTest {
             con.put(k, 0);
         }
         List<String> diferencias = new ArrayList<>();
+        Map<String, String> volcado = new LinkedHashMap<>();
         for (int i = 0; i < foto.size(); i++) {
             GeneradosLoteD.Generado d = GeneradosLoteD.generar(i, bases, eventos);
             String clase = GeneradosLoteD.clase(d);
             TgOpeCom oc = d.esEvento() || d.de().getgDatGralOpe() == null ? null : d.de().getgDatGralOpe().getgOpeCom();
             String[] r = GeneradosLoteD.resultado(d, ctx, cfg);
             String linea = GeneradosLoteD.linea(d, r[0]);
+            volcado.put(linea, r[1]);
             if (!linea.equals(foto.get(i))) {
                 diferencias.add("foto:   " + foto.get(i) + "\n    actual: " + linea);
             }
@@ -168,6 +170,7 @@ public class SeededDocumentsSnapshotLotDTest {
                 con.merge("DE con dTotalGs, dCondTiCam " + oc.getdCondTiCam().getVal(), 1, Integer::sum);
             }
         }
+        VolcadoGenerados.volcar(FOTO, volcado);
         System.out.println("SeededDocumentsSnapshotLotDTest " + FOTO + ": " + foto.size() + " documentos; con XML, por clase: "
                 + con + "; diferencias " + diferencias.size());
         Assertions.assertTrue(diferencias.isEmpty(), () -> diferencias.size() + " líneas distintas de la foto\n"
