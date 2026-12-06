@@ -32,7 +32,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * Una URL de servicio que no sirve es un error de configuración y no llega a conectar (plan JBSSIF, Fase 7, §7.3.3,
- * D12). Desde 2.3.0 {@link UrlSifenConnection} arma la URL con {@code URI.create(…).toURL()}, en vez de
+ * D12). Desde 2.2.0 {@link UrlSifenConnection} arma la URL con {@code URI.create(…).toURL()}, en vez de
  * {@code new URL(String)}, que está deprecado: una URL relativa o con un protocolo desconocido da
  * {@code JBS-CFG-03}, como antes; un protocolo conocido que no es HTTP da {@code JBS-CFG-04}, como antes; y una URL
  * con un carácter que {@code URI} no admite (un espacio en la ruta) da {@code JBS-CFG-03} antes de conectar, cuando

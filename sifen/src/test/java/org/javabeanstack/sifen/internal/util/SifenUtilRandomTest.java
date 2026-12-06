@@ -27,7 +27,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * {@link SifenUtil#generateRandomNumber()}, el {@code dCodSeg} de un DE nuevo, da nueve dígitos entre
- * {@code 000000001} y {@code 999999998} (plan JBSSIF, Fase 7, §7.3.3, M3-18). Desde 2.3.0 se sortea con
+ * {@code 000000001} y {@code 999999998} (plan JBSSIF, Fase 7, §7.3.3, M3-18). Desde 2.2.0 se sortea con
  * {@code SecureRandom}; la forma del número no cambia.
  */
 class SifenUtilRandomTest {

@@ -96,7 +96,7 @@ public final class ClientCore {
     }
 
     /**
-     * La conexión de un motor, con el receptor de los eventos de transporte (plan JBSSIF, §7.2.8; D66). En 2.3 el único
+     * La conexión de un motor, con el receptor de los eventos de transporte (plan JBSSIF, §7.2.8; D66). En 2.2 el único
      * suscriptor es la traza; las métricas son de §8.9. Se llamaba {@code connection()}; desde §7.3.3 ese nombre es
      * el del método público, que perdió su parámetro.
      */

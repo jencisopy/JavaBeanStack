@@ -263,7 +263,7 @@ public class DocumentoElectronico extends SifenObjectBase {
      * @return -
      * @throws SOAPException  -
      * @throws SifenException -
-     * @deprecated desde la 2.3.0; se retira en la 3.0. Lo reemplaza {@code ISifenClient.sign}, que arma y firma el DE,
+     * @deprecated desde la 2.2.0; se retira en la 3.0. Lo reemplaza {@code ISifenClient.sign}, que arma y firma el DE,
      *             y {@code ISifenClient.send}, que lo envía.
      */
     @Deprecated
@@ -278,7 +278,7 @@ public class DocumentoElectronico extends SifenObjectBase {
      * @param sifenConfig -
      * @throws SOAPException  -
      * @throws SifenException -
-     * @deprecated desde la 2.3.0; se retira en la 3.0. Lo reemplaza {@code ISifenClient.sign}, que arma y firma el DE,
+     * @deprecated desde la 2.2.0; se retira en la 3.0. Lo reemplaza {@code ISifenClient.sign}, que arma y firma el DE,
      *             y {@code ISifenClient.send}, que lo envía.
      */
     @Deprecated
@@ -294,7 +294,7 @@ public class DocumentoElectronico extends SifenObjectBase {
      * @param sifenConfig   -
      * @throws SOAPException  -
      * @throws SifenException -
-     * @deprecated desde la 2.3.0; se retira en la 3.0. Lo reemplaza {@code ISifenClient.sign}, que arma y firma el DE,
+     * @deprecated desde la 2.2.0; se retira en la 3.0. Lo reemplaza {@code ISifenClient.sign}, que arma y firma el DE,
      *             y {@code ISifenClient.send}, que lo envía.
      */
     @Deprecated

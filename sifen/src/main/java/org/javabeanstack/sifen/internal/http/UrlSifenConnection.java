@@ -136,7 +136,7 @@ final class UrlSifenConnection implements SifenConnection {
         try {
             // §7.3.3 (D12): URI.create(…).toURL() en vez de new URL(String), deprecado. Las dos fallas de sintaxis
             // (MalformedURLException de toURL; IllegalArgumentException de URI.create o de una URI relativa) dan el
-            // mismo error de configuración, y una URL nula también, como con new URL. Desde 2.3.0 una URL con un
+            // mismo error de configuración, y una URL nula también, como con new URL. Desde 2.2.0 una URL con un
             // carácter que URI no admite (un espacio) da JBS-CFG-03 acá, antes de conectar (I7-251).
             if (urlString == null) {
                 throw new MalformedURLException("URL nula");

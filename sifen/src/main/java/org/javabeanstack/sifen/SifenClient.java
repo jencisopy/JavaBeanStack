@@ -319,7 +319,7 @@ public final class SifenClient implements ISifenClient {
      * <p>El ambiente del documento sale de la URL del QR (consulta de pruebas o de producción); si no es
      * ninguna de las dos, el de la configuración del cliente (el envío lo rechaza igual: {@code JBS-ENT-12}).</p>
      *
-     * <p>Desde 2.3.0 (plan JBSSIF, §7.3.3, M7-43) se quita antes la marca de orden de bytes inicial: el documento
+     * <p>Desde 2.2.0 (plan JBSSIF, §7.3.3, M7-43) se quita antes la marca de orden de bytes inicial: el documento
      * guarda el XML sin ella.</p>
      */
     @Override
