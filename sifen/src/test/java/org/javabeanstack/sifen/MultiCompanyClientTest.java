@@ -50,7 +50,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 /**
  * Tres empresas y veinte hilos a la vez contra el simulador (plan JBSSIF, §10.5, CA10-04, CA8-13): cada
@@ -66,11 +65,11 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
  * cambiar el certificado y cada conexión se quedaba con su fábrica de sockets: la mezcla no era observable, el
  * problema era el estado compartido (I10-14). Lo cubre la parte siguiente.</li>
  * <li><b>Ningún estático mutable</b> en el camino de {@code SifenClient}
- * ({@link #ningunEstaticoMutableEnElCaminoDeSifenClient}, CA10-04 «adelanta CA7-04»): se corre con
- * {@code -Djbs.sifen.test.sin_estaticos=true}; hoy lista lo que queda (evidencia de I10-14 para B y F).</li>
- * <li><b>Firma y XML por cliente</b> ({@link #cadaEnvioLlevaLaFirmaYElXmlDeSuEmpresa}): depende de §10.3 (F:
- * {@code sign}/{@code send}) y §4.1 (A: envío del {@code rDE} firmado sin regenerarlo). Hoy {@code sign}
- * termina con {@code JBS-INT-04}. Se corre con {@code -Djbs.sifen.test.emision_por_cliente=true}.</li>
+ * ({@link #ningunEstaticoMutableEnElCaminoDeSifenClient}, CA10-04 «adelanta CA7-04»): habilitado, corre siempre;
+ * falla si aparece un estático mutable que no esté en {@code EXCEPCIONES_PROPUESTAS}.</li>
+ * <li><b>Firma y XML por cliente</b> ({@link #cadaEnvioLlevaLaFirmaYElXmlDeSuEmpresa}): habilitado, corre siempre,
+ * sin propiedad de sistema: {@code sign}/{@code send} (§10.3, F) firman y envían el {@code rDE} sin regenerarlo
+ * (§4.1, A). Es la prueba de que dos configuraciones firman con certificados distintos.</li>
  * </ul>
  */
 public class MultiCompanyClientTest {
@@ -220,11 +219,9 @@ public class MultiCompanyClientTest {
     /**
      * Firma y XML por cliente: cada hilo firma un DE de su empresa (numeración propia), lo envía, y lo que
      * llegó al simulador es exactamente ese XML (mismo {@code DigestValue}, mismo {@code dRedon}, mismo
-     * certificado en la firma). Depende de §10.3 (F) y §4.1 (A).
+     * certificado en la firma). Corre siempre, sin propiedad de sistema (§10.3, F, y §4.1, A).
      */
     @Test
-    @EnabledIfSystemProperty(named = "jbs.sifen.test.emision_por_cliente", matches = "true",
-            disabledReason = "depende de §10.3 (F: sign/send) y §4.1 (A: envío del rDE firmado sin regenerarlo)")
     public void cadaEnvioLlevaLaFirmaYElXmlDeSuEmpresa() throws Exception {
         Map<String, SignedDocument> firmados = new ConcurrentHashMap<>();
         enParalelo((empresa, c, hilo, vuelta) -> {
@@ -285,12 +282,10 @@ public class MultiCompanyClientTest {
     /**
      * Ningún campo estático mutable en el camino de {@code SifenClient}: ni estáticos no finales, ni finales de un
      * tipo mutable (colecciones, mapas, atómicos, arreglos, contextos TLS, almacenes). Lo inmutable (textos,
-     * números, {@code Logger}, {@code Pattern}, enums, {@code Duration}) se acepta. Depende de §5.2 (B) y de
-     * §10.3/§4.1 (F/A) para la firma.
+     * números, {@code Logger}, {@code Pattern}, enums, {@code Duration}) se acepta. Corre siempre, sin propiedad
+     * de sistema (§5.2, B, y §10.3/§4.1, F/A, para la firma).
      */
     @Test
-    @EnabledIfSystemProperty(named = "jbs.sifen.test.sin_estaticos", matches = "true",
-            disabledReason = "evidencia para §5.2/§10.3: todavía hay estado estático compartido (I10-14)")
     public void ningunEstaticoMutableEnElCaminoDeSifenClient() throws Exception {
         Set<String> clases = camino();
         Assertions.assertTrue(clases.contains("org.javabeanstack.sifen.internal.http.UrlSifenConnection")
