@@ -2,6 +2,8 @@
 # Sigue provisional en la 2.2.0 y puede cambiar dentro de 2.x (Provisional): una diferencia obliga a regenerarla y anotarlo (ApiSignaturesTest.laFotoProvisionalEsLaFijada).
 org.javabeanstack.sifen.ISifenClient public abstract org.javabeanstack.sifen.api.EventResult sendEvents(org.javabeanstack.sifen.core.beans.EventosDE) throws org.javabeanstack.sifen.core.exceptions.SifenException
 org.javabeanstack.sifen.ISifenClient public abstract org.javabeanstack.sifen.core.validation.ValidationResult validateEvents(org.javabeanstack.sifen.core.beans.EventosDE)
+org.javabeanstack.sifen.ISifenClient public default org.javabeanstack.sifen.api.entrada.EntradaValidada validate(org.javabeanstack.sifen.api.entrada.EntradaDE) throws org.javabeanstack.sifen.core.exceptions.SifenException
+org.javabeanstack.sifen.ISifenClient public default org.javabeanstack.sifen.core.beans.DocumentoElectronico toDocument(org.javabeanstack.sifen.api.entrada.EntradaDE) throws org.javabeanstack.sifen.core.exceptions.SifenException
 org.javabeanstack.sifen.SifenClient public org.javabeanstack.sifen.api.EventResult sendEvents(org.javabeanstack.sifen.core.beans.EventosDE) throws org.javabeanstack.sifen.core.exceptions.SifenException
 org.javabeanstack.sifen.SifenClient public org.javabeanstack.sifen.core.validation.ValidationResult validateEvents(org.javabeanstack.sifen.core.beans.EventosDE)
 org.javabeanstack.sifen.SifenClient public static org.javabeanstack.sifen.ISifenClient create(org.javabeanstack.sifen.core.SifenConfig,org.javabeanstack.sifen.spi.ISendRegistry) throws org.javabeanstack.sifen.core.exceptions.SifenException
@@ -207,6 +209,7 @@ org.javabeanstack.sifen.api.entrada.EntradaDE public org.javabeanstack.sifen.cor
 org.javabeanstack.sifen.api.entrada.EntradaDE public org.javabeanstack.sifen.core.types.TiCondAnt getCondicionAnticipo()
 org.javabeanstack.sifen.api.entrada.EntradaDE public org.javabeanstack.sifen.core.types.TiIndPres getIndicadorPresencia()
 org.javabeanstack.sifen.api.entrada.EntradaDE public org.javabeanstack.sifen.core.types.TiMotEmi getMotivo()
+org.javabeanstack.sifen.api.entrada.EntradaDE public static java.lang.String pathOf(java.lang.String)
 org.javabeanstack.sifen.api.entrada.EntradaDE public static org.javabeanstack.sifen.api.entrada.EntradaDE$Builder factura()
 org.javabeanstack.sifen.api.entrada.EntradaDE public static org.javabeanstack.sifen.api.entrada.EntradaDE$Builder notaCredito()
 org.javabeanstack.sifen.api.entrada.EntradaDE public static org.javabeanstack.sifen.api.entrada.EntradaDE$Builder notaCredito(org.javabeanstack.sifen.api.entrada.EntradaDE,java.lang.String)
@@ -263,6 +266,25 @@ org.javabeanstack.sifen.api.entrada.EntradaDE$Builder public org.javabeanstack.s
 org.javabeanstack.sifen.api.entrada.EntradaDE$Builder public org.javabeanstack.sifen.api.entrada.EntradaDE$Builder tipoTransaccion(java.lang.Integer)
 org.javabeanstack.sifen.api.entrada.EntradaDE$Builder public org.javabeanstack.sifen.api.entrada.EntradaDE$Builder tipoTransaccion(org.javabeanstack.sifen.core.types.TTipTra)
 org.javabeanstack.sifen.api.entrada.EntradaDE$Builder type public static final class
+org.javabeanstack.sifen.api.entrada.EntradaValidada public boolean equals(java.lang.Object)
+org.javabeanstack.sifen.api.entrada.EntradaValidada public boolean isValida()
+org.javabeanstack.sifen.api.entrada.EntradaValidada public int hashCode()
+org.javabeanstack.sifen.api.entrada.EntradaValidada public java.lang.String toString()
+org.javabeanstack.sifen.api.entrada.EntradaValidada public java.util.List<org.javabeanstack.sifen.api.entrada.ErrorEntrada> getAvisos()
+org.javabeanstack.sifen.api.entrada.EntradaValidada public java.util.List<org.javabeanstack.sifen.api.entrada.ErrorEntrada> getErrores()
+org.javabeanstack.sifen.api.entrada.EntradaValidada public org.javabeanstack.sifen.core.beans.DocumentoElectronico getDocumento()
+org.javabeanstack.sifen.api.entrada.EntradaValidada public org.javabeanstack.sifen.core.validation.ValidationResult getValidacion()
+org.javabeanstack.sifen.api.entrada.EntradaValidada public static org.javabeanstack.sifen.api.entrada.EntradaValidada create(org.javabeanstack.sifen.api.entrada.EntradaDE,org.javabeanstack.sifen.core.beans.DocumentoElectronico,org.javabeanstack.sifen.core.validation.ValidationResult)
+org.javabeanstack.sifen.api.entrada.EntradaValidada type public final class
+org.javabeanstack.sifen.api.entrada.ErrorEntrada public boolean equals(java.lang.Object)
+org.javabeanstack.sifen.api.entrada.ErrorEntrada public boolean isValorNoAdmitido()
+org.javabeanstack.sifen.api.entrada.ErrorEntrada public int hashCode()
+org.javabeanstack.sifen.api.entrada.ErrorEntrada public java.lang.String getMensaje()
+org.javabeanstack.sifen.api.entrada.ErrorEntrada public java.lang.String getRuta()
+org.javabeanstack.sifen.api.entrada.ErrorEntrada public java.lang.String getValor()
+org.javabeanstack.sifen.api.entrada.ErrorEntrada public java.lang.String toString()
+org.javabeanstack.sifen.api.entrada.ErrorEntrada public org.javabeanstack.sifen.core.validation.ValidationError getError()
+org.javabeanstack.sifen.api.entrada.ErrorEntrada type public final class
 org.javabeanstack.sifen.api.entrada.Item public boolean equals(java.lang.Object)
 org.javabeanstack.sifen.api.entrada.Item public int hashCode()
 org.javabeanstack.sifen.api.entrada.Item public java.lang.Integer getNcm()

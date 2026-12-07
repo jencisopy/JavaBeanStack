@@ -251,6 +251,31 @@ public final class EntradaDE {
         return notaDebito().desdeFactura(factura, cdc);
     }
 
+    /**
+     * Traduce una ruta del MT (la de {@code ValidationError.getPath()}) a la de la entrada (plan JBSENT, §3.2; diseño,
+     * «Tabla de rutas de {@code pathOf}»): {@code gDtipDE.gCamItem[2].dCantProSer} es {@code items[2].cantidad}.
+     *
+     * <ul>
+     *   <li>Los índices se conservan; {@code []} sin índice se conserva en medio de la ruta
+     *       ({@code items[].cantidad}) y, al final, la ruta nombra la lista entera, sin corchetes ({@code items}).</li>
+     *   <li>La ruta de un grupo que en la entrada es un objeto se traduce al objeto ({@code gDatGralOpe.gEmis} es
+     *       {@code emisor}); la del dato que fija la fábrica, también ({@code gDatGralOpe.gDatRec.iNatRec} es
+     *       {@code receptor}).</li>
+     *   <li>Una ruta sin equivalente en la entrada (un envoltorio, una descripción que deriva la librería, un importe
+     *       calculado, un grupo que se completa por {@code Tg*}) se devuelve igual.</li>
+     * </ul>
+     *
+     * <p>Hoy traduce los grupos de la factura y las notas; las rutas de la remisión, el transporte y la autofactura se
+     * devuelven igual hasta que esos tipos lleguen a la entrada (Fase 4 del plan).</p>
+     *
+     * @param ruta la ruta del MT.
+     * @return la ruta de la entrada, la misma si no tiene equivalente, o {@code null} si {@code ruta} es {@code null}.
+     *         Nunca lanza.
+     */
+    public static String pathOf(String ruta) {
+        return Rutas.traducir(ruta);
+    }
+
     /** Mensaje de D43 para la factura nula, sin datos de personas. */
     private static String mensajeFacturaNula(String metodo) {
         return "EntradaDE." + metodo + ": el parámetro \"factura\" es nulo. Pase la EntradaDE de la factura que se "
@@ -971,6 +996,9 @@ public final class EntradaDE {
          * D018). Un valor cargado, o uno no admitido, reemplaza a {@code tipoCambioPorItem()}; {@code null} (o el texto
          * vacío en el atajo {@code String}) deja el tipo de cambio global sin cargar y no toca esa marca (DA2).
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param tipoCambio el valor, con su escala; {@code null} es «no cargado».
          * @return este <i>builder</i>.
          */
@@ -982,6 +1010,9 @@ public final class EntradaDE {
         /**
          * Atajo de texto (N5) de {@code tipoCambio(BigDecimal)}, con punto decimal. {@code "100.000"} es cien; un texto
          * con coma, separador de miles o letras no lanza: es un valor no admitido.
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param tipoCambio el valor; {@code null} o vacío es «no cargado».
          * @return este <i>builder</i>.
@@ -995,6 +1026,9 @@ public final class EntradaDE {
          * Atajo entero (N5) de {@code tipoCambio(BigDecimal)}, sin decimales. Un {@code Long} nulo lanza
          * {@code NullPointerException} al llamar, por el <i>unboxing</i>: para un valor que puede ser nulo, la firma
          * {@code BigDecimal}.
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param tipoCambio el valor.
          * @return este <i>builder</i>.
@@ -1190,6 +1224,11 @@ public final class EntradaDE {
          * anterior. {@link EntradaDE#getPagos()} queda vacía. Si después se completa el documento por {@code Tg*}, el
          * monto no se actualiza.
          *
+         * <p>Si el total no se puede calcular, el pago queda sin monto y la validación lo informa (JBS-E-32), sin
+         * lanzar: cuando el cálculo falla por un dato que falta o no corresponde, en la remisión (que no tiene totales)
+         * y <b>cuando la lista de ítems está vacía</b> (DA11). Esa es la única condición propia: un documento con ítems
+         * que suma cero lleva el pago en cero, y eso lo informa JBS-E-33.</p>
+         *
          * @return este <i>builder</i>.
          */
         public Builder contadoEfectivo() {
@@ -1261,6 +1300,9 @@ public final class EntradaDE {
         /**
          * Carga la comisión ({@code dComi}).
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param comision el valor, con su escala; {@code null} es «no cargado».
          * @return este <i>builder</i>.
          */
@@ -1272,6 +1314,9 @@ public final class EntradaDE {
         /**
          * Atajo de texto (N5) de {@code comision(BigDecimal)}, con punto decimal. {@code "100.000"} es cien; un texto
          * con coma, separador de miles o letras no lanza: es un valor no admitido.
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param comision el valor; {@code null} o vacío es «no cargado».
          * @return este <i>builder</i>.
@@ -1285,6 +1330,9 @@ public final class EntradaDE {
          * Atajo entero (N5) de {@code comision(BigDecimal)}, sin decimales. Un {@code Long} nulo lanza
          * {@code NullPointerException} al llamar, por el <i>unboxing</i>: para un valor que puede ser nulo, la firma
          * {@code BigDecimal}.
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param comision el valor.
          * @return este <i>builder</i>.

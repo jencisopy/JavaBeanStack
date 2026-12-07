@@ -484,6 +484,9 @@ public final class Item {
         /**
          * Carga la cantidad ({@code dCantProSer}; obligatoria, JBS-E-72).
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param cantidad el valor, con su escala; {@code null} es «no cargado».
          * @return este <i>builder</i>.
          */
@@ -495,6 +498,9 @@ public final class Item {
         /**
          * Atajo de texto (N5) de {@code cantidad(BigDecimal)}, con punto decimal. {@code "100.000"} es cien; un texto
          * con coma, separador de miles o letras no lanza: es un valor no admitido.
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param cantidad el valor; {@code null} o vacío es «no cargado».
          * @return este <i>builder</i>.
@@ -509,6 +515,9 @@ public final class Item {
          * {@code NullPointerException} al llamar, por el <i>unboxing</i>: para un valor que puede ser nulo, la firma
          * {@code BigDecimal}.
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param cantidad el valor.
          * @return este <i>builder</i>.
          */
@@ -521,6 +530,9 @@ public final class Item {
          * Carga el precio unitario con IVA incluido ({@code dPUniProSer}; salvo en la remisión, E720).
          * Sin precio no hay {@code gValorItem}.
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param precioUnitario el valor, con su escala; {@code null} es «no cargado».
          * @return este <i>builder</i>.
          */
@@ -532,6 +544,9 @@ public final class Item {
         /**
          * Atajo de texto (N5) de {@code precioUnitario(BigDecimal)}, con punto decimal. {@code "100.000"} es cien; un texto
          * con coma, separador de miles o letras no lanza: es un valor no admitido.
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param precioUnitario el valor; {@code null} o vacío es «no cargado».
          * @return este <i>builder</i>.
@@ -546,6 +561,9 @@ public final class Item {
          * {@code NullPointerException} al llamar, por el <i>unboxing</i>: para un valor que puede ser nulo, la firma
          * {@code BigDecimal}.
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param precioUnitario el valor.
          * @return este <i>builder</i>.
          */
@@ -556,6 +574,9 @@ public final class Item {
 
         /**
          * Carga el tipo de cambio del ítem ({@code dTiCamIt}; con cambio por ítem, E725).
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param tipoCambio el valor, con su escala; {@code null} es «no cargado».
          * @return este <i>builder</i>.
@@ -569,6 +590,9 @@ public final class Item {
          * Atajo de texto (N5) de {@code tipoCambio(BigDecimal)}, con punto decimal. {@code "100.000"} es cien; un texto
          * con coma, separador de miles o letras no lanza: es un valor no admitido.
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param tipoCambio el valor; {@code null} o vacío es «no cargado».
          * @return este <i>builder</i>.
          */
@@ -581,6 +605,9 @@ public final class Item {
          * Atajo entero (N5) de {@code tipoCambio(BigDecimal)}, sin decimales. Un {@code Long} nulo lanza
          * {@code NullPointerException} al llamar, por el <i>unboxing</i>: para un valor que puede ser nulo, la firma
          * {@code BigDecimal}.
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param tipoCambio el valor.
          * @return este <i>builder</i>.
@@ -615,6 +642,9 @@ public final class Item {
         /**
          * Carga la tasa del IVA ({@code dTasaIVA}: 0, 5 o 10, sin decimales, JBS-E-92).
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param tasaIva el valor, con su escala; {@code null} es «no cargado».
          * @return este <i>builder</i>.
          */
@@ -626,6 +656,9 @@ public final class Item {
         /**
          * Atajo de texto (N5) de {@code tasaIva(BigDecimal)}, con punto decimal. {@code "100.000"} es cien; un texto
          * con coma, separador de miles o letras no lanza: es un valor no admitido.
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param tasaIva el valor; {@code null} o vacío es «no cargado».
          * @return este <i>builder</i>.
@@ -640,6 +673,9 @@ public final class Item {
          * {@code NullPointerException} al llamar, por el <i>unboxing</i>: para un valor que puede ser nulo, la firma
          * {@code BigDecimal}.
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param tasaIva el valor.
          * @return este <i>builder</i>.
          */
@@ -650,6 +686,9 @@ public final class Item {
 
         /**
          * Carga la proporción gravada del IVA ({@code dPropIVA}; sin cargar, 100 con afectación gravada, D40).
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param proporcionIva el valor, con su escala; {@code null} es «no cargado».
          * @return este <i>builder</i>.
@@ -663,6 +702,9 @@ public final class Item {
          * Atajo de texto (N5) de {@code proporcionIva(BigDecimal)}, con punto decimal. {@code "100.000"} es cien; un texto
          * con coma, separador de miles o letras no lanza: es un valor no admitido.
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param proporcionIva el valor; {@code null} o vacío es «no cargado».
          * @return este <i>builder</i>.
          */
@@ -675,6 +717,9 @@ public final class Item {
          * Atajo entero (N5) de {@code proporcionIva(BigDecimal)}, sin decimales. Un {@code Long} nulo lanza
          * {@code NullPointerException} al llamar, por el <i>unboxing</i>: para un valor que puede ser nulo, la firma
          * {@code BigDecimal}.
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param proporcionIva el valor.
          * @return este <i>builder</i>.
@@ -730,6 +775,9 @@ public final class Item {
         /**
          * Carga el descuento por unidad ({@code dDescItem}; sin cargar y con precio, 0, D40).
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param descuento el valor, con su escala; {@code null} es «no cargado».
          * @return este <i>builder</i>.
          */
@@ -741,6 +789,9 @@ public final class Item {
         /**
          * Atajo de texto (N5) de {@code descuento(BigDecimal)}, con punto decimal. {@code "100.000"} es cien; un texto
          * con coma, separador de miles o letras no lanza: es un valor no admitido.
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param descuento el valor; {@code null} o vacío es «no cargado».
          * @return este <i>builder</i>.
@@ -755,6 +806,9 @@ public final class Item {
          * {@code NullPointerException} al llamar, por el <i>unboxing</i>: para un valor que puede ser nulo, la firma
          * {@code BigDecimal}.
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param descuento el valor.
          * @return este <i>builder</i>.
          */
@@ -765,6 +819,9 @@ public final class Item {
 
         /**
          * Carga el descuento global por unidad ({@code dDescGloItem}; sin cargar y con precio, 0, D40).
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param descuentoGlobal el valor, con su escala; {@code null} es «no cargado».
          * @return este <i>builder</i>.
@@ -777,6 +834,9 @@ public final class Item {
         /**
          * Atajo de texto (N5) de {@code descuentoGlobal(BigDecimal)}, con punto decimal. {@code "100.000"} es cien; un texto
          * con coma, separador de miles o letras no lanza: es un valor no admitido.
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param descuentoGlobal el valor; {@code null} o vacío es «no cargado».
          * @return este <i>builder</i>.
@@ -791,6 +851,9 @@ public final class Item {
          * {@code NullPointerException} al llamar, por el <i>unboxing</i>: para un valor que puede ser nulo, la firma
          * {@code BigDecimal}.
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param descuentoGlobal el valor.
          * @return este <i>builder</i>.
          */
@@ -801,6 +864,9 @@ public final class Item {
 
         /**
          * Carga el anticipo por unidad ({@code dAntPreUniIt}).
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param anticipo el valor, con su escala; {@code null} es «no cargado».
          * @return este <i>builder</i>.
@@ -813,6 +879,9 @@ public final class Item {
         /**
          * Atajo de texto (N5) de {@code anticipo(BigDecimal)}, con punto decimal. {@code "100.000"} es cien; un texto
          * con coma, separador de miles o letras no lanza: es un valor no admitido.
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param anticipo el valor; {@code null} o vacío es «no cargado».
          * @return este <i>builder</i>.
@@ -827,6 +896,9 @@ public final class Item {
          * {@code NullPointerException} al llamar, por el <i>unboxing</i>: para un valor que puede ser nulo, la firma
          * {@code BigDecimal}.
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param anticipo el valor.
          * @return este <i>builder</i>.
          */
@@ -837,6 +909,9 @@ public final class Item {
 
         /**
          * Carga el anticipo global por unidad ({@code dAntGloPreUniIt}).
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param anticipoGlobal el valor, con su escala; {@code null} es «no cargado».
          * @return este <i>builder</i>.
@@ -850,6 +925,9 @@ public final class Item {
          * Atajo de texto (N5) de {@code anticipoGlobal(BigDecimal)}, con punto decimal. {@code "100.000"} es cien; un texto
          * con coma, separador de miles o letras no lanza: es un valor no admitido.
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param anticipoGlobal el valor; {@code null} o vacío es «no cargado».
          * @return este <i>builder</i>.
          */
@@ -862,6 +940,9 @@ public final class Item {
          * Atajo entero (N5) de {@code anticipoGlobal(BigDecimal)}, sin decimales. Un {@code Long} nulo lanza
          * {@code NullPointerException} al llamar, por el <i>unboxing</i>: para un valor que puede ser nulo, la firma
          * {@code BigDecimal}.
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param anticipoGlobal el valor.
          * @return este <i>builder</i>.
@@ -1014,6 +1095,9 @@ public final class Item {
         /**
          * Carga la cantidad de quiebra o merma ({@code dCanQuiMer}; en la remisión, E717).
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param cantidadQuiebraMerma el valor, con su escala; {@code null} es «no cargado».
          * @return este <i>builder</i>.
          */
@@ -1025,6 +1109,9 @@ public final class Item {
         /**
          * Atajo de texto (N5) de {@code cantidadQuiebraMerma(BigDecimal)}, con punto decimal. {@code "100.000"} es cien; un texto
          * con coma, separador de miles o letras no lanza: es un valor no admitido.
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param cantidadQuiebraMerma el valor; {@code null} o vacío es «no cargado».
          * @return este <i>builder</i>.
@@ -1039,6 +1126,9 @@ public final class Item {
          * {@code NullPointerException} al llamar, por el <i>unboxing</i>: para un valor que puede ser nulo, la firma
          * {@code BigDecimal}.
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param cantidadQuiebraMerma el valor.
          * @return este <i>builder</i>.
          */
@@ -1049,6 +1139,9 @@ public final class Item {
 
         /**
          * Carga el porcentaje de quiebra o merma ({@code dPorQuiMer}, de 0 a 100; en la remisión, E717).
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param porcentajeQuiebraMerma el valor, con su escala; {@code null} es «no cargado».
          * @return este <i>builder</i>.
@@ -1062,6 +1155,9 @@ public final class Item {
          * Atajo de texto (N5) de {@code porcentajeQuiebraMerma(BigDecimal)}, con punto decimal. {@code "100.000"} es cien; un texto
          * con coma, separador de miles o letras no lanza: es un valor no admitido.
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param porcentajeQuiebraMerma el valor; {@code null} o vacío es «no cargado».
          * @return este <i>builder</i>.
          */
@@ -1074,6 +1170,9 @@ public final class Item {
          * Atajo entero (N5) de {@code porcentajeQuiebraMerma(BigDecimal)}, sin decimales. Un {@code Long} nulo lanza
          * {@code NullPointerException} al llamar, por el <i>unboxing</i>: para un valor que puede ser nulo, la firma
          * {@code BigDecimal}.
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param porcentajeQuiebraMerma el valor.
          * @return este <i>builder</i>.

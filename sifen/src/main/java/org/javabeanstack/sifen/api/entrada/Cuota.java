@@ -52,6 +52,9 @@ public final class Cuota {
     /**
      * Crea una cuota.
      *
+     * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+     * admitido (DA9).</p>
+     *
      * @param monto el monto de la cuota ({@code dMonCuota}; obligatorio, JBS-E-54); {@code null} es «no cargado».
      * @param vencimiento el vencimiento ({@code dVencCuo}).
      * @return la cuota.
@@ -65,6 +68,9 @@ public final class Cuota {
      * Crea una cuota con el monto como texto (N5). {@code "100.000"} es cien; un texto con coma o separador de miles
      * es un valor no admitido.
      *
+     * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+     * admitido (DA9).</p>
+     *
      * @param monto el monto de la cuota ({@code dMonCuota}), con punto decimal; {@code null} es «no cargado».
      * @param vencimiento el vencimiento ({@code dVencCuo}).
      * @return la cuota.
@@ -76,6 +82,9 @@ public final class Cuota {
 
     /**
      * Crea una cuota con el monto entero (N5).
+     *
+     * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+     * admitido (DA9).</p>
      *
      * @param monto el monto de la cuota ({@code dMonCuota}), sin decimales.
      * @param vencimiento el vencimiento ({@code dVencCuo}).

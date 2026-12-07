@@ -52,11 +52,13 @@ import org.javabeanstack.sifen.core.types.CMondT;
  * y queda como valor no admitido en {@code cantidadCuotas}. Las cuotas cargadas con {@code cuota(...)} van después
  * de las generadas.</p>
  *
- * <p><b>Cota del total</b> (DA3): rige <b>solo para la generación de cuotas</b>. Un total con más de 18 dígitos enteros
- * o más de 18 decimales significativos no genera ninguna cuota y queda como valor no admitido en {@code cuotas}, con el
- * valor original tal como se cargó; así un exponente enorme ({@code "1E+100000000"}) no deja el hilo calculando. Un
- * total de 16 a 18 dígitos enteros sigue generando cuotas, aunque ninguna quepa en {@code dMonCuota}: lo informa la
- * validación (JBS-E-55).</p>
+ * <p><b>Cota de los importes</b> (DA3, precisada por DA9): un importe con más de 18 dígitos enteros o más de 18
+ * decimales no se carga: queda como valor no admitido. Rige para todo importe de la entrada, no solo para las cuotas;
+ * acá, el total de {@code enCuotas(...)} (en la clave {@code cuotas}, y no genera ninguna cuota), la entrega inicial y
+ * el monto de cada cuota, cada uno con su clave. El valor original se guarda tal como se cargó; así un exponente
+ * enorme ({@code "1E+100000000"}) no deja el hilo calculando. Un cero con más de 18 decimales ({@code "0E-2000000000"})
+ * también queda fuera (M2-11). Un total de 16 a 18 dígitos enteros sigue generando cuotas, aunque ninguna quepa en
+ * {@code dMonCuota}: lo informa la validación (JBS-E-55).</p>
  *
  * <p>Bordes del reparto, todos sin lanzar: con una sola cuota, su monto es el total con su escala ({@code 100} y no
  * {@code 100.00} en USD); un total con más decimales que la moneda deja esos decimales en la última cuota (100.005 USD
@@ -79,8 +81,6 @@ import org.javabeanstack.sifen.core.types.CMondT;
 public final class Credito {
     /** Máximo de cuotas ({@code dCuotas}, JBS-E-48): el tope de las generadas (E1-21). */
     private static final int MAX_CUOTAS = 999;
-    /** Cota de dígitos enteros y de decimales significativos del total de las cuotas generadas (DA3). */
-    private static final int MAX_DIGITOS_TOTAL = 18;
 
     private final boolean enCuotas;
     private final String plazo;
@@ -153,21 +153,21 @@ public final class Credito {
      * {@code EntradaDE.build()}.
      *
      * @param cantidad cuántas cuotas se generan; no fija {@code dCuotas}. Mayor que 999: ninguna, y valor no admitido.
-     * @param total el total a repartir; {@code null} no genera ninguna. Con más de 18 dígitos enteros o más de 18
-     *        decimales significativos tampoco, y queda como valor no admitido en {@code cuotas} (DA3).
+     * @param total el total a repartir; {@code null} no genera ninguna. Un importe con más de 18 dígitos enteros o más de
+     *        18 decimales no se carga: queda como valor no admitido en {@code cuotas} y no genera ninguna (DA9).
      * @param primerVencimiento el vencimiento de la primera cuota.
      * @param periodicidad el período entre vencimientos ({@code Period.ofMonths(1)}).
      * @return el <i>builder</i>.
      */
     public static Builder enCuotas(Integer cantidad, BigDecimal total, LocalDate primerVencimiento, Period periodicidad) {
         Builder b = new Builder(true);
-        return b.generar(cantidad, b.carga.importe("total", total), total == null ? null : total.toString(),
-                primerVencimiento, periodicidad);
+        return b.generar(cantidad, b.carga.importe("total", total), primerVencimiento, periodicidad);
     }
 
     /**
      * Empieza un crédito en cuotas con cuotas generadas y el total como texto (N5). Un texto que no es un número, o un
-     * número fuera de la cota de la generación (DA3), es un valor no admitido ({@code cuotas}) y no genera ninguna.
+     * número con más de 18 dígitos enteros o más de 18 decimales (DA9), es un valor no admitido ({@code cuotas}) y no
+     * genera ninguna.
      *
      * @param cantidad cuántas cuotas se generan; no fija {@code dCuotas}. Mayor que 999: ninguna, y valor no admitido.
      * @param total el total a repartir, con punto decimal.
@@ -177,22 +177,22 @@ public final class Credito {
      */
     public static Builder enCuotas(Integer cantidad, String total, LocalDate primerVencimiento, Period periodicidad) {
         Builder b = new Builder(true);
-        return b.generar(cantidad, b.carga.importe("total", total), total, primerVencimiento, periodicidad);
+        return b.generar(cantidad, b.carga.importe("total", total), primerVencimiento, periodicidad);
     }
 
     /**
      * Empieza un crédito en cuotas con cuotas generadas y el total entero (N5).
      *
      * @param cantidad cuántas cuotas se generan; no fija {@code dCuotas}. Mayor que 999: ninguna, y valor no admitido.
-     * @param total el total a repartir, sin decimales; uno de 19 dígitos queda fuera de la cota (DA3).
+     * @param total el total a repartir, sin decimales; uno de 19 dígitos no se carga: queda como valor no
+     *        admitido en {@code cuotas} (DA9).
      * @param primerVencimiento el vencimiento de la primera cuota.
      * @param periodicidad el período entre vencimientos.
      * @return el <i>builder</i>.
      */
     public static Builder enCuotas(Integer cantidad, long total, LocalDate primerVencimiento, Period periodicidad) {
         Builder b = new Builder(true);
-        return b.generar(cantidad, b.carga.importe("total", total), String.valueOf(total), primerVencimiento,
-                periodicidad);
+        return b.generar(cantidad, b.carga.importe("total", total), primerVencimiento, periodicidad);
     }
 
     /**
@@ -224,31 +224,6 @@ public final class Credito {
             cantidad = lista.size();
         }
         return new Credito(b, lista, cantidad, moneda, true);
-    }
-
-    /**
-     * Cota del total de las cuotas generadas (DA3, E2-01): más de 18 dígitos enteros o más de 18 decimales
-     * significativos nunca da una cuota válida ({@code dMonCuota} N 1-15p(0-4), cantidad hasta 999). Se mide con
-     * {@code precision()} y {@code scale()} antes de cualquier operación, para que un exponente enorme
-     * ({@code "1E+100000000"}) no deje el hilo calculando. Solo la parte decimal de un número corto se normaliza para
-     * no contar los ceros finales.
-     *
-     * @param total el total cargado.
-     * @return {@code true} si queda fuera de la cota.
-     */
-    private static boolean fueraDeCota(BigDecimal total) {
-        long scale = total.scale();
-        long precision = total.precision();
-        if (precision - scale > MAX_DIGITOS_TOTAL) {
-            return true;
-        }
-        if (scale <= MAX_DIGITOS_TOTAL) {
-            return false;
-        }
-        if (precision > 2L * MAX_DIGITOS_TOTAL) {
-            return true;
-        }
-        return total.stripTrailingZeros().scale() > MAX_DIGITOS_TOTAL;
     }
 
     /** Reparte el total (D22, D34); si no se puede, ninguna cuota. Nunca lanza (D43). */
@@ -345,7 +320,7 @@ public final class Credito {
 
     /**
      * Devuelve los valores no admitidos (D26) del crédito y de sus cuotas ({@code cuotas[0].monto}), con el valor
-     * original. {@code cuotas} es el total de {@code enCuotas(...)} que no se pudo usar (DA3). {@code cantidadCuotas}
+     * original. {@code cuotas} es el total de {@code enCuotas(...)} que no se pudo usar (DA3, DA9). {@code cantidadCuotas}
      * puede traer dos valores separados por {@code "; "}: la cantidad de {@code enCuotas(...)} que pasó el tope de 999
      * y el {@code n} no admitido de {@code cantidadCuotas(n)}; un {@code n} válido no borra la marca del tope (DA4).
      *
@@ -413,17 +388,12 @@ public final class Credito {
 
         /**
          * Guarda los datos de las cuotas generadas. Una cantidad mayor que 999 (E1-21) y un total que no es un número
-         * o está fuera de la cota (DA3) son valores no admitidos; el total, con su valor original en {@code cuotas}.
+         * o está fuera de la cota (DA9) son valores no admitidos; el total, con su valor original en {@code cuotas}.
          */
-        private Builder generar(Integer cantidad, BigDecimal total, String original, LocalDate primerVencimiento,
-                Period periodicidad) {
+        private Builder generar(Integer cantidad, BigDecimal total, LocalDate primerVencimiento, Period periodicidad) {
             this.cuotasGeneradas = true;
-            if (total != null && fueraDeCota(total)) {
-                carga.noAdmitido("cuotas", original);
-                this.generarTotal = null;
-            } else {
-                this.generarTotal = total;
-            }
+            // un total fuera de la cota (DA9) ya llega nulo, con su original en la clave «total», que pasa a «cuotas»
+            this.generarTotal = total;
             this.generarPrimerVencimiento = primerVencimiento;
             this.generarPeriodicidad = periodicidad;
             if (cantidad != null && cantidad > MAX_CUOTAS) {
@@ -512,6 +482,9 @@ public final class Credito {
         /**
          * Carga el monto de la entrega inicial ({@code dMonEnt}); sus pagos van en {@code EntradaDE.Builder.credito(credito, pagos)}.
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param entregaInicial el valor, con su escala; {@code null} es «no cargado».
          * @return este <i>builder</i>.
          */
@@ -523,6 +496,9 @@ public final class Credito {
         /**
          * Atajo de texto (N5) de {@code entregaInicial(BigDecimal)}, con punto decimal. {@code "100.000"} es cien; un texto
          * con coma, separador de miles o letras no lanza: es un valor no admitido.
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param entregaInicial el valor; {@code null} o vacío es «no cargado».
          * @return este <i>builder</i>.
@@ -536,6 +512,9 @@ public final class Credito {
          * Atajo entero (N5) de {@code entregaInicial(BigDecimal)}, sin decimales. Un {@code Long} nulo lanza
          * {@code NullPointerException} al llamar, por el <i>unboxing</i>: para un valor que puede ser nulo, la firma
          * {@code BigDecimal}.
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param entregaInicial el valor.
          * @return este <i>builder</i>.

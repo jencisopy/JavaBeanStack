@@ -42,6 +42,9 @@ import java.util.function.ToIntFunction;
  * seguro entre hilos, igual que los <i>builders</i>.</p>
  */
 final class Carga {
+    /** Cota de dígitos enteros y de decimales de los importes y las cantidades (DA9). */
+    static final int MAX_DIGITOS = 18;
+
     private final LinkedHashMap<String, String> noAdmitidos = new LinkedHashMap<>();
 
     /**
@@ -192,9 +195,13 @@ final class Carga {
      *
      * @param clave el nombre del dato.
      * @param valor el importe; {@code null} es «no cargado».
-     * @return el importe, con su escala.
+     * @return el importe, con su escala, o {@code null} si queda fuera de la cota (DA9).
      */
     BigDecimal importe(String clave, BigDecimal valor) {
+        if (fueraDeCota(valor)) {
+            noAdmitido(clave, valor);
+            return null;
+        }
         admitido(clave);
         return valor;
     }
@@ -204,11 +211,10 @@ final class Carga {
      *
      * @param clave el nombre del dato.
      * @param valor el importe.
-     * @return el importe.
+     * @return el importe, o {@code null} si tiene 19 dígitos (fuera de la cota, DA9).
      */
     BigDecimal importe(String clave, long valor) {
-        admitido(clave);
-        return BigDecimal.valueOf(valor);
+        return importe(clave, BigDecimal.valueOf(valor));
     }
 
     /**
@@ -217,7 +223,7 @@ final class Carga {
      *
      * @param clave el nombre del dato.
      * @param valor el texto; {@code null} o vacío es «no cargado».
-     * @return el importe, o {@code null} si no se cargó o no es un número.
+     * @return el importe, o {@code null} si no se cargó, no es un número o queda fuera de la cota (DA9).
      */
     BigDecimal importe(String clave, String valor) {
         String t = Valores.texto(valor);
@@ -225,14 +231,51 @@ final class Carga {
             admitido(clave);
             return null;
         }
+        BigDecimal b;
         try {
-            BigDecimal b = new BigDecimal(t);
-            admitido(clave);
-            return b;
+            b = new BigDecimal(t);
         } catch (RuntimeException e) {
             noAdmitido(clave, valor);
             return null;
         }
+        if (fueraDeCota(b)) {
+            noAdmitido(clave, valor);
+            return null;
+        }
+        admitido(clave);
+        return b;
+    }
+
+    /**
+     * Cota de todo importe y cantidad de la entrada (DA9, que precisa DA3; I3-01, M3-04, M2-11): un importe con más de
+     * {@value #MAX_DIGITOS} dígitos enteros o más de {@value #MAX_DIGITOS} decimales no se carga: queda como valor no
+     * admitido. El formato más ancho del manual técnico es N 1-15p(0-8): solo se rechaza lo que nunca validaría; de 16 a
+     * 18 dígitos enteros lo sigue informando la validación. Un cero con más de {@value #MAX_DIGITOS} decimales
+     * ({@code "0E-2000000000"}) también queda fuera (M2-11): no tiene cifras significativas, pero su escala no cabe en
+     * ningún dato y no se podría escribir ni mostrar.
+     *
+     * <p>Se mide antes de cualquier otra operación sobre el valor: los enteros con {@code precision() - scale()} y los
+     * decimales con la escala después de {@code stripTrailingZeros()}, que no expande el número. Así un exponente
+     * enorme ({@code "1E+100000000"}) no deja el hilo calculando, ni acá ni en la validación ni en el armado. El valor
+     * admitido no cambia: conserva su escala tal como se cargó (D14). No es una normalización (D12): el valor se acepta
+     * o se rechaza. El original rechazado se guarda con {@code toString()} (o el texto tal como llegó), nunca con
+     * {@code toPlainString()}, que sí lo expandiría.</p>
+     *
+     * @param valor el importe; {@code null} cumple.
+     * @return {@code true} si queda fuera de la cota.
+     */
+    static boolean fueraDeCota(BigDecimal valor) {
+        if (valor == null) {
+            return false;
+        }
+        long escala = valor.scale();
+        if ((long) valor.precision() - escala > MAX_DIGITOS) {
+            return true;
+        }
+        if (escala <= MAX_DIGITOS) {
+            return false;
+        }
+        return valor.signum() == 0 || valor.stripTrailingZeros().scale() > MAX_DIGITOS;
     }
 
     /**

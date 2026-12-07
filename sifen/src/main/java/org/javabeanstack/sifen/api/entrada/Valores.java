@@ -42,8 +42,6 @@ final class Valores {
     static final ZoneId ASUNCION = ZoneId.of("America/Asuncion");
     /** Mayor código de seguridad ({@code dCodSeg}): nueve dígitos. */
     private static final int MAX_CODIGO_SEGURIDAD = 999_999_999;
-    /** Generador del código de seguridad; {@link SecureRandom} es seguro entre hilos. */
-    private static final SecureRandom AZAR = new SecureRandom();
 
     private Valores() {
     }
@@ -130,12 +128,14 @@ final class Valores {
     }
 
     /**
-     * Genera un código de seguridad al azar (D40): de 1 a 999.999.999, con ceros a la izquierda hasta 9 dígitos.
+     * Genera un código de seguridad al azar (D40): de 1 a 999.999.999, con ceros a la izquierda hasta 9 dígitos. Usa un
+     * {@link SecureRandom} nuevo en cada llamada, como {@code SifenUtil.generateRandomNumber()}: sin estado estático en
+     * el camino de {@code SifenClient} ({@code MultiCompanyClientTest}; plan JBSENT, Fase 3).
      *
      * @return el código, de nueve caracteres.
      */
     static String codigoSeguridad() {
-        return ceros(AZAR.nextInt(MAX_CODIGO_SEGURIDAD) + 1, 9);
+        return ceros(new SecureRandom().nextInt(MAX_CODIGO_SEGURIDAD) + 1, 9);
     }
 
     /**

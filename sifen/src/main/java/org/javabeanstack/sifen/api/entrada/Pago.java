@@ -235,6 +235,9 @@ public final class Pago {
         /**
          * Carga el monto del pago ({@code dMonTiPag}; obligatorio, JBS-E-32).
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param monto el monto, con su escala.
          * @return este <i>builder</i>.
          */
@@ -247,6 +250,9 @@ public final class Pago {
          * Carga el monto del pago como texto (N5), con punto decimal. {@code "100.000"} es cien; un texto con coma o
          * separador de miles es un valor no admitido.
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param monto el monto.
          * @return este <i>builder</i>.
          */
@@ -258,6 +264,9 @@ public final class Pago {
         /**
          * Carga el monto del pago, sin decimales (N5). Un {@code Long} nulo lanza {@code NullPointerException} al
          * llamar, por el <i>unboxing</i>: para un valor que puede ser nulo, la firma {@code BigDecimal}.
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param monto el monto.
          * @return este <i>builder</i>.
@@ -304,6 +313,9 @@ public final class Pago {
         /**
          * Carga el tipo de cambio del pago ({@code dTiCamTiPag}; con moneda distinta de PYG, E611).
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param cambio el tipo de cambio.
          * @return este <i>builder</i>.
          */
@@ -315,6 +327,9 @@ public final class Pago {
         /**
          * Carga el tipo de cambio del pago como texto (N5).
          *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
+         *
          * @param cambio el tipo de cambio, con punto decimal.
          * @return este <i>builder</i>.
          */
@@ -325,6 +340,9 @@ public final class Pago {
 
         /**
          * Carga el tipo de cambio del pago, sin decimales (N5).
+         *
+         * <p>Un importe con más de 18 dígitos enteros o más de 18 decimales no se carga: queda como valor no
+         * admitido (DA9).</p>
          *
          * @param cambio el tipo de cambio.
          * @return este <i>builder</i>.
