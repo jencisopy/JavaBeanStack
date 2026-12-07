@@ -28,13 +28,13 @@ import java.time.ZonedDateTime;
 
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.ErrorEntrada;
-import org.javabeanstack.sifen.api.entrada.Item;
-import org.javabeanstack.sifen.api.entrada.Pago;
-import org.javabeanstack.sifen.api.entrada.Receptor;
-import org.javabeanstack.sifen.api.entrada.Ubicacion;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.ErrorComprobante;
+import org.javabeanstack.sifen.api.extended.Item;
+import org.javabeanstack.sifen.api.extended.Pago;
+import org.javabeanstack.sifen.api.extended.Receptor;
+import org.javabeanstack.sifen.api.extended.Ubicacion;
 import org.javabeanstack.sifen.simulator.SifenSimulator;
 
 public class CodigosPrimitivosEjemplo {
@@ -49,7 +49,7 @@ public class CodigosPrimitivosEjemplo {
             Integer unidadMedida = 77;                         // unidad
             Integer afectacionIva = 1;                         // gravado
 
-            EntradaDE.Builder b = EntradaDE.factura()
+            Comprobante.Builder b = Comprobante.factura()
                     .timbrado(12345678, LocalDate.of(2026, 1, 2))
                     .numero(1, 1, 8)                           // "001", "001", "0000008"
                     .fechaEmision(ZonedDateTime.now(FacturaEntradaEjemplo.ASUNCION))
@@ -73,17 +73,17 @@ public class CodigosPrimitivosEjemplo {
                             .build())
                     .contado(Pago.create(1).monto(new BigDecimal("100000")).build());   // 1: efectivo
 
-            EntradaDE factura = b.build();
+            Comprobante factura = b.build();
             System.out.println("Tipo de transacción: " + factura.getTipoTransaccion().name()
                     + ", moneda: " + factura.getMoneda().name());
             System.out.println("Válida: " + sifen.validate(factura).isValida());
 
             // Un código que no existe no lanza: el getter devuelve null y el valor queda como no admitido.
-            EntradaDE conError = b.tipoTransaccion(99).build();   // en un builder la última llamada gana
+            Comprobante conError = b.tipoTransaccion(99).build();  // en un builder la última llamada gana
             System.out.println("Tipo de transacción: " + conError.getTipoTransaccion()
                     + ", no admitidos: " + conError.getValoresNoAdmitidos());
-            EntradaValidada v = sifen.validate(conError);
-            for (ErrorEntrada e : v.getErrores()) {
+            ComprobanteValidado v = sifen.validate(conError);
+            for (ErrorComprobante e : v.getErrores()) {
                 System.out.println(e.getRuta() + (e.isValorNoAdmitido() ? " (no admitido: " + e.getValor() + ")"
                         : " (" + e.getError().getCode() + ")") + ": " + e.getMensaje());
             }

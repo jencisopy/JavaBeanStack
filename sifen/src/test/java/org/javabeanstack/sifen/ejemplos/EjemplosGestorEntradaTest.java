@@ -61,7 +61,7 @@ public class EjemplosGestorEntradaTest {
 
     @Test
     public void politica() throws Exception {
-        EjemplosEntradaNeutraTest.afirmarSalida(PoliticaEntradaEjemplo.class,
+        EjemplosEntradaNeutraTest.afirmarSalida(PoliticaComprobanteEjemplo.class,
                 "receptor.telefono: VACIADO",
                 "receptor.telefono: IGNORADO_NO_PERMITIDO (La política solo permite vaciar este campo.)",
                 "receptor.direccion: VACIADO",

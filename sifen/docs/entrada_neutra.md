@@ -1,7 +1,7 @@
-# `jbs-sifen` — Entrada neutra (`api.entrada`)
+# `jbs-sifen` — Entrada neutra (`api.extended`)
 
 Este documento es la referencia técnica de la **entrada neutra** de `jbs-sifen`: el paquete
-`org.javabeanstack.sifen.api.entrada`, que arma una factura, una autofactura, una nota de crédito o de débito
+`org.javabeanstack.sifen.api.extended`, que arma una factura, una autofactura, una nota de crédito o de débito
 o una nota de remisión con tipos inmutables y *builders*, sin tocar el grafo `Tg*`, y la convierte al
 `DocumentoElectronico` de siempre. Dice qué carga cada método, qué es obligatorio, qué valores pone la librería
 y cómo se traducen las rutas de los errores. La API existe desde la versión **2.2.0** y es **provisional**
@@ -69,7 +69,7 @@ aplica `ISifenClient.validateDE`): la entrada no las repite, solo dice cuál res
 
 | Tipo | Qué muestra `toString` |
 |---|---|
-| `EntradaDE` | Tipo de documento, establecimiento, punto y número, fecha de emisión, moneda y cantidad de ítems |
+| `Comprobante` | Tipo de documento, establecimiento, punto y número, fecha de emisión, moneda y cantidad de ítems |
 | `Emisor`, `Receptor`, `Vendedor`, `Transportista` | Solo el nombre del tipo y la naturaleza (`Receptor[contribuyente]`) |
 | `Item` | Código, cantidad, precio unitario y afectación del IVA |
 | `Pago` | Tipo, moneda y monto. `PagoTarjeta`: la denominación. `PagoCheque`: nada |
@@ -77,7 +77,7 @@ aplica `ISifenClient.validateDE`): la entrada no las repite, solo dice cuál res
 | `DocumentoAsociado` | La forma (electrónico, impreso o constancia) y, si es electrónico, el CDC |
 | `Transporte`, `Local`, `Vehiculo` | Modalidad; departamento y ciudad; tipo y marca |
 | `Ubicacion`, `ActividadEconomica` | Todos sus datos (no son de personas) |
-| `EntradaValidada`, `ErrorEntrada` | Cantidad de errores y de avisos; ruta y mensaje |
+| `ComprobanteValidado`, `ErrorComprobante` | Cantidad de errores y de avisos; ruta y mensaje |
 
 ### Excepciones
 
@@ -94,12 +94,12 @@ Lista cerrada de lo que la entrada puede lanzar:
 
 | Dónde | Cuándo | Qué lanza | Mensaje |
 |---|---|---|---|
-| `EntradaDE.notaCredito(factura, cdc)` y `notaDebito(factura, cdc)` | `factura` es `null` | `IllegalArgumentException` | «EntradaDE.notaCredito: el parámetro "factura" es nulo. Pase la EntradaDE de la factura que se corrige; si no la tiene, use EntradaDE.notaCredito() sin parámetros y cargue el emisor, el receptor y el documento asociado.» (ídem con `notaDebito`) |
+| `Comprobante.notaCredito(factura, cdc)` y `notaDebito(factura, cdc)` | `factura` es `null` | `IllegalArgumentException` | «Comprobante.notaCredito: el parámetro "factura" es nulo. Pase el Comprobante de la factura que se corrige; si no la tiene, use Comprobante.notaCredito() sin parámetros y cargue el emisor, el receptor y el documento asociado.» (ídem con `notaDebito`) |
 | `Item.create(base)` | `base` es `null` | `IllegalArgumentException` | «Item.create: el parámetro "base" es nulo. Pase el ítem del que se parte, o use Item.create(codigo, descripcion) para uno nuevo.» |
-| `EntradaValidada.create(entrada, documento, validacion)` | Alguno es `null` | `IllegalArgumentException` | «EntradaValidada.create: el parámetro "{nombre}" es nulo. Este método lo llama ISifenClient.validate; para validar una entrada use validate(entrada).» |
-| `PoliticaEntrada.Builder.campo(ruta)` y `campoSoloVaciado(ruta)` | La ruta es nula, vacía, no existe, tiene índice o está fuera del techo | `IllegalArgumentException` | Ver «La política», en «Gestor de eventos de la entrada» |
-| `ISifenClient.toDocument(entrada)` y `validate(entrada)` | `entrada` es `null` | `SifenException` con el código existente `JBS-VAL-01`, como `sign(null)` | «No se recibió el documento a validar (documento electrónico o evento).» |
-| `ISifenClient.toDocument(entrada)` y `validate(entrada)` | Una falla interna no prevista del conversor | `SifenException` con el código existente `JBS-INT-00`, con la causa y el id de correlación | «Ocurrió un error interno en la librería de SIFEN.» |
+| `ComprobanteValidado.create(comprobante, documento, validacion)` | Alguno es `null` | `IllegalArgumentException` | «ComprobanteValidado.create: el parámetro "{nombre}" es nulo. Este método lo llama ISifenClient.validate; para validar un comprobante use validate(comprobante).» |
+| `PoliticaComprobante.Builder.campo(ruta)` y `campoSoloVaciado(ruta)` | La ruta es nula, vacía, no existe, tiene índice o está fuera del techo | `IllegalArgumentException` | Ver «La política», en «Gestor de eventos de la entrada» |
+| `ISifenClient.toDocument(comprobante)` y `validate(comprobante)` | `comprobante` es `null` | `SifenException` con el código existente `JBS-VAL-01`, como `sign(null)` | «No se recibió el documento a validar (documento electrónico o evento).» |
+| `ISifenClient.toDocument(comprobante)` y `validate(comprobante)` | Una falla interna no prevista del conversor | `SifenException` con el código existente `JBS-INT-00`, con la causa y el id de correlación | «Ocurrió un error interno en la librería de SIFEN.» |
 
 Por qué `IllegalArgumentException` y no `SifenException` en las tres primeras y en la de la política: las
 fábricas y los *builders* no declaran excepciones comprobadas (obligarían a un `try` en cada línea del armado),
@@ -128,7 +128,7 @@ llama y no dentro de un método de la entrada; el javadoc y la guía las adviert
 
 - pasar un `Long` o un `Integer` nulo a un atajo `long` (`cantidad(entidad.getCantidad())`): Java lanza
   `NullPointerException` al desempaquetar, antes de entrar al método;
-- modificar una lista que devolvió un getter (`entrada.getItems().add(...)`): la lista es inmodificable y
+- modificar una lista que devolvió un getter (`comprobante.getItems().add(...)`): la lista es inmodificable y
   Java lanza `UnsupportedOperationException`.
 
 ### Idioma
@@ -137,8 +137,8 @@ Un dato del documento va en español; una acción o un patrón de Java, en ingl�
 lista cerrada: `build`, `create`, `toDocument`, `validate`, los prefijos `get`/`is` y `pathOf`, más los tres
 del gestor de eventos, `beforeBuild`, `set` y `clear`. Por eso:
 derivar un ítem es `Item.create(Item)` y no `toBuilder()`; crear el resultado de la validación es
-`EntradaValidada.create(...)`. Las siglas van como una palabra, igual que `getCdc()`: `getDv()`, `getNcm()`,
-`getGtin()`.
+`ComprobanteValidado.create(...)`. Las siglas van como una palabra, igual que `getCdc()`: `getDv()`, `getNcm()`,
+`getGtin()`. El nombre del paquete, `api.extended`, va en inglés, como la mecánica; su contenido sigue en español.
 
 ### Códigos del MT
 
@@ -192,7 +192,7 @@ solo importe**, así que no hay combinaciones.
 | Reutilizar objetos leídos de una entrada en otra (`factura.items(remision.getItems())`) | Los getters devuelven también los valores por omisión, así que viajan como si se hubieran cargado: la relevancia de la mercadería de una remisión llega a la factura, donde JBS-E-75 la prohíbe | Armar los ítems de nuevo, o derivarlos con `Item.create(item)` desde el ítem original del integrador, no desde `getItems()` de otra entrada. `validate` lo informa si pasa |
 | `"100.000"` en un importe | Es cien, con tres decimales | Sin separador de miles; para enteros, el atajo `long` |
 | `"1.000,50"` o `"abc"` en un importe | No lanza: queda como valor no admitido y `validate` lo informa | Punto decimal y sin separador de miles |
-| Qué puede lanzar la entrada | Solo lo de la tabla de «Excepciones»: un argumento nulo en `notaCredito(factura, …)`, `notaDebito(factura, …)`, `Item.create(base)` y `EntradaValidada.create(…)` (`IllegalArgumentException` con el parámetro, la causa y la corrección), una ruta que no sirve en `PoliticaEntrada.Builder.campo(…)` o `campoSoloVaciado(…)` (`IllegalArgumentException`), y `toDocument(null)` o `validate(null)` (`JBS-VAL-01`) | Los datos del documento nunca lanzan: se leen en `validate` |
+| Qué puede lanzar la entrada | Solo lo de la tabla de «Excepciones»: un argumento nulo en `notaCredito(factura, …)`, `notaDebito(factura, …)`, `Item.create(base)` y `ComprobanteValidado.create(…)` (`IllegalArgumentException` con el parámetro, la causa y la corrección), una ruta que no sirve en `PoliticaComprobante.Builder.campo(…)` o `campoSoloVaciado(…)` (`IllegalArgumentException`), y `toDocument(null)` o `validate(null)` (`JBS-VAL-01`) | Los datos del documento nunca lanzan: se leen en `validate` |
 | Modificar la lista de un getter (`getItems().add(...)`) | `UnsupportedOperationException` de Java: la lista es inmodificable | Armar otra entrada con el *builder* |
 | Un `Long` o `Integer` nulo en un atajo `long` (`cantidad(entidad.getCantidad())`, `gtin(entidad.getGtin())`) | `NullPointerException` al llamar, por el *unboxing* | Usar la firma `BigDecimal` o `String`, que admiten `null` |
 | Una variable `short` en una firma `Integer` | No compila | Declararla `int` o `Integer` |
@@ -200,7 +200,7 @@ solo importe**, así que no hay combinaciones.
 | `toDocument` y después `sign`, sin `validate` | Un valor no admitido en un dato opcional sale sin ese dato | Usar `validate`, o mirar `getValoresNoAdmitidos()` |
 | Volver a hacer `build()` sin `codigoSeguridad(...)` | Cada `build()` genera otro `dCodSeg`, y con él otro CDC. Convertir varias veces la misma entrada no lo cambia | Guardar la entrada, o fijar el código si se la vuelve a armar |
 | Un getter devuelve un valor que no se cargó | Es el valor por omisión, que pone `build()`: lo que va a ir al XML | Cargar el dato para cambiarlo |
-| `Item`, `Pago` o `Credito` leídos de la entrada no son el objeto que se pasó | `EntradaDE.build()` guarda instancias nuevas cuando completa un valor que depende del documento; el objeto original no cambia | Leer siempre desde la entrada (`entrada.getItems()`) |
+| `Item`, `Pago` o `Credito` leídos de la entrada no son el objeto que se pasó | `Comprobante.build()` guarda instancias nuevas cuando completa un valor que depende del documento; el objeto original no cambia | Leer siempre desde la entrada (`comprobante.getItems()`) |
 | `contadoEfectivo()` y completar después el documento por `Tg*` (otro ítem, la comisión) | El monto del pago quedó calculado antes: no se actualiza | Cargar todo por la entrada, o corregir `dMonTiPag` a mano |
 | Un error del pago de `contadoEfectivo()` | Sale con la ruta `pagos[0].monto`, aunque `getPagos()` está vacía | Es el pago que armó la librería |
 | Un dato de otro tipo de documento (el indicador de presencia en una nota, el motivo de traslado en una factura) | Se carga igual y crea su grupo; la validación lo informa como **aviso** (E010a, E300a, E400a) o como error (E500a) | Revisar también `getAvisos()`, no solo `isValida()` |
@@ -210,7 +210,7 @@ solo importe**, así que no hay combinaciones.
 En las tablas, **Campo MT** es el campo que carga el método y **Obligatorio** dice en qué documentos y con qué
 regla. «Omisión» remite a «Valores por omisión». Las firmas con `(A | B)` son sobrecargas distintas.
 
-### `EntradaDE`
+### `Comprobante`
 
 El documento. Tiene *builder* y una fábrica por tipo de documento.
 
@@ -221,11 +221,11 @@ El documento. Tiene *builder* y una fábrica por tipo de documento.
 | `static Builder notaCredito()` | `iTiDE` = 5, crea `gCamNCDE` | — | |
 | `static Builder notaDebito()` | `iTiDE` = 6, crea `gCamNCDE` | — | |
 | `static Builder notaRemision()` | `iTiDE` = 7, crea `gCamNRE` | — | |
-| `static Builder notaCredito(EntradaDE factura, String cdc)` | Ver «Nota desde la factura» | — | `factura` nula: `IllegalArgumentException` (ver «Excepciones») |
-| `static Builder notaDebito(EntradaDE factura, String cdc)` | Ver «Nota desde la factura» | — | Ídem |
+| `static Builder notaCredito(Comprobante factura, String cdc)` | Ver «Nota desde la factura» | — | `factura` nula: `IllegalArgumentException` (ver «Excepciones») |
+| `static Builder notaDebito(Comprobante factura, String cdc)` | Ver «Nota desde la factura» | — | Ídem |
 | `static String pathOf(String ruta)` | — | — | Ver «Tabla de rutas» |
 
-**`EntradaDE.Builder`**
+**`Comprobante.Builder`**
 
 | Método | Campo MT | Obligatorio | Nota |
 |---|---|---|---|
@@ -269,9 +269,9 @@ El documento. Tiene *builder* y una fábrica por tipo de documento.
 | `fechaFactura(LocalDate fecha)` | `dFecEm` (en la NR) | Motivo 1 sin documento asociado · E506a | Fecha estimada de la factura |
 | `transporte(Transporte transporte)` | `gTransp` | NR · E900 | Opcional en la FE |
 | `vendedor(Vendedor vendedor)` | `gCamAE` | AFE · E300 | |
-| `EntradaDE build()` | — | — | Normaliza, pone los valores por omisión y resuelve las cuotas generadas |
+| `Comprobante build()` | — | — | Normaliza, pone los valores por omisión y resuelve las cuotas generadas |
 
-**Getters de `EntradaDE`**: `getTipoDocumento()` (`TTiDE`), `getNumeroTimbrado()` (`Integer`),
+**Getters de `Comprobante`**: `getTipoDocumento()` (`TTiDE`), `getNumeroTimbrado()` (`Integer`),
 `getInicioTimbrado()`, `getEstablecimiento()`, `getPunto()`, `getNumero()`, `getSerie()`, `getFechaEmision()`
 (`LocalDateTime`), `getTipoEmision()`, `getCodigoSeguridad()`, `getInfoEmisor()`, `getInfoFisco()`,
 `getFechaFirma()` (`LocalDateTime`), `getSistemaFacturacion()` (`Integer`), `getTipoTransaccion()`,
@@ -398,8 +398,8 @@ llamada posterior a `afectacionIva`, `tasaIva` o `proporcionIva` cambia solo ese
 carga con los tres métodos: `afectacionIva(4).tasaIva(5).proporcionIva(30)`.
 
 En la **remisión** cada ítem lleva la relevancia de la mercadería y la cantidad o el porcentaje de quiebra o
-merma (E715, E717). Si el integrador **no carga ninguno de los tres**, `EntradaDE.build()` pone el valor por
-omisión «sin tolerancia» (ver «Valores por omisión») y `entrada.getItems()` lo muestra; si carga alguno, van
+merma (E715, E717). Si el integrador **no carga ninguno de los tres**, `Comprobante.build()` pone el valor por
+omisión «sin tolerancia» (ver «Valores por omisión») y `comprobante.getItems()` lo muestra; si carga alguno, van
 solo los que cargó y lo que falte lo informa la validación.
 
 Getters: `getCodigo()`, `getDescripcion()`, `getUnidadMedida()`, `getCantidad()`, `getPrecioUnitario()`,
@@ -544,30 +544,30 @@ Getters: `isExtranjero()`, `getTipoDocumento()`, `getNumeroDocumento()`, `getNom
 `getNumeroCasa()` (`Integer`), `getUbicacion()`, `getDireccionTransaccion()`, `getUbicacionTransaccion()` y
 `getValoresNoAdmitidos()`.
 
-### `EntradaValidada` y `ErrorEntrada`
+### `ComprobanteValidado` y `ErrorComprobante`
 
 | Método | Qué devuelve |
 |---|---|
-| `static EntradaValidada create(EntradaDE entrada, DocumentoElectronico documento, ValidationResult validacion)` | El resultado. Lo llama `ISifenClient.validate`; es público porque el cliente está en otro paquete. Con un argumento nulo, `IllegalArgumentException` (ver «Excepciones») |
+| `static ComprobanteValidado create(Comprobante comprobante, DocumentoElectronico documento, ValidationResult validacion)` | El resultado. Lo llama `ISifenClient.validate`; es público porque el cliente está en otro paquete. Con un argumento nulo, `IllegalArgumentException` (ver «Excepciones») |
 | `DocumentoElectronico getDocumento()` | El documento convertido, listo para `sign` si `isValida()` |
-| `List<ErrorEntrada> getErrores()` | Los errores de `DEValidator` (severidad `ERROR`), en su orden, y después los valores no admitidos, en el orden de la entrada |
-| `List<ErrorEntrada> getAvisos()` | Los avisos de `DEValidator` (severidad `WARNING`) |
+| `List<ErrorComprobante> getErrores()` | Los errores de `DEValidator` (severidad `ERROR`), en su orden, y después los valores no admitidos, en el orden de la entrada |
+| `List<ErrorComprobante> getAvisos()` | Los avisos de `DEValidator` (severidad `WARNING`) |
 | `ValidationResult getValidacion()` | El resultado de `DEValidator` tal cual, sin los valores no admitidos |
 | `boolean isValida()` | `getErrores()` vacía |
-| `String ErrorEntrada.getRuta()` | La ruta de la entrada (`items[0].cantidad`); la del MT si no tiene equivalente |
-| `String ErrorEntrada.getMensaje()` | El mensaje para el usuario, en español |
-| `ValidationError ErrorEntrada.getError()` | El error de `DEValidator`, con su código y la ruta del MT; `null` en un valor no admitido |
-| `boolean ErrorEntrada.isValorNoAdmitido()` | Si es un código desconocido o un número fuera de rango |
-| `String ErrorEntrada.getValor()` | El valor original de un valor no admitido (hasta 40 caracteres); `null` en los demás |
+| `String ErrorComprobante.getRuta()` | La ruta de la entrada (`items[0].cantidad`); la del MT si no tiene equivalente |
+| `String ErrorComprobante.getMensaje()` | El mensaje para el usuario, en español |
+| `ValidationError ErrorComprobante.getError()` | El error de `DEValidator`, con su código y la ruta del MT; `null` en un valor no admitido |
+| `boolean ErrorComprobante.isValorNoAdmitido()` | Si es un código desconocido o un número fuera de rango |
+| `String ErrorComprobante.getValor()` | El valor original de un valor no admitido (hasta 40 caracteres); `null` en los demás |
 
 ### Métodos nuevos de `ISifenClient`
 
 ```java
 @Provisional
-default DocumentoElectronico toDocument(EntradaDE entrada) throws SifenException
+default DocumentoElectronico toDocument(Comprobante comprobante) throws SifenException
 
 @Provisional
-default EntradaValidada validate(EntradaDE entrada) throws SifenException
+default ComprobanteValidado validate(Comprobante comprobante) throws SifenException
 ```
 
 Los dos son `default`, para no romper a quien implementa la interfaz. No son sobrecargas de `validateDE`
@@ -580,7 +580,7 @@ para ese caso.
 
 | Fábrica | Qué fija | Fuente |
 |---|---|---|
-| `EntradaDE.factura()`, `autofactura()`, `notaCredito()`, `notaDebito()`, `notaRemision()` | `iTiDE` = 1, 4, 5, 6 o 7, y el grupo propio | JBS-C-02, JBS-C-03; E010, E300, E400, E500 |
+| `Comprobante.factura()`, `autofactura()`, `notaCredito()`, `notaDebito()`, `notaRemision()` | `iTiDE` = 1, 4, 5, 6 o 7, y el grupo propio | JBS-C-02, JBS-C-03; E010, E300, E400, E500 |
 | `Receptor.contribuyente(...)` | `iNatRec` = 1 | JBS-D-40, D205, D206 |
 | `Receptor.noContribuyente(...)` | `iNatRec` = 2 | JBS-D-40, D208 |
 | `Receptor.innominado()` | `iNatRec` = 2, `iTipIDRec` = 5, `dNumIDRec` = «0», `dNomRec` = «Sin Nombre», `iTiOpe` = 2 (B2C) y `cPaisRec` = `PRY` | D208f (el innominado es B2C), D203 (fuera de B2F, Paraguay), JBS-D-44, JBS-D-46 |
@@ -616,9 +616,9 @@ solo cuando el dato no se cargó.
 Hay dos lugares, según lo que hace falta saber para resolverlo:
 
 - **El `build()` del propio tipo**, cuando alcanza con sus datos.
-- **`EntradaDE.build()`**, cuando depende del documento (el tipo de documento o la moneda de la operación). En
+- **`Comprobante.build()`**, cuando depende del documento (el tipo de documento o la moneda de la operación). En
   ese caso la entrada guarda **instancias nuevas** de `Item`, `Pago` o `Credito` con el valor puesto; el
-  objeto que armó el integrador queda como estaba y se puede reusar en otro documento. `entrada.getItems()`,
+  objeto que armó el integrador queda como estaba y se puede reusar en otro documento. `comprobante.getItems()`,
   `getPagos()` y `getCredito()` devuelven las instancias resueltas.
 
 | Dato | Valor | Dónde se resuelve | Getter que lo muestra | Excepción |
@@ -629,15 +629,15 @@ Hay dos lugares, según lo que hace falta saber para resolverlo:
 | `dDescItem`, `dDescGloItem` | 0 (`BigDecimal.ZERO`), solo si el ítem tiene precio unitario | `Item.build()` | `getDescuento()`, `getDescuentoGlobal()` | — |
 | `dPropIVA` | 100 con `iAfecIVA` = 1 y sin proporción | `Item.build()` | `getProporcionIva()` | — |
 | `dTipIdenVeh` | 2 con matrícula; si no, 1 con identificación | `Vehiculo.build()` | `getTipoIdentificacion()` | Con `tipoIdentificacion(...)` va lo cargado; sin matrícula ni identificación, `null` |
-| `dSisFact` | 1 | `EntradaDE.build()` | `getSistemaFacturacion()` | — |
-| `iTipEmi` | `NORMAL` | `EntradaDE.build()` | `getTipoEmision()` | — |
-| `iTImp` | `IVA` | `EntradaDE.build()` | `getTipoImpuesto()` | En la remisión no se aplica: queda `null` |
-| Redondeo | `true`, el de la librería | `EntradaDE.build()` | `getRedondeoSedeco()` | En la remisión no se aplica: queda `null` |
-| `dCodSeg` | Uno al azar: de 1 a 999.999.999, con ceros a la izquierda hasta 9 dígitos, con `SecureRandom` | `EntradaDE.build()` | `getCodigoSeguridad()` | Con `codigoSeguridad(...)` va lo cargado |
-| `cMoneTiPag` | La moneda de la operación | `EntradaDE.build()` (instancias nuevas de `Pago`) | `entrada.getPagos().get(i).getMoneda()` | Sin moneda de la operación, `null` |
-| `cMoneCuo` | La moneda de la operación | `EntradaDE.build()` (instancia nueva de `Credito`) | `entrada.getCredito().getMonedaCuotas()` | Ídem |
-| `dCuotas` | La cantidad de cuotas de la lista final (cargadas y generadas), si hay alguna | `EntradaDE.build()` (la misma instancia nueva de `Credito`) | `entrada.getCredito().getCantidadCuotas()` | Con `cantidadCuotas(...)` va lo cargado |
-| `cRelMerc`, `dCanQuiMer`, `dPorQuiMer` | **Solo en la remisión** y solo si el ítem no trae ninguno de los tres: 1 (tolerancia de quiebra), 0 y 0 (`BigDecimal.ZERO`) | `EntradaDE.build()` (instancias nuevas de `Item`) | `entrada.getItems().get(i).getRelevanciaMercaderia()`, `getCantidadQuiebraMerma()`, `getPorcentajeQuiebraMerma()` | Si el ítem trae alguno de los tres, no se completa nada: va lo cargado y lo que falte lo informan E715 y E717. Fuera de la remisión no se aplica (JBS-E-75 los prohíbe) |
+| `dSisFact` | 1 | `Comprobante.build()` | `getSistemaFacturacion()` | — |
+| `iTipEmi` | `NORMAL` | `Comprobante.build()` | `getTipoEmision()` | — |
+| `iTImp` | `IVA` | `Comprobante.build()` | `getTipoImpuesto()` | En la remisión no se aplica: queda `null` |
+| Redondeo | `true`, el de la librería | `Comprobante.build()` | `getRedondeoSedeco()` | En la remisión no se aplica: queda `null` |
+| `dCodSeg` | Uno al azar: de 1 a 999.999.999, con ceros a la izquierda hasta 9 dígitos, con `SecureRandom` | `Comprobante.build()` | `getCodigoSeguridad()` | Con `codigoSeguridad(...)` va lo cargado |
+| `cMoneTiPag` | La moneda de la operación | `Comprobante.build()` (instancias nuevas de `Pago`) | `comprobante.getPagos().get(i).getMoneda()` | Sin moneda de la operación, `null` |
+| `cMoneCuo` | La moneda de la operación | `Comprobante.build()` (instancia nueva de `Credito`) | `comprobante.getCredito().getMonedaCuotas()` | Ídem |
+| `dCuotas` | La cantidad de cuotas de la lista final (cargadas y generadas), si hay alguna | `Comprobante.build()` (la misma instancia nueva de `Credito`) | `comprobante.getCredito().getCantidadCuotas()` | Con `cantidadCuotas(...)` va lo cargado |
+| `cRelMerc`, `dCanQuiMer`, `dPorQuiMer` | **Solo en la remisión** y solo si el ítem no trae ninguno de los tres: 1 (tolerancia de quiebra), 0 y 0 (`BigDecimal.ZERO`) | `Comprobante.build()` (instancias nuevas de `Item`) | `comprobante.getItems().get(i).getRelevanciaMercaderia()`, `getCantidadQuiebraMerma()`, `getPorcentajeQuiebraMerma()` | Si el ítem trae alguno de los tres, no se completa nada: va lo cargado y lo que falte lo informan E715 y E717. Fuera de la remisión no se aplica (JBS-E-75 los prohíbe) |
 
 **No son valores por omisión**, y por eso no están en los getters:
 
@@ -646,11 +646,11 @@ Hay dos lugares, según lo que hace falta saber para resolverlo:
 | `gTotSub` (`new TgTotSub()`) y los demás grupos | El conversor, según las reglas de estructura |
 | `dFecFirma` | `sign`, si no se cargó con `fechaFirma(...)` |
 | Totales, IVA, CDC, `dDVId`, QR y descripciones | El pipeline |
-| El monto del pago de `contadoEfectivo()` | `EntradaDECashPayment`, con el calculador de la librería |
+| El monto del pago de `contadoEfectivo()` | `ComprobanteCashPayment`, con el calculador de la librería |
 
-**El código de seguridad.** Se genera una vez, en `EntradaDE.build()`, y queda en la entrada: `toDocument`
+**El código de seguridad.** Se genera una vez, en `Comprobante.build()`, y queda en la entrada: `toDocument`
 da el mismo `dCodSeg`, y con él el mismo CDC, todas las veces que se convierta esa entrada. Así
-`validate(entrada)` y un `toDocument(entrada)` posterior hablan del mismo documento. Consecuencia: dos
+`validate(comprobante)` y un `toDocument(comprobante)` posterior hablan del mismo documento. Consecuencia: dos
 `build()` del mismo *builder* sin `codigoSeguridad(...)` dan entradas con códigos distintos (y `equals`
 falso). Quien necesita repetir el CDC entre dos `build()` (un reintento que vuelve a armar la entrada) lo fija
 con `codigoSeguridad(...)`, como hacen los casos de prueba.
@@ -664,7 +664,7 @@ todo o nada porque elegir «quiebra» cuando el integrador ya cargó una cantida
 negocio.
 
 **El caso de prueba DE-23.** DE-23 es una remisión armada sin relevancia, que no valida (E715, conocido). Por
-la entrada, `EntradaDE.build()` la completa con el valor por omisión y el XML dejaría de ser el de referencia
+la entrada, `Comprobante.build()` la completa con el valor por omisión y el XML dejaría de ser el de referencia
 (*golden*) de ese caso. El caso de DE-23 de los tests, entonces, vacía los tres datos por `Tg*` sobre lo que devuelve `toDocument`
 (`setcRelMerc(null)`, `setdCanQuiMer(null)`, `setdPorQuiMer(null)` en cada ítem) y lo anota en la lista de
 diferencias admitidas. No se toca el golden ni se agrega API para apagar el valor por omisión.
@@ -684,7 +684,7 @@ ya normalizado.
 
 | N.º | Normalización | Campos | Qué hace | Qué no hace |
 |---|---|---|---|---|
-| N1 | Ceros a la izquierda | `numero(...)` de `EntradaDE` (`dEst` a 3, `dPunExp` a 3, `dNumDoc` a 7), `DocumentoAsociado.impreso(...)` (`dEstDocAso` a 3, `dPExpDocAso` a 3, `dNumDocAso` a 7) y `PagoCheque.create(...)` (`dNumCheq` a 8, que `Tg*` completa igual) | Completa con ceros si todos los caracteres son dígitos y el largo es menor; la firma `Integer` convierte y completa | No recorta un número más largo; no toca un texto con otro carácter (`"001A"`); un `Integer` negativo pasa como texto con su signo |
+| N1 | Ceros a la izquierda | `numero(...)` de `Comprobante` (`dEst` a 3, `dPunExp` a 3, `dNumDoc` a 7), `DocumentoAsociado.impreso(...)` (`dEstDocAso` a 3, `dPExpDocAso` a 3, `dNumDocAso` a 7) y `PagoCheque.create(...)` (`dNumCheq` a 8, que `Tg*` completa igual) | Completa con ceros si todos los caracteres son dígitos y el largo es menor; la firma `Integer` convierte y completa | No recorta un número más largo; no toca un texto con otro carácter (`"001A"`); un `Integer` negativo pasa como texto con su signo |
 | N2 | Códigos primitivos | Todas las sobrecargas `String` e `Integer` de un enum | Convierte al enum, con `trim()` y sin distinguir mayúsculas en los alfabéticos | No adivina: el que no existe es un valor no admitido |
 | N3 | Fechas con hora | `fechaEmision`, `fechaFirma` | `ZonedDateTime` e `Instant` pasan a la hora de `America/Asuncion` (una constante propia del paquete, `ZoneId.of("America/Asuncion")`, para no depender de `core.validation`); en las tres firmas se quitan las fracciones de segundo | No supone otra zona para un `LocalDateTime`: se toma como hora de Asunción |
 | N4 | Textos | Todos los `String`, salvo los importes | `trim()`; un texto vacío después del `trim()` es «no cargado» | No trunca, no cambia mayúsculas, no quita puntos ni guiones |
@@ -713,17 +713,17 @@ Qué pasa con él:
 
 1. **`build()` no lanza.** El getter del dato devuelve `null` y el valor original queda en
    `getValoresNoAdmitidos()` del objeto: un `Map<String, String>` inmodificable, en orden de carga, con el
-   nombre del dato como clave (`unidadMedida`) y el valor original como texto. `EntradaDE.getValoresNoAdmitidos()`
+   nombre del dato como clave (`unidadMedida`) y el valor original como texto. `Comprobante.getValoresNoAdmitidos()`
    reúne los de todos sus objetos con la ruta completa (`items[2].unidadMedida`,
    `receptor.ubicacion.distrito`, `pagos[0].tarjeta.denominacion`).
 2. **`toDocument` no lanza y no lo carga**: el campo queda sin cargar en `Tg*`, como si no se hubiera
    llamado al método. Es una conversión literal, que no decide ni corrige nada; su javadoc advierte que quien use `toDocument` con
-   `validateDE` o `sign` en lugar de `validate` debe mirar antes `entrada.getValoresNoAdmitidos()`.
-3. **`validate` lo informa siempre como error**, también en un dato opcional: un `ErrorEntrada` por cada
+   `validateDE` o `sign` en lugar de `validate` debe mirar antes `comprobante.getValoresNoAdmitidos()`.
+3. **`validate` lo informa siempre como error**, también en un dato opcional: un `ErrorComprobante` por cada
    valor, con `isValorNoAdmitido()` verdadero, la ruta de la entrada, el valor original y el mensaje «El valor
    «{valor}» no se puede cargar en este dato: no es un código de la tabla del manual técnico, no es un número
    válido o está fuera del rango admitido.». `isValida()` es falso.
-4. **Sin código de error nuevo** (la entrada no agrega códigos al contrato de errores): ese `ErrorEntrada` no lleva `ValidationError` (`getError()` es `null`),
+4. **Sin código de error nuevo** (la entrada no agrega códigos al contrato de errores): ese `ErrorComprobante` no lleva `ValidationError` (`getError()` es `null`),
    porque no viene de una regla del catálogo. Si el dato era obligatorio, `DEValidator` informa además su
    regla de «falta» (por ejemplo JBS-D-04), con su código: son dos errores sobre el mismo dato.
 
@@ -738,7 +738,7 @@ Participan del `equals` y del `hashCode`. En el `toString` aparecen solo las cla
 | Ciudad, NCM, kilómetros, timbrado, número de casa del receptor y del vendedor | `int` | Hasta 8 dígitos | Caben siempre en un `Integer` |
 | Código de autorización de la tarjeta | `long` | De 6 a 10 dígitos | Cabe siempre: por eso tiene la firma `Long` |
 
-## Conversor (`internal.facade.EntradaDEConverter`)
+## Conversor (`internal.facade.ComprobanteConverter`)
 
 Arma el grafo `Tg*` con los setters públicos, leyendo la entrada por sus getters. No calcula, no valida y
 **no pone valores por omisión**: ya vienen en los getters. Usa la tabla campo por campo y estas
@@ -766,28 +766,28 @@ Con `contadoEfectivo()`, el conversor crea el pago sin monto y otro paso lo comp
 
 ## `toDocument` y `validate`
 
-**`toDocument(entrada)`**. Devuelve un `DocumentoElectronico` nuevo en cada llamada, nunca `null`, sin validar
-ni firmar; se puede completar con setters `Tg*`. Con `entrada` nula lanza lo mismo que `sign(null)`: la
+**`toDocument(comprobante)`**. Devuelve un `DocumentoElectronico` nuevo en cada llamada, nunca `null`, sin validar
+ni firmar; se puede completar con setters `Tg*`. Con `comprobante` nulo lanza lo mismo que `sign(null)`: la
 excepción de validación con `JBS-VAL-01`. No lanza por contenido; una falla interna no prevista sale como
 `SifenException` con `JBS-INT-00`, nunca como una excepción del JDK (ver «Excepciones»). Implementación: el método `default` delega
-en `internal.facade.EntradaDEFacade.toDocument(entrada)`, que llama a `EntradaDEConverter` y, con
-`contadoEfectivo()`, a `EntradaDECashPayment`. El `dCodSeg` es el de la entrada (`getCodigoSeguridad()`): convertir dos veces la misma entrada da el mismo
+en `internal.facade.ComprobanteFacade.toDocument(comprobante)`, que llama a `ComprobanteConverter` y, con
+`contadoEfectivo()`, a `ComprobanteCashPayment`. El `dCodSeg` es el de la entrada (`getCodigoSeguridad()`): convertir dos veces la misma entrada da el mismo
 CDC. Lo que cambia el CDC es volver a hacer `build()` sin `codigoSeguridad(...)`: el javadoc lo advierte.
 
-**`validate(entrada)`**. Es exactamente:
+**`validate(comprobante)`**. Es exactamente:
 
 ```java
-DocumentoElectronico documento = toDocument(entrada);
-return EntradaValidada.create(entrada, documento, validateDE(documento));
+DocumentoElectronico documento = toDocument(comprobante);
+return ComprobanteValidado.create(comprobante, documento, validateDE(documento));
 ```
 
-`EntradaValidada.create` traduce cada `ValidationError` con `EntradaDE.pathOf(error.getPath())` y agrega los
-valores no admitidos de `entrada.getValoresNoAdmitidos()`. No decide ni corrige nada. `sign` vuelve a validar
+`ComprobanteValidado.create` traduce cada `ValidationError` con `Comprobante.pathOf(error.getPath())` y agrega los
+valores no admitidos de `comprobante.getValoresNoAdmitidos()`. No decide ni corrige nada. `sign` vuelve a validar
 como siempre.
 
 ### Nota desde la factura
 
-`EntradaDE.notaCredito(factura, cdc)` y `notaDebito(factura, cdc)` devuelven un *builder* de nota con esto ya
+`Comprobante.notaCredito(factura, cdc)` y `notaDebito(factura, cdc)` devuelven un *builder* de nota con esto ya
 cargado:
 
 | Se copia de la factura | No se copia |
@@ -804,7 +804,7 @@ es nulo, el documento asociado queda sin CDC y lo informa H004. Todo se puede ca
 impuesto, la moneda o el tipo de cambio de la factura eran valores no admitidos, la nota los hereda como
 valores no admitidos, con el mismo valor original.
 
-- **Nota total**: `EntradaDE.notaCredito(factura, cdc).items(factura.getItems())`.
+- **Nota total**: `Comprobante.notaCredito(factura, cdc).items(factura.getItems())`.
 - **Nota parcial**: `.item(Item.create(factura.getItems().get(0)).cantidad(1).build())`.
 
 ### Contado en efectivo
@@ -814,7 +814,7 @@ valores no admitidos, con el mismo valor original.
 1. El conversor crea `gCamCond` con `iCondOpe` = 1 y un `TgPaConEIni` con `iTiPago` = 1 (efectivo),
    `cMoneTiPag` = la moneda de la operación y, si la moneda no es PYG y el cambio es global, `dTiCamTiPag` =
    `dTiCam`. Sin monto.
-2. `internal.facade.EntradaDECashPayment` calcula el total y lo pone en `dMonTiPag`:
+2. `internal.facade.ComprobanteCashPayment` calcula el total y lo pone en `dMonTiPag`:
 
 ```java
 if (items == null || items.isEmpty()) {
@@ -848,7 +848,7 @@ informa la validación.
 ### Cuotas generadas
 
 `Credito.enCuotas(cantidad, total, primerVencimiento, periodicidad)` guarda los cuatro datos; `Credito` no
-conoce la moneda de la operación. `EntradaDE.build()` los resuelve y deja en la entrada un `Credito` nuevo con
+conoce la moneda de la operación. `Comprobante.build()` los resuelve y deja en la entrada un `Credito` nuevo con
 las cuotas ya calculadas:
 
 - **Moneda de las cuotas**: la de `monedaCuotas(...)` o, si no se cargó, la de la operación.
@@ -880,16 +880,16 @@ no genera ninguna cuota y queda como **valor no admitido** en `credito.cantidadC
 informa y nunca se intenta crear una lista enorme, que terminaría en `OutOfMemoryError` y rompería la regla de
 que un dato del documento nunca lanza. En ese caso `dCuotas` tampoco recibe valor por omisión.
 
-Antes del `build()` de `EntradaDE`, un `Credito` creado con `enCuotas(cantidad, total, …)` tiene
-`isCuotasGeneradas()` verdadero y `getCuotas()` solo con las cargadas a mano; `entrada.getCredito().getCuotas()`
+Antes del `build()` de `Comprobante`, un `Credito` creado con `enCuotas(cantidad, total, …)` tiene
+`isCuotasGeneradas()` verdadero y `getCuotas()` solo con las cargadas a mano; `comprobante.getCredito().getCuotas()`
 devuelve la lista final. `getCantidadCuotas()` devuelve lo cargado con `cantidadCuotas(n)`; si no se cargó,
-`null` en el `Credito` suelto y el tamaño de la lista final en `entrada.getCredito()`. Los
+`null` en el `Credito` suelto y el tamaño de la lista final en `comprobante.getCredito()`. Los
 cuatro datos de la generación no tienen getter, pero entran en `equals` y `hashCode` de `Credito` (antes y
 después de resolver). Implementación: un método de paquete `Credito conCuotasGeneradas(CMondT monedaOperacion)`.
 
 ## Tabla de rutas de `pathOf`
 
-`EntradaDE.pathOf(ruta)` traduce una ruta del MT (la de `ValidationError.getPath()`) a la de la entrada. Reglas:
+`Comprobante.pathOf(ruta)` traduce una ruta del MT (la de `ValidationError.getPath()`) a la de la entrada. Reglas:
 
 - Los índices se conservan: `gDtipDE.gCamItem[2].dCantProSer` es `items[2].cantidad`.
 - Se busca el prefijo más largo de la tabla; lo que sigue se traduce con la tabla del objeto.
@@ -1040,10 +1040,10 @@ dispara. El test de cobertura de setters (`CoberturaSettersTest`) toma de acá s
 
 | Setter | Destino | Cómo se carga | Obligatorio · regla |
 |---|---|---|---|
-| `setdFeEmiDE(LocalDateTime)` | Entrada | `EntradaDE.Builder.fechaEmision(...)` | Todos · JBS-D-02 |
+| `setdFeEmiDE(LocalDateTime)` | Entrada | `Comprobante.Builder.fechaEmision(...)` | Todos · JBS-D-02 |
 | `setgOpeCom(TgOpeCom)` | Estructura | Lo crea el conversor; en la remisión, solo si se cargó alguno de sus datos | Salvo NR · D010, D010a |
-| `setgEmis(TgEmis)` | Entrada | `EntradaDE.Builder.emisor(Emisor)` | Todos · JBS-D-06 |
-| `setgDatRec(TgDatRec)` | Entrada | `EntradaDE.Builder.receptor(Receptor)` | Todos · JBS-D-39 |
+| `setgEmis(TgEmis)` | Entrada | `Comprobante.Builder.emisor(Emisor)` | Todos · JBS-D-06 |
+| `setgDatRec(TgDatRec)` | Entrada | `Comprobante.Builder.receptor(Receptor)` | Todos · JBS-D-39 |
 
 #### `TgActEco` (2)
 
@@ -1057,7 +1057,7 @@ dispara. El test de cobertura de setters (`CoberturaSettersTest`) toma de acá s
 | Setter | Destino | Cómo se carga | Obligatorio · regla |
 |---|---|---|---|
 | `setiCondOpe(TiCondOpe)` | Entrada | Lo fija `contado(...)` o `contadoEfectivo()` (1) o `credito(...)` (2) | FE, AFE · JBS-E-29, E600 |
-| `setgPagCred(TgPagCred)` | Entrada | `EntradaDE.Builder.credito(Credito, ...)` | Crédito · E640 |
+| `setgPagCred(TgPagCred)` | Entrada | `Comprobante.Builder.credito(Credito, ...)` | Crédito · E640 |
 | `setgPaConEIniList(List<TgPaConEIni>)` | Entrada | `contado(Pago...)`, `contadoEfectivo()` o los pagos de `credito(Credito, Pago...)` | Contado · E605; crédito con entrega inicial · E605a |
 
 #### `TgCamDEAsoc` (14)
@@ -1083,9 +1083,9 @@ dispara. El test de cobertura de setters (`CoberturaSettersTest`) toma de acá s
 
 | Setter | Destino | Cómo se carga | Obligatorio · regla |
 |---|---|---|---|
-| `setiIndPres(TiIndPres)` | Entrada | `EntradaDE.Builder.indicadorPresencia(...)` | FE · JBS-E-02 |
-| `setdDesIndPres(String)` | Entrada | `EntradaDE.Builder.descripcionPresencia(String)` | Con el código 9 · E012 |
-| `setdFecEmNR(LocalDate)` | Entrada | `EntradaDE.Builder.fechaEmisionRemision(LocalDate)` | No |
+| `setiIndPres(TiIndPres)` | Entrada | `Comprobante.Builder.indicadorPresencia(...)` | FE · JBS-E-02 |
+| `setdDesIndPres(String)` | Entrada | `Comprobante.Builder.descripcionPresencia(String)` | Con el código 9 · E012 |
+| `setdFecEmNR(LocalDate)` | Entrada | `Comprobante.Builder.fechaEmisionRemision(LocalDate)` | No |
 | `setgCompPub(TgCompPub)` | Excluido | Compra pública: fuera de alcance; por `Tg*` | — |
 
 #### `TgCamItem` (20)
@@ -1128,7 +1128,7 @@ dispara. El test de cobertura de setters (`CoberturaSettersTest`) toma de acá s
 
 | Setter | Destino | Cómo se carga | Obligatorio · regla |
 |---|---|---|---|
-| `setiMotEmi(TiMotEmi)` | Entrada | `EntradaDE.Builder.motivo(...)` | NC, ND · JBS-E-25 |
+| `setiMotEmi(TiMotEmi)` | Entrada | `Comprobante.Builder.motivo(...)` | NC, ND · JBS-E-25 |
 
 #### `TgCuotas` (3)
 
@@ -1169,14 +1169,14 @@ dispara. El test de cobertura de setters (`CoberturaSettersTest`) toma de acá s
 
 | Setter | Destino | Cómo se carga | Obligatorio · regla |
 |---|---|---|---|
-| `setgCamFE(TgCamFE)` | Estructura | Lo crea la fábrica `EntradaDE.factura()` | FE · E010 |
-| `setgCamAE(TgCamAE)` | Estructura | Lo crea la fábrica `EntradaDE.autofactura()`; se llena con `vendedor(Vendedor)` | AFE · E300 |
-| `setgCamNCDE(TgCamNCDE)` | Estructura | Lo crean las fábricas `EntradaDE.notaCredito(...)` y `notaDebito(...)` | NC, ND · E400 |
-| `setgCamNRE(TgCamNRE)` | Estructura | Lo crea la fábrica `EntradaDE.notaRemision()` | NR · E500 |
+| `setgCamFE(TgCamFE)` | Estructura | Lo crea la fábrica `Comprobante.factura()` | FE · E010 |
+| `setgCamAE(TgCamAE)` | Estructura | Lo crea la fábrica `Comprobante.autofactura()`; se llena con `vendedor(Vendedor)` | AFE · E300 |
+| `setgCamNCDE(TgCamNCDE)` | Estructura | Lo crean las fábricas `Comprobante.notaCredito(...)` y `notaDebito(...)` | NC, ND · E400 |
+| `setgCamNRE(TgCamNRE)` | Estructura | Lo crea la fábrica `Comprobante.notaRemision()` | NR · E500 |
 | `setgCamCond(TgCamCond)` | Estructura | Lo crea el conversor si se llamó a `contado(...)`, `contadoEfectivo()` o `credito(...)` | FE, AFE · E600 |
-| `setgCamItemList(List<TgCamItem>)` | Entrada | `EntradaDE.Builder.item(Item)` e `items(Collection)` | Todos · JBS-E-57 |
+| `setgCamItemList(List<TgCamItem>)` | Entrada | `Comprobante.Builder.item(Item)` e `items(Collection)` | Todos · JBS-E-57 |
 | `setgCamEsp(TgCamEsp)` | Excluido | Grupos sectoriales: fuera de alcance; por `Tg*` | — |
-| `setgTransp(TgTransp)` | Entrada | `EntradaDE.Builder.transporte(Transporte)` | NR · E900 |
+| `setgTransp(TgTransp)` | Entrada | `Comprobante.Builder.transporte(Transporte)` | NR · E900 |
 
 #### `TgEmis` (20)
 
@@ -1207,22 +1207,22 @@ dispara. El test de cobertura de setters (`CoberturaSettersTest`) toma de acá s
 
 | Setter | Destino | Cómo se carga | Obligatorio · regla |
 |---|---|---|---|
-| `setiTipTra(TTipTra)` | Entrada | `EntradaDE.Builder.tipoTransaccion(...)` | FE, AFE · D011 |
-| `setiTImp(TTImp)` | Entrada | `EntradaDE.Builder.tipoImpuesto(...)`; por omisión, `IVA` | Salvo NR · D013 (la cubre el valor por omisión) |
-| `setcMoneOpe(CMondT)` | Entrada | `EntradaDE.Builder.moneda(...)` | Salvo NR · JBS-D-04 |
+| `setiTipTra(TTipTra)` | Entrada | `Comprobante.Builder.tipoTransaccion(...)` | FE, AFE · D011 |
+| `setiTImp(TTImp)` | Entrada | `Comprobante.Builder.tipoImpuesto(...)`; por omisión, `IVA` | Salvo NR · D013 (la cubre el valor por omisión) |
+| `setcMoneOpe(CMondT)` | Entrada | `Comprobante.Builder.moneda(...)` | Salvo NR · JBS-D-04 |
 | `setdCondTiCam(TdCondTiCam)` | Entrada | Lo fija `tipoCambio(...)` (1, global) o `tipoCambioPorItem()` (2) | Moneda distinta de PYG · D017 |
-| `setdTiCam(BigDecimal)` | Entrada | `EntradaDE.Builder.tipoCambio(...)` | Cambio global · D018 |
-| `setiCondAnt(TiCondAnt)` | Entrada | `EntradaDE.Builder.condicionAnticipo(...)` | No |
+| `setdTiCam(BigDecimal)` | Entrada | `Comprobante.Builder.tipoCambio(...)` | Cambio global · D018 |
+| `setiCondAnt(TiCondAnt)` | Entrada | `Comprobante.Builder.condicionAnticipo(...)` | No |
 | `setgOblAfeList(List<TgOblAfe>)` | Excluido | Obligaciones afectadas: fuera de alcance; por `Tg*` | — |
 
 #### `TgOpeDE` (4)
 
 | Setter | Destino | Cómo se carga | Obligatorio · regla |
 |---|---|---|---|
-| `setiTipEmi(TTipEmi)` | Entrada | `EntradaDE.Builder.tipoEmision(...)`; por omisión, `NORMAL` | Sí · JBS-B-02 (la cubre el valor por omisión) |
-| `setdCodSeg(String)` | Entrada | `EntradaDE.Builder.codigoSeguridad(String)`; por omisión, uno al azar | Sí · JBS-B-03 (la cubre el valor por omisión) |
-| `setdInfoEmi(String)` | Entrada | `EntradaDE.Builder.infoEmisor(String)` | No |
-| `setdInfoFisc(String)` | Entrada | `EntradaDE.Builder.infoFisco(String)` | NR · JBS-B-06 |
+| `setiTipEmi(TTipEmi)` | Entrada | `Comprobante.Builder.tipoEmision(...)`; por omisión, `NORMAL` | Sí · JBS-B-02 (la cubre el valor por omisión) |
+| `setdCodSeg(String)` | Entrada | `Comprobante.Builder.codigoSeguridad(String)`; por omisión, uno al azar | Sí · JBS-B-03 (la cubre el valor por omisión) |
+| `setdInfoEmi(String)` | Entrada | `Comprobante.Builder.infoEmisor(String)` | No |
+| `setdInfoFisc(String)` | Entrada | `Comprobante.Builder.infoFisco(String)` | NR · JBS-B-06 |
 
 #### `TgPaConEIni` (7)
 
@@ -1272,20 +1272,20 @@ dispara. El test de cobertura de setters (`CoberturaSettersTest`) toma de acá s
 
 | Setter | Destino | Cómo se carga | Obligatorio · regla |
 |---|---|---|---|
-| `setiTiDE(TTiDE)` | Entrada | Lo fija la fábrica de `EntradaDE` | Sí · JBS-C-02 |
-| `setdNumTim(int)` | Entrada | `EntradaDE.Builder.timbrado(numero, inicioVigencia)` | Sí · JBS-C-04 |
-| `setdEst(String)` | Entrada | `EntradaDE.Builder.numero(establecimiento, punto, numero)` | Sí · JBS-C-06 |
-| `setdPunExp(String)` | Entrada | `EntradaDE.Builder.numero(establecimiento, punto, numero)` | Sí · JBS-C-08 |
-| `setdNumDoc(String)` | Entrada | `EntradaDE.Builder.numero(establecimiento, punto, numero)` | Sí · JBS-C-10 |
-| `setdSerieNum(String)` | Entrada | `EntradaDE.Builder.serie(String)` | No |
-| `setdFeIniT(LocalDate)` | Entrada | `EntradaDE.Builder.timbrado(numero, inicioVigencia)` | Sí · JBS-C-13 |
+| `setiTiDE(TTiDE)` | Entrada | Lo fija la fábrica de `Comprobante` | Sí · JBS-C-02 |
+| `setdNumTim(int)` | Entrada | `Comprobante.Builder.timbrado(numero, inicioVigencia)` | Sí · JBS-C-04 |
+| `setdEst(String)` | Entrada | `Comprobante.Builder.numero(establecimiento, punto, numero)` | Sí · JBS-C-06 |
+| `setdPunExp(String)` | Entrada | `Comprobante.Builder.numero(establecimiento, punto, numero)` | Sí · JBS-C-08 |
+| `setdNumDoc(String)` | Entrada | `Comprobante.Builder.numero(establecimiento, punto, numero)` | Sí · JBS-C-10 |
+| `setdSerieNum(String)` | Entrada | `Comprobante.Builder.serie(String)` | No |
+| `setdFeIniT(LocalDate)` | Entrada | `Comprobante.Builder.timbrado(numero, inicioVigencia)` | Sí · JBS-C-13 |
 
 #### `TgTotSub` (2)
 
 | Setter | Destino | Cómo se carga | Obligatorio · regla |
 |---|---|---|---|
-| `setRedondeo(Boolean)` | Entrada | `EntradaDE.Builder.redondeoSedeco(boolean)` | No |
-| `setdComi(BigDecimal)` | Entrada | `EntradaDE.Builder.comision(...)` | No |
+| `setRedondeo(Boolean)` | Entrada | `Comprobante.Builder.redondeoSedeco(boolean)` | No |
+| `setdComi(BigDecimal)` | Entrada | `Comprobante.Builder.comision(...)` | No |
 
 #### `TgValorItem` (3)
 
@@ -1308,11 +1308,11 @@ dispara. El test de cobertura de setters (`CoberturaSettersTest`) toma de acá s
 
 | Setter | Destino | Cómo se carga | Obligatorio · regla |
 |---|---|---|---|
-| `setiMotEmiNR(TiMotivTras)` | Entrada | `EntradaDE.Builder.motivoTraslado(...)` | NR · JBS-E-26 |
-| `setiRespEmiNR(TiRespEmiNR)` | Entrada | `EntradaDE.Builder.responsableEmision(...)` | NR · JBS-E-27 |
-| `setdKmR(int)` | Entrada | `EntradaDE.Builder.kilometros(Integer)` | NR · JBS-E-28 |
-| `setdFecEm(LocalDate)` | Entrada | `EntradaDE.Builder.fechaFactura(LocalDate)` | Motivo 1 sin documento asociado · E506a |
-| `setdDesMotEmiNR(String)` | Entrada | `EntradaDE.Builder.descripcionMotivoTraslado(String)` | Con el código 99 · E502 |
+| `setiMotEmiNR(TiMotivTras)` | Entrada | `Comprobante.Builder.motivoTraslado(...)` | NR · JBS-E-26 |
+| `setiRespEmiNR(TiRespEmiNR)` | Entrada | `Comprobante.Builder.responsableEmision(...)` | NR · JBS-E-27 |
+| `setdKmR(int)` | Entrada | `Comprobante.Builder.kilometros(Integer)` | NR · JBS-E-28 |
+| `setdFecEm(LocalDate)` | Entrada | `Comprobante.Builder.fechaFactura(LocalDate)` | Motivo 1 sin documento asociado · E506a |
+| `setdDesMotEmiNR(String)` | Entrada | `Comprobante.Builder.descripcionMotivoTraslado(String)` | Con el código 99 · E502 |
 
 #### `TgTransp` (13)
 
@@ -1423,16 +1423,16 @@ dispara. El test de cobertura de setters (`CoberturaSettersTest`) toma de acá s
 | `setupDE(GenerationCtx, …)` | Excluido | No es un setter: arma el XML (no forma parte del contrato de firmas públicas) | — |
 | `setupDE(GenerationCtx, …)` | Excluido | No es un setter: arma el XML (no forma parte del contrato de firmas públicas) | — |
 | `setId(String)` | Calculado | CDC: lo calcula el pipeline | — |
-| `setdFecFirma(LocalDateTime)` | Entrada | `EntradaDE.Builder.fechaFirma(...)`; por omisión, la pone `sign` | Sí · JBS-A-03 (la cubre `sign`) |
-| `setdSisFact(short)` | Entrada | `EntradaDE.Builder.sistemaFacturacion(Integer)`; por omisión, 1 | Sí · JBS-A-04 (la cubre el valor por omisión) |
+| `setdFecFirma(LocalDateTime)` | Entrada | `Comprobante.Builder.fechaFirma(...)`; por omisión, la pone `sign` | Sí · JBS-A-03 (la cubre `sign`) |
+| `setdSisFact(short)` | Entrada | `Comprobante.Builder.sistemaFacturacion(Integer)`; por omisión, 1 | Sí · JBS-A-04 (la cubre el valor por omisión) |
 | `setgOpeDE(TgOpeDE)` | Estructura | Lo crea siempre el conversor | Sí · JBS-B-01 |
 | `setgTimb(TgTimb)` | Estructura | Lo crea siempre el conversor | Sí · JBS-C-01 |
 | `setgDatGralOpe(TdDatGralOpe)` | Estructura | Lo crea siempre el conversor | Sí · JBS-D-01 |
 | `setgDtipDE(TgDtipDE)` | Estructura | Lo crea siempre el conversor | Sí · JBS-E-01 |
 | `setgTotSub(TgTotSub)` | Estructura | `new TgTotSub()`; en la remisión, solo si se cargó la comisión o el redondeo | Salvo NR · F001, F001a |
-| `setRedondeo(Boolean)` | Entrada | El mismo dato que `TgTotSub.setRedondeo`: `EntradaDE.Builder.redondeoSedeco(boolean)`; el conversor usa el setter de `TgTotSub` | No |
+| `setRedondeo(Boolean)` | Entrada | El mismo dato que `TgTotSub.setRedondeo`: `Comprobante.Builder.redondeoSedeco(boolean)`; el conversor usa el setter de `TgTotSub` | No |
 | `setgCamGen(TgCamGen)` | Excluido | Campos generales y de la carga: fuera de alcance; por `Tg*` (así se completa DE-34) | — |
-| `setgCamDEAsocList(List<TgCamDEAsoc>)` | Entrada | `EntradaDE.Builder.documentoAsociado(DocumentoAsociado)` | AFE, NC, ND · H001 |
+| `setgCamDEAsocList(List<TgCamDEAsoc>)` | Entrada | `Comprobante.Builder.documentoAsociado(DocumentoAsociado)` | AFE, NC, ND · H001 |
 | `setEnlaceQR(String)` | Calculado | QR: lo calcula el pipeline | — |
 
 ## Gestor de eventos de la entrada
@@ -1442,7 +1442,7 @@ exactamente lo mismo. Como el resto del paquete, es provisional (`@Provisional`)
 
 ### Qué es
 
-Un objeto **opcional y externo** que el integrador asigna al *builder* de `EntradaDE`. La librería lo llama
+Un objeto **opcional y externo** que el integrador asigna al *builder* de `Comprobante`. La librería lo llama
 **una vez**, dentro de `build()`, con un solo evento: **`beforeBuild`**. El gestor lee la entrada completa, ya
 normalizada, y puede **asignar, modificar o vaciar** un conjunto acotado de datos opcionales. Es el
 equivalente, como clase aparte, de los `onSetter` de los modelos de JavaBeanStack.
@@ -1458,24 +1458,24 @@ puede saltearlos, y la librería no lo puede impedir.
 
 ```java
 @Provisional
-public interface IGestorEntrada {
-    void beforeBuild(VistaEntrada vista);
+public interface IGestorComprobante {
+    void beforeBuild(VistaComprobante vista);
 
-    static IGestorEntrada flexible() { … }      // el gestor de ejemplo; siempre la misma instancia
+    static IGestorComprobante flexible() { … }  // el gestor de ejemplo; siempre la misma instancia
 }
 
 @Provisional
-public final class VistaEntrada {                // la crea la librería; no tiene constructor público
-    EntradaDE getEntrada();                      // la entrada completa, tal como se cargó (solo lectura)
-    Object    get(String ruta);                  // el valor actual de un campo del techo, con lo ya escrito
-    boolean   isPermitido(String ruta);          // si un set(ruta, valor) se aplicaría ahora
-    void      set(String ruta, String valor);
-    void      clear(String ruta);
+public final class VistaComprobante {            // la crea la librería; no tiene constructor público
+    Comprobante getComprobante();                    // el comprobante completo, tal como se cargó (solo lectura)
+    Object      get(String ruta);                // el valor actual de un campo del techo, con lo ya escrito
+    boolean     isPermitido(String ruta);        // si un set(ruta, valor) se aplicaría ahora
+    void        set(String ruta, String valor);
+    void        clear(String ruta);
 }
 
 @Provisional
-public final class PoliticaEntrada {             // inmutable
-    static PoliticaEntrada todoElTecho();        // la que rige si no se asigna ninguna
+public final class PoliticaComprobante {         // inmutable
+    static PoliticaComprobante todoElTecho();    // la que rige si no se asigna ninguna
     static Builder create();                     // empieza vacía: no permite nada
     static List<String> getTecho();              // las rutas del techo, en su orden
     Set<String> getCampos();                     // las rutas nombradas con campo(...)
@@ -1483,7 +1483,7 @@ public final class PoliticaEntrada {             // inmutable
     final class Builder {
         Builder campo(String ruta);              // permite todo lo que el techo deja hacer con esa ruta
         Builder campoSoloVaciado(String ruta);   // permite solo vaciar
-        PoliticaEntrada build();
+        PoliticaComprobante build();
     }
 }
 
@@ -1504,12 +1504,12 @@ En lo que ya existe se agregan cuatro métodos:
 
 | Método | Qué hace |
 |---|---|
-| `EntradaDE.Builder.gestor(IGestorEntrada gestor)` | Asigna el gestor. `null` es «sin gestor» |
-| `EntradaDE.Builder.politica(PoliticaEntrada politica)` | Asigna la política. `null` o sin llamar: `PoliticaEntrada.todoElTecho()`. Sin gestor no tiene efecto |
-| `List<Ajuste> EntradaDE.getAjustes()` | Lo que hizo el gestor; lista inmodificable, vacía sin gestor o si no tocó nada |
-| `List<Ajuste> EntradaValidada.getAjustes()` | Los mismos, junto al resultado de la validación |
+| `Comprobante.Builder.gestor(IGestorComprobante gestor)` | Asigna el gestor. `null` es «sin gestor» |
+| `Comprobante.Builder.politica(PoliticaComprobante politica)` | Asigna la política. `null` o sin llamar: `PoliticaComprobante.todoElTecho()`. Sin gestor no tiene efecto |
+| `List<Ajuste> Comprobante.getAjustes()` | Lo que hizo el gestor; lista inmodificable, vacía sin gestor o si no tocó nada |
+| `List<Ajuste> ComprobanteValidado.getAjustes()` | Los mismos, junto al resultado de la validación |
 
-No hay gestor ni política globales: serían estado estático mutable. `EntradaDE.notaCredito(factura, cdc)` y
+No hay gestor ni política globales: serían estado estático mutable. `Comprobante.notaCredito(factura, cdc)` y
 `notaDebito(factura, cdc)` **no copian** el gestor ni la política (copian solo los datos de la tabla de «Nota
 desde la factura»); el receptor que copian es el de la factura ya construida, es decir, como lo dejó su gestor.
 
@@ -1518,9 +1518,9 @@ se suman a la lista cerrada de verbos de «Idioma». `get(ruta)` e `isPermitido(
 están en la lista.
 
 **Contratos de valor.** `getTecho()`, `getCampos()` y `getCamposSoloVaciado()` devuelven colecciones
-inmodificables, en el orden del techo. `PoliticaEntrada` y `Ajuste` tienen `equals` y `hashCode` por valor
-(`Ajuste`, por sus cinco datos). El `toString` de `PoliticaEntrada` lista sus rutas; el de `Ajuste`, solo la
-ruta y el resultado. `PoliticaEntrada.todoElTecho()` devuelve una instancia nueva en cada llamada, igual por
+inmodificables, en el orden del techo. `PoliticaComprobante` y `Ajuste` tienen `equals` y `hashCode` por valor
+(`Ajuste`, por sus cinco datos). El `toString` de `PoliticaComprobante` lista sus rutas; el de `Ajuste`, solo la
+ruta y el resultado. `PoliticaComprobante.todoElTecho()` devuelve una instancia nueva en cada llamada, igual por
 `equals` a las demás.
 
 ### Qué ruta existe
@@ -1550,9 +1550,9 @@ las rutas del techo.
 
 ### Cómo se lee
 
-- `vista.getEntrada()` devuelve la entrada **ya construida con lo que cargó el integrador**: normalizada (N1 a
+- `vista.getComprobante()` devuelve la entrada **ya construida con lo que cargó el integrador**: normalizada (N1 a
   N6), con los valores por omisión y con sus valores no admitidos. El gestor lee por los getters de
-  siempre y recibe **objetos completos**: `vista.getEntrada().getReceptor().getUbicacion()`,
+  siempre y recibe **objetos completos**: `vista.getComprobante().getReceptor().getUbicacion()`,
   `getTipoDocumento()`, `getItems()`, `getValoresNoAdmitidos()`. Es de solo lectura y no cambia con lo que el
   gestor escribe.
 - `vista.get(ruta)` devuelve el valor de un campo del techo **tal como va quedando**, con lo que el gestor ya
@@ -1628,10 +1628,10 @@ queda vacío en los getters. Un campo que rompa este invariante no puede entrar 
 
 ### La política
 
-`PoliticaEntrada` elige, **dentro del techo**, qué puede escribir el gestor en un documento.
+`PoliticaComprobante` elige, **dentro del techo**, qué puede escribir el gestor en un documento.
 
 - Sin política, o con `todoElTecho()`: las 15 rutas, cada una con lo que el techo deja hacer.
-- `PoliticaEntrada.create()` empieza vacía. `campo(ruta)` permite todo lo que el techo deja hacer con esa ruta
+- `PoliticaComprobante.create()` empieza vacía. `campo(ruta)` permite todo lo que el techo deja hacer con esa ruta
   (en una de «Solo vaciar», vaciar); `campoSoloVaciado(ruta)` permite vaciar y nada más. Si una ruta se nombra
   de las dos formas, gana la última.
 - `getCampos()` y `getCamposSoloVaciado()` devuelven las rutas **tal como se declararon**: después de
@@ -1641,15 +1641,15 @@ queda vacío en los getters. Un campo que rompa este invariante no puede entrar 
 - Una política vale para cualquier tipo de documento; las excepciones por documento son del techo. Es
   inmutable, se arma una vez y se comparte entre hilos.
 - **Una ruta nula, vacía, que no existe, con índice o fuera del techo, al armar la política, es un error de
-  uso**: lanza `IllegalArgumentException` con el mensaje «PoliticaEntrada.{método}: la ruta "{ruta}" no
-  es un campo que un gestor pueda modificar. Los campos permitidos son los de PoliticaEntrada.getTecho():
+  uso**: lanza `IllegalArgumentException` con el mensaje «PoliticaComprobante.{método}: la ruta "{ruta}" no
+  es un campo que un gestor pueda modificar. Los campos permitidos son los de PoliticaComprobante.getTecho():
   {lista}.», donde `{método}` es `campo` o `campoSoloVaciado`, el que se llamó. Es la única excepción de todo
   el gestor de eventos: es configuración que escribe el programador, no un dato del documento, y conviene que
   falle al arrancar y no en silencio en cada factura.
 - La política se arma por código; hoy no hay un lector desde XML.
 
 ```java
-PoliticaEntrada soloLimpieza = PoliticaEntrada.create()
+PoliticaComprobante soloLimpieza = PoliticaComprobante.create()
         .campoSoloVaciado("receptor.telefono")
         .campoSoloVaciado("receptor.celular")
         .campoSoloVaciado("receptor.direccion")
@@ -1661,7 +1661,7 @@ PoliticaEntrada soloLimpieza = PoliticaEntrada.create()
 ### Orden dentro de `build()`
 
 1. **Entrada del paso 1**: normalizaciones (N1 a N6) y valores por omisión, igual que sin gestor. Es
-   una `EntradaDE` completa; la que el gestor lee con `vista.getEntrada()`.
+   un `Comprobante` completo; el que el gestor lee con `vista.getComprobante()`.
 2. **`beforeBuild`**, si hay gestor. La vista junta lo que el gestor escribe; todavía no cambia nada.
 3. **Cierre**: al volver de `beforeBuild`, la vista se cierra y la librería **copia lo escrito** a una
    estructura propia, en una sola operación (las escrituras de la vista están sincronizadas con ese cierre).
@@ -1699,7 +1699,7 @@ La librería los arma sola, comparando **antes y después**; el gestor no los de
   hasta ese momento. `getRuta()` es `null`.
 - El `toString` no muestra valores ni motivo: solo la ruta y el resultado, porque los campos del techo son
   datos de personas.
-- **Los ajustes, el gestor y la política no entran en `equals` ni en `hashCode`** de `EntradaDE`: dos entradas
+- **Los ajustes, el gestor y la política no entran en `equals` ni en `hashCode`** de `Comprobante`: dos entradas
   con los mismos datos son iguales, haya pasado o no un gestor. Tampoco aparecen en su `toString`.
 
 ### Valores no admitidos
@@ -1713,11 +1713,11 @@ informa. El gestor no sirve para esconder un dato mal cargado.
 
 | Dónde | Cuándo | Qué pasa |
 |---|---|---|
-| `VistaEntrada.set` y `clear` | Cualquier escritura que no se puede hacer | No lanza: se ignora y se anota |
-| `VistaEntrada.get`, `isPermitido` | Ruta nula o que no existe | No lanza: `null` y `false` |
-| `PoliticaEntrada.Builder.campo` y `campoSoloVaciado` | Ruta que no sirve | `IllegalArgumentException`, con el mensaje de «La política» |
-| `IGestorEntrada.beforeBuild` | **El gestor lanza** | `build()` no lanza. Ver abajo |
-| `EntradaDE.Builder.gestor(null)`, `politica(null)` | — | No lanza: sin gestor, o todo el techo |
+| `VistaComprobante.set` y `clear` | Cualquier escritura que no se puede hacer | No lanza: se ignora y se anota |
+| `VistaComprobante.get`, `isPermitido` | Ruta nula o que no existe | No lanza: `null` y `false` |
+| `PoliticaComprobante.Builder.campo` y `campoSoloVaciado` | Ruta que no sirve | `IllegalArgumentException`, con el mensaje de «La política» |
+| `IGestorComprobante.beforeBuild` | **El gestor lanza** | `build()` no lanza. Ver abajo |
+| `Comprobante.Builder.gestor(null)`, `politica(null)` | — | No lanza: sin gestor, o todo el techo |
 
 **Si el gestor lanza.** La librería atrapa **`Exception`** (toda excepción, también una comprobada que el
 gestor haya lanzado sin declarar); un `Error` de la JVM no se atrapa. Entonces:
@@ -1747,7 +1747,7 @@ en un `StackOverflowError`, que no se atrapa. El javadoc lo advierte.
 La librería no puede imponerlo; lo dice el javadoc y lo comprueba un test de contrato sobre `flexible()` y
 sobre los gestores de ejemplo de los tests.
 
-### El gestor de ejemplo: `IGestorEntrada.flexible()`
+### El gestor de ejemplo: `IGestorComprobante.flexible()`
 
 Devuelve siempre la misma instancia de una clase de paquete, `GestorFlexible`. Hace dos cosas, las dos sobre
 el receptor:
@@ -1771,12 +1771,12 @@ vaciarlos no cambia nada).
 consulta. Cuando F2 no actúa por la política, no deja ningún ajuste.
 
 Un integrador que quiere otra cosa escribe su propio gestor; puede llamar a
-`IGestorEntrada.flexible().beforeBuild(vista)` desde el suyo y seguir.
+`IGestorComprobante.flexible().beforeBuild(vista)` desde el suyo y seguir.
 
 ```java
-EntradaDE factura = EntradaDE.factura()
+Comprobante factura = Comprobante.factura()
         // … la carga de siempre …
-        .gestor(IGestorEntrada.flexible())
+        .gestor(IGestorComprobante.flexible())
         .build();
 for (Ajuste a : factura.getAjustes()) {
     registro.info(a.getRuta() + ": " + a.getResultado());
@@ -1785,30 +1785,30 @@ for (Ajuste a : factura.getAjustes()) {
 
 ### Cómo está implementado
 
-- Tipos en `api.entrada`: `IGestorEntrada`, `VistaEntrada`, `PoliticaEntrada` (con su `Builder`),
+- Tipos en `api.extended`: `IGestorComprobante`, `VistaComprobante`, `PoliticaComprobante` (con su `Builder`),
   `Ajuste` y `ResultadoAjuste`; todos `@Provisional`. `GestorFlexible` es una clase de paquete.
-- `EntradaDE`: dos campos en el `Builder`. `build()` arma la entrada del paso 1 con el constructor de siempre,
+- `Comprobante`: dos campos en el `Builder`. `build()` arma la entrada del paso 1 con el constructor de siempre,
   que no conoce al gestor; si hay gestor, sigue con los pasos 2 a 5 y devuelve la final, armada con un
   constructor de copia privado. Los campos siguen siendo `final`.
 - El techo es una tabla de paquete en el código (`Techo`: ruta, qué se puede, excepción): la única fuente para
   `getTecho()`, la vista y la política. El test del techo trae la lista de las 15 rutas **escrita en el
   test**, igual a la de este documento.
 - El conjunto de rutas que existen sale de `Rutas`, con un método de paquete; no hay otra tabla.
-- El conversor y `EntradaDECashPayment` no saben del gestor: leen los getters de la entrada final.
+- El conversor y `ComprobanteCashPayment` no saben del gestor: leen los getters de la entrada final.
 - Sin dependencias nuevas; el log, con log4j, como el resto del módulo.
 
 ## Contrato de firmas
 
-Todo tipo público de primer nivel de `api.entrada` lleva `@Provisional`, y con él sus *builders* anidados: sus
+Todo tipo público de primer nivel de `api.extended` lleva `@Provisional`, y con él sus *builders* anidados: sus
 firmas están en la foto provisional, `src/test/resources/contract/api_v1_provisional.txt`, y ninguna en la
 estable, `api_v1.txt`. `ApiSignaturesTest` compara las firmas públicas con esas fotos en cada build:
 
-- `api.entrada` está entre los paquetes que se fotografían enteros (cabecera y todos los miembros públicos y
+- `api.extended` está entre los paquetes que se fotografían enteros (cabecera y todos los miembros públicos y
   protegidos; las clases anidadas públicas, como los *builders*, se suman solas);
-- `todoApiEntradaEsProvisional` falla si un tipo público del paquete no tiene `@Provisional`;
+- `todoApiExtendedEsProvisional` falla si un tipo público del paquete no tiene `@Provisional`;
 - los dos métodos de `ISifenClient` (`toDocument` y `validate`) llevan `@Provisional` en el método y son
   `default`, como exige `losMetodosNuevosDeLasInterfacesSonDefault`;
-- `ningunaFirmaDelContratoNombraInternal` vale también acá: ninguna firma de `api.entrada` nombra
+- `ningunaFirmaDelContratoNombraInternal` vale también acá: ninguna firma de `api.extended` nombra
   `internal.*` (el conversor y los pasos de `internal.facade` se llaman desde el cuerpo de los métodos, no
   desde la firma).
 
@@ -1827,7 +1827,7 @@ Comportamientos de la implementación que se ven desde la API y que conviene con
   (E010a, E300a, E400a) o como error (E500a). Hay que mirar `getAvisos()`, no solo `isValida()`.
 - **Importes sin exponente**: el armado escribe los importes con `toPlainString()`, así que un `BigDecimal` con
   escala negativa ya no sale con exponente; aun así conviene cargarlos sin `stripTrailingZeros()`.
-- **`PoliticaEntrada.todoElTecho()`** devuelve una instancia nueva en cada llamada, igual por `equals` a las demás.
+- **`PoliticaComprobante.todoElTecho()`** devuelve una instancia nueva en cada llamada, igual por `equals` a las demás.
 - **Mensaje de una política mal armada**: es el texto literal de «La política», con el método que se llamó, la
   ruta recibida y la lista de las 15 rutas del techo.
 - **`isPermitido` después del cierre**: una vez que `beforeBuild` terminó, `vista.isPermitido(ruta)` devuelve
@@ -1836,9 +1836,9 @@ Comportamientos de la implementación que se ven desde la API y que conviene con
   un vaciado).
 - **Vaciar un campo que ya está vacío** pasa igual por los controles: no deja ajuste si se puede, pero si no se
   puede (por ejemplo, M8 en una remisión) deja un `IGNORADO_NO_PERMITIDO`.
-- **`IGestorEntrada.flexible()`** lee los valores con `vista.get`, así que ve lo que otro gestor escribió antes
+- **`IGestorComprobante.flexible()`** lee los valores con `vista.get`, así que ve lo que otro gestor escribió antes
   de llamarlo.
-- **Los ajustes no entran en `equals`** de `EntradaValidada`, igual que en `EntradaDE`.
+- **Los ajustes no entran en `equals`** de `ComprobanteValidado`, igual que en `Comprobante`.
 - **Un `Ajuste` puede tener la ruta `null`** también fuera de `GESTOR_FALLIDO`: si el gestor escribió en una ruta
   nula, queda un `IGNORADO_NO_PERMITIDO` con motivo M1 y `getRuta()` nulo.
 
@@ -1849,4 +1849,4 @@ Comportamientos de la implementación que se ven desde la API y que conviene con
 - [Guía de uso](guia_de_uso.md): ejemplos de armado con la entrada neutra.
 - [Ejemplos ejecutables](../src/test/java/org/javabeanstack/sifen/ejemplos/) (corren contra el simulador en
   cada build).
-- Javadoc del paquete `org.javabeanstack.sifen.api.entrada` y de `ISifenClient.toDocument` y `validate`.
+- Javadoc del paquete `org.javabeanstack.sifen.api.extended` y de `ISifenClient.toDocument` y `validate`.

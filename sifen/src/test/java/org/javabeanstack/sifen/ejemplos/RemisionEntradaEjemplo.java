@@ -30,13 +30,13 @@ import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
 import org.javabeanstack.sifen.api.SendResult;
 import org.javabeanstack.sifen.api.SignedDocument;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.Item;
-import org.javabeanstack.sifen.api.entrada.Local;
-import org.javabeanstack.sifen.api.entrada.Transporte;
-import org.javabeanstack.sifen.api.entrada.Transportista;
-import org.javabeanstack.sifen.api.entrada.Vehiculo;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.Item;
+import org.javabeanstack.sifen.api.extended.Local;
+import org.javabeanstack.sifen.api.extended.Transporte;
+import org.javabeanstack.sifen.api.extended.Transportista;
+import org.javabeanstack.sifen.api.extended.Vehiculo;
 import org.javabeanstack.sifen.core.types.TiModTrans;
 import org.javabeanstack.sifen.core.types.TiMotivTras;
 import org.javabeanstack.sifen.core.types.TiRespEmiNR;
@@ -63,7 +63,7 @@ public class RemisionEntradaEjemplo {
                             .build())
                     .build();
 
-            EntradaDE remision = EntradaDE.notaRemision()      // sin moneda, sin condición y sin totales
+            Comprobante remision = Comprobante.notaRemision()  // sin moneda, sin condición y sin totales
                     .timbrado(12345678, LocalDate.of(2026, 1, 2))
                     .numero("001", "001", "0000002")
                     .fechaEmision(ZonedDateTime.now(FacturaEntradaEjemplo.ASUNCION))
@@ -85,7 +85,7 @@ public class RemisionEntradaEjemplo {
             System.out.println("Relevancia: " + item.getRelevanciaMercaderia().name() + ", quiebra o merma: "
                     + item.getCantidadQuiebraMerma() + " / " + item.getPorcentajeQuiebraMerma());
 
-            EntradaValidada v = sifen.validate(remision);
+            ComprobanteValidado v = sifen.validate(remision);
             System.out.println("Válida: " + v.isValida());
             SignedDocument doc = sifen.sign(v.getDocumento());
             SendResult r = sifen.send(doc);

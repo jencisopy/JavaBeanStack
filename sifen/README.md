@@ -11,7 +11,7 @@ Documentación de uso, en [`docs/`](docs/):
 
 - [`guia_de_uso.md`](docs/guia_de_uso.md): guía para integrar la librería en una aplicación (configuración,
   emisión en dos pasos, eventos, consultas, errores, simulador y entrada neutra con ejemplos verificados).
-- [`entrada_neutra.md`](docs/entrada_neutra.md): referencia de la entrada neutra (`api.entrada`, provisional) y
+- [`entrada_neutra.md`](docs/entrada_neutra.md): referencia de la entrada neutra (`api.extended`, provisional) y
   de su gestor de eventos: interfaz, valores por omisión, normalizaciones, valores no admitidos y rutas.
 
 ## Estado
@@ -25,7 +25,7 @@ Documentación de uso, en [`docs/`](docs/):
 - **Compatibilidad**: dentro de `2.x` la API solo **agrega**; no se quita ni se cambia una firma. Lo
   marcado `@Provisional` (hoy `sendEvents`, `validateEvents`, el detalle de `ConnectionDiagnosis`, el
   registro de envíos `ISendRegistry`, la conciliación `SifenReconciler` y la entrada neutra
-  `org.javabeanstack.sifen.api.entrada` con `toDocument` y `validate`; ver
+  `org.javabeanstack.sifen.api.extended` con `toDocument` y `validate`; ver
   [`api_v1_provisional.txt`](src/test/resources/contract/api_v1_provisional.txt)) sigue provisional en
   la `2.2.0` y **puede cambiar** dentro de `2.x`, con aviso en las notas de la versión: conviene usarlo
   aislado detrás de una clase propia. Se promueve a estable en una versión posterior.
@@ -69,11 +69,11 @@ Qué ofrece:
   resolverlos como ausentes arriesga un duplicado o el bloqueo del RUC. **Fijar siempre el tope**
   (`maxQueries`; por omisión `0`, sin tope): contra un SIFEN que no contesta, cada consulta espera el
   tiempo de lectura (60 s) y la pasada no corta sola tras varias fallas.
-- **Entrada neutra** (provisional): el paquete `org.javabeanstack.sifen.api.entrada` arma una factura, una
+- **Entrada neutra** (provisional): el paquete `org.javabeanstack.sifen.api.extended` arma una factura, una
   autofactura, una nota de crédito o de débito o una nota de remisión con su transporte sin tocar el grafo `Tg*`,
-  con tipos inmutables y *builders* (`EntradaDE.factura()`, `Emisor.create()`, `Item.create(codigo, descripcion)`…).
-  `toDocument(entrada)` la convierte al `DocumentoElectronico` de siempre, que se firma y se envía como cualquier
-  otro; `validate(entrada)` convierte y valida en un paso y devuelve los errores con la ruta de la entrada
+  con tipos inmutables y *builders* (`Comprobante.factura()`, `Emisor.create()`, `Item.create(codigo, descripcion)`…).
+  `toDocument(comprobante)` la convierte al `DocumentoElectronico` de siempre, que se firma y se envía como cualquier
+  otro; `validate(comprobante)` convierte y valida en un paso y devuelve los errores con la ruta de la entrada
   (`items[0].cantidad`). `build()` no valida ni lanza por el contenido: pone los valores por omisión, que se leen en
   los getters, y un código que no existe, un número que no cabe, un importe que no es un número, un importe o una
   cantidad de más de 18 dígitos enteros o más de 18 decimales significativos (también por la firma `BigDecimal`) y una
@@ -83,13 +83,13 @@ Qué ofrece:
   `src/test/java/org/javabeanstack/sifen/ejemplos/` corren contra el simulador en cada build. Importes: cargarlos como
   texto plano o con `BigDecimal` sin escala negativa, nunca con `stripTrailingZeros()`; ver «Cambios de comportamiento».
 - **Gestor de eventos de la entrada** (provisional): un objeto opcional que se asigna con
-  `EntradaDE.Builder.gestor(...)` y que `build()` llama una vez (`beforeBuild`), con la entrada ya normalizada. Lee
-  todo y escribe solo los 15 campos opcionales del techo (`PoliticaEntrada.getTecho()`: contacto, dirección y
+  `Comprobante.Builder.gestor(...)` y que `build()` llama una vez (`beforeBuild`), con la entrada ya normalizada. Lee
+  todo y escribe solo los 15 campos opcionales del techo (`PoliticaComprobante.getTecho()`: contacto, dirección y
   ubicación del receptor, textos opcionales del emisor, teléfonos de los locales e información del emisor), acotados
-  por una `PoliticaEntrada`. Tres de ellos solo se pueden vaciar, porque SIFEN los coteja contra el RUC o contra sus
+  por una `PoliticaComprobante`. Tres de ellos solo se pueden vaciar, porque SIFEN los coteja contra el RUC o contra sus
   tablas: el nombre de fantasía del emisor y el número de casa y la ubicación del receptor. Lo que no puede escribir
   se ignora y queda anotado, sin lanzar. Cada cambio deja un `Ajuste` en `getAjustes()`, que conviene registrar.
-  `IGestorEntrada.flexible()` vacía el teléfono o el celular del receptor con caracteres que no son de un teléfono y
+  `IGestorComprobante.flexible()` vacía el teléfono o el celular del receptor con caracteres que no son de un teléfono y
   la dirección sin ciudad (salvo en la remisión y en B2F). Por omisión no hay gestor. Las acciones nuevas van en inglés: `beforeBuild`, `set` y `clear`.
 - **Diagnóstico**: `validateConfig()`, `getCertificateInfo()` (titular, RUC, vigencia) y
   `checkConnection()` (proxy, DNS, TCP, TLS, HTTP), sin enviar documentos.
@@ -293,7 +293,7 @@ Respecto de `rshk-jsifenlib`:
 | 2.2.0 | Armado con la validación previa apagada: un ítem sin `dDescItem` o sin `dDescGloItem` suma 0 a `dTotDesc` y `dTotDescGlotem`, como con «0» (el MT admite el descuento ausente). La validación previa los sigue pidiendo (`JBS-E-83`, `JBS-E-85`) | Quien genera sin validar y deja el descuento sin cargar: antes `JBS-INT-00`, ahora el XML |
 | 2.2.0 | Los setters que completan con ceros (`dEst`, `dPunExp` y `dNumDoc` del timbrado y de la inutilización, `dNumIn`, `dNumFin`, `dCodCliente`, `dEstDocAso`, `dPExpDocAso`, `dNumDocAso` y `dNumCheq`) dejan `null` con `null`; antes guardaban `"null"` completado (`"000null"`, `"0000null"`) | Quien lee el getter después de cargar `null`. La validación previa informa que el dato falta (`JBS-C-06`…) en lugar de un formato inválido |
 | 2.2.0 | Validación previa: el departamento y la ciudad del receptor dejan de ser obligatorios cuando hay dirección (la NT 003 lo borró; el XSD vigente los tiene opcionales). `JBS-D-49` pasa a aviso y `JBS-D-53` controla solo el largo de la ciudad. El XML no lleva `cDepRec` ni `dDesDepRec` sin departamento, ni `cCiuRec` ni `dDesCiuRec` con la ciudad en 0; antes el armado daba `JBS-INT-00` sin departamento y escribía la ciudad 0 | Quien emite a un receptor con dirección y sin departamento o ciudad: el DE sale, con el aviso |
-| 2.2.0 | Nuevo y provisional: la entrada neutra `org.javabeanstack.sifen.api.entrada` y los métodos `default` `ISifenClient.toDocument` y `validate`. Es un agregado: no cambia el armado con `Tg*` ni el XML de un `DocumentoElectronico`. | Nadie que no la use. Quien la use: puede cambiar dentro de `2.x`, con aviso en esta tabla. Un dato cargado en un tipo de documento que no le corresponde puede salir solo como aviso: hay que revisar `getAvisos()` |
+| 2.2.0 | Nuevo y provisional: la entrada neutra `org.javabeanstack.sifen.api.extended` y los métodos `default` `ISifenClient.toDocument` y `validate`. Es un agregado: no cambia el armado con `Tg*` ni el XML de un `DocumentoElectronico`. | Nadie que no la use. Quien la use: puede cambiar dentro de `2.x`, con aviso en esta tabla. Un dato cargado en un tipo de documento que no le corresponde puede salir solo como aviso: hay que revisar `getAvisos()` |
 | 2.2.0 | Nota de remisión con relevancia de mercadería (`cRelMerc`): se escribe solo la cantidad o el porcentaje de quiebra que se cargó (basta uno, `E717`); antes se escribían los dos y el que faltaba salía con el texto `null`, que el XSD rechaza | Quien informa solo uno de los dos: el XML pasa a validar contra el XSD |
 | 2.2.0 | Los importes se escriben sin exponente (`toPlainString()`): un `BigDecimal` con escala negativa (`stripTrailingZeros()` sobre 1000, `new BigDecimal("1E+3")`) sale `1000`, uno menor que 0,000001 con más de 6 decimales (`0.00000001`) sale `0.00000001` y el cero con más de 6 decimales sale `0.00000000`; antes salían `1E+3`, `1E-8` y `0E-8`, que `xs:decimal` no admite. Los totales del enlace del QR (`dTotGralOpe`, `dTotIVA`) usan el mismo texto que su elemento. Con escala de 0 a 6 el texto no cambia | Quien carga importes con escala negativa o con 7 u 8 decimales: el XML pasa a cumplir el XSD |
 | 2.2.0 | Validación previa con importes de exponente enorme (escala o cifras enteras de más de 1000, como `1E+100000000`): termina y da el error de formato del campo (no cubre todavía una mantisa enorme sin exponente, como un `BigDecimal` armado desde un entero de millones de cifras: queda pendiente); antes no terminaba (bloqueaba el hilo de `validateDE` y de `sign`) o se quedaba sin memoria al mostrar el valor. El cero con un exponente de más de 999 (`0E+100000000`) y `dPropIVA` fuera de ese tope dejan de cumplir el formato (`E733a`, `E733b`); las sumas que esos importes no permiten calcular (totales, pagos, cuotas, tolerancias, energía) no se juzgan, y el valor se muestra con exponente. `TgCamIVA.setdTasaIVA` deja un valor así sin normalizar (antes no volvía). Lo mismo con los enteros enormes (`dTotPesMerc`, `dTotVolMerc`, `dNumCons` con `2^400000000`): la regla de cifras responde sin convertirlos a texto y su valor no se muestra | Nadie con importes reales: con los largos del MT el único valor que cambia de resultado es el cero con exponente enorme |
@@ -301,4 +301,4 @@ Respecto de `rshk-jsifenlib`:
 | 2.2.0 | Validación previa: `dVencCuo`, `dFecEmNR` y `dVencMerc` con un año fuera de 1 a 9999 (`LocalDate.of(20262, 1, 15)`) dan su error de formato (`JBS-E-56`, `JBS-E-03`, `JBS-E-95`); antes no se evaluaban y el XML salía con signo (`+20262-01-15`). Las demás fechas todavía no tienen esta comprobación | Quien tipea mal el año de esas tres fechas: la validación lo frena antes de que SIFEN lo rechace |
 | 2.2.0 | Los setters que completan con ceros un número de documento (`dEst`, `dPunExp`, `dNumDoc` del timbrado y de la inutilización, `dNumIn`, `dNumFin`, `dEstDocAso`, `dPExpDocAso`, `dNumDocAso`, `dDncpG`) lo hacen solo con un valor de dígitos: `-1` queda `-1` (antes `0-1`) y `1 2` queda `1 2` (antes `102`); la regla de formato lo informa. El código de cliente y el número de cheque, alfanuméricos, siguen como antes | Quien carga un número con signo, letras o espacios: el error muestra el valor que cargó. Quien cargaba números con espacios a la izquierda (` 1`) los recibe ahora como error de formato en vez de completados |
 | 2.2.0 | Validación previa: `dTiCamIt` cargado sin tipo de cambio por ítem (por ejemplo, en una factura en guaraníes) avisa `E725a` (el dato no se envía); antes avisaba solo con el tipo de cambio global y en guaraníes se descartaba sin aviso | Quien carga el tipo de cambio del ítem donde no corresponde: se entera de que no llega al XML |
-| 2.2.0 | Nuevo y provisional: el gestor de eventos de la entrada (`IGestorEntrada`, `VistaEntrada`, `PoliticaEntrada`, `Ajuste`, `ResultadoAjuste`; `EntradaDE.Builder.gestor(...)` y `politica(...)`, `getAjustes()`). Es opcional: sin gestor, `build()` no cambia nada. Con uno, `build()` lo llama una vez (`beforeBuild`) y el gestor puede escribir solo los 15 campos opcionales del techo que deje la política; lo demás se ignora y queda anotado, y si el gestor lanza, `build()` no lanza y deja un ajuste `GESTOR_FALLIDO` | Nadie que no asigne un gestor. Quien lo asigne: conviene registrar `getAjustes()`; `IGestorEntrada.flexible()` quita la dirección del receptor que no tiene ciudad, aunque SIFEN la aceptaría |
+| 2.2.0 | Nuevo y provisional: el gestor de eventos de la entrada (`IGestorComprobante`, `VistaComprobante`, `PoliticaComprobante`, `Ajuste`, `ResultadoAjuste`; `Comprobante.Builder.gestor(...)` y `politica(...)`, `getAjustes()`). Es opcional: sin gestor, `build()` no cambia nada. Con uno, `build()` lo llama una vez (`beforeBuild`) y el gestor puede escribir solo los 15 campos opcionales del techo que deje la política; lo demás se ignora y queda anotado, y si el gestor lanza, `build()` no lanza y deja un ajuste `GESTOR_FALLIDO` | Nadie que no asigne un gestor. Quien lo asigne: conviene registrar `getAjustes()`; `IGestorComprobante.flexible()` quita la dirección del receptor que no tiene ciudad, aunque SIFEN la aceptaría |

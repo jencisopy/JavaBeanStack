@@ -28,12 +28,12 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
-import org.javabeanstack.sifen.api.entrada.Ajuste;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.IGestorEntrada;
-import org.javabeanstack.sifen.api.entrada.Receptor;
-import org.javabeanstack.sifen.api.entrada.ResultadoAjuste;
-import org.javabeanstack.sifen.api.entrada.Ubicacion;
+import org.javabeanstack.sifen.api.extended.Ajuste;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.IGestorComprobante;
+import org.javabeanstack.sifen.api.extended.Receptor;
+import org.javabeanstack.sifen.api.extended.ResultadoAjuste;
+import org.javabeanstack.sifen.api.extended.Ubicacion;
 import org.javabeanstack.sifen.core.SifenConfig;
 import org.javabeanstack.sifen.core.types.TDepartamento;
 import org.javabeanstack.sifen.core.types.TiTiOpe;
@@ -50,7 +50,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.opentest4j.AssertionFailedError;
 
 /**
- * CA8-06: sin gestor, los 35 casos de CA5-01 y CA5-02 dan el mismo XML; con {@code IGestorEntrada.flexible()}, los que
+ * CA8-06: sin gestor, los 35 casos de CA5-01 y CA5-02 dan el mismo XML; con {@code IGestorComprobante.flexible()}, los que
  * cambian son los que dicen F1 y F2 sobre los datos de cada caso, y los demás dan el XML byte a byte con
  * {@code getAjustes()} vacía.
  *
@@ -93,8 +93,8 @@ public class GestorEntradaGoldenTest {
         return CasosDeEntradaNeutra.todos().stream();
     }
 
-    private static String xml(CasosDeEntradaNeutra.Caso caso, EntradaDE entrada) throws Exception {
-        return caso.ajustar(cliente.toDocument(entrada)).generarXml(ctx, cfg);
+    private static String xml(CasosDeEntradaNeutra.Caso caso, Comprobante comprobante) throws Exception {
+        return caso.ajustar(cliente.toDocument(comprobante)).generarXml(ctx, cfg);
     }
 
     /** Son los 35 casos de CA5-01 y CA5-02. */
@@ -109,22 +109,22 @@ public class GestorEntradaGoldenTest {
     @ParameterizedTest(name = "{0} sin gestor es igual a su referencia")
     @MethodSource("todos")
     public void sinGestor(CasosDeEntradaNeutra.Caso caso) throws Exception {
-        EntradaDE entrada = caso.entrada().get().build();
-        Assertions.assertTrue(entrada.getAjustes().isEmpty());
-        GoldenXmlTest.afirmarGolden(caso.referencia(), xml(caso, entrada));
+        Comprobante comprobante = caso.comprobante().get().build();
+        Assertions.assertTrue(comprobante.getAjustes().isEmpty());
+        GoldenXmlTest.afirmarGolden(caso.referencia(), xml(caso, comprobante));
     }
 
     /** Con {@code flexible()}: los casos de {@link #CON_AJUSTES} con sus rutas; los demás, el XML byte a byte y sin ajustes. */
     @ParameterizedTest(name = "{0} con flexible()")
     @MethodSource("todos")
     public void conFlexible(CasosDeEntradaNeutra.Caso caso) throws Exception {
-        EntradaDE entrada = caso.entrada().get().gestor(IGestorEntrada.flexible()).build();
-        List<String> rutas = entrada.getAjustes().stream().map(Ajuste::getRuta).toList();
+        Comprobante comprobante = caso.comprobante().get().gestor(IGestorComprobante.flexible()).build();
+        List<String> rutas = comprobante.getAjustes().stream().map(Ajuste::getRuta).toList();
         Assertions.assertEquals(CON_AJUSTES.getOrDefault(caso.id(), List.of()), rutas, caso.id());
         if (!CON_AJUSTES.containsKey(caso.id())) {
-            Assertions.assertEquals(caso.entrada().get().build(), entrada, caso.id());
-            Assertions.assertEquals(xml(caso, caso.entrada().get().build()), xml(caso, entrada), caso.id() + " byte a byte");
-            GoldenXmlTest.afirmarGolden(caso.referencia(), xml(caso, entrada));
+            Assertions.assertEquals(caso.comprobante().get().build(), comprobante, caso.id());
+            Assertions.assertEquals(xml(caso, caso.comprobante().get().build()), xml(caso, comprobante), caso.id() + " byte a byte");
+            GoldenXmlTest.afirmarGolden(caso.referencia(), xml(caso, comprobante));
         }
     }
 
@@ -145,10 +145,10 @@ public class GestorEntradaGoldenTest {
     @Test
     public void de01ConTelefonoConLetras() throws Exception {
         Assertions.assertEquals(CasosEntrada.receptorContribuyente(), receptorDe01(null), "el mismo receptor de DE-01");
-        EntradaDE sinGestor = CasosEntrada.de01().receptor(receptorDe01("SIN TELEFONO")).build();
+        Comprobante sinGestor = CasosEntrada.de01().receptor(receptorDe01("SIN TELEFONO")).build();
         String xmlSin = cliente.toDocument(sinGestor).generarXml(ctx, cfg);
         Assertions.assertThrows(AssertionFailedError.class, () -> GoldenXmlTest.afirmarGolden("DE-01.xml", xmlSin));
-        EntradaDE conGestor = CasosEntrada.de01().receptor(receptorDe01("SIN TELEFONO")).gestor(IGestorEntrada.flexible())
+        Comprobante conGestor = CasosEntrada.de01().receptor(receptorDe01("SIN TELEFONO")).gestor(IGestorComprobante.flexible())
                 .build();
         Assertions.assertEquals(List.of("receptor.telefono"), conGestor.getAjustes().stream().map(Ajuste::getRuta).toList());
         Assertions.assertEquals(ResultadoAjuste.VACIADO, conGestor.getAjustes().get(0).getResultado());

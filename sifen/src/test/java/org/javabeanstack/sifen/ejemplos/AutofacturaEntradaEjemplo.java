@@ -29,13 +29,13 @@ import java.time.ZonedDateTime;
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
 import org.javabeanstack.sifen.api.SendResult;
-import org.javabeanstack.sifen.api.entrada.DocumentoAsociado;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.Item;
-import org.javabeanstack.sifen.api.entrada.Pago;
-import org.javabeanstack.sifen.api.entrada.Receptor;
-import org.javabeanstack.sifen.api.entrada.Vendedor;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.DocumentoAsociado;
+import org.javabeanstack.sifen.api.extended.Item;
+import org.javabeanstack.sifen.api.extended.Pago;
+import org.javabeanstack.sifen.api.extended.Receptor;
+import org.javabeanstack.sifen.api.extended.Vendedor;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TTipTra;
 import org.javabeanstack.sifen.core.types.TdTipCons;
@@ -55,7 +55,7 @@ public class AutofacturaEntradaEjemplo {
                     .tipoOperacion(TiTiOpe.B2C)
                     .build();
 
-            EntradaDE autofactura = EntradaDE.autofactura()
+            Comprobante autofactura = Comprobante.autofactura()
                     .timbrado(12345678, LocalDate.of(2026, 1, 2))
                     .numero("001", "001", "0000003")
                     .fechaEmision(ZonedDateTime.now(FacturaEntradaEjemplo.ASUNCION))
@@ -77,7 +77,7 @@ public class AutofacturaEntradaEjemplo {
                     .documentoAsociado(DocumentoAsociado.constancia(TdTipCons.CONSTANCIA_NO_CONTRIBUYENTE))
                     .build();
 
-            EntradaValidada v = sifen.validate(autofactura);
+            ComprobanteValidado v = sifen.validate(autofactura);
             System.out.println("Válida: " + v.isValida());
             SendResult r = sifen.send(sifen.sign(v.getDocumento()));
             System.out.println("Envío: " + r.getStatus() + " (" + r.getResponseCode() + ")");

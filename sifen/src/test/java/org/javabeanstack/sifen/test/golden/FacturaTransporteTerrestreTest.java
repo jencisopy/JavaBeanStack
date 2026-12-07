@@ -28,7 +28,7 @@ import java.util.Arrays;
 import java.util.List;
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
+import org.javabeanstack.sifen.api.extended.Comprobante;
 import org.javabeanstack.sifen.core.SifenConfig;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.core.fields.request.de.TdDatGralOpe;
@@ -109,7 +109,7 @@ public class FacturaTransporteTerrestreTest {
     }
 
     /** La factura DE-01 con la leyenda del emisor y el transporte terrestre de las remisiones, por la entrada. */
-    static EntradaDE porEntrada() {
+    static Comprobante porEntrada() {
         return CasosEntrada.de01().emisor(CasosEntrada.emisorConLeyenda()).transporte(CasosEntrada.transporteTerrestre("TOYOTA")).build();
     }
 

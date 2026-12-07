@@ -36,7 +36,7 @@ import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.CasosFase12;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
-import org.javabeanstack.sifen.test.entrada.TablaCampoPorCampo;
+import org.javabeanstack.sifen.test.extended.TablaCampoPorCampo;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -155,7 +155,7 @@ public class GrafoContraGrafoTest {
     @ParameterizedTest(name = "{0}: grafo de la entrada contra el caso Tg*")
     @MethodSource("casos")
     public void sinDiferenciasFueraDeLaListaAdmitida(CasosDeEntradaNeutra.Caso caso) throws Exception {
-        DocumentoElectronico porEntrada = cliente.toDocument(caso.entrada().get().build());
+        DocumentoElectronico porEntrada = cliente.toDocument(caso.comprobante().get().build());
         List<String> fuera = new ArrayList<>();
         for (String d : diferencias(porEntrada, referencia(caso.id()))) {
             String r = ruta(d);
@@ -173,7 +173,7 @@ public class GrafoContraGrafoTest {
             Assertions.assertFalse(x.motivo().isBlank());
             CasosDeEntradaNeutra.Caso caso = CasosDeEntradaNeutra.todos().stream().filter(c -> c.id().equals(x.caso())).findFirst()
                     .orElseThrow();
-            List<String> d = diferencias(cliente.toDocument(caso.entrada().get().build()), referencia(caso.id()));
+            List<String> d = diferencias(cliente.toDocument(caso.comprobante().get().build()), referencia(caso.id()));
             Assertions.assertTrue(d.stream().anyMatch(s -> x.cubre(caso.id(), ruta(s))), x.caso() + " " + x.ruta() + ": no aparece");
         }
     }
@@ -181,7 +181,7 @@ public class GrafoContraGrafoTest {
     /** Negativo: el comparador ve un dato cambiado por {@code Tg*} y lo informa con su ruta. */
     @Test
     public void unDatoCambiadoSeInformaConSuRuta() throws Exception {
-        DocumentoElectronico de = cliente.toDocument(CasosDeEntradaNeutra.golden().get(1).entrada().get().build());
+        DocumentoElectronico de = cliente.toDocument(CasosDeEntradaNeutra.golden().get(1).comprobante().get().build());
         de.getgDtipDE().getgCamItemList().get(0).getgValorItem().setdPUniProSer(new java.math.BigDecimal("47790"));
         List<String> d = diferencias(de, referencia("DE-05"));
         Assertions.assertEquals(1, d.size(), d.toString());

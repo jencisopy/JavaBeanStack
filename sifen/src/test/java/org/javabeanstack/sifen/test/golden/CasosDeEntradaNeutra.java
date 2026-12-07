@@ -27,7 +27,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
+import org.javabeanstack.sifen.api.extended.Comprobante;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamCarg;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamGen;
@@ -72,12 +72,12 @@ public final class CasosDeEntradaNeutra {
      * @param id identificador del caso ({@code DE-01}…).
      * @param referencia archivo de referencia, relativo a {@code golden/} ({@code DE-06.obj.xml},
      * {@code candidatos/DE-34.xml}).
-     * @param entrada el <i>builder</i> de la entrada (nuevo en cada llamada).
+     * @param comprobante el <i>builder</i> del comprobante (nuevo en cada llamada).
      * @param ajusteTg el ajuste {@code Tg*} sobre lo que devuelve {@code toDocument}, o {@code null}.
      * @param motivoAjuste por qué hace falta el ajuste (vacío si no hay).
      */
-    public record Caso(String id, String referencia, Supplier<EntradaDE.Builder> entrada, Consumer<DocumentoElectronico> ajusteTg,
-                       String motivoAjuste) {
+    public record Caso(String id, String referencia, Supplier<Comprobante.Builder> comprobante,
+                       Consumer<DocumentoElectronico> ajusteTg, String motivoAjuste) {
 
         /** @return {@code true} si la referencia es un candidato de {@code golden/candidatos/}. */
         public boolean esCandidato() {
@@ -137,17 +137,17 @@ public final class CasosDeEntradaNeutra {
         de.setgCamGen(gen);
     }
 
-    private static Caso caso(String id, Supplier<EntradaDE.Builder> entrada) {
-        return new Caso(id, id + ".xml", entrada, null, "");
+    private static Caso caso(String id, Supplier<Comprobante.Builder> comprobante) {
+        return new Caso(id, id + ".xml", comprobante, null, "");
     }
 
-    private static Caso porObjeto(String id, Supplier<EntradaDE.Builder> entrada) {
+    private static Caso porObjeto(String id, Supplier<Comprobante.Builder> comprobante) {
         // Mismo criterio que GoldenXmlTest.documentoPorObjeto: sin el redondeo, el golden es el del armado por objeto.
-        return new Caso(id, id + ".obj.xml", entrada, null, "");
+        return new Caso(id, id + ".obj.xml", comprobante, null, "");
     }
 
-    private static Caso candidato(String id, Supplier<EntradaDE.Builder> entrada) {
-        return new Caso(id, "candidatos/" + id + ".xml", entrada, null, "");
+    private static Caso candidato(String id, Supplier<Comprobante.Builder> comprobante) {
+        return new Caso(id, "candidatos/" + id + ".xml", comprobante, null, "");
     }
 
     /**

@@ -233,7 +233,7 @@ rechazo de SIFEN **no** es una excepción: vuelve en el resultado con `REJECTED`
 
 La aplicación arma un `DocumentoElectronico` con los grupos del MT (`Tg*`/`Td*`, nombres y accesores
 del MT: `setdRucEm`, `setiTiDE`…) y los enums de `core.types`. La otra forma, sin tocar `Tg*`, es la entrada
-neutra (provisional): ver «[Armar el documento con la entrada neutra](#armar-el-documento-con-la-entrada-neutra-apientrada-provisional)». El ejemplo de abajo es lo mínimo para una
+neutra (provisional): ver «[Armar el documento con la entrada neutra](#armar-el-documento-con-la-entrada-neutra-apiextended-provisional)». El ejemplo de abajo es lo mínimo para una
 **factura electrónica contado en guaraníes, con un ítem gravado al 10 % y un receptor contribuyente**,
 con datos ficticios (el emisor `80123456-5` es el del certificado del simulador).
 
@@ -503,14 +503,14 @@ Verificado contra el simulador el 2026-11-25, como el ejemplo de `queryRuc` (ver
 «[Ejemplo: `queryRuc` contra el simulador](#ejemplo-queryruc-contra-el-simulador)»). `facturaContado`
 y sus auxiliares son los que usa también el ejemplo de conciliación.
 
-### Armar el documento con la entrada neutra (`api.entrada`, PROVISIONAL)
+### Armar el documento con la entrada neutra (`api.extended`, PROVISIONAL)
 
-Otra forma de armar el documento, sin tocar el grafo `Tg*`: el paquete `org.javabeanstack.sifen.api.entrada` trae
-tipos inmutables con *builder* (`EntradaDE`, `Emisor`, `Receptor`, `Item`, `Pago`, `Credito`, `Transporte`,
+Otra forma de armar el documento, sin tocar el grafo `Tg*`: el paquete `org.javabeanstack.sifen.api.extended` trae
+tipos inmutables con *builder* (`Comprobante`, `Emisor`, `Receptor`, `Item`, `Pago`, `Credito`, `Transporte`,
 `Vendedor`…) para la **factura, la autofactura, las notas de crédito y de débito y la nota de remisión con su
-transporte** (el transporte también entra en la factura). La entrada no reemplaza al modelo: `toDocument(entrada)`
+transporte** (el transporte también entra en la factura). La entrada no reemplaza al modelo: `toDocument(comprobante)`
 la convierte al `DocumentoElectronico` de siempre, que sigue por el mismo camino (`validateDE`, `sign`, grabar,
-`send`). `validate(entrada)` convierte y valida en un paso, y devuelve los errores con la ruta de la entrada
+`send`). `validate(comprobante)` convierte y valida en un paso, y devuelve los errores con la ruta de la entrada
 (`items[0].cantidad`), no la del MT. Todo el paquete es **PROVISIONAL** (`@Provisional`):
 puede cambiar dentro de `2.x`, con aviso (ver «[Estado](../README.md#estado)» en el README). La interfaz
 completa, método por método, con el campo del MT y la regla de cada dato, está en el
@@ -519,7 +519,7 @@ completa, método por método, con el campo del MT y la regla de cada dato, est�
 **Idioma.** Los datos van en español (`razonSocial`, `precioUnitario`, `getMoneda()`) y las acciones de Java en
 inglés, de una lista cerrada: `build()`, `create(...)`, `toDocument`, `validate`, los prefijos `get`/`is` y `pathOf`,
 y en el gestor de eventos `beforeBuild`, `set` y `clear`.
-Es una excepción acotada a `api.entrada`: el resto de la librería sigue en inglés.
+Es una excepción acotada a `api.extended`: el resto de la librería sigue en inglés.
 
 Lo que conviene saber antes de los ejemplos:
 
@@ -541,7 +541,7 @@ Lo que conviene saber antes de los ejemplos:
 - **Lo que la entrada no cubre** (compra pública, grupos sectoriales, `gCamGen`/`gCamCarg`, `gRespDE`, `gOblAfe`,
   `gRasMerc`, `gVehNuevo`, `dRucFus`) se completa con setters `Tg*` sobre lo que devuelve `toDocument`. Ver
   «[Advertencias](#advertencias-de-la-entrada-neutra)», más abajo: ese documento se valida con `validateDE`, no con
-  `validate(entrada)`.
+  `validate(comprobante)`.
 
 Los ejemplos que siguen (ocho de lo básico y, en «Gestor de eventos de la entrada», tres del gestor) usan el simulador (sin red, sin SIFEN y sin el certificado real) y los datos ficticios
 del emisor del certificado de prueba (`80123456`). **Cada bloque es, sin la cabecera de licencia, el texto de una
@@ -568,13 +568,13 @@ import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
 import org.javabeanstack.sifen.api.SendResult;
 import org.javabeanstack.sifen.api.SignedDocument;
-import org.javabeanstack.sifen.api.entrada.Emisor;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.Item;
-import org.javabeanstack.sifen.api.entrada.Pago;
-import org.javabeanstack.sifen.api.entrada.Receptor;
-import org.javabeanstack.sifen.api.entrada.Ubicacion;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.Emisor;
+import org.javabeanstack.sifen.api.extended.Item;
+import org.javabeanstack.sifen.api.extended.Pago;
+import org.javabeanstack.sifen.api.extended.Receptor;
+import org.javabeanstack.sifen.api.extended.Ubicacion;
 import org.javabeanstack.sifen.core.fields.request.de.TgTotSub;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TDepartamento;
@@ -598,13 +598,13 @@ public class FacturaEntradaEjemplo {
     public static void main(String[] args) throws Exception {
         try (SifenSimulator sim = SifenSimulator.start();
              ISifenClient sifen = SifenClient.create(sim.config())) {   // sim.config(): DEV contra el simulador
-            EntradaDE factura = factura("0000001")
+            Comprobante factura = factura("0000001")
                     .contado(Pago.create(TiTiPago.EFECTIVO).monto(new BigDecimal("100000")).build())
                     .build();                                  // normaliza y pone los valores por omisión; no valida
             System.out.println("DV calculado del emisor: " + factura.getEmisor().getDv());
             System.out.println("Moneda del pago (por omisión): " + factura.getPagos().get(0).getMoneda().name());
 
-            EntradaValidada v = sifen.validate(factura);       // convierte y valida; no firma ni contacta a SIFEN
+            ComprobanteValidado v = sifen.validate(factura);   // convierte y valida; no firma ni contacta a SIFEN
             System.out.println("Válida: " + v.isValida() + ", avisos: " + v.getAvisos().size());
 
             SignedDocument doc = sifen.sign(v.getDocumento()); // el mismo pipeline que con Tg*
@@ -622,8 +622,8 @@ public class FacturaEntradaEjemplo {
      * Factura contado en guaraníes con un ítem gravado al 10 %, sin la condición de la operación.
      * El código de seguridad no se carga: lo genera build().
      */
-    static EntradaDE.Builder factura(String numero) {
-        return EntradaDE.factura()
+    static Comprobante.Builder factura(String numero) {
+        return Comprobante.factura()
                 .timbrado(12345678, LocalDate.of(2026, 1, 2))
                 .numero("001", "001", numero)                  // también numero(1, 1, 1): completa los ceros
                 .fechaEmision(ZonedDateTime.now(ASUNCION))     // cualquier zona: build() la lleva a hora de Asunción
@@ -703,13 +703,13 @@ import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
 import org.javabeanstack.sifen.api.SendResult;
 import org.javabeanstack.sifen.api.SignedDocument;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.Item;
-import org.javabeanstack.sifen.api.entrada.Local;
-import org.javabeanstack.sifen.api.entrada.Transporte;
-import org.javabeanstack.sifen.api.entrada.Transportista;
-import org.javabeanstack.sifen.api.entrada.Vehiculo;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.Item;
+import org.javabeanstack.sifen.api.extended.Local;
+import org.javabeanstack.sifen.api.extended.Transporte;
+import org.javabeanstack.sifen.api.extended.Transportista;
+import org.javabeanstack.sifen.api.extended.Vehiculo;
 import org.javabeanstack.sifen.core.types.TiModTrans;
 import org.javabeanstack.sifen.core.types.TiMotivTras;
 import org.javabeanstack.sifen.core.types.TiRespEmiNR;
@@ -736,7 +736,7 @@ public class RemisionEntradaEjemplo {
                             .build())
                     .build();
 
-            EntradaDE remision = EntradaDE.notaRemision()      // sin moneda, sin condición y sin totales
+            Comprobante remision = Comprobante.notaRemision()  // sin moneda, sin condición y sin totales
                     .timbrado(12345678, LocalDate.of(2026, 1, 2))
                     .numero("001", "001", "0000002")
                     .fechaEmision(ZonedDateTime.now(FacturaEntradaEjemplo.ASUNCION))
@@ -758,7 +758,7 @@ public class RemisionEntradaEjemplo {
             System.out.println("Relevancia: " + item.getRelevanciaMercaderia().name() + ", quiebra o merma: "
                     + item.getCantidadQuiebraMerma() + " / " + item.getPorcentajeQuiebraMerma());
 
-            EntradaValidada v = sifen.validate(remision);
+            ComprobanteValidado v = sifen.validate(remision);
             System.out.println("Válida: " + v.isValida());
             SignedDocument doc = sifen.sign(v.getDocumento());
             SendResult r = sifen.send(doc);
@@ -792,13 +792,13 @@ import java.time.ZonedDateTime;
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
 import org.javabeanstack.sifen.api.SendResult;
-import org.javabeanstack.sifen.api.entrada.DocumentoAsociado;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.Item;
-import org.javabeanstack.sifen.api.entrada.Pago;
-import org.javabeanstack.sifen.api.entrada.Receptor;
-import org.javabeanstack.sifen.api.entrada.Vendedor;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.DocumentoAsociado;
+import org.javabeanstack.sifen.api.extended.Item;
+import org.javabeanstack.sifen.api.extended.Pago;
+import org.javabeanstack.sifen.api.extended.Receptor;
+import org.javabeanstack.sifen.api.extended.Vendedor;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TTipTra;
 import org.javabeanstack.sifen.core.types.TdTipCons;
@@ -818,7 +818,7 @@ public class AutofacturaEntradaEjemplo {
                     .tipoOperacion(TiTiOpe.B2C)
                     .build();
 
-            EntradaDE autofactura = EntradaDE.autofactura()
+            Comprobante autofactura = Comprobante.autofactura()
                     .timbrado(12345678, LocalDate.of(2026, 1, 2))
                     .numero("001", "001", "0000003")
                     .fechaEmision(ZonedDateTime.now(FacturaEntradaEjemplo.ASUNCION))
@@ -840,7 +840,7 @@ public class AutofacturaEntradaEjemplo {
                     .documentoAsociado(DocumentoAsociado.constancia(TdTipCons.CONSTANCIA_NO_CONTRIBUYENTE))
                     .build();
 
-            EntradaValidada v = sifen.validate(autofactura);
+            ComprobanteValidado v = sifen.validate(autofactura);
             System.out.println("Válida: " + v.isValida());
             SendResult r = sifen.send(sifen.sign(v.getDocumento()));
             System.out.println("Envío: " + r.getStatus() + " (" + r.getResponseCode() + ")");
@@ -858,7 +858,7 @@ Envío: APPROVED (0260)
 
 #### Nota de crédito desde la factura
 
-`EntradaDE.notaCredito(factura, cdc)` (y `notaDebito(factura, cdc)`) parte de la entrada de la factura y del CDC con
+`Comprobante.notaCredito(factura, cdc)` (y `notaDebito(factura, cdc)`) parte de la entrada de la factura y del CDC con
 que se firmó (`SignedDocument.getCdc()`). Copia el emisor, el receptor, el tipo de impuesto, la moneda y el tipo de
 cambio, y agrega el documento asociado con el CDC. **Nada más**: timbrado, numeración, fecha, motivo e ítems se
 cargan. Si `factura` es `null` lanza `IllegalArgumentException`; si el CDC es nulo, el documento asociado queda sin
@@ -877,10 +877,10 @@ import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
 import org.javabeanstack.sifen.api.SendResult;
 import org.javabeanstack.sifen.api.SignedDocument;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.Item;
-import org.javabeanstack.sifen.api.entrada.Pago;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.Item;
+import org.javabeanstack.sifen.api.extended.Pago;
 import org.javabeanstack.sifen.core.types.TiMotEmi;
 import org.javabeanstack.sifen.core.types.TiTiPago;
 import org.javabeanstack.sifen.simulator.SifenSimulator;
@@ -890,7 +890,7 @@ public class NotaDesdeFacturaEjemplo {
     public static void main(String[] args) throws Exception {
         try (SifenSimulator sim = SifenSimulator.start();
              ISifenClient sifen = SifenClient.create(sim.config())) {
-            EntradaDE factura = FacturaEntradaEjemplo.factura("0000004")
+            Comprobante factura = FacturaEntradaEjemplo.factura("0000004")
                     .contado(Pago.create(TiTiPago.EFECTIVO).monto(new BigDecimal("100000")).build())
                     .build();
             SignedDocument firmada = sifen.sign(sifen.toDocument(factura));
@@ -899,7 +899,7 @@ public class NotaDesdeFacturaEjemplo {
 
             // La nota copia de la factura el emisor, el receptor, el tipo de impuesto, la moneda y el tipo de cambio,
             // y agrega el documento asociado con el CDC. Lo demás se carga.
-            EntradaDE nota = EntradaDE.notaCredito(factura, firmada.getCdc())
+            Comprobante nota = Comprobante.notaCredito(factura, firmada.getCdc())
                     .timbrado(12345678, LocalDate.of(2026, 1, 2))
                     .numero("001", "001", "0000005")
                     .fechaEmision(ZonedDateTime.now(FacturaEntradaEjemplo.ASUNCION))
@@ -908,13 +908,13 @@ public class NotaDesdeFacturaEjemplo {
                             .cantidad(new BigDecimal("1"))
                             .build())
                     .build();
-            // Nota total: EntradaDE.notaCredito(factura, cdc).items(factura.getItems())
+            // Nota total: Comprobante.notaCredito(factura, cdc).items(factura.getItems())
             System.out.println("Asociada al CDC de la factura: "
                     + nota.getDocumentosAsociados().get(0).getCdc().equals(firmada.getCdc()));
             System.out.println("Mismo emisor y receptor: " + (nota.getEmisor() == factura.getEmisor()
                     && nota.getReceptor() == factura.getReceptor()));
 
-            EntradaValidada v = sifen.validate(nota);
+            ComprobanteValidado v = sifen.validate(nota);
             System.out.println("Válida: " + v.isValida());
             SendResult r = sifen.send(sifen.sign(v.getDocumento()));
             System.out.println("Envío: " + r.getStatus() + " (" + r.getResponseCode() + ")");
@@ -946,8 +946,8 @@ import java.math.BigDecimal;
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
 import org.javabeanstack.sifen.api.SignedDocument;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.simulator.SifenSimulator;
 
@@ -956,7 +956,7 @@ public class ContadoEfectivoEjemplo {
     public static void main(String[] args) throws Exception {
         try (SifenSimulator sim = SifenSimulator.start();
              ISifenClient sifen = SifenClient.create(sim.config())) {
-            EntradaDE factura = FacturaEntradaEjemplo.factura("0000006")
+            Comprobante factura = FacturaEntradaEjemplo.factura("0000006")
                     .contadoEfectivo()                         // un pago en efectivo por el total, que calcula la librería
                     .build();
             System.out.println("Contado en efectivo: " + factura.isContadoEfectivo()
@@ -966,7 +966,7 @@ public class ContadoEfectivoEjemplo {
             BigDecimal monto = de.getgDtipDE().getgCamCond().getgPaConEIniList().get(0).getdMonTiPag();
             System.out.println("Monto del pago: " + monto);
 
-            EntradaValidada v = sifen.validate(factura);
+            ComprobanteValidado v = sifen.validate(factura);
             System.out.println("Válida: " + v.isValida());
             SignedDocument doc = sifen.sign(v.getDocumento());
             System.out.println("Igual al total firmado: "
@@ -996,7 +996,7 @@ Igual al total firmado: true
 `Credito.enCuotas(cantidad, total, primerVencimiento, periodicidad)` reparte el total en cuotas iguales con los
 decimales de la moneda de las cuotas (0 en guaraníes, 2 en las demás), truncadas, y deja el resto en la última; los
 vencimientos se cuentan desde el primero (mensual desde el 31/01 da 31/01, 28/02 y 31/03). Las cuotas las resuelve
-`EntradaDE.build()`, porque dependen de la moneda: se leen en `entrada.getCredito()`, no en el `Credito` suelto.
+`Comprobante.build()`, porque dependen de la moneda: se leen en `comprobante.getCredito()`, no en el `Credito` suelto.
 
 <!-- ejemplo-verificado: CuotasGeneradasEjemplo.java -->
 ```java
@@ -1008,10 +1008,10 @@ import java.time.Period;
 
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
-import org.javabeanstack.sifen.api.entrada.Credito;
-import org.javabeanstack.sifen.api.entrada.Cuota;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.Credito;
+import org.javabeanstack.sifen.api.extended.Cuota;
 import org.javabeanstack.sifen.simulator.SifenSimulator;
 
 public class CuotasGeneradasEjemplo {
@@ -1023,17 +1023,17 @@ public class CuotasGeneradasEjemplo {
             // decimales de la moneda (0 en guaraníes) y deja el resto en la última.
             Credito credito = Credito.enCuotas(3, new BigDecimal("100000"), LocalDate.of(2027, 1, 31), Period.ofMonths(1))
                     .build();
-            EntradaDE factura = FacturaEntradaEjemplo.factura("0000007")
+            Comprobante factura = FacturaEntradaEjemplo.factura("0000007")
                     .credito(credito)                          // sin entrega inicial
                     .build();
 
-            Credito resuelto = factura.getCredito();          // el de la entrada, ya con las cuotas
+            Credito resuelto = factura.getCredito();          // el del comprobante, ya con las cuotas
             System.out.println("Cuotas: " + resuelto.getCantidadCuotas());
             for (Cuota c : resuelto.getCuotas()) {
                 System.out.println(c.getMonto() + " vence el " + c.getVencimiento());
             }
 
-            EntradaValidada v = sifen.validate(factura);
+            ComprobanteValidado v = sifen.validate(factura);
             System.out.println("Válida: " + v.isValida());
         }
     }
@@ -1073,13 +1073,13 @@ import java.time.ZonedDateTime;
 
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.ErrorEntrada;
-import org.javabeanstack.sifen.api.entrada.Item;
-import org.javabeanstack.sifen.api.entrada.Pago;
-import org.javabeanstack.sifen.api.entrada.Receptor;
-import org.javabeanstack.sifen.api.entrada.Ubicacion;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.ErrorComprobante;
+import org.javabeanstack.sifen.api.extended.Item;
+import org.javabeanstack.sifen.api.extended.Pago;
+import org.javabeanstack.sifen.api.extended.Receptor;
+import org.javabeanstack.sifen.api.extended.Ubicacion;
 import org.javabeanstack.sifen.simulator.SifenSimulator;
 
 public class CodigosPrimitivosEjemplo {
@@ -1094,7 +1094,7 @@ public class CodigosPrimitivosEjemplo {
             Integer unidadMedida = 77;                         // unidad
             Integer afectacionIva = 1;                         // gravado
 
-            EntradaDE.Builder b = EntradaDE.factura()
+            Comprobante.Builder b = Comprobante.factura()
                     .timbrado(12345678, LocalDate.of(2026, 1, 2))
                     .numero(1, 1, 8)                           // "001", "001", "0000008"
                     .fechaEmision(ZonedDateTime.now(FacturaEntradaEjemplo.ASUNCION))
@@ -1118,17 +1118,17 @@ public class CodigosPrimitivosEjemplo {
                             .build())
                     .contado(Pago.create(1).monto(new BigDecimal("100000")).build());   // 1: efectivo
 
-            EntradaDE factura = b.build();
+            Comprobante factura = b.build();
             System.out.println("Tipo de transacción: " + factura.getTipoTransaccion().name()
                     + ", moneda: " + factura.getMoneda().name());
             System.out.println("Válida: " + sifen.validate(factura).isValida());
 
             // Un código que no existe no lanza: el getter devuelve null y el valor queda como no admitido.
-            EntradaDE conError = b.tipoTransaccion(99).build();   // en un builder la última llamada gana
+            Comprobante conError = b.tipoTransaccion(99).build();  // en un builder la última llamada gana
             System.out.println("Tipo de transacción: " + conError.getTipoTransaccion()
                     + ", no admitidos: " + conError.getValoresNoAdmitidos());
-            EntradaValidada v = sifen.validate(conError);
-            for (ErrorEntrada e : v.getErrores()) {
+            ComprobanteValidado v = sifen.validate(conError);
+            for (ErrorComprobante e : v.getErrores()) {
                 System.out.println(e.getRuta() + (e.isValorNoAdmitido() ? " (no admitido: " + e.getValor() + ")"
                         : " (" + e.getError().getCode() + ")") + ": " + e.getMensaje());
             }
@@ -1152,7 +1152,7 @@ falta (acá, D011) y el del valor no admitido, con el valor original. En un dato
 
 #### Validar con la ruta de la entrada: `validate`
 
-`validate(entrada)` es `toDocument` seguido de `validateDE`, con los errores traducidos a la ruta de la entrada y
+`validate(comprobante)` es `toDocument` seguido de `validateDE`, con los errores traducidos a la ruta de la entrada y
 con los valores no admitidos al final. No firma, no contacta a SIFEN y no lanza por el contenido. El documento
 convertido está en `getDocumento()`, listo para `sign` si `isValida()`.
 
@@ -1165,10 +1165,10 @@ import java.math.BigDecimal;
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
 import org.javabeanstack.sifen.api.SignedDocument;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.ErrorEntrada;
-import org.javabeanstack.sifen.api.entrada.Pago;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.ErrorComprobante;
+import org.javabeanstack.sifen.api.extended.Pago;
 import org.javabeanstack.sifen.core.types.TiIndPres;
 import org.javabeanstack.sifen.core.types.TiTiPago;
 import org.javabeanstack.sifen.simulator.SifenSimulator;
@@ -1178,18 +1178,18 @@ public class ValidacionEntradaEjemplo {
     public static void main(String[] args) throws Exception {
         try (SifenSimulator sim = SifenSimulator.start();
              ISifenClient sifen = SifenClient.create(sim.config())) {
-            EntradaDE.Builder b = FacturaEntradaEjemplo.factura("0000009")
+            Comprobante.Builder b = FacturaEntradaEjemplo.factura("0000009")
                     .indicadorPresencia(99)                    // no es un código de la tabla: valor no admitido
                     .contado(Pago.create(TiTiPago.EFECTIVO).monto("100.000").build());   // "100.000" es cien
 
             // 1) Validar antes de numerar en firme: no firma, no contacta a SIFEN y no lanza por el contenido.
-            EntradaValidada v = sifen.validate(b.build());
+            ComprobanteValidado v = sifen.validate(b.build());
             System.out.println("Válida: " + v.isValida());
-            for (ErrorEntrada e : v.getErrores()) {           // la ruta es la de la entrada
+            for (ErrorComprobante e : v.getErrores()) {       // la ruta es la de la entrada
                 String causa = e.isValorNoAdmitido() ? "no admitido: " + e.getValor() : e.getError().getCode();
                 System.out.println("Error en " + e.getRuta() + " (" + causa + "): " + e.getMensaje());
             }
-            for (ErrorEntrada a : v.getAvisos()) {            // los avisos no impiden firmar: hay que revisarlos
+            for (ErrorComprobante a : v.getAvisos()) {        // los avisos no impiden firmar: hay que revisarlos
                 System.out.println("Aviso en " + a.getRuta() + " (" + a.getError().getCode() + "): " + a.getMensaje());
             }
 
@@ -1219,10 +1219,10 @@ Firmada: CDC de 44 dígitos
 - `getErrores()`: los errores de la validación (severidad `ERROR`), en su orden, y después un error por cada valor
   no admitido. `getAvisos()`: los avisos (`WARNING`), que no impiden firmar. `getValidacion()`: el
   `ValidationResult` de `validateDE`, tal cual.
-- Cada `ErrorEntrada` trae `getRuta()` (la de la entrada; la del MT si el dato no tiene equivalente, como los
+- Cada `ErrorComprobante` trae `getRuta()` (la de la entrada; la del MT si el dato no tiene equivalente, como los
   totales), `getMensaje()`, `getError()` (el `ValidationError`, con el código; `null` en un valor no admitido),
   `isValorNoAdmitido()` y `getValor()` (el valor original, hasta 40 caracteres).
-- `EntradaDE.pathOf(ruta)` traduce cualquier ruta del MT a la de la entrada (`gDtipDE.gCamItem[2].dCantProSer` es
+- `Comprobante.pathOf(ruta)` traduce cualquier ruta del MT a la de la entrada (`gDtipDE.gCamItem[2].dCantProSer` es
   `items[2].cantidad`); la tabla completa está en el [diseño](entrada_neutra.md).
 - En el ejemplo, `"100.000"` cargó un pago de **cien** guaraníes: la validación lo deja pasar con el aviso JBS-E-30.
   Por eso hay que mirar los avisos.
@@ -1235,11 +1235,11 @@ entrada ya normalizada y con sus valores por omisión. Sirve para limpiar o comp
 tablas de la aplicación sin tocar el armado. **Por omisión no hay ninguno**, y no hay uno global: sin gestor, `build()`
 no cambia nada.
 
-- **Lee todo**: `vista.getEntrada()` es la entrada completa, con objetos completos (el receptor con su ubicación, los
+- **Lee todo**: `vista.getComprobante()` es la entrada completa, con objetos completos (el receptor con su ubicación, los
   ítems, los valores no admitidos). `vista.get(ruta)` da el valor actual de un campo del techo, con lo que el gestor ya
   escribió.
 - **Escribe solo lo permitido**: `vista.set(ruta, texto)` y `vista.clear(ruta)` sobre los **15 campos del techo**
-  (`PoliticaEntrada.getTecho()`), datos opcionales que no entran en el CDC ni en ningún cálculo: la información del
+  (`PoliticaComprobante.getTecho()`), datos opcionales que no entran en el CDC ni en ningún cálculo: la información del
   emisor; el nombre de fantasía, los complementos de la dirección y la sucursal del emisor; el nombre de fantasía, la
   dirección, el número de casa, la ubicación, el teléfono, el celular, el correo y el código de cliente del receptor;
   y el teléfono de la salida y de cada entrega del transporte. Las rutas van con índice en la vista
@@ -1252,13 +1252,13 @@ no cambia nada.
 - **Nada lanza**: lo que no se puede escribir (una ruta que no existe, un importe, el RUC, una fecha, un campo fuera de
   la política, un campo con un valor no admitido…) se ignora y queda anotado. Un gestor no sirve para esconder un valor
   no admitido: `validate` lo sigue informando.
-- **Ajustes**: la librería compara antes y después y deja un `Ajuste` por campo en `entrada.getAjustes()` (y en
-  `EntradaValidada.getAjustes()`): `ASIGNADO`, `MODIFICADO`, `VACIADO`, `IGNORADO_NO_PERMITIDO` (con su motivo, un texto
+- **Ajustes**: la librería compara antes y después y deja un `Ajuste` por campo en `comprobante.getAjustes()` (y en
+  `ComprobanteValidado.getAjustes()`): `ASIGNADO`, `MODIFICADO`, `VACIADO`, `IGNORADO_NO_PERMITIDO` (con su motivo, un texto
   fijo sin valores) o `GESTOR_FALLIDO`. **Conviene registrarlos**: es lo que cambió el gestor. El `toString` de un ajuste
   solo muestra la ruta y el resultado, porque esos campos son datos de personas. Los ajustes no entran en `equals`.
 - **La validación corre después**, sobre lo que quedó. El gestor no valida ni repite reglas.
 
-**El gestor de la librería: `IGestorEntrada.flexible()`.** Vacía el teléfono y el celular del receptor si tienen un
+**El gestor de la librería: `IGestorComprobante.flexible()`.** Vacía el teléfono y el celular del receptor si tienen un
 carácter que no es de un teléfono (dígitos, espacio, `+`, `-`, `(` y `)`), y vacía la dirección, el número de casa y
 la ubicación del receptor si hay dirección y no hay ciudad. Esta segunda regla es **más estricta que SIFEN**, que desde
 la NT 003 acepta la dirección sin ciudad: es una elección de limpieza, y los tres ajustes lo dejan a la vista. Es todo
@@ -1273,13 +1273,13 @@ import java.math.BigDecimal;
 
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
-import org.javabeanstack.sifen.api.entrada.Ajuste;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.IGestorEntrada;
-import org.javabeanstack.sifen.api.entrada.Pago;
-import org.javabeanstack.sifen.api.entrada.Receptor;
-import org.javabeanstack.sifen.api.entrada.Ubicacion;
+import org.javabeanstack.sifen.api.extended.Ajuste;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.IGestorComprobante;
+import org.javabeanstack.sifen.api.extended.Pago;
+import org.javabeanstack.sifen.api.extended.Receptor;
+import org.javabeanstack.sifen.api.extended.Ubicacion;
 import org.javabeanstack.sifen.core.types.TDepartamento;
 import org.javabeanstack.sifen.core.types.TiTiOpe;
 import org.javabeanstack.sifen.core.types.TiTiPago;
@@ -1300,10 +1300,10 @@ public class GestorFlexibleEjemplo {
                     .telefono("NO TIENE")
                     .celular("+595 (981) 123-456")
                     .build();
-            EntradaDE factura = FacturaEntradaEjemplo.factura("0000009")
+            Comprobante factura = FacturaEntradaEjemplo.factura("0000009")
                     .receptor(receptor)
                     .contado(Pago.create(TiTiPago.EFECTIVO).monto(new BigDecimal("100000")).build())
-                    .gestor(IGestorEntrada.flexible())         // sin gestor, build() no cambia nada
+                    .gestor(IGestorComprobante.flexible())     // sin gestor, build() no cambia nada
                     .build();
 
             for (Ajuste a : factura.getAjustes()) {           // lo que cambió el gestor: conviene registrarlo
@@ -1312,7 +1312,7 @@ public class GestorFlexibleEjemplo {
             System.out.println("Celular: " + factura.getReceptor().getCelular());
             System.out.println("Dirección del receptor cargado: " + receptor.getDireccion());   // no cambia
 
-            EntradaValidada v = sifen.validate(factura);       // valida lo que quedó
+            ComprobanteValidado v = sifen.validate(factura);   // valida lo que quedó
             System.out.println("Válida: " + v.isValida() + ", ajustes: " + v.getAjustes().size());
         }
     }
@@ -1335,7 +1335,7 @@ Válida: true, ajustes: 4
   valores no admitidos. El código de seguridad es el mismo que sin gestor, así que el CDC no cambia.
 - Un número de casa vaciado sale en el XML como `0`, que es «sin número»: es lo que escribe la librería siempre que no hay número de casa.
 
-**Un gestor propio.** Se implementa `IGestorEntrada`. El contrato, que la librería no puede imponer: **sin estado**
+**Un gestor propio.** Se implementa `IGestorComprobante`. El contrato, que la librería no puede imponer: **sin estado**
 (todo lo lee de la vista), **seguro entre hilos** (una instancia se comparte entre todos los documentos), **determinista**
 (no usa la hora, el azar ni datos de afuera) y **sin efectos laterales** (no escribe en bases ni archivos, no llama a
 servicios, no guarda la vista). Puede empezar llamando a `flexible()` y seguir.
@@ -1349,13 +1349,13 @@ import java.util.Locale;
 
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
-import org.javabeanstack.sifen.api.entrada.Ajuste;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.IGestorEntrada;
-import org.javabeanstack.sifen.api.entrada.Pago;
-import org.javabeanstack.sifen.api.entrada.Receptor;
-import org.javabeanstack.sifen.api.entrada.VistaEntrada;
+import org.javabeanstack.sifen.api.extended.Ajuste;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.IGestorComprobante;
+import org.javabeanstack.sifen.api.extended.Pago;
+import org.javabeanstack.sifen.api.extended.Receptor;
+import org.javabeanstack.sifen.api.extended.VistaComprobante;
 import org.javabeanstack.sifen.core.types.TiTiOpe;
 import org.javabeanstack.sifen.core.types.TiTiPago;
 import org.javabeanstack.sifen.core.types.TiTipCont;
@@ -1364,11 +1364,11 @@ import org.javabeanstack.sifen.simulator.SifenSimulator;
 public class GestorPropioEjemplo {
 
     /** Sin estado: todo lo que necesita lo lee de la vista. Una instancia sirve para todos los documentos e hilos. */
-    static final class GestorDeLaEmpresa implements IGestorEntrada {
+    static final class GestorDeLaEmpresa implements IGestorComprobante {
         @Override
-        public void beforeBuild(VistaEntrada vista) {
-            IGestorEntrada.flexible().beforeBuild(vista);       // primero, la limpieza de la librería
-            Receptor r = vista.getEntrada().getReceptor();     // la entrada completa, solo para leer
+        public void beforeBuild(VistaComprobante vista) {
+            IGestorComprobante.flexible().beforeBuild(vista);   // primero, la limpieza de la librería
+            Receptor r = vista.getComprobante().getReceptor();     // el comprobante completo, solo para leer
             if (r != null && vista.get("receptor.codigoCliente") == null) {
                 vista.set("receptor.codigoCliente", "RUC-" + r.getRuc());                // asigna
             }
@@ -1387,7 +1387,7 @@ public class GestorPropioEjemplo {
                     .tipoOperacion(TiTiOpe.B2B)
                     .email("Recepcion@Example.COM")
                     .build();
-            EntradaDE factura = FacturaEntradaEjemplo.factura("0000010")
+            Comprobante factura = FacturaEntradaEjemplo.factura("0000010")
                     .receptor(receptor)
                     .contado(Pago.create(TiTiPago.EFECTIVO).monto(new BigDecimal("100000")).build())
                     .gestor(new GestorDeLaEmpresa())
@@ -1401,7 +1401,7 @@ public class GestorPropioEjemplo {
             System.out.println("Correo: " + factura.getReceptor().getEmail());
             System.out.println("Razón social: " + factura.getReceptor().getRazonSocial());
 
-            EntradaValidada v = sifen.validate(factura);
+            ComprobanteValidado v = sifen.validate(factura);
             System.out.println("Válida: " + v.isValida());
         }
     }
@@ -1429,14 +1429,14 @@ Válida: true
   traer datos de personas.
 - Un gestor no debe llamar a `build()` de un *builder* que lo tenga asignado: es una recursión sin fin.
 
-**La política: qué puede escribir el gestor en un documento.** `PoliticaEntrada` elige dentro del techo: `campo(ruta)`
+**La política: qué puede escribir el gestor en un documento.** `PoliticaComprobante` elige dentro del techo: `campo(ruta)`
 permite todo lo que el techo deja hacer con esa ruta y `campoSoloVaciado(ruta)`, solo vaciar. Empieza vacía con
-`create()`; sin política, o con `politica(null)`, rige `PoliticaEntrada.todoElTecho()`. Es inmutable: se arma una vez y
+`create()`; sin política, o con `politica(null)`, rige `PoliticaComprobante.todoElTecho()`. Es inmutable: se arma una vez y
 se comparte. Las rutas de la política van con `[]` en las listas (`transporte.entregas[].telefono`). Una ruta que no es
 del techo al armarla es un **error de uso** y lanza `IllegalArgumentException` con el método, la ruta y la lista del
 techo: conviene que falle al arrancar, no en silencio en cada documento.
 
-<!-- ejemplo-verificado: PoliticaEntradaEjemplo.java -->
+<!-- ejemplo-verificado: PoliticaComprobanteEjemplo.java -->
 ```java
 package org.javabeanstack.sifen.ejemplos;
 
@@ -1444,22 +1444,22 @@ import java.math.BigDecimal;
 
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
-import org.javabeanstack.sifen.api.entrada.Ajuste;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.IGestorEntrada;
-import org.javabeanstack.sifen.api.entrada.Pago;
-import org.javabeanstack.sifen.api.entrada.PoliticaEntrada;
-import org.javabeanstack.sifen.api.entrada.Receptor;
+import org.javabeanstack.sifen.api.extended.Ajuste;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.IGestorComprobante;
+import org.javabeanstack.sifen.api.extended.Pago;
+import org.javabeanstack.sifen.api.extended.PoliticaComprobante;
+import org.javabeanstack.sifen.api.extended.Receptor;
 import org.javabeanstack.sifen.core.types.TiTiOpe;
 import org.javabeanstack.sifen.core.types.TiTiPago;
 import org.javabeanstack.sifen.core.types.TiTipCont;
 import org.javabeanstack.sifen.simulator.SifenSimulator;
 
-public class PoliticaEntradaEjemplo {
+public class PoliticaComprobanteEjemplo {
 
     /** Solo limpieza: el gestor puede vaciar el contacto y la dirección del receptor, y nada más. Se arma una vez. */
-    static final PoliticaEntrada SOLO_LIMPIEZA = PoliticaEntrada.create()
+    static final PoliticaComprobante SOLO_LIMPIEZA = PoliticaComprobante.create()
             .campoSoloVaciado("receptor.telefono")
             .campoSoloVaciado("receptor.celular")
             .campoSoloVaciado("receptor.direccion")
@@ -1470,8 +1470,8 @@ public class PoliticaEntradaEjemplo {
     public static void main(String[] args) throws Exception {
         try (SifenSimulator sim = SifenSimulator.start();
              ISifenClient sifen = SifenClient.create(sim.config())) {
-            IGestorEntrada gestor = vista -> {
-                IGestorEntrada.flexible().beforeBuild(vista);
+            IGestorComprobante gestor = vista -> {
+                IGestorComprobante.flexible().beforeBuild(vista);
                 vista.set("receptor.email", "otro@example.com");   // la política no lo incluye
                 vista.set("receptor.telefono", "021 000000");      // la política solo deja vaciarlo
             };
@@ -1481,7 +1481,7 @@ public class PoliticaEntradaEjemplo {
                     .telefono("S/N")
                     .email("recepcion@example.com")
                     .build();
-            EntradaDE factura = FacturaEntradaEjemplo.factura("0000011")
+            Comprobante factura = FacturaEntradaEjemplo.factura("0000011")
                     .receptor(receptor)
                     .contado(Pago.create(TiTiPago.EFECTIVO).monto(new BigDecimal("100000")).build())
                     .gestor(gestor)
@@ -1495,12 +1495,12 @@ public class PoliticaEntradaEjemplo {
             System.out.println("Correo: " + factura.getReceptor().getEmail());
 
             try {
-                PoliticaEntrada.create().campo("receptor.ruc");   // fuera del techo: error de uso, al armarla
+                PoliticaComprobante.create().campo("receptor.ruc");  // fuera del techo: error de uso, al armarla
             } catch (IllegalArgumentException x) {
                 System.out.println("receptor.ruc en la política: " + x.getClass().getSimpleName());
             }
 
-            EntradaValidada v = sifen.validate(factura);
+            ComprobanteValidado v = sifen.validate(factura);
             System.out.println("Válida: " + v.isValida());
         }
     }
@@ -1525,9 +1525,9 @@ Válida: true
 - Vaciar un campo que ya está vacío pasa igual por los controles: con una política que no lo permite, o en
   la remisión y en una operación con el exterior, deja un ajuste `IGNORADO_NO_PERMITIDO`; si el vaciado se
   puede, no deja ajuste, porque el campo no cambió.
-- `EntradaDE.notaCredito(factura, cdc)` y `notaDebito(factura, cdc)` no copian el gestor ni la política; copian el
+- `Comprobante.notaCredito(factura, cdc)` y `notaDebito(factura, cdc)` no copian el gestor ni la política; copian el
   receptor de la factura ya construida, como lo dejó su gestor.
-- El gestor y la política no están en el contrato estable: son PROVISIONALES, como todo `api.entrada`. El lector de la
+- El gestor y la política no están en el contrato estable: son PROVISIONALES, como todo `api.extended`. El lector de la
   política desde XML todavía no existe.
 
 #### Advertencias de la entrada neutra
@@ -1541,19 +1541,19 @@ Válida: true
 | Un importe o una cantidad de más de 18 dígitos enteros o más de 18 decimales significativos, o una fecha con año fuera de 1 a 9999 | Valor no admitido, con la clave de su dato: no lanza, el getter devuelve `null` y `validate` lo informa como error. Vale también para la firma `BigDecimal`. Ningún dato del manual técnico admite tanto: el formato más ancho es N 1-15p(0-8) y las fechas van con el año en cuatro cifras (AAAA). Una fecha con hora se mide ya llevada a la hora de Asunción | Revisar el dato de origen: suele ser un error de tipeo (un vencimiento `20262`) o un importe mal escalado |
 | Un dato de otro tipo de documento (un vendedor en una factura, el motivo de la nota en una factura, los datos de la factura en una nota) | La validación lo informa como **aviso** (E300a, E400a, E010a): la entrada queda válida y el dato **no sale en el XML** | **Revisar `getAvisos()`**, no solo `isValida()` |
 | Un dato de la remisión en otro tipo de documento | Error E500a, solo: los campos de la remisión que faltan no se informan aparte, y el dato no se escribe en el XML (con transporte y el motivo de traslado 5, la factura tampoco lleva `dNuDespImp`) | Quitar el dato de la remisión, o emitir una remisión |
-| Mezcla con `Tg*`: completar por setters `Tg*` lo que devolvió `toDocument` | `validate(entrada)` vuelve a convertir la entrada y **no ve** lo agregado por `Tg*` | Validar ese mismo documento con `validateDE(documento)` y firmar ese documento |
+| Mezcla con `Tg*`: completar por setters `Tg*` lo que devolvió `toDocument` | `validate(comprobante)` vuelve a convertir la entrada y **no ve** lo agregado por `Tg*` | Validar ese mismo documento con `validateDE(documento)` y firmar ese documento |
 | `contadoEfectivo()` y completar después por `Tg*` (otro ítem, la comisión) | El monto del pago quedó calculado al convertir: no se actualiza | Cargar todo por la entrada, o corregir `dMonTiPag` a mano |
 | `toDocument` y después `sign`, sin `validate` | Un valor no admitido en un dato opcional sale sin ese dato | Usar `validate`, o mirar `getValoresNoAdmitidos()` |
 | Un getter devuelve un valor que no se cargó | Es el valor por omisión que puso `build()`: lo que va a ir al XML | Cargar el dato para cambiarlo |
 | Reutilizar objetos leídos de una entrada en otra (`factura.items(remision.getItems())`) | Los getters traen también los valores por omisión, que viajan como si se hubieran cargado: la relevancia de la mercadería de una remisión llega a la factura, donde la prohíbe JBS-E-75 | Armar los ítems de nuevo, o derivarlos con `Item.create(item)` desde el ítem original, no desde `getItems()` de otra entrada |
-| `Item`, `Pago` o `Credito` leídos de la entrada no son el objeto que se pasó | `EntradaDE.build()` guarda instancias nuevas cuando completa un valor que depende del documento; el original no cambia | Leer siempre desde la entrada (`entrada.getItems()`) |
+| `Item`, `Pago` o `Credito` leídos de la entrada no son el objeto que se pasó | `Comprobante.build()` guarda instancias nuevas cuando completa un valor que depende del documento; el original no cambia | Leer siempre desde la entrada (`comprobante.getItems()`) |
 | Modificar la lista de un getter (`getItems().add(...)`) | `UnsupportedOperationException` de Java: la lista es inmodificable | Armar otra entrada con el *builder* |
 | Un `Long` o un `Integer` nulo en un atajo `long` (`cantidad(entidad.getCantidad())`) | `NullPointerException` al llamar, por el *unboxing*, antes de entrar al método | Usar la firma `BigDecimal` o `String`, que admiten `null` |
 | Una variable `short` en una firma `Integer`; un literal `int` en una firma `Long` (`constancia(tipo, 123, control)`) | No compila | Declararla `int` o `Integer`; escribir `123L` |
-| Qué puede lanzar la entrada | Solo errores de uso: un argumento nulo en `notaCredito(factura, …)`, `notaDebito(factura, …)`, `Item.create(base)` y `EntradaValidada.create(…)` (`IllegalArgumentException` con el método, el parámetro, la causa y la corrección), y `toDocument(null)` o `validate(null)` (`SifenException` con `JBS-VAL-01`). Una falla interna no prevista del conversor sale como `JBS-INT-00` | Los datos del documento nunca lanzan: se leen en `validate` |
+| Qué puede lanzar la entrada | Solo errores de uso: un argumento nulo en `notaCredito(factura, …)`, `notaDebito(factura, …)`, `Item.create(base)` y `ComprobanteValidado.create(…)` (`IllegalArgumentException` con el método, el parámetro, la causa y la corrección), y `toDocument(null)` o `validate(null)` (`SifenException` con `JBS-VAL-01`). Una falla interna no prevista del conversor sale como `JBS-INT-00` | Los datos del documento nunca lanzan: se leen en `validate` |
 | Un gestor de eventos asignado y nadie mira los ajustes | Los cambios del gestor (un teléfono vaciado, una dirección quitada por `flexible()`) pasan sin que nadie los vea; un `GESTOR_FALLIDO` deja la entrada como se cargó | Registrar `getAjustes()` de cada entrada, o al menos los `IGNORADO_NO_PERMITIDO` y los `GESTOR_FALLIDO` |
 | `flexible()` sobre un receptor con dirección, departamento y distrito, pero sin ciudad | Pierde la dirección entera (dirección, número de casa y ubicación), aunque SIFEN la habría aceptado desde la NT 003 | Si la dirección sin ciudad sirve, usar un gestor propio sin esa regla, o una política que no deje vaciar alguno de los tres (entonces esa regla de `flexible()` no actúa) |
-| Una ruta que no es del techo en `PoliticaEntrada.Builder.campo(...)` o `campoSoloVaciado(...)` | `IllegalArgumentException`, al armar la política | Usar las rutas de `PoliticaEntrada.getTecho()`, con `[]` en las listas |
+| Una ruta que no es del techo en `PoliticaComprobante.Builder.campo(...)` o `campoSoloVaciado(...)` | `IllegalArgumentException`, al armar la política | Usar las rutas de `PoliticaComprobante.getTecho()`, con `[]` en las listas |
 
 ### Casos de facturación aprobados en SIFEN-test
 
@@ -2556,7 +2556,7 @@ varios módulos) no está probado.
 - `ErrorCode` y `error_messages.properties` (`org.javabeanstack.sifen.core.exceptions`): los códigos de error
   de la librería, con su mensaje y su acción sugerida.
 - `RuleCatalog` (`org.javabeanstack.sifen.core.validation`): las reglas de validación.
-- [Diseño de la entrada neutra](entrada_neutra.md) (`api.entrada`, provisional): la interfaz completa,
+- [Diseño de la entrada neutra](entrada_neutra.md) (`api.extended`, provisional): la interfaz completa,
   los valores por omisión, las normalizaciones, los valores no admitidos, el conversor y la tabla de rutas de `pathOf`.
 - `CasosFase12` y `CasosDePrueba` (`sifen/src/test/java/org/javabeanstack/sifen/test/casos/`): el catálogo
   de casos de prueba de facturación, con el número de cada caso que se cita en esta guía.

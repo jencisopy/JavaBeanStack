@@ -27,13 +27,13 @@ import java.util.Locale;
 
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
-import org.javabeanstack.sifen.api.entrada.Ajuste;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.IGestorEntrada;
-import org.javabeanstack.sifen.api.entrada.Pago;
-import org.javabeanstack.sifen.api.entrada.Receptor;
-import org.javabeanstack.sifen.api.entrada.VistaEntrada;
+import org.javabeanstack.sifen.api.extended.Ajuste;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.IGestorComprobante;
+import org.javabeanstack.sifen.api.extended.Pago;
+import org.javabeanstack.sifen.api.extended.Receptor;
+import org.javabeanstack.sifen.api.extended.VistaComprobante;
 import org.javabeanstack.sifen.core.types.TiTiOpe;
 import org.javabeanstack.sifen.core.types.TiTiPago;
 import org.javabeanstack.sifen.core.types.TiTipCont;
@@ -42,11 +42,11 @@ import org.javabeanstack.sifen.simulator.SifenSimulator;
 public class GestorPropioEjemplo {
 
     /** Sin estado: todo lo que necesita lo lee de la vista. Una instancia sirve para todos los documentos e hilos. */
-    static final class GestorDeLaEmpresa implements IGestorEntrada {
+    static final class GestorDeLaEmpresa implements IGestorComprobante {
         @Override
-        public void beforeBuild(VistaEntrada vista) {
-            IGestorEntrada.flexible().beforeBuild(vista);       // primero, la limpieza de la librería
-            Receptor r = vista.getEntrada().getReceptor();     // la entrada completa, solo para leer
+        public void beforeBuild(VistaComprobante vista) {
+            IGestorComprobante.flexible().beforeBuild(vista);   // primero, la limpieza de la librería
+            Receptor r = vista.getComprobante().getReceptor();     // el comprobante completo, solo para leer
             if (r != null && vista.get("receptor.codigoCliente") == null) {
                 vista.set("receptor.codigoCliente", "RUC-" + r.getRuc());                // asigna
             }
@@ -65,7 +65,7 @@ public class GestorPropioEjemplo {
                     .tipoOperacion(TiTiOpe.B2B)
                     .email("Recepcion@Example.COM")
                     .build();
-            EntradaDE factura = FacturaEntradaEjemplo.factura("0000010")
+            Comprobante factura = FacturaEntradaEjemplo.factura("0000010")
                     .receptor(receptor)
                     .contado(Pago.create(TiTiPago.EFECTIVO).monto(new BigDecimal("100000")).build())
                     .gestor(new GestorDeLaEmpresa())
@@ -79,7 +79,7 @@ public class GestorPropioEjemplo {
             System.out.println("Correo: " + factura.getReceptor().getEmail());
             System.out.println("Razón social: " + factura.getReceptor().getRazonSocial());
 
-            EntradaValidada v = sifen.validate(factura);
+            ComprobanteValidado v = sifen.validate(factura);
             System.out.println("Válida: " + v.isValida());
         }
     }

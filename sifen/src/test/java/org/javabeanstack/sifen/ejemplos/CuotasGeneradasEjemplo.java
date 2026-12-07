@@ -28,10 +28,10 @@ import java.time.Period;
 
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
-import org.javabeanstack.sifen.api.entrada.Credito;
-import org.javabeanstack.sifen.api.entrada.Cuota;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.Credito;
+import org.javabeanstack.sifen.api.extended.Cuota;
 import org.javabeanstack.sifen.simulator.SifenSimulator;
 
 public class CuotasGeneradasEjemplo {
@@ -43,17 +43,17 @@ public class CuotasGeneradasEjemplo {
             // decimales de la moneda (0 en guaraníes) y deja el resto en la última.
             Credito credito = Credito.enCuotas(3, new BigDecimal("100000"), LocalDate.of(2027, 1, 31), Period.ofMonths(1))
                     .build();
-            EntradaDE factura = FacturaEntradaEjemplo.factura("0000007")
+            Comprobante factura = FacturaEntradaEjemplo.factura("0000007")
                     .credito(credito)                          // sin entrega inicial
                     .build();
 
-            Credito resuelto = factura.getCredito();          // el de la entrada, ya con las cuotas
+            Credito resuelto = factura.getCredito();          // el del comprobante, ya con las cuotas
             System.out.println("Cuotas: " + resuelto.getCantidadCuotas());
             for (Cuota c : resuelto.getCuotas()) {
                 System.out.println(c.getMonto() + " vence el " + c.getVencimiento());
             }
 
-            EntradaValidada v = sifen.validate(factura);
+            ComprobanteValidado v = sifen.validate(factura);
             System.out.println("Válida: " + v.isValida());
         }
     }

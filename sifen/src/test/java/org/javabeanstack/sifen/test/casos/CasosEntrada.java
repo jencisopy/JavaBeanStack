@@ -23,20 +23,20 @@
 package org.javabeanstack.sifen.test.casos;
 
 import java.time.LocalDate;
-import org.javabeanstack.sifen.api.entrada.Credito;
-import org.javabeanstack.sifen.api.entrada.Cuota;
-import org.javabeanstack.sifen.api.entrada.DocumentoAsociado;
-import org.javabeanstack.sifen.api.entrada.Emisor;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.Item;
-import org.javabeanstack.sifen.api.entrada.Local;
-import org.javabeanstack.sifen.api.entrada.Pago;
-import org.javabeanstack.sifen.api.entrada.Receptor;
-import org.javabeanstack.sifen.api.entrada.Transporte;
-import org.javabeanstack.sifen.api.entrada.Transportista;
-import org.javabeanstack.sifen.api.entrada.Ubicacion;
-import org.javabeanstack.sifen.api.entrada.Vehiculo;
-import org.javabeanstack.sifen.api.entrada.Vendedor;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.Credito;
+import org.javabeanstack.sifen.api.extended.Cuota;
+import org.javabeanstack.sifen.api.extended.DocumentoAsociado;
+import org.javabeanstack.sifen.api.extended.Emisor;
+import org.javabeanstack.sifen.api.extended.Item;
+import org.javabeanstack.sifen.api.extended.Local;
+import org.javabeanstack.sifen.api.extended.Pago;
+import org.javabeanstack.sifen.api.extended.Receptor;
+import org.javabeanstack.sifen.api.extended.Transporte;
+import org.javabeanstack.sifen.api.extended.Transportista;
+import org.javabeanstack.sifen.api.extended.Ubicacion;
+import org.javabeanstack.sifen.api.extended.Vehiculo;
+import org.javabeanstack.sifen.api.extended.Vendedor;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.PaisType;
 import org.javabeanstack.sifen.core.types.TcCondNeg;
@@ -106,7 +106,7 @@ public final class CasosEntrada {
     }
 
     /** Lo común de los casos: timbrado, numeración, fechas, código de seguridad, emisor y receptor. */
-    private static EntradaDE.Builder comun(EntradaDE.Builder b, String numero, String codigoSeguridad) {
+    private static Comprobante.Builder comun(Comprobante.Builder b, String numero, String codigoSeguridad) {
         return b.timbrado(CasosDePrueba.TIMBRADO, CasosDePrueba.INICIO_TIMBRADO)
                 .numero("001", "001", numero)
                 .fechaEmision(CasosDePrueba.FECHA_EMISION)
@@ -122,8 +122,8 @@ public final class CasosEntrada {
      *
      * @return el <i>builder</i>.
      */
-    public static EntradaDE.Builder de01SinCondicion() {
-        return comun(EntradaDE.factura(), "1", "000000001")
+    public static Comprobante.Builder de01SinCondicion() {
+        return comun(Comprobante.factura(), "1", "000000001")
                 .tipoTransaccion(TTipTra.VENTA_MERCADERIA)
                 .moneda(CMondT.PYG)
                 .indicadorPresencia(TiIndPres.OPERACION_PRESENCIAL)
@@ -136,7 +136,7 @@ public final class CasosEntrada {
      *
      * @return el <i>builder</i>.
      */
-    public static EntradaDE.Builder de01() {
+    public static Comprobante.Builder de01() {
         return de01SinCondicion().contado(Pago.create(TiTiPago.EFECTIVO).monto(143000).build());
     }
 
@@ -145,9 +145,9 @@ public final class CasosEntrada {
      *
      * @return el <i>builder</i>.
      */
-    public static EntradaDE.Builder de21() {
-        EntradaDE factura = de01().build();
-        return EntradaDE.notaCredito(factura, CasosDePrueba.CDC_FACTURA_SIMPLE)
+    public static Comprobante.Builder de21() {
+        Comprobante factura = de01().build();
+        return Comprobante.notaCredito(factura, CasosDePrueba.CDC_FACTURA_SIMPLE)
                 .timbrado(CasosDePrueba.TIMBRADO, CasosDePrueba.INICIO_TIMBRADO)
                 .numero(1, 1, 21)
                 .fechaEmision(CasosDePrueba.FECHA_EMISION)
@@ -162,8 +162,8 @@ public final class CasosEntrada {
      *
      * @return el <i>builder</i>.
      */
-    public static EntradaDE.Builder de22() {
-        return comun(EntradaDE.notaDebito(), "22", "000000022")
+    public static Comprobante.Builder de22() {
+        return comun(Comprobante.notaDebito(), "22", "000000022")
                 .moneda("PYG")
                 .motivo(TiMotEmi.RECUPERO_DE_GASTO)
                 .item(gravado10("ITEM-0221", "GASTO DE PRUEBA 221", 1, 22000))
@@ -176,8 +176,8 @@ public final class CasosEntrada {
      *
      * @return el <i>builder</i>.
      */
-    public static EntradaDE.Builder de62SinCondicion() {
-        return comun(EntradaDE.factura(), "62", "000000062")
+    public static Comprobante.Builder de62SinCondicion() {
+        return comun(Comprobante.factura(), "62", "000000062")
                 .tipoTransaccion(TTipTra.PRESTACION_SERVICIOS)
                 .moneda(CMondT.PYG)
                 .indicadorPresencia(TiIndPres.OPERACION_PRESENCIAL)
@@ -206,8 +206,8 @@ public final class CasosEntrada {
      *
      * @return el <i>builder</i>.
      */
-    public static EntradaDE.Builder de20() {
-        return EntradaDE.autofactura()
+    public static Comprobante.Builder de20() {
+        return Comprobante.autofactura()
                 .timbrado(CasosDePrueba.TIMBRADO, CasosDePrueba.INICIO_TIMBRADO)
                 .numero("001", "001", "20")
                 .fechaEmision(CasosDePrueba.FECHA_EMISION)
@@ -268,7 +268,7 @@ public final class CasosEntrada {
      *
      * @return el <i>builder</i>.
      */
-    public static EntradaDE.Builder de23() {
+    public static Comprobante.Builder de23() {
         return remision("23", "000000023", receptorContribuyente(), "MARCA FICTICIA")
                 .motivoTraslado(TiMotivTras.TRASLADO_POR_VENTAS)
                 .item(Item.create("ITEM-0231", "MERCADERIA DE PRUEBA 231").cantidad(12).build());
@@ -281,7 +281,7 @@ public final class CasosEntrada {
      *
      * @return el <i>builder</i>.
      */
-    public static EntradaDE.Builder de57() {
+    public static Comprobante.Builder de57() {
         return de57SinItems().item(itemDe57());
     }
 
@@ -299,7 +299,7 @@ public final class CasosEntrada {
      *
      * @return el <i>builder</i>.
      */
-    public static EntradaDE.Builder de57SinItems() {
+    public static Comprobante.Builder de57SinItems() {
         Receptor receptorEmisor = Receptor.contribuyente(CasosDePrueba.RUC_EMISOR, TiTipCont.PERSONA_JURIDICA,
                         "EMPRESA FICTICIA DE PRUEBA S.A.")
                 .tipoOperacion(TiTiOpe.B2B)
@@ -331,8 +331,8 @@ public final class CasosEntrada {
     }
 
     /** La remisión base de DE-23 sin el motivo ni los ítems, que pone cada caso. */
-    private static EntradaDE.Builder remision(String numero, String codigoSeguridad, Receptor receptor, String marca) {
-        return EntradaDE.notaRemision()
+    private static Comprobante.Builder remision(String numero, String codigoSeguridad, Receptor receptor, String marca) {
+        return Comprobante.notaRemision()
                 .timbrado(CasosDePrueba.TIMBRADO, CasosDePrueba.INICIO_TIMBRADO)
                 .numero("001", "001", numero)
                 .fechaEmision(CasosDePrueba.FECHA_EMISION)
@@ -384,8 +384,8 @@ public final class CasosEntrada {
     }
 
     /** Factura común de {@code CasosDePrueba.base}: venta presencial, receptor contribuyente B2B. */
-    private static EntradaDE.Builder factura(String numero, CMondT moneda, TTipTra tipoTransaccion) {
-        return comun(EntradaDE.factura(), numero, String.format("%09d", Integer.parseInt(numero)))
+    private static Comprobante.Builder factura(String numero, CMondT moneda, TTipTra tipoTransaccion) {
+        return comun(Comprobante.factura(), numero, String.format("%09d", Integer.parseInt(numero)))
                 .tipoTransaccion(tipoTransaccion)
                 .moneda(moneda)
                 .indicadorPresencia(TiIndPres.OPERACION_PRESENCIAL);
@@ -400,7 +400,7 @@ public final class CasosEntrada {
     }
 
     /** DE-05: factura PYG al contado, receptor con cédula, total no múltiplo de 50 (redondeo). */
-    public static EntradaDE.Builder de05() {
+    public static Comprobante.Builder de05() {
         return factura("5", CMondT.PYG, TTipTra.VENTA_MERCADERIA)
                 .receptor(receptorCedula())
                 .item(gravado10("ITEM-0005", "PRODUCTO DE PRUEBA 5", "1", "47789"))
@@ -408,7 +408,7 @@ public final class CasosEntrada {
     }
 
     /** DE-06: DE-05 sin el redondeo; su golden es el «por objeto» ({@code DE-06.obj.xml}). */
-    public static EntradaDE.Builder de06() {
+    public static Comprobante.Builder de06() {
         return factura("6", CMondT.PYG, TTipTra.VENTA_MERCADERIA)
                 .receptor(receptorCedula())
                 .item(gravado10("ITEM-0005", "PRODUCTO DE PRUEBA 5", "1", "47789"))
@@ -417,7 +417,7 @@ public final class CasosEntrada {
     }
 
     /** DE-07: factura USD a crédito a plazo, con tipo de cambio global. */
-    public static EntradaDE.Builder de07() {
+    public static Comprobante.Builder de07() {
         return factura("7", CMondT.USD, TTipTra.VENTA_MERCADERIA)
                 .tipoCambio("7300.25")
                 .item(gravado10("ITEM-0071", "PRODUCTO DE PRUEBA 71", "3", "1234.56"))
@@ -426,7 +426,7 @@ public final class CasosEntrada {
     }
 
     /** DE-08: factura USD al contado con tipo de cambio por ítem. */
-    public static EntradaDE.Builder de08() {
+    public static Comprobante.Builder de08() {
         return factura("8", CMondT.USD, TTipTra.VENTA_MERCADERIA)
                 .tipoCambioPorItem()
                 .item(item("ITEM-0081", "PRODUCTO DE PRUEBA 81", "2", "150.25").tipoCambio("7300.25").iva10().build())
@@ -435,7 +435,7 @@ public final class CasosEntrada {
     }
 
     /** DE-09: factura PYG con IVA 10 %, IVA 5 % y exento. */
-    public static EntradaDE.Builder de09() {
+    public static Comprobante.Builder de09() {
         return factura("9", CMondT.PYG, TTipTra.VENTA_MERCADERIA)
                 .item(gravado10("ITEM-0091", "PRODUCTO DE PRUEBA 91", "1", "110000"))
                 .item(item("ITEM-0092", "PRODUCTO DE PRUEBA 92", "2", "52500").iva5().build())
@@ -444,14 +444,14 @@ public final class CasosEntrada {
     }
 
     /** DE-10: factura PYG con un ítem gravado parcial (30 % al 10 %). */
-    public static EntradaDE.Builder de10() {
+    public static Comprobante.Builder de10() {
         return factura("10", CMondT.PYG, TTipTra.VENTA_MERCADERIA)
                 .item(parcial("ITEM-0101", "PRODUCTO DE PRUEBA 101", "1", "1000000", 30, 10))
                 .contado(efectivo("1000000"));
     }
 
     /** DE-11: factura USD con un ítem gravado parcial (50 % al 5 %). */
-    public static EntradaDE.Builder de11() {
+    public static Comprobante.Builder de11() {
         return factura("11", CMondT.USD, TTipTra.VENTA_MERCADERIA)
                 .tipoCambio("7300.25")
                 .item(parcial("ITEM-0111", "PRODUCTO DE PRUEBA 111", "1", "1500.75", 50, 5))
@@ -459,14 +459,14 @@ public final class CasosEntrada {
     }
 
     /** DE-12: factura PYG con un ítem exonerado. */
-    public static EntradaDE.Builder de12() {
+    public static Comprobante.Builder de12() {
         return factura("12", CMondT.PYG, TTipTra.VENTA_MERCADERIA)
                 .item(item("ITEM-0121", "PRODUCTO DE PRUEBA 121", "4", "25000").exonerado().build())
                 .contado(efectivo("100000"));
     }
 
     /** DE-13: factura PYG con descuento por ítem y descuento global prorrateado. */
-    public static EntradaDE.Builder de13() {
+    public static Comprobante.Builder de13() {
         return factura("13", CMondT.PYG, TTipTra.VENTA_MERCADERIA)
                 .item(item("ITEM-0131", "PRODUCTO DE PRUEBA 131", "2", "100000").descuento("10000").descuentoGlobal("2000").iva10().build())
                 .item(item("ITEM-0132", "PRODUCTO DE PRUEBA 132", "1", "50000").descuentoGlobal("1000").iva10().build())
@@ -474,7 +474,7 @@ public final class CasosEntrada {
     }
 
     /** DE-14: factura PYG con anticipo por ítem. */
-    public static EntradaDE.Builder de14() {
+    public static Comprobante.Builder de14() {
         return factura("14", CMondT.PYG, TTipTra.VENTA_MERCADERIA)
                 .condicionAnticipo(TiCondAnt.ANTICIPO_POR_ITEM)
                 .item(item("ITEM-0141", "PRODUCTO DE PRUEBA 141", "3", "200000").anticipo("50000").iva10().build())
@@ -482,7 +482,7 @@ public final class CasosEntrada {
     }
 
     /** DE-16: factura PYG a un receptor innominado. */
-    public static EntradaDE.Builder de16() {
+    public static Comprobante.Builder de16() {
         return factura("16", CMondT.PYG, TTipTra.VENTA_MERCADERIA)
                 .receptor(Receptor.innominado().build())
                 .item(gravado10("ITEM-0161", "PRODUCTO DE PRUEBA 161", "1", "35000"))
@@ -497,7 +497,7 @@ public final class CasosEntrada {
     }
 
     /** DE-17: factura USD a un receptor extranjero con pasaporte. */
-    public static EntradaDE.Builder de17() {
+    public static Comprobante.Builder de17() {
         return factura("17", CMondT.USD, TTipTra.VENTA_MERCADERIA)
                 .tipoCambio("7300.25")
                 .receptor(receptorExtranjero("AB123456", TiTiOpe.B2C).build())
@@ -506,7 +506,7 @@ public final class CasosEntrada {
     }
 
     /** DE-18: factura PYG con la tasa del IVA en {@code 10.00} (escala 2). */
-    public static EntradaDE.Builder de18() {
+    public static Comprobante.Builder de18() {
         return factura("18", CMondT.PYG, TTipTra.VENTA_MERCADERIA)
                 .item(item("ITEM-0181", "PRODUCTO DE PRUEBA 181", "1", "110000").afectacionIva(TiAfecIVA.GRAVADO)
                         .proporcionIva("100").tasaIva("10.00").build())
@@ -514,7 +514,7 @@ public final class CasosEntrada {
     }
 
     /** DE-19: factura PYG a crédito en tres cuotas cargadas a mano. */
-    public static EntradaDE.Builder de19() {
+    public static Comprobante.Builder de19() {
         Credito.Builder credito = Credito.enCuotas();
         for (int i = 1; i <= 3; i++) {
             credito.cuota(Cuota.create("100000", LocalDate.of(2026, 12, 23).plusMonths(i - 1L)));
@@ -525,7 +525,7 @@ public final class CasosEntrada {
     }
 
     /** DE-24: DE-17 como B2F, con dirección y sin número de documento (sin número de casa: la librería escribe 0). */
-    public static EntradaDE.Builder de24() {
+    public static Comprobante.Builder de24() {
         return factura("24", CMondT.USD, TTipTra.VENTA_MERCADERIA)
                 .tipoCambio("7300.25")
                 .receptor(receptorExtranjero(null, TiTiOpe.B2F).direccion("AVENIDA FICTICIA 123").build())
@@ -539,8 +539,8 @@ public final class CasosEntrada {
     }
 
     /** DE-25 y DE-26: inmobiliaria PYG con los tres tipos de ítem, con redondeo (DE-25) o sin (DE-26). */
-    public static EntradaDE.Builder inmobiliariaPyg(boolean redondeo) {
-        EntradaDE.Builder b = factura(redondeo ? "25" : "26", CMondT.PYG, TTipTra.VENTA_ACTIVO_FIJO)
+    public static Comprobante.Builder inmobiliariaPyg(boolean redondeo) {
+        Comprobante.Builder b = factura(redondeo ? "25" : "26", CMondT.PYG, TTipTra.VENTA_ACTIVO_FIJO)
                 .item(lote("LOTE 15 MANZANA B - CUOTA", "1", "12345679"))
                 .item(gravado10("ADM-001", "GASTOS DE ADMINISTRACION", "1", "1234567"))
                 .item(item("EXE-001", "TASA MUNICIPAL (EXENTA)", "3", "111111").exento().build())
@@ -549,9 +549,9 @@ public final class CasosEntrada {
     }
 
     /** DE-27, DE-28 y DE-29: inmobiliaria USD con cambio global; {@code exento} 100.00 baja y 100.16 sube. */
-    public static EntradaDE.Builder inmobiliariaUsd(boolean redondeo, String exento) {
+    public static Comprobante.Builder inmobiliariaUsd(boolean redondeo, String exento) {
         String numero = !redondeo ? "28" : exento.equals("100.00") ? "27" : "29";
-        EntradaDE.Builder b = factura(numero, CMondT.USD, TTipTra.VENTA_ACTIVO_FIJO)
+        Comprobante.Builder b = factura(numero, CMondT.USD, TTipTra.VENTA_ACTIVO_FIJO)
                 .tipoCambio("7300.25")
                 .item(lote("LOTE 15 MANZANA B - CUOTA", "1", "1234.57"))
                 .item(gravado10("ADM-001", "GASTOS DE ADMINISTRACION", "1", "345.67"))
@@ -561,7 +561,7 @@ public final class CasosEntrada {
     }
 
     /** DE-30: factura de anticipo de 1.100.000, sin redondeo. */
-    public static EntradaDE.Builder de30() {
+    public static Comprobante.Builder de30() {
         return factura("30", CMondT.PYG, TTipTra.ANTICIPO)
                 .item(lote("ANTICIPO LOTE 15 MANZANA B", "1", "1100000"))
                 .contado(efectivo("1100000"))
@@ -569,7 +569,7 @@ public final class CasosEntrada {
     }
 
     /** DE-31: factura final con el anticipo de DE-30 por ítem (550.000 por unidad, cantidad 2). */
-    public static EntradaDE.Builder de31() {
+    public static Comprobante.Builder de31() {
         String cdc = CasosDePrueba.cdcAnticipo();
         return factura("31", CMondT.PYG, TTipTra.VENTA_ACTIVO_FIJO)
                 .condicionAnticipo(TiCondAnt.ANTICIPO_POR_ITEM)
@@ -580,7 +580,7 @@ public final class CasosEntrada {
     }
 
     /** DE-32: factura final con anticipo global, el mismo por unidad en cada ítem. */
-    public static EntradaDE.Builder de32() {
+    public static Comprobante.Builder de32() {
         String cdc = CasosDePrueba.cdcAnticipo();
         return factura("32", CMondT.PYG, TTipTra.VENTA_ACTIVO_FIJO)
                 .condicionAnticipo(TiCondAnt.ANTICIPO_GLOBAL)
@@ -615,7 +615,7 @@ public final class CasosEntrada {
      *
      * @return el <i>builder</i>.
      */
-    public static EntradaDE.Builder de34() {
+    public static Comprobante.Builder de34() {
         return factura("34", CMondT.USD, TTipTra.VENTA_MERCADERIA)
                 .emisor(emisorConLeyenda())
                 .receptor(receptorExterior())
@@ -638,7 +638,7 @@ public final class CasosEntrada {
      *
      * @return el <i>builder</i>.
      */
-    public static EntradaDE.Builder de42() {
+    public static Comprobante.Builder de42() {
         return autofacturaExtranjero("42", TiTipDoc.PASAPORTE, "XK998877");
     }
 
@@ -647,18 +647,18 @@ public final class CasosEntrada {
      *
      * @return el <i>builder</i>.
      */
-    public static EntradaDE.Builder de43() {
+    public static Comprobante.Builder de43() {
         return autofacturaExtranjero("43", TiTipDoc.CEDULA_EXTRANJERA, "98765432");
     }
 
-    private static EntradaDE.Builder autofacturaExtranjero(String numero, TiTipDoc tipoDocumento, String documento) {
+    private static Comprobante.Builder autofacturaExtranjero(String numero, TiTipDoc tipoDocumento, String documento) {
         Receptor receptor = Receptor.contribuyente(CasosDePrueba.RUC_EMISOR, TiTipCont.PERSONA_JURIDICA, "EMPRESA FICTICIA DE PRUEBA S.A.")
                 .tipoOperacion(TiTiOpe.B2C)
                 .dv(Integer.valueOf(CasosDePrueba.DV_EMISOR))
                 .build();
         // Los datos de DE-20 (CasosFase12 parte de CasosDePrueba.autofactura()); las listas acumulan, así que se arma
         // de nuevo en lugar de partir de de20().
-        return EntradaDE.autofactura()
+        return Comprobante.autofactura()
                 .timbrado(CasosDePrueba.TIMBRADO, CasosDePrueba.INICIO_TIMBRADO)
                 .numero("001", "001", numero)
                 .fechaEmision(CasosDePrueba.FECHA_EMISION)
@@ -680,7 +680,7 @@ public final class CasosEntrada {
     }
 
     /** La remisión de {@code CasosFase12.remision}: la base de DE-23 con la leyenda en el emisor y en el ítem. */
-    private static EntradaDE.Builder remisionFase12(String numero, TiMotivTras motivo, Receptor receptor, Transporte transporte) {
+    private static Comprobante.Builder remisionFase12(String numero, TiMotivTras motivo, Receptor receptor, Transporte transporte) {
         return remision(numero, String.format("%09d", Integer.parseInt(numero)), receptor, "TOYOTA")
                 .emisor(emisorConLeyenda())
                 .motivoTraslado(motivo)
@@ -693,7 +693,7 @@ public final class CasosEntrada {
      *
      * @return el <i>builder</i>.
      */
-    public static EntradaDE.Builder de58() {
+    public static Comprobante.Builder de58() {
         return remisionFase12("58", TiMotivTras.TRASLADO_POR_CONSIGNACION, receptorContribuyente(), transporteTerrestre("TOYOTA"));
     }
 
@@ -703,7 +703,7 @@ public final class CasosEntrada {
      *
      * @return el <i>builder</i>.
      */
-    public static EntradaDE.Builder de59() {
+    public static Comprobante.Builder de59() {
         return remisionFase12("59", TiMotivTras.EXPORTACION, receptorExterior(),
                 transporteTerrestreBuilder("TOYOTA").condicionNegociacion(TcCondNeg.FOB).paisDestino(PaisType.BRA).build());
     }
@@ -713,7 +713,7 @@ public final class CasosEntrada {
      *
      * @return el <i>builder</i>.
      */
-    public static EntradaDE.Builder de60() {
+    public static Comprobante.Builder de60() {
         return remisionFase12("60", TiMotivTras.OTRO, receptorContribuyente(), transporteTerrestre("TOYOTA"))
                 .descripcionMotivoTraslado("TRASLADO PARA PRUEBA DE CALIDAD");
     }

@@ -27,8 +27,8 @@ import java.math.BigDecimal;
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
 import org.javabeanstack.sifen.api.SignedDocument;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.simulator.SifenSimulator;
 
@@ -37,7 +37,7 @@ public class ContadoEfectivoEjemplo {
     public static void main(String[] args) throws Exception {
         try (SifenSimulator sim = SifenSimulator.start();
              ISifenClient sifen = SifenClient.create(sim.config())) {
-            EntradaDE factura = FacturaEntradaEjemplo.factura("0000006")
+            Comprobante factura = FacturaEntradaEjemplo.factura("0000006")
                     .contadoEfectivo()                         // un pago en efectivo por el total, que calcula la librería
                     .build();
             System.out.println("Contado en efectivo: " + factura.isContadoEfectivo()
@@ -47,7 +47,7 @@ public class ContadoEfectivoEjemplo {
             BigDecimal monto = de.getgDtipDE().getgCamCond().getgPaConEIniList().get(0).getdMonTiPag();
             System.out.println("Monto del pago: " + monto);
 
-            EntradaValidada v = sifen.validate(factura);
+            ComprobanteValidado v = sifen.validate(factura);
             System.out.println("Válida: " + v.isValida());
             SignedDocument doc = sifen.sign(v.getDocumento());
             System.out.println("Igual al total firmado: "

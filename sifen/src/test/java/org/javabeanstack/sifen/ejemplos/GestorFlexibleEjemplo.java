@@ -26,13 +26,13 @@ import java.math.BigDecimal;
 
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
-import org.javabeanstack.sifen.api.entrada.Ajuste;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.IGestorEntrada;
-import org.javabeanstack.sifen.api.entrada.Pago;
-import org.javabeanstack.sifen.api.entrada.Receptor;
-import org.javabeanstack.sifen.api.entrada.Ubicacion;
+import org.javabeanstack.sifen.api.extended.Ajuste;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.IGestorComprobante;
+import org.javabeanstack.sifen.api.extended.Pago;
+import org.javabeanstack.sifen.api.extended.Receptor;
+import org.javabeanstack.sifen.api.extended.Ubicacion;
 import org.javabeanstack.sifen.core.types.TDepartamento;
 import org.javabeanstack.sifen.core.types.TiTiOpe;
 import org.javabeanstack.sifen.core.types.TiTiPago;
@@ -53,10 +53,10 @@ public class GestorFlexibleEjemplo {
                     .telefono("NO TIENE")
                     .celular("+595 (981) 123-456")
                     .build();
-            EntradaDE factura = FacturaEntradaEjemplo.factura("0000009")
+            Comprobante factura = FacturaEntradaEjemplo.factura("0000009")
                     .receptor(receptor)
                     .contado(Pago.create(TiTiPago.EFECTIVO).monto(new BigDecimal("100000")).build())
-                    .gestor(IGestorEntrada.flexible())         // sin gestor, build() no cambia nada
+                    .gestor(IGestorComprobante.flexible())     // sin gestor, build() no cambia nada
                     .build();
 
             for (Ajuste a : factura.getAjustes()) {           // lo que cambió el gestor: conviene registrarlo
@@ -65,7 +65,7 @@ public class GestorFlexibleEjemplo {
             System.out.println("Celular: " + factura.getReceptor().getCelular());
             System.out.println("Dirección del receptor cargado: " + receptor.getDireccion());   // no cambia
 
-            EntradaValidada v = sifen.validate(factura);       // valida lo que quedó
+            ComprobanteValidado v = sifen.validate(factura);   // valida lo que quedó
             System.out.println("Válida: " + v.isValida() + ", ajustes: " + v.getAjustes().size());
         }
     }

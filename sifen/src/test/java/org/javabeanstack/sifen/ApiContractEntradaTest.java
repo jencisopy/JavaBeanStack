@@ -22,9 +22,9 @@
  */
 package org.javabeanstack.sifen;
 
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.ErrorEntrada;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.ErrorComprobante;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.simulator.SifenSimulator;
@@ -57,13 +57,13 @@ public class ApiContractEntradaTest {
     @Test
     public void toDocumentYValidateSinNulos() throws Exception {
         try (ISifenClient cliente = SifenClient.create(sim.config(""))) {
-            EntradaDE entrada = CasosEntrada.de01().moneda("XYZ").build();
-            DocumentoElectronico de = cliente.toDocument(entrada);
+            Comprobante comprobante = CasosEntrada.de01().moneda("XYZ").build();
+            DocumentoElectronico de = cliente.toDocument(comprobante);
             Assertions.assertNotNull(de);
-            EntradaValidada v = cliente.validate(entrada);
+            ComprobanteValidado v = cliente.validate(comprobante);
             ApiContractTest.sinNulos(v);
             Assertions.assertFalse(v.getErrores().isEmpty());
-            for (ErrorEntrada e : v.getErrores()) {
+            for (ErrorComprobante e : v.getErrores()) {
                 Assertions.assertNotNull(e.getRuta());
                 Assertions.assertNotNull(e.getMensaje());
                 Assertions.assertEquals(e.isValorNoAdmitido(), e.getError() == null);

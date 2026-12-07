@@ -26,9 +26,9 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.Item;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.Item;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.core.exceptions.ErrorCategory;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
@@ -45,7 +45,7 @@ import org.junit.jupiter.api.Test;
 /**
  * La tabla de excepciones (diseño, «Excepciones»), fila por fila (CA5-09, RF7, RNF2; D43): lo único que la entrada
  * puede lanzar, con el tipo y un mensaje que nombra el método, el parámetro y la corrección. Reúne los tests que antes
- * estaban en {@code NotaDesdeFacturaTest}, {@code ValidateEntradaTest} y {@code EntradaDEFacadeTest}. Que ningún dato
+ * estaban en {@code NotaDesdeFacturaTest}, {@code ValidateEntradaTest} y {@code ComprobanteFacadeTest}. Que ningún dato
  * del documento lanza lo prueba {@code BarridoDatosEntradaTest}.
  */
 public class ExcepcionesEntradaTest {
@@ -74,19 +74,19 @@ public class ExcepcionesEntradaTest {
     /** Fila 1: {@code notaCredito(factura, cdc)} y {@code notaDebito(factura, cdc)} con {@code factura} nula. */
     @Test
     public void fila1_notaDesdeUnaFacturaNula() {
-        EntradaDE nula = null;
+        Comprobante nulo = null;
         IllegalArgumentException nc = Assertions.assertThrows(IllegalArgumentException.class,
-                () -> EntradaDE.notaCredito(nula, CasosDePrueba.CDC_FACTURA_SIMPLE));
-        Assertions.assertEquals("EntradaDE.notaCredito: el parámetro \"factura\" es nulo. Pase la EntradaDE de la "
-                + "factura que se corrige; si no la tiene, use EntradaDE.notaCredito() sin parámetros y cargue el "
+                () -> Comprobante.notaCredito(nulo, CasosDePrueba.CDC_FACTURA_SIMPLE));
+        Assertions.assertEquals("Comprobante.notaCredito: el parámetro \"factura\" es nulo. Pase el Comprobante de la "
+                + "factura que se corrige; si no la tiene, use Comprobante.notaCredito() sin parámetros y cargue el "
                 + "emisor, el receptor y el documento asociado.", nc.getMessage());
-        mensajeClaro(nc.getMessage(), "EntradaDE.notaCredito", "factura", "use EntradaDE.notaCredito() sin parámetros");
+        mensajeClaro(nc.getMessage(), "Comprobante.notaCredito", "factura", "use Comprobante.notaCredito() sin parámetros");
         IllegalArgumentException nd = Assertions.assertThrows(IllegalArgumentException.class,
-                () -> EntradaDE.notaDebito(nula, CasosDePrueba.CDC_FACTURA_SIMPLE));
-        Assertions.assertEquals("EntradaDE.notaDebito: el parámetro \"factura\" es nulo. Pase la EntradaDE de la "
-                + "factura que se corrige; si no la tiene, use EntradaDE.notaDebito() sin parámetros y cargue el "
+                () -> Comprobante.notaDebito(nulo, CasosDePrueba.CDC_FACTURA_SIMPLE));
+        Assertions.assertEquals("Comprobante.notaDebito: el parámetro \"factura\" es nulo. Pase el Comprobante de la "
+                + "factura que se corrige; si no la tiene, use Comprobante.notaDebito() sin parámetros y cargue el "
                 + "emisor, el receptor y el documento asociado.", nd.getMessage());
-        mensajeClaro(nd.getMessage(), "EntradaDE.notaDebito", "factura", "use EntradaDE.notaDebito() sin parámetros");
+        mensajeClaro(nd.getMessage(), "Comprobante.notaDebito", "factura", "use Comprobante.notaDebito() sin parámetros");
         // sin datos de personas
         Assertions.assertFalse(nc.getMessage().matches(".*\\d{6,}.*"), "sin números de documento ni RUC");
     }
@@ -101,18 +101,19 @@ public class ExcepcionesEntradaTest {
         mensajeClaro(e.getMessage(), "Item.create", "base", "use Item.create(codigo, descripcion)");
     }
 
-    /** Fila 3: {@code EntradaValidada.create(entrada, documento, validacion)} con cada uno de los tres nulo. */
+    /** Fila 3: {@code ComprobanteValidado.create(comprobante, documento, validacion)} con cada uno de los tres nulo. */
     @Test
-    public void fila3_entradaValidadaConUnParametroNulo() throws Exception {
-        EntradaDE entrada = CasosEntrada.de01().build();
-        DocumentoElectronico de = cliente.toDocument(entrada);
+    public void fila3_comprobanteValidadoConUnParametroNulo() throws Exception {
+        Comprobante comprobante = CasosEntrada.de01().build();
+        DocumentoElectronico de = cliente.toDocument(comprobante);
         ValidationResult r = cliente.validateDE(de);
-        for (Object[] caso : new Object[][] {{null, de, r, "entrada"}, {entrada, null, r, "documento"}, {entrada, de, null, "validacion"}}) {
+        for (Object[] caso : new Object[][] {{null, de, r, "comprobante"}, {comprobante, null, r, "documento"},
+                {comprobante, de, null, "validacion"}}) {
             IllegalArgumentException x = Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> EntradaValidada.create((EntradaDE) caso[0], (DocumentoElectronico) caso[1], (ValidationResult) caso[2]));
-            Assertions.assertEquals("EntradaValidada.create: el parámetro \"" + caso[3] + "\" es nulo. Este método lo llama "
-                    + "ISifenClient.validate; para validar una entrada use validate(entrada).", x.getMessage());
-            mensajeClaro(x.getMessage(), "EntradaValidada.create", (String) caso[3], "use validate(entrada)");
+                    () -> ComprobanteValidado.create((Comprobante) caso[0], (DocumentoElectronico) caso[1], (ValidationResult) caso[2]));
+            Assertions.assertEquals("ComprobanteValidado.create: el parámetro \"" + caso[3] + "\" es nulo. Este método lo llama "
+                    + "ISifenClient.validate; para validar un comprobante use validate(comprobante).", x.getMessage());
+            mensajeClaro(x.getMessage(), "ComprobanteValidado.create", (String) caso[3], "use validate(comprobante)");
         }
     }
 
@@ -141,9 +142,9 @@ public class ExcepcionesEntradaTest {
      */
     @Test
     public void fila5_unaFallaInternaSaleComoJbsInt00() {
-        EntradaDE entrada = CasosEntrada.de01().build();
+        Comprobante comprobante = CasosEntrada.de01().build();
         IllegalStateException causa = new IllegalStateException("falla interna de prueba");
-        SifenException e = Assertions.assertThrows(SifenException.class, () -> EntradaDEFacade.toDocument(entrada, x -> {
+        SifenException e = Assertions.assertThrows(SifenException.class, () -> ComprobanteFacade.toDocument(comprobante, x -> {
             throw causa;
         }));
         Assertions.assertEquals("JBS-INT-00", e.getCode());
@@ -154,7 +155,7 @@ public class ExcepcionesEntradaTest {
         Assertions.assertFalse(e.getUserMessage().contains("falla interna de prueba"), "el mensaje del JDK no va al usuario");
         Assertions.assertEquals("Ocurrió un error interno en la librería de SIFEN.", e.getUserMessage());
         // una NullPointerException interna, igual
-        SifenException npe = Assertions.assertThrows(SifenException.class, () -> EntradaDEFacade.toDocument(entrada, x -> {
+        SifenException npe = Assertions.assertThrows(SifenException.class, () -> ComprobanteFacade.toDocument(comprobante, x -> {
             throw new NullPointerException();
         }));
         Assertions.assertEquals("JBS-INT-00", npe.getCode());
@@ -166,8 +167,8 @@ public class ExcepcionesEntradaTest {
         ArithmeticException causa = new ArithmeticException("falla interna de prueba");
         InvocationHandler h = (proxy, metodo, args) -> {
             if (metodo.getName().equals("toDocument") && metodo.getParameterCount() == 1
-                    && metodo.getParameterTypes()[0] == EntradaDE.class) {
-                return EntradaDEFacade.toDocument((EntradaDE) args[0], x -> {
+                    && metodo.getParameterTypes()[0] == Comprobante.class) {
+                return ComprobanteFacade.toDocument((Comprobante) args[0], x -> {
                     throw causa;
                 });
             }
@@ -193,9 +194,9 @@ public class ExcepcionesEntradaTest {
     /** Negativo: el mismo argumento no nulo no lanza (la excepción es solo por el error de uso). */
     @Test
     public void conElArgumentoNoNuloNoLanza() {
-        EntradaDE factura = CasosEntrada.de01().build();
-        Assertions.assertDoesNotThrow(() -> EntradaDE.notaCredito(factura, null).build());
-        Assertions.assertDoesNotThrow(() -> EntradaDE.notaDebito(factura, null).build());
+        Comprobante factura = CasosEntrada.de01().build();
+        Assertions.assertDoesNotThrow(() -> Comprobante.notaCredito(factura, null).build());
+        Assertions.assertDoesNotThrow(() -> Comprobante.notaDebito(factura, null).build());
         Assertions.assertDoesNotThrow(() -> Item.create(factura.getItems().get(0)).build());
     }
 }

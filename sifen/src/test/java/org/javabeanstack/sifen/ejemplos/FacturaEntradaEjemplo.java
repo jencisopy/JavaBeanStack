@@ -31,13 +31,13 @@ import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
 import org.javabeanstack.sifen.api.SendResult;
 import org.javabeanstack.sifen.api.SignedDocument;
-import org.javabeanstack.sifen.api.entrada.Emisor;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.Item;
-import org.javabeanstack.sifen.api.entrada.Pago;
-import org.javabeanstack.sifen.api.entrada.Receptor;
-import org.javabeanstack.sifen.api.entrada.Ubicacion;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.Emisor;
+import org.javabeanstack.sifen.api.extended.Item;
+import org.javabeanstack.sifen.api.extended.Pago;
+import org.javabeanstack.sifen.api.extended.Receptor;
+import org.javabeanstack.sifen.api.extended.Ubicacion;
 import org.javabeanstack.sifen.core.fields.request.de.TgTotSub;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TDepartamento;
@@ -61,13 +61,13 @@ public class FacturaEntradaEjemplo {
     public static void main(String[] args) throws Exception {
         try (SifenSimulator sim = SifenSimulator.start();
              ISifenClient sifen = SifenClient.create(sim.config())) {   // sim.config(): DEV contra el simulador
-            EntradaDE factura = factura("0000001")
+            Comprobante factura = factura("0000001")
                     .contado(Pago.create(TiTiPago.EFECTIVO).monto(new BigDecimal("100000")).build())
                     .build();                                  // normaliza y pone los valores por omisión; no valida
             System.out.println("DV calculado del emisor: " + factura.getEmisor().getDv());
             System.out.println("Moneda del pago (por omisión): " + factura.getPagos().get(0).getMoneda().name());
 
-            EntradaValidada v = sifen.validate(factura);       // convierte y valida; no firma ni contacta a SIFEN
+            ComprobanteValidado v = sifen.validate(factura);   // convierte y valida; no firma ni contacta a SIFEN
             System.out.println("Válida: " + v.isValida() + ", avisos: " + v.getAvisos().size());
 
             SignedDocument doc = sifen.sign(v.getDocumento()); // el mismo pipeline que con Tg*
@@ -85,8 +85,8 @@ public class FacturaEntradaEjemplo {
      * Factura contado en guaraníes con un ítem gravado al 10 %, sin la condición de la operación.
      * El código de seguridad no se carga: lo genera build().
      */
-    static EntradaDE.Builder factura(String numero) {
-        return EntradaDE.factura()
+    static Comprobante.Builder factura(String numero) {
+        return Comprobante.factura()
                 .timbrado(12345678, LocalDate.of(2026, 1, 2))
                 .numero("001", "001", numero)                  // también numero(1, 1, 1): completa los ceros
                 .fechaEmision(ZonedDateTime.now(ASUNCION))     // cualquier zona: build() la lleva a hora de Asunción

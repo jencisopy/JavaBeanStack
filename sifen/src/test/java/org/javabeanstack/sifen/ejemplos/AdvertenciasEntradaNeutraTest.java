@@ -29,12 +29,12 @@ import java.util.List;
 
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.ErrorEntrada;
-import org.javabeanstack.sifen.api.entrada.Local;
-import org.javabeanstack.sifen.api.entrada.Pago;
-import org.javabeanstack.sifen.api.entrada.Transporte;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.ErrorComprobante;
+import org.javabeanstack.sifen.api.extended.Local;
+import org.javabeanstack.sifen.api.extended.Pago;
+import org.javabeanstack.sifen.api.extended.Transporte;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.core.types.TiModTrans;
 import org.javabeanstack.sifen.core.types.TiMotivTras;
@@ -65,14 +65,14 @@ public class AdvertenciasEntradaNeutraTest {
         }
     }
 
-    private static EntradaDE.Builder facturaContado(String numero) {
+    private static Comprobante.Builder facturaContado(String numero) {
         return FacturaEntradaEjemplo.factura(numero)
                 .contado(Pago.create(TiTiPago.EFECTIVO).monto(new BigDecimal("100000")).build());
     }
 
-    private static List<String> codigosDeError(EntradaValidada v) {
+    private static List<String> codigosDeError(ComprobanteValidado v) {
         List<String> codigos = new ArrayList<>();
-        for (ErrorEntrada e : v.getErrores()) {
+        for (ErrorComprobante e : v.getErrores()) {
             if (e.getError() != null) {
                 codigos.add(e.getError().getCode());
             }
@@ -81,16 +81,16 @@ public class AdvertenciasEntradaNeutraTest {
     }
 
     /**
-     * Lo completado por {@code Tg*} sobre lo que devolvió {@code toDocument} no lo ve {@code validate(entrada)}, que
-     * vuelve a convertir la entrada: ese documento se valida con {@code validateDE} y se firma ese mismo documento.
+     * Lo completado por {@code Tg*} sobre lo que devolvió {@code toDocument} no lo ve {@code validate(comprobante)}, que
+     * vuelve a convertir el comprobante: ese documento se valida con {@code validateDE} y se firma ese mismo documento.
      */
     @Test
     public void laMezclaConTgSeValidaConValidateDE() throws Exception {
         try (ISifenClient sifen = SifenClient.create(sim.config())) {
-            EntradaDE factura = facturaContado("0000101").build();
+            Comprobante factura = facturaContado("0000101").build();
             DocumentoElectronico de = sifen.toDocument(factura);
             de.getgDatGralOpe().getgOpeCom().setcMoneOpe(null);       // un cambio por Tg* que deja el documento inválido
-            Assertions.assertTrue(sifen.validate(factura).isValida(), "validate(entrada) no ve lo hecho por Tg*");
+            Assertions.assertTrue(sifen.validate(factura).isValida(), "validate(comprobante) no ve lo hecho por Tg*");
             Assertions.assertFalse(sifen.validateDE(de).isValid(), "validateDE(documento) sí lo ve");
         }
     }
@@ -102,7 +102,7 @@ public class AdvertenciasEntradaNeutraTest {
     @Test
     public void unDatoDeLaRemisionEnUnaFacturaTraeSoloE500a() throws Exception {
         try (ISifenClient sifen = SifenClient.create(sim.config())) {
-            EntradaValidada v = sifen.validate(facturaContado("0000102").motivoTraslado(TiMotivTras.IMPORTACION).build());
+            ComprobanteValidado v = sifen.validate(facturaContado("0000102").motivoTraslado(TiMotivTras.IMPORTACION).build());
             List<String> codigos = codigosDeError(v);
             Assertions.assertTrue(codigos.contains("E500a"), codigos.toString());
             Assertions.assertFalse(codigos.contains("JBS-E-27") || codigos.contains("JBS-E-28") || codigos.contains("JBS-E-150"),
@@ -122,7 +122,7 @@ public class AdvertenciasEntradaNeutraTest {
                     .traslado(hoy, hoy.plusDays(1))
                     .salida(Local.create("CALLE FICTICIA", FacturaEntradaEjemplo.asuncion()).numeroCasa(123).build())
                     .build();
-            EntradaValidada v = sifen.validate(facturaContado("0000103").motivoTraslado(TiMotivTras.IMPORTACION)
+            ComprobanteValidado v = sifen.validate(facturaContado("0000103").motivoTraslado(TiMotivTras.IMPORTACION)
                     .transporte(transporte).build());
             List<String> codigos = codigosDeError(v);
             Assertions.assertTrue(codigos.contains("E500a"), codigos.toString());

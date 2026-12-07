@@ -110,11 +110,11 @@ public class ApiSignaturesTest {
     static final List<String> PAQUETES_MODELO = List.of(R + "core.fields.request.de", R + "core.fields.request.event");
     /**
      * Paquetes enteros con la regla completa: los enums del MT y la entrada neutra (D38), cuyos
-     * tipos de primer nivel son todos {@link Provisional} ({@link #todoApiEntradaEsProvisional}).
+     * tipos de primer nivel son todos {@link Provisional} ({@link #todoApiExtendedEsProvisional}).
      */
-    static final List<String> PAQUETES_COMPLETOS = List.of(R + "core.types", R + "api.entrada");
+    static final List<String> PAQUETES_COMPLETOS = List.of(R + "core.types", R + "api.extended");
     /** La entrada neutra: todo provisional (D38). */
-    static final String API_ENTRADA = R + "api.entrada";
+    static final String API_EXTENDED = R + "api.extended";
 
     // ------------------------------------------------------------------ tests
 
@@ -200,21 +200,21 @@ public class ApiSignaturesTest {
     }
 
     /**
-     * Todo tipo público de primer nivel de {@code api.entrada} lleva {@link Provisional} (D38), para
+     * Todo tipo público de primer nivel de {@code api.extended} lleva {@link Provisional} (D38), para
      * que sus firmas vayan a la foto provisional y ninguna a la estable. Sin este test, un tipo sin anotar haría fallar
      * {@link #ningunaFirmaNuevaQuedaFueraDeLasFotos} con un mensaje que invita a agregarlo a la foto estable.
      */
     @Test
-    public void todoApiEntradaEsProvisional() throws Exception {
+    public void todoApiExtendedEsProvisional() throws Exception {
         List<String> sinAnotar = new ArrayList<>();
-        for (String n : clasesDe(API_ENTRADA)) {
+        for (String n : clasesDe(API_EXTENDED)) {
             Class<?> c = Class.forName(n);
             if (Modifier.isPublic(c.getModifiers()) && !c.isAnnotationPresent(Provisional.class)) {
                 sinAnotar.add(n);
             }
         }
-        Assertions.assertFalse(clasesDe(API_ENTRADA).isEmpty(), "el paquete " + API_ENTRADA + " está vacío");
-        Assertions.assertTrue(sinAnotar.isEmpty(), "tipos públicos de " + API_ENTRADA + " sin @Provisional ("
+        Assertions.assertFalse(clasesDe(API_EXTENDED).isEmpty(), "el paquete " + API_EXTENDED + " está vacío");
+        Assertions.assertTrue(sinAnotar.isEmpty(), "tipos públicos de " + API_EXTENDED + " sin @Provisional ("
                 + "D38: todo lo de la entrada neutra es provisional):\n" + String.join("\n", sinAnotar));
     }
 

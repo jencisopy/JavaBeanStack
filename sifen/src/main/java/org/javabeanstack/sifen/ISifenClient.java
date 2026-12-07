@@ -34,14 +34,14 @@ import org.javabeanstack.sifen.api.RucQueryResult;
 import org.javabeanstack.sifen.api.SendResult;
 import org.javabeanstack.sifen.api.SignatureVerification;
 import org.javabeanstack.sifen.api.SignedDocument;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
 import org.javabeanstack.sifen.core.SifenConfig;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.core.beans.EventosDE;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.validation.ValidationResult;
-import org.javabeanstack.sifen.internal.facade.EntradaDEFacade;
+import org.javabeanstack.sifen.internal.facade.ComprobanteFacade;
 
 /**
  * Cliente de SIFEN de <b>una</b> empresa: la fachada pública del contrato de API v1 (plan JBSSIF,
@@ -149,60 +149,61 @@ public interface ISifenClient extends AutoCloseable {
     // ------------------------------------------------------------------ entrada neutra (PROVISIONAL)
 
     /**
-     * Convierte la entrada neutra ({@code api.entrada}) en el {@code DocumentoElectronico} de siempre, sin validar ni
+     * Convierte la entrada neutra ({@code api.extended}) en el {@code DocumentoElectronico} de siempre, sin validar ni
      * firmar: la conversión literal (D9, D19). PROVISIONAL.
      *
      * <p>Devuelve un documento nuevo en cada llamada, que se puede completar con los setters {@code Tg*} (lo que la
-     * entrada no cubre) antes de {@link #sign(DocumentoElectronico)}. Copia lo que dicen los getters de la entrada,
+     * entrada no cubre) antes de {@link #sign(DocumentoElectronico)}. Copia lo que dicen los getters del comprobante,
      * con sus valores por omisión; los cálculos (totales, IVA, CDC, QR, descripciones) los hace {@code sign}.</p>
      *
      * <ul>
-     *   <li><b>Código de seguridad</b>: el {@code dCodSeg} es el de la entrada ({@code getCodigoSeguridad()}), así que
-     *       convertir dos veces la misma entrada da el mismo CDC. Cada {@code build()} sin
-     *       {@code codigoSeguridad(...)} genera otro, y con él otro CDC: para repetirlo, se guarda la entrada o se
+     *   <li><b>Código de seguridad</b>: el {@code dCodSeg} es el del comprobante ({@code getCodigoSeguridad()}), así
+     *       que convertir dos veces el mismo comprobante da el mismo CDC. Cada {@code build()} sin
+     *       {@code codigoSeguridad(...)} genera otro, y con él otro CDC: para repetirlo, se guarda el comprobante o se
      *       fija el código.</li>
      *   <li><b>Valores no admitidos</b> (un código desconocido, un número fuera de rango, un importe que no es un
      *       número): no se cargan y no lanzan. Quien use {@code toDocument} con {@link #validateDE} o {@code sign} en
-     *       lugar de {@link #validate(EntradaDE)} tiene que mirar antes {@code entrada.getValoresNoAdmitidos()}: un
-     *       valor no admitido en un dato opcional sale sin ese dato.</li>
+     *       lugar de {@link #validate(Comprobante)} tiene que mirar antes
+     *       {@code comprobante.getValoresNoAdmitidos()}: un valor no admitido en un dato opcional sale sin ese dato.</li>
      *   <li><b>{@code contadoEfectivo()}</b>: el monto del pago es el total general que calcula la librería en este
      *       paso; si el documento no se puede calcular (sin ítems, un dato que falta), el pago queda sin monto y lo
      *       informa la validación. Si después se agrega un ítem o la comisión por {@code Tg*}, el monto no se
      *       actualiza.</li>
      * </ul>
      *
-     * @param entrada la entrada neutra.
+     * @param comprobante el comprobante de la entrada neutra.
      * @return el documento; nunca {@code null}.
-     * @throws SifenException {@code JBS-VAL-01} si {@code entrada} es {@code null} (como {@code sign(null)});
+     * @throws SifenException {@code JBS-VAL-01} si {@code comprobante} es {@code null} (como {@code sign(null)});
      *                        {@code JBS-INT-00} ante una falla interna no prevista, con la causa original y el id de
      *                        correlación. Los dos salen con el mensaje de su código del catálogo, no con uno propio
      *                        (DA15). Nunca por el contenido.
      */
     @Provisional
-    default DocumentoElectronico toDocument(EntradaDE entrada) throws SifenException {
-        return EntradaDEFacade.toDocument(entrada);
+    default DocumentoElectronico toDocument(Comprobante comprobante) throws SifenException {
+        return ComprobanteFacade.toDocument(comprobante);
     }
 
     /**
      * Convierte la entrada neutra y la valida con las reglas del catálogo, sin firmar ni contactar a SIFEN (D19,
      * D35). PROVISIONAL.
      *
-     * <p>Es exactamente {@code EntradaValidada.create(entrada, toDocument(entrada), validateDE(documento))}: los
-     * errores y los avisos de {@link #validateDE}, con la ruta traducida a la de la entrada
-     * ({@code EntradaDE.pathOf}), y después un error por cada valor no admitido de la entrada, que siempre impide la
-     * firma. No corrige nada. Si {@code isValida()}, el documento de {@code getDocumento()} está listo para
-     * {@link #sign(DocumentoElectronico)}, que vuelve a validar como siempre.</p>
+     * <p>Es exactamente
+     * {@code ComprobanteValidado.create(comprobante, toDocument(comprobante), validateDE(documento))}: los errores y
+     * los avisos de {@link #validateDE}, con la ruta traducida a la de la entrada ({@code Comprobante.pathOf}), y
+     * después un error por cada valor no admitido del comprobante, que siempre impide la firma. No corrige nada. Si
+     * {@code isValida()}, el documento de {@code getDocumento()} está listo para {@link #sign(DocumentoElectronico)},
+     * que vuelve a validar como siempre.</p>
      *
-     * @param entrada la entrada neutra.
+     * @param comprobante el comprobante de la entrada neutra.
      * @return el resultado; nunca {@code null}.
-     * @throws SifenException como {@link #toDocument(EntradaDE)}: {@code JBS-VAL-01} con {@code entrada} nula y
+     * @throws SifenException como {@link #toDocument(Comprobante)}: {@code JBS-VAL-01} con {@code comprobante} nulo y
      *                        {@code JBS-INT-00} ante una falla interna no prevista, los dos con el mensaje de su código
      *                        del catálogo, no con uno propio (DA15).
      */
     @Provisional
-    default EntradaValidada validate(EntradaDE entrada) throws SifenException {
-        DocumentoElectronico documento = toDocument(entrada);
-        return EntradaValidada.create(entrada, documento, validateDE(documento));
+    default ComprobanteValidado validate(Comprobante comprobante) throws SifenException {
+        DocumentoElectronico documento = toDocument(comprobante);
+        return ComprobanteValidado.create(comprobante, documento, validateDE(documento));
     }
 
     // ------------------------------------------------------------------ emisión en dos pasos

@@ -26,8 +26,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.Pago;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.Pago;
 import org.javabeanstack.sifen.core.SifenConfig;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.core.types.TiTiPago;
@@ -79,7 +79,7 @@ public class CasosDeEntradaNeutraTest {
     }
 
     private static String xml(CasosDeEntradaNeutra.Caso caso) throws Exception {
-        return caso.ajustar(cliente.toDocument(caso.entrada().get().build())).generarXml(ctx, cfg);
+        return caso.ajustar(cliente.toDocument(caso.comprobante().get().build())).generarXml(ctx, cfg);
     }
 
     /** CA5-01: cada golden, por la entrada neutra, es igual a su golden. */
@@ -136,17 +136,17 @@ public class CasosDeEntradaNeutraTest {
     /** Negativo: el comparador ve un guaraní de diferencia en un ítem armado por la entrada. */
     @Test
     public void unCambioDeUnGuaraniNoEsIgualAlGolden() throws Exception {
-        EntradaDE entrada = CasosEntrada.de01SinCondicion().contado(Pago.create(TiTiPago.EFECTIVO).monto(143001).build()).build();
-        String xml = cliente.toDocument(entrada).generarXml(ctx, cfg);
+        Comprobante comprobante = CasosEntrada.de01SinCondicion().contado(Pago.create(TiTiPago.EFECTIVO).monto(143001).build()).build();
+        String xml = cliente.toDocument(comprobante).generarXml(ctx, cfg);
         Assertions.assertThrows(AssertionFailedError.class, () -> GoldenXmlTest.afirmarGolden("DE-01.xml", xml));
     }
 
-    /** Convertir dos veces la misma entrada da el mismo XML (el mismo {@code dCodSeg}, CA3-02). */
+    /** Convertir dos veces el mismo comprobante da el mismo XML (el mismo {@code dCodSeg}, CA3-02). */
     @Test
     public void dosConversionesDanElMismoXml() throws Exception {
-        EntradaDE entrada = CasosEntrada.de22().codigoSeguridad(null).build();
-        String uno = cliente.toDocument(entrada).generarXml(ctx, cfg);
-        String dos = cliente.toDocument(entrada).generarXml(ctx, cfg);
+        Comprobante comprobante = CasosEntrada.de22().codigoSeguridad(null).build();
+        String uno = cliente.toDocument(comprobante).generarXml(ctx, cfg);
+        String dos = cliente.toDocument(comprobante).generarXml(ctx, cfg);
         Assertions.assertEquals(uno, dos);
     }
 

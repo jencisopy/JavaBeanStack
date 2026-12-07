@@ -27,10 +27,10 @@ import java.math.BigDecimal;
 import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
 import org.javabeanstack.sifen.api.SignedDocument;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.ErrorEntrada;
-import org.javabeanstack.sifen.api.entrada.Pago;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.ErrorComprobante;
+import org.javabeanstack.sifen.api.extended.Pago;
 import org.javabeanstack.sifen.core.types.TiIndPres;
 import org.javabeanstack.sifen.core.types.TiTiPago;
 import org.javabeanstack.sifen.simulator.SifenSimulator;
@@ -40,18 +40,18 @@ public class ValidacionEntradaEjemplo {
     public static void main(String[] args) throws Exception {
         try (SifenSimulator sim = SifenSimulator.start();
              ISifenClient sifen = SifenClient.create(sim.config())) {
-            EntradaDE.Builder b = FacturaEntradaEjemplo.factura("0000009")
+            Comprobante.Builder b = FacturaEntradaEjemplo.factura("0000009")
                     .indicadorPresencia(99)                    // no es un código de la tabla: valor no admitido
                     .contado(Pago.create(TiTiPago.EFECTIVO).monto("100.000").build());   // "100.000" es cien
 
             // 1) Validar antes de numerar en firme: no firma, no contacta a SIFEN y no lanza por el contenido.
-            EntradaValidada v = sifen.validate(b.build());
+            ComprobanteValidado v = sifen.validate(b.build());
             System.out.println("Válida: " + v.isValida());
-            for (ErrorEntrada e : v.getErrores()) {           // la ruta es la de la entrada
+            for (ErrorComprobante e : v.getErrores()) {       // la ruta es la de la entrada
                 String causa = e.isValorNoAdmitido() ? "no admitido: " + e.getValor() : e.getError().getCode();
                 System.out.println("Error en " + e.getRuta() + " (" + causa + "): " + e.getMensaje());
             }
-            for (ErrorEntrada a : v.getAvisos()) {            // los avisos no impiden firmar: hay que revisarlos
+            for (ErrorComprobante a : v.getAvisos()) {        // los avisos no impiden firmar: hay que revisarlos
                 System.out.println("Aviso en " + a.getRuta() + " (" + a.getError().getCode() + "): " + a.getMensaje());
             }
 

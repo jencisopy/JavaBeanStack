@@ -24,10 +24,10 @@ package org.javabeanstack.sifen.internal.facade;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import org.javabeanstack.sifen.api.entrada.Credito;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.Item;
-import org.javabeanstack.sifen.api.entrada.Pago;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.Credito;
+import org.javabeanstack.sifen.api.extended.Item;
+import org.javabeanstack.sifen.api.extended.Pago;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamCond;
 import org.javabeanstack.sifen.core.fields.request.de.TgDtipDE;
@@ -37,32 +37,32 @@ import org.javabeanstack.sifen.core.types.TiCondOpe;
 import org.javabeanstack.sifen.core.types.TiTiPago;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.CasosEntrada;
-import org.javabeanstack.sifen.test.entrada.CasoDeLista;
-import org.javabeanstack.sifen.test.entrada.TablaCampoPorCampo;
+import org.javabeanstack.sifen.test.extended.CasoDeLista;
+import org.javabeanstack.sifen.test.extended.TablaCampoPorCampo;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
  * Reglas de estructura del conversor que no tenían un caso propio que las cubriera enteras (diseño, «Conversor»;
- * S2, S5, S6 y S14; CA5-07). Las demás reglas tienen su caso en {@code EntradaDEConverterTest} y
- * {@code EntradaDEConverterRemisionTest}, marcado con {@link CasoDeLista}.
+ * S2, S5, S6 y S14; CA5-07). Las demás reglas tienen su caso en {@code ComprobanteConverterTest} y
+ * {@code ComprobanteConverterRemisionTest}, marcado con {@link CasoDeLista}.
  */
 public class EstructuraConversorTest {
 
-    private static DocumentoElectronico convertir(EntradaDE entrada) throws Exception {
-        return EntradaDEFacade.toDocument(entrada);
+    private static DocumentoElectronico convertir(Comprobante comprobante) throws Exception {
+        return ComprobanteFacade.toDocument(comprobante);
     }
 
     /** S2: cada fábrica crea el grupo propio de su tipo, aunque no tenga datos, y ninguno de los otros. */
     @Test
     @CasoDeLista("S2")
     public void elGrupoPropioSeCreaEnLosCincoTiposSinDatos() throws Exception {
-        Map<TTiDE, EntradaDE> vacias = Map.of(TTiDE.FACTURA_ELECTRONICA, EntradaDE.factura().build(),
-                TTiDE.AUTOFACTURA_ELECTRONICA, EntradaDE.autofactura().build(),
-                TTiDE.NOTA_DE_CREDITO_ELECTRONICA, EntradaDE.notaCredito().build(),
-                TTiDE.NOTA_DE_DEBITO_ELECTRONICA, EntradaDE.notaDebito().build(),
-                TTiDE.NOTA_DE_REMISION_ELECTRONICA, EntradaDE.notaRemision().build());
-        for (Map.Entry<TTiDE, EntradaDE> e : vacias.entrySet()) {
+        Map<TTiDE, Comprobante> vacias = Map.of(TTiDE.FACTURA_ELECTRONICA, Comprobante.factura().build(),
+                TTiDE.AUTOFACTURA_ELECTRONICA, Comprobante.autofactura().build(),
+                TTiDE.NOTA_DE_CREDITO_ELECTRONICA, Comprobante.notaCredito().build(),
+                TTiDE.NOTA_DE_DEBITO_ELECTRONICA, Comprobante.notaDebito().build(),
+                TTiDE.NOTA_DE_REMISION_ELECTRONICA, Comprobante.notaRemision().build());
+        for (Map.Entry<TTiDE, Comprobante> e : vacias.entrySet()) {
             DocumentoElectronico de = convertir(e.getValue());
             TgDtipDE d = de.getgDtipDE();
             TTiDE t = e.getKey();
@@ -123,9 +123,9 @@ public class EstructuraConversorTest {
     public void elOrdenDeLasLlamadasNoImportaYElDeLasListasEsElDeCarga() throws Exception {
         Item a = CasosEntrada.gravado10("A-1", "PRIMERO", 1, 1000);
         Item b = CasosEntrada.gravado10("B-2", "SEGUNDO", 2, 2000);
-        EntradaDE uno = EntradaDE.factura().codigoSeguridad("000000001").moneda(CMondT.PYG).emisor(CasosEntrada.emisor())
+        Comprobante uno = Comprobante.factura().codigoSeguridad("000000001").moneda(CMondT.PYG).emisor(CasosEntrada.emisor())
                 .receptor(CasosEntrada.receptorContribuyente()).item(a).item(b).fechaEmision(CasosDePrueba.FECHA_EMISION).build();
-        EntradaDE dos = EntradaDE.factura().fechaEmision(CasosDePrueba.FECHA_EMISION).item(a).receptor(CasosEntrada.receptorContribuyente())
+        Comprobante dos = Comprobante.factura().fechaEmision(CasosDePrueba.FECHA_EMISION).item(a).receptor(CasosEntrada.receptorContribuyente())
                 .item(b).emisor(CasosEntrada.emisor()).moneda(CMondT.PYG).codigoSeguridad("000000001").build();
         Assertions.assertEquals(uno, dos);
         Set<String> todos = TablaCampoPorCampo.setters(TablaCampoPorCampo.CLASES).keySet();
@@ -133,7 +133,7 @@ public class EstructuraConversorTest {
         Map<String, Object> grafoDos = TablaCampoPorCampo.aplanar(convertir(dos), todos);
         Assertions.assertEquals(grafoUno, grafoDos);
         // las listas, en el orden de carga
-        EntradaDE alReves = EntradaDE.factura().item(b).item(a).build();
+        Comprobante alReves = Comprobante.factura().item(b).item(a).build();
         Assertions.assertEquals("B-2", convertir(alReves).getgDtipDE().getgCamItemList().get(0).getdCodInt());
         Assertions.assertEquals("A-1", convertir(alReves).getgDtipDE().getgCamItemList().get(1).getdCodInt());
     }

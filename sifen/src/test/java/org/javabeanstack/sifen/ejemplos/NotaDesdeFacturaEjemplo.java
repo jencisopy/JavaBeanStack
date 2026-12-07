@@ -30,10 +30,10 @@ import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
 import org.javabeanstack.sifen.api.SendResult;
 import org.javabeanstack.sifen.api.SignedDocument;
-import org.javabeanstack.sifen.api.entrada.EntradaDE;
-import org.javabeanstack.sifen.api.entrada.EntradaValidada;
-import org.javabeanstack.sifen.api.entrada.Item;
-import org.javabeanstack.sifen.api.entrada.Pago;
+import org.javabeanstack.sifen.api.extended.Comprobante;
+import org.javabeanstack.sifen.api.extended.ComprobanteValidado;
+import org.javabeanstack.sifen.api.extended.Item;
+import org.javabeanstack.sifen.api.extended.Pago;
 import org.javabeanstack.sifen.core.types.TiMotEmi;
 import org.javabeanstack.sifen.core.types.TiTiPago;
 import org.javabeanstack.sifen.simulator.SifenSimulator;
@@ -43,7 +43,7 @@ public class NotaDesdeFacturaEjemplo {
     public static void main(String[] args) throws Exception {
         try (SifenSimulator sim = SifenSimulator.start();
              ISifenClient sifen = SifenClient.create(sim.config())) {
-            EntradaDE factura = FacturaEntradaEjemplo.factura("0000004")
+            Comprobante factura = FacturaEntradaEjemplo.factura("0000004")
                     .contado(Pago.create(TiTiPago.EFECTIVO).monto(new BigDecimal("100000")).build())
                     .build();
             SignedDocument firmada = sifen.sign(sifen.toDocument(factura));
@@ -52,7 +52,7 @@ public class NotaDesdeFacturaEjemplo {
 
             // La nota copia de la factura el emisor, el receptor, el tipo de impuesto, la moneda y el tipo de cambio,
             // y agrega el documento asociado con el CDC. Lo demás se carga.
-            EntradaDE nota = EntradaDE.notaCredito(factura, firmada.getCdc())
+            Comprobante nota = Comprobante.notaCredito(factura, firmada.getCdc())
                     .timbrado(12345678, LocalDate.of(2026, 1, 2))
                     .numero("001", "001", "0000005")
                     .fechaEmision(ZonedDateTime.now(FacturaEntradaEjemplo.ASUNCION))
@@ -61,13 +61,13 @@ public class NotaDesdeFacturaEjemplo {
                             .cantidad(new BigDecimal("1"))
                             .build())
                     .build();
-            // Nota total: EntradaDE.notaCredito(factura, cdc).items(factura.getItems())
+            // Nota total: Comprobante.notaCredito(factura, cdc).items(factura.getItems())
             System.out.println("Asociada al CDC de la factura: "
                     + nota.getDocumentosAsociados().get(0).getCdc().equals(firmada.getCdc()));
             System.out.println("Mismo emisor y receptor: " + (nota.getEmisor() == factura.getEmisor()
                     && nota.getReceptor() == factura.getReceptor()));
 
-            EntradaValidada v = sifen.validate(nota);
+            ComprobanteValidado v = sifen.validate(nota);
             System.out.println("Válida: " + v.isValida());
             SendResult r = sifen.send(sifen.sign(v.getDocumento()));
             System.out.println("Envío: " + r.getStatus() + " (" + r.getResponseCode() + ")");
