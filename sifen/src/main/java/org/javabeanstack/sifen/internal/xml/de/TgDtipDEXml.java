@@ -104,9 +104,11 @@ public final class TgDtipDEXml {
         if (gDtipDE.getgCamEsp() != null)
             TgCamEspXml.write(gDtipDE.getgCamEsp(), g, out);
 
+        // E7-17: el motivo de la remisión solo cuenta en la remisión; un gCamNRE ajeno en una factura no se escribe y no
+        // puede llevar dNuDespImp (motivo 5) a su gTransp
         if (iTiDE.getVal() == 7 || (iTiDE.getVal() == 1 && gDtipDE.getgTransp() != null))
             TgTranspXml.write(gDtipDE.getgTransp(), g, iTiDE,
-                    gDtipDE.getgCamNRE() != null ? gDtipDE.getgCamNRE().getiMotEmiNR() : null, out);
+                    iTiDE.getVal() == 7 && gDtipDE.getgCamNRE() != null ? gDtipDE.getgCamNRE().getiMotEmiNR() : null, out);
     }
 
     /**

@@ -39,6 +39,7 @@ import org.javabeanstack.sifen.core.fields.request.de.TgCamItem;
 import org.javabeanstack.sifen.core.fields.request.de.TgPaConEIni;
 import org.javabeanstack.sifen.core.fields.request.de.TgPagCred;
 import org.javabeanstack.sifen.core.types.CMondT;
+import org.javabeanstack.sifen.internal.calc.Scales;
 
 /**
  * Grupo E del MT, E7: gCamCond (condición de la operación, formas de pago a nivel lista; E3-02).
@@ -96,7 +97,8 @@ final class OperationConditionRules extends RuleSet<DocumentoElectronico, TgCamC
     /**
      * JBS-E-30 (aviso): Σ formas de pago contra el total (contado) o la entrega (crédito). Con todos los pagos en la
      * moneda de la operación, distinta de PYG, se compara en esa moneda, sin convertir, con tolerancia de 0,50 (M12-02,
-     * §7.3.7); si no, en guaraníes.
+     * §7.3.7); si no, en guaraníes. Un importe con un exponente fuera del tope del cálculo ({@link Scales#calculable},
+     * E7-11) no se puede juzgar, como uno que falta: su formato lo informa su regla.
      */
     private static boolean sumaPagosCoincide(DocumentoElectronico de, List<TgPaConEIni> pagos, int condicion, TgPagCred cred) {
         Boolean enMoneda = sumaPagosCoincideEnMoneda(de, pagos, condicion, cred);
@@ -113,7 +115,8 @@ final class OperationConditionRules extends RuleSet<DocumentoElectronico, TgCamC
         }
         BigDecimal suma = BigDecimal.ZERO;
         for (TgPaConEIni p : pagos) {
-            if (p == null || p.getdMonTiPag() == null || p.getcMoneTiPag() == null) {
+            if (p == null || p.getdMonTiPag() == null || p.getcMoneTiPag() == null
+                    || !Scales.calculable(p.getdMonTiPag(), p.getdTiCamTiPag())) {
                 return true;
             }
             if (p.getcMoneTiPag() == CMondT.PYG) {
@@ -124,10 +127,11 @@ final class OperationConditionRules extends RuleSet<DocumentoElectronico, TgCamC
                 return true;
             }
         }
-        if (objetivo == null) {
+        BigDecimal tolerancia = toleranciaGuaranies(de);
+        if (objetivo == null || tolerancia == null) {
             return true;
         }
-        return suma.subtract(objetivo).abs().compareTo(toleranciaGuaranies(de)) <= 0;
+        return suma.subtract(objetivo).abs().compareTo(tolerancia) <= 0;
     }
 
     /**
@@ -144,7 +148,7 @@ final class OperationConditionRules extends RuleSet<DocumentoElectronico, TgCamC
         }
         BigDecimal suma = BigDecimal.ZERO;
         for (TgPaConEIni p : pagos) {
-            if (p == null || p.getdMonTiPag() == null || p.getcMoneTiPag() != moneda) {
+            if (p == null || p.getdMonTiPag() == null || p.getcMoneTiPag() != moneda || !Scales.calculable(p.getdMonTiPag())) {
                 return null;
             }
             suma = suma.add(p.getdMonTiPag());
@@ -157,18 +161,26 @@ final class OperationConditionRules extends RuleSet<DocumentoElectronico, TgCamC
         } else {
             return null;
         }
-        return objetivo == null ? null : suma.subtract(objetivo).abs().compareTo(TOLERANCIA_EN_MONEDA) <= 0;
+        return objetivo == null || !Scales.calculable(objetivo) ? null
+                : suma.subtract(objetivo).abs().compareTo(TOLERANCIA_EN_MONEDA) <= 0;
     }
 
     private static BigDecimal aGuaranies(DocumentoElectronico de, BigDecimal monto) {
+        if (!Scales.calculable(monto)) {
+            return null; // E7-11
+        }
         if (DEData.inGuaranies(de)) {
             return monto;
         }
         BigDecimal cambio = DEData.gOpeCom(de) == null ? null : DEData.gOpeCom(de).getdTiCam();
-        return cambio == null ? null : monto.multiply(cambio);
+        return cambio == null || !Scales.calculable(cambio) ? null : monto.multiply(cambio);
     }
 
-    /** Tolerancia en guaraníes: 50 Gs, o 0,50 de la moneda × el tipo de cambio global (o 1 si no hay). */
+    /**
+     * Tolerancia en guaraníes: 50 Gs, o 0,50 de la moneda × el tipo de cambio global (o 1 si no hay). {@code null} si ese
+     * tipo de cambio está fuera del tope de los cálculos (E7-13: un {@code dTiCam} global sobrante en una operación con
+     * cambio por ítem no lo juzga ninguna regla de formato, porque no se escribe).
+     */
     private static BigDecimal toleranciaGuaranies(DocumentoElectronico de) {
         if (DEData.inGuaranies(de)) {
             return new BigDecimal("50");
@@ -182,6 +194,9 @@ final class OperationConditionRules extends RuleSet<DocumentoElectronico, TgCamC
                     maxCambio = it.getgValorItem().getdTiCamIt();
                 }
             }
+        }
+        if (!Scales.calculable(maxCambio)) {
+            return null;
         }
         return new BigDecimal("0.5").multiply(maxCambio).add(BigDecimal.ONE);
     }

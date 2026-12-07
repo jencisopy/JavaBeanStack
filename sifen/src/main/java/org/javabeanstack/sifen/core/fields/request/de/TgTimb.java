@@ -59,7 +59,8 @@ public class TgTimb extends SifenObjectBase {
 
     public void setdEst(String dEst) {
         // E3-06 (§7.8): null queda null, como en setdDncpG (la línea base dejaba «null» acolchado)
-        this.dEst = internalRawOr(String.class, dEst == null ? null : SifenUtil.leftPad(dEst, '0', 3));
+        // I7-280: completa con ceros solo si son todos dígitos ("-1" quedaba "0-1"); si no, lo informa la regla de formato
+        this.dEst = internalRawOr(String.class, dEst == null ? null : SifenUtil.leftPadDigits(dEst, 3));
     }
 
     public String getdPunExp() {
@@ -68,7 +69,8 @@ public class TgTimb extends SifenObjectBase {
 
     public void setdPunExp(String dPunExp) {
         // E3-06 (§7.8): null queda null, como en setdDncpG (la línea base dejaba «null» acolchado)
-        this.dPunExp = internalRawOr(String.class, dPunExp == null ? null : SifenUtil.leftPad(dPunExp, '0', 3));
+        // I7-280: completa con ceros solo si son todos dígitos ("-1" quedaba "0-1"); si no, lo informa la regla de formato
+        this.dPunExp = internalRawOr(String.class, dPunExp == null ? null : SifenUtil.leftPadDigits(dPunExp, 3));
     }
 
     public String getdNumDoc() {
@@ -77,7 +79,8 @@ public class TgTimb extends SifenObjectBase {
 
     public void setdNumDoc(String dNumDoc) {
         // E3-06 (§7.8): null queda null, como en setdDncpG (la línea base dejaba «null» acolchado)
-        this.dNumDoc = internalRawOr(String.class, dNumDoc == null ? null : SifenUtil.leftPad(dNumDoc, '0', 7));
+        // I7-280: completa con ceros solo si son todos dígitos ("-1" quedaba "0-1"); si no, lo informa la regla de formato
+        this.dNumDoc = internalRawOr(String.class, dNumDoc == null ? null : SifenUtil.leftPadDigits(dNumDoc, 7));
     }
 
     public String getdSerieNum() {

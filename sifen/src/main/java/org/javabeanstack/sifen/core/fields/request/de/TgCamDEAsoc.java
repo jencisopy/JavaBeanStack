@@ -78,7 +78,8 @@ public class TgCamDEAsoc extends SifenObjectBase {
 
     public void setdEstDocAso(String dEstDocAso) {
         // I7-73 (§7.8): null queda null, como en setdDncpG (la línea base dejaba «null» acolchado)
-        this.dEstDocAso = internalRawOr(String.class, dEstDocAso == null ? null : SifenUtil.leftPad(dEstDocAso, '0', 3));
+        // I7-280: completa con ceros solo si son todos dígitos ("-1" quedaba "0-1"); si no, lo informa la regla de formato
+        this.dEstDocAso = internalRawOr(String.class, dEstDocAso == null ? null : SifenUtil.leftPadDigits(dEstDocAso, 3));
     }
 
     public String getdPExpDocAso() {
@@ -87,7 +88,8 @@ public class TgCamDEAsoc extends SifenObjectBase {
 
     public void setdPExpDocAso(String dPExpDocAso) {
         // I7-73 (§7.8): null queda null, como en setdDncpG (la línea base dejaba «null» acolchado)
-        this.dPExpDocAso = internalRawOr(String.class, dPExpDocAso == null ? null : SifenUtil.leftPad(dPExpDocAso, '0', 3));
+        // I7-280: completa con ceros solo si son todos dígitos ("-1" quedaba "0-1"); si no, lo informa la regla de formato
+        this.dPExpDocAso = internalRawOr(String.class, dPExpDocAso == null ? null : SifenUtil.leftPadDigits(dPExpDocAso, 3));
     }
 
     public String getdNumDocAso() {
@@ -96,7 +98,8 @@ public class TgCamDEAsoc extends SifenObjectBase {
 
     public void setdNumDocAso(String dNumDocAso) {
         // I7-73 (§7.8): null queda null, como en setdDncpG (la línea base dejaba «null» acolchado)
-        this.dNumDocAso = internalRawOr(String.class, dNumDocAso == null ? null : SifenUtil.leftPad(dNumDocAso, '0', 7));
+        // I7-280: completa con ceros solo si son todos dígitos ("-1" quedaba "0-1"); si no, lo informa la regla de formato
+        this.dNumDocAso = internalRawOr(String.class, dNumDocAso == null ? null : SifenUtil.leftPadDigits(dNumDocAso, 7));
     }
 
     public TiTIpoDoc getiTipoDocAso() {

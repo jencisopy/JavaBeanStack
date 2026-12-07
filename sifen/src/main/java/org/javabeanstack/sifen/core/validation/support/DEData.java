@@ -38,6 +38,7 @@ import org.javabeanstack.sifen.core.fields.request.de.TgValorItem;
 import org.javabeanstack.sifen.core.fields.request.de.TgValorRestaItem;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.internal.calc.ItemCalculator;
+import org.javabeanstack.sifen.internal.calc.Scales;
 import org.javabeanstack.sifen.internal.calc.TotalsCalculator;
 
 /**
@@ -321,7 +322,8 @@ public final class DEData {
      *
      * @param de   documento electrónico.
      * @param item ítem del DE.
-     * @return el total, o {@code null} si faltan el precio o la cantidad.
+     * @return el total, o {@code null} si faltan el precio o la cantidad, o si un importe del ítem tiene un exponente
+     *         fuera del tope del cálculo (E7-11: no se puede juzgar; el formato lo informa su regla).
      */
     public static BigDecimal itemTotal(DocumentoElectronico de, TgCamItem item) {
         if (item == null || item.getgValorItem() == null) {
@@ -332,6 +334,10 @@ public final class DEData {
             return null;
         }
         TgValorRestaItem r = v.getgValorRestaItem();
+        if (!Scales.calculable(v.getdPUniProSer(), item.getdCantProSer())
+                || (r != null && !Scales.calculable(r.getdDescItem(), r.getdDescGloItem(), r.getdAntPreUniIt(), r.getdAntGloPreUniIt()))) {
+            return null;
+        }
         if (iTiDE(de) != 4 && r != null) {
             return ItemCalculator.netTotal(v.getdPUniProSer(), item.getdCantProSer(), r.getdDescItem(),
                     r.getdDescGloItem(), r.getdAntPreUniIt(), r.getdAntGloPreUniIt());
@@ -345,7 +351,8 @@ public final class DEData {
      * (el ajuste es de menos de 50 Gs o 0,50; las reglas que comparan contra el total lo toleran).
      *
      * @param de documento electrónico.
-     * @return el total, o {@code null} si algún ítem no tiene precio o cantidad.
+     * @return el total, o {@code null} si algún ítem no tiene precio o cantidad, o si un importe tiene un exponente
+     *         fuera del tope del cálculo (E7-11).
      */
     public static BigDecimal operationTotal(DocumentoElectronico de) {
         BigDecimal total = BigDecimal.ZERO;
@@ -358,6 +365,9 @@ public final class DEData {
         }
         // E12-01: como TgTotSub, la autofactura no suma la comisión (F001: con C002 = 4 no se informa F025)
         if (de.getgTotSub() != null && iTiDE(de) != 4) {
+            if (!Scales.calculable(de.getgTotSub().getdComi())) {
+                return null;
+            }
             total = total.add(TotalsCalculator.commission(iTiDE(de), de.getgTotSub().getdComi()));
         }
         return total;
@@ -377,13 +387,13 @@ public final class DEData {
         if (dCondTiCam(de) == 1) {
             BigDecimal total = operationTotal(de);
             BigDecimal cambio = gOpeCom(de).getdTiCam();
-            return total == null || cambio == null ? null : TotalsCalculator.totalGs(total, cambio);
+            return total == null || cambio == null || !Scales.calculable(cambio) ? null : TotalsCalculator.totalGs(total, cambio);
         }
         if (dCondTiCam(de) == 2) {
             BigDecimal total = BigDecimal.ZERO;
             for (TgCamItem item : items(de)) {
                 BigDecimal t = itemTotal(de, item);
-                if (t == null || item.getgValorItem().getdTiCamIt() == null) {
+                if (t == null || item.getgValorItem().getdTiCamIt() == null || !Scales.calculable(item.getgValorItem().getdTiCamIt())) {
                     return null;
                 }
                 total = total.add(ItemCalculator.totOpeGs(t, item.getgValorItem().getdTiCamIt()));

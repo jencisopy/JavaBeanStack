@@ -47,6 +47,15 @@ public final class QrLinkCalculator {
     }
 
     /**
+     * Texto de un total en el enlace, el mismo que lleva su elemento del XML (plan JBSSIF, I7-276): sin exponente
+     * ({@code toPlainString()}, como {@code XmlOut.value} desde E7-10); {@code String.valueOf} daba {@code 0E-8} con un
+     * total cero de 8 decimales. Un nulo sigue como el texto {@code "null"}, como antes.
+     */
+    private static String plano(java.math.BigDecimal total) {
+        return total == null ? "null" : total.toPlainString();
+    }
+
+    /**
      * Arma el enlace del QR: los parámetros {@code nVersion}, {@code Id}, {@code dFeEmiDE} (en hexadecimal),
      * {@code dRucRec} o {@code dNumIDRec}, {@code dTotGralOpe}, {@code dTotIVA}, {@code cItems},
      * {@code DigestValue} (Base64 en hexadecimal) e {@code IdCSC}, en ese orden, y {@code cHashQR}, el SHA-256 de
@@ -77,10 +86,10 @@ public final class QrLinkCalculator {
         }
 
         if (de.getgTimb().getiTiDE().getVal() != 7) {
-            queryParams.put("dTotGralOpe", String.valueOf(de.getgTotSub().getdTotGralOpe()));
+            queryParams.put("dTotGralOpe", plano(de.getgTotSub().getdTotGralOpe()));
             queryParams.put("dTotIVA",
                     de.getgDatGralOpe().getgOpeCom().getiTImp().getVal() == 1 || de.getgDatGralOpe().getgOpeCom().getiTImp().getVal() == 5
-                            ? String.valueOf(de.getgTotSub().getdTotIVA())
+                            ? plano(de.getgTotSub().getdTotIVA())
                             : "0"
             );
         } else {

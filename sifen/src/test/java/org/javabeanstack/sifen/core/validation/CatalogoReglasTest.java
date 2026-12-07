@@ -119,11 +119,12 @@ public class CatalogoReglasTest {
         }
         Map<ValidationRule, NotEvaluatedReason> noEvaluadas = RuleCatalog.notEvaluated();
         // §6.3 (D25, app-developer): JBS-VAL-03 de baja pasa a constante (dBasExe se escribe siempre)
-        Assertions.assertEquals(96, noEvaluadas.size(), "I3-15: 41 derivadas, 47 calculadas, 2 constantes, 3 de tipo; §3.7: JBS-CFG-13 constante; §6.3: JBS-VAL-03 constante; §6.1: D032 derivada");
+        // E7-18 (ciclo 2 de E7-10/E7-11): las 3 de tipo (JBS-E-03, JBS-E-56, JBS-E-95) se evalúan: el tipo no garantiza el año
+        Assertions.assertEquals(93, noEvaluadas.size(), "I3-15: 41 derivadas, 47 calculadas, 2 constantes; §3.7: JBS-CFG-13 constante; §6.3: JBS-VAL-03 constante; §6.1: D032 derivada; E7-18: 0 de tipo");
         Assertions.assertEquals(RuleCatalog.all().size() - MOTOR.size(), evaluadas.size() + noEvaluadas.size());
         Map<NotEvaluatedReason, Integer> porMotivo = new HashMap<>();
         noEvaluadas.values().forEach(m -> porMotivo.merge(m, 1, Integer::sum));
-        Assertions.assertEquals(Map.of(NotEvaluatedReason.DERIVED, 42, NotEvaluatedReason.COMPUTED, 47, NotEvaluatedReason.CONSTANT, 4, NotEvaluatedReason.TYPE, 3), porMotivo);
+        Assertions.assertEquals(Map.of(NotEvaluatedReason.DERIVED, 42, NotEvaluatedReason.COMPUTED, 47, NotEvaluatedReason.CONSTANT, 4), porMotivo);
     }
 
     @Test

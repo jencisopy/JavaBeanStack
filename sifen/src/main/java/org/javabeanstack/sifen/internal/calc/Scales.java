@@ -22,6 +22,7 @@
  */
 package org.javabeanstack.sifen.internal.calc;
 
+import java.math.BigDecimal;
 import org.javabeanstack.sifen.core.types.CMondT;
 
 /**
@@ -32,10 +33,38 @@ import org.javabeanstack.sifen.core.types.CMondT;
  * hoy se escriben {@code cMoneOpe.name().equals("PYG")} lanzan {@code NullPointerException} con la moneda nula, y
  * el que se escribía {@code cMoneOpe == CMondT.PYG} no. Unificarlos cambiaría el error de un documento inválido con
  * la validación previa apagada. Las correcciones de escala van acá en §7.3.</p>
+ *
+ * <p>Desde E7-11 guarda también el tope de los importes con los que se calcula ({@link #calculable}).</p>
  */
 public final class Scales {
 
+    /**
+     * Tope de la escala y de las cifras enteras de un importe con el que la validación previa calcula (plan JBSSIF,
+     * E7-11): muy por encima de cualquier campo del MT (15 enteros, 8 decimales), así que no cambia ningún resultado
+     * razonable. No es una regla de formato (esas las juzga {@code ValueChecks.decimal}): solo evita que una suma o
+     * una resta alinee escalas con un exponente enorme ({@code 1E+100000000}) y no termine.
+     */
+    public static final long MAX_CALC_DIGITS = 1000;
+
     private Scales() {
+    }
+
+    /**
+     * {@code true} si los importes se pueden usar en un cálculo (plan JBSSIF, E7-11): cada uno es nulo (vale cero o lo
+     * comprueba el llamador) o tiene escala y cifras enteras dentro de {@link #MAX_CALC_DIGITS}. Se mira con
+     * {@code scale()} y {@code precision()}, sin materializar el número; también en el cero, porque
+     * {@code 0E-100000000} lleva su escala a la suma.
+     *
+     * @param values importes; cualquiera puede ser {@code null}.
+     * @return {@code true} si todos están dentro del tope.
+     */
+    public static boolean calculable(BigDecimal... values) {
+        for (BigDecimal v : values) {
+            if (v != null && (Math.abs((long) v.scale()) > MAX_CALC_DIGITS || v.precision() - (long) v.scale() > MAX_CALC_DIGITS)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

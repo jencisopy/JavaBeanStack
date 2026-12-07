@@ -137,11 +137,17 @@ public class RawLoadMechanismTest {
             texto("TrGeVeInu", "rGeVeInu", "dNumFin", 7, TrGeVeInu::new, (g, v) -> ((TrGeVeInu) g).setdNumFin(v),
                     g -> ((TrGeVeInu) g).getdNumFin(), (g, h) -> TrGeVeInuXml.readChild((TrGeVeInu) g, h), null));
 
-    /** Los literales de la línea base del setter a mano: «5» y «1 2» rellenados a su ancho; {@code nulo} con {@code null}. */
+    /**
+     * Los literales de la línea base del setter a mano: «5» y «1 2» rellenados a su ancho; {@code nulo} con {@code null}.
+     * Desde I7-280 (plan JBSSIF, ciclo 2 de E7-10/E7-11) los campos numéricos ({@code soloDigitos}) completan con ceros solo
+     * un valor de dígitos: «1 2» queda tal cual (antes, «102» con los espacios cambiados por ceros). El código de cliente y
+     * el número de cheque, alfanuméricos, siguen como antes.
+     */
     private static Dato texto(String clase, String grupo, String campo, int ancho, Supplier<SifenObjectBase> crear,
             BiConsumer<SifenObjectBase, String> set, Function<SifenObjectBase, Object> get, Lector readChild, String nulo) {
+        boolean soloDigitos = !campo.equals("dCodCliente") && !campo.equals("dNumCheq");
         return new Dato(clase, grupo, campo, ancho, crear, set, get, readChild, "0".repeat(ancho - 1) + "5", nulo,
-                "0".repeat(ancho - 3) + "102");
+                soloDigitos ? "1 2" : "0".repeat(ancho - 3) + "102");
     }
 
     private static String justo(int ancho) {

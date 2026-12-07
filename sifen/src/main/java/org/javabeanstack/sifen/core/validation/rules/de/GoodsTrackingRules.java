@@ -31,7 +31,6 @@ import org.javabeanstack.sifen.core.validation.support.ValueChecks;
 import org.javabeanstack.sifen.core.validation.RuleSet;
 import org.javabeanstack.sifen.core.validation.RuleSource;
 import org.javabeanstack.sifen.core.validation.RuleGroup;
-import org.javabeanstack.sifen.core.validation.NotEvaluatedReason;
 import org.javabeanstack.sifen.core.validation.Subject;
 import org.javabeanstack.sifen.core.validation.support.DEData;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamItem;
@@ -48,8 +47,9 @@ final class GoodsTrackingRules extends RuleSet<DocumentoElectronico, TgRasMerc> 
         super("E-gRasMerc", RuleGroup.E, "gDtipDE.gCamItem[].gRasMerc");
         declare(rule("JBS-E-94").field("dNumLote").error().showValue().source(RuleSource.NT_010),
                 length(TgRasMerc::getdNumLote, 1, 80));
-        declareNotEvaluated(rule("JBS-E-95").field("dVencMerc").error().showValue(),
-                NotEvaluatedReason.TYPE);
+        // E7-18: el tipo LocalDate admite años fuera de 1–9999, que LocalDate.toString() escribe con signo (+20262-01-15)
+        declare(rule("JBS-E-95").field("dVencMerc").error().showValue(),
+                passes(s -> s.e().getdVencMerc() == null || (s.e().getdVencMerc().getYear() >= 1 && s.e().getdVencMerc().getYear() <= 9999), s -> s.e().getdVencMerc()));
         declare(rule("JBS-E-96").field("dNSerie").error().showValue(),
                 length(TgRasMerc::getdNSerie, 1, 10));
         declare(rule("JBS-E-97").field("dNumPedi").error().showValue(),

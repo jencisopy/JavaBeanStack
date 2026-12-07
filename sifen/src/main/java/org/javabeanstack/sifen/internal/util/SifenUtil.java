@@ -33,6 +33,26 @@ public class SifenUtil {
     }
 
     /**
+     * Completa con ceros a la izquierda un número de documento solo si son todos dígitos ASCII (plan JBSSIF, I7-280); si
+     * no, lo devuelve tal cual, para que la regla de formato lo informe como se cargó: {@code "-1"} quedaba {@code "0-1"},
+     * un valor que nadie cargó. El vacío se completa, como antes. Lo usan los setters de los campos numéricos que se
+     * completan con ceros (timbrado, inutilización, documento asociado y {@code dDncpG}).
+     *
+     * @param value  el valor; no nulo.
+     * @param length largo al que se completa.
+     * @return el valor completado, o el mismo si no son todos dígitos.
+     */
+    public static String leftPadDigits(String value, int length) {
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c < '0' || c > '9') {
+                return value;
+            }
+        }
+        return leftPad(value, '0', length);
+    }
+
+    /**
      * Dígito verificador módulo 11 de un RUC o de los 43 dígitos de un CDC. {@code 88888801} da {@code 5}.
      *
      * <p>Es el sexto método transversal de esta clase (plan JBSSIF, Fase 7, Q57 (3), I7-26): lo usan el cálculo del

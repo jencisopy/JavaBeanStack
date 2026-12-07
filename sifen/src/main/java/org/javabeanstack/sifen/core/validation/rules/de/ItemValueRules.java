@@ -65,9 +65,10 @@ final class ItemValueRules extends RuleSet<DocumentoElectronico, TgValorItem> {
                 requiredIf(s -> !pyg(s), TgValorItem::getdTiCamIt)); // M3-59: 7 y dCondTiCam ≠ 2 los excluye notWrittenIf
         declare(rule("JBS-E-82").field("dTiCamIt").error().showValue(),
                 passes(s -> ValueChecks.decimal(s.e().getdTiCamIt(), 5, 4) && positive(s.e().getdTiCamIt()), s -> s.e().getdTiCamIt()));
-        // M3-42: TgValorItem escribe dTiCamIt solo con dCondTiCam = 2 — aviso: el dato no llega al XML
+        // M3-42: TgValorItem escribe dTiCamIt solo con dCondTiCam = 2 — aviso: el dato no llega al XML. I7-281: también sin
+        // dCondTiCam (una factura en guaraníes): antes solo con el global (1), y E725b, que es de error, la apaga el notWrittenIf
         declare(rule("E725a").field("dTiCamIt").warning().dCodRes("1855").showValue(),
-                forbiddenIf(s -> tipo(s) != 7 && DEData.dCondTiCam(s.root()) == 1, TgValorItem::getdTiCamIt));
+                forbiddenIf(s -> tipo(s) != 7 && DEData.dCondTiCam(s.root()) != 2, TgValorItem::getdTiCamIt));
         declare(rule("E725b").field("dTiCamIt").error().dCodRes("1856").showValue(),
                 forbiddenIf(s -> pyg(s), TgValorItem::getdTiCamIt));
         declareNotEvaluated(rule("E727").field("dTotBruOpeItem").error().dCodRes("1859").showValue(),

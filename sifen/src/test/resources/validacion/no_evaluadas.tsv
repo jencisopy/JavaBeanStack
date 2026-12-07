@@ -5,6 +5,7 @@
 # en los dos sentidos; marcar una regla nueva como no evaluada obliga a agregarla acá con su motivo.
 # Columnas (TAB): codigo · motivo (DERIVED | COMPUTED | CONSTANT | TYPE)
 # Volcada del catálogo el 2026-11-24 (94 reglas: 41 DERIVED, 47 COMPUTED, 3 CONSTANT, 3 TYPE).
+# E7-18 (2026-12-07): JBS-E-03, JBS-E-56 y JBS-E-95 dejan la lista (el tipo LocalDate admite años fuera de 1–9999: se evalúan); quedan 0 TYPE.
 B003	DERIVED
 C003	DERIVED
 D012	DERIVED
@@ -83,14 +84,11 @@ H015a	DERIVED
 JBS-A-01	CONSTANT
 JBS-CFG-13	CONSTANT
 JBS-VAL-03	CONSTANT
-JBS-E-03	TYPE
 JBS-E-104	DERIVED
 JBS-E-11	DERIVED
 JBS-E-13	DERIVED
 JBS-E-53	DERIVED
-JBS-E-56	TYPE
 JBS-E-93	COMPUTED
-JBS-E-95	TYPE
 JBS-F-01	COMPUTED
 JBS-F-02	COMPUTED
 JBS-F-03	COMPUTED

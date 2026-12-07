@@ -34,6 +34,7 @@ import org.javabeanstack.sifen.core.validation.RuleGroup;
 import org.javabeanstack.sifen.core.validation.NotEvaluatedReason;
 import org.javabeanstack.sifen.core.validation.Subject;
 import org.javabeanstack.sifen.core.validation.support.DEData;
+import org.javabeanstack.sifen.internal.calc.Scales;
 import java.math.BigDecimal;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamItem;
 
@@ -63,11 +64,15 @@ final class ItemVatRules extends RuleSet<DocumentoElectronico, TgCamIVA> {
                 requiredIf(s -> exigido(s), TgCamIVA::getdPropIVA));
         declare(rule("E733").field("dPropIVA").error().dCodRes("1904").showValue(),
                 passes(s -> !exigido(s) || s.e().getdPropIVA() == null || !(afec(s) == 1 && s.e().getdPropIVA().compareTo(CIEN) != 0), s -> s.e().getdPropIVA()));
+        // E7-14: dPropIVA no tiene regla de formato; fuera del tope de los cálculos (0E+100000000, 1E-100000000) el armado
+        // no termina (VatCalculator), así que E733a y E733b lo rechazan (E733 ya lo hace: no es 100)
         declare(rule("E733a").field("dPropIVA").error().dCodRes("1905").showValue(),
-                passes(s -> !exigido(s) || s.e().getdPropIVA() == null || !((afec(s) == 2 || afec(s) == 3) && s.e().getdPropIVA().signum() != 0), s -> s.e().getdPropIVA()));
+                passes(s -> !exigido(s) || s.e().getdPropIVA() == null || !((afec(s) == 2 || afec(s) == 3)
+                && (s.e().getdPropIVA().signum() != 0 || !Scales.calculable(s.e().getdPropIVA()))), s -> s.e().getdPropIVA()));
         declare(rule("E733b").field("dPropIVA").error().dCodRes("1906").showValue(),
                 passes(s -> !exigido(s) || s.e().getdPropIVA() == null
-                || !(afec(s) == 4 && (s.e().getdPropIVA().signum() <= 0 || s.e().getdPropIVA().compareTo(CIEN) >= 0)), s -> s.e().getdPropIVA()));
+                || !(afec(s) == 4 && (s.e().getdPropIVA().signum() <= 0 || s.e().getdPropIVA().compareTo(CIEN) >= 0
+                || !Scales.calculable(s.e().getdPropIVA()))), s -> s.e().getdPropIVA()));
         declare(rule("JBS-E-91").field("dTasaIVA").error().showValue(),
                 requiredIf(s -> exigido(s), TgCamIVA::getdTasaIVA));
         declare(rule("E734").field("dTasaIVA").error().dCodRes("1907").showValue(),
