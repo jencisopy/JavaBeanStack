@@ -143,13 +143,17 @@ final class GeneradosLoteB {
     /** Marca de «no llamar al setter»: el campo queda en su valor por omisión. */
     private static final Object SALTEAR = new Object();
 
-    /** Setters públicos de un grupo, como los ve quien lo arma: los declarados, sin la escritura ni la lectura. */
+    /**
+     * Setters públicos de un grupo, como los ve quien lo arma: los declarados, sin la escritura ni la lectura. Sin
+     * {@code TgPagTarCD.setdCodAuOpe(long)} (§7.8, ESC-90), posterior a las fotos: con él la secuencia al azar se mueve.
+     */
     static List<Method> setters(Class<?> c) {
         List<Method> l = new ArrayList<>();
         for (Method m : c.getDeclaredMethods()) {
             if (Modifier.isPublic(m.getModifiers()) && !Modifier.isStatic(m.getModifiers()) && !m.isSynthetic()
                     && !m.isBridge() && m.getName().startsWith("set") && m.getParameterCount() == 1
-                    && !m.getName().equals("setupSOAPElements") && !m.getName().equals("setValueFromChildNode")) {
+                    && !m.getName().equals("setupSOAPElements") && !m.getName().equals("setValueFromChildNode")
+                    && !(c == TgPagTarCD.class && m.getName().equals("setdCodAuOpe") && m.getParameterTypes()[0] == long.class)) {
                 l.add(m);
             }
         }
