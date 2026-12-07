@@ -660,7 +660,7 @@ public class Fn {
      * <p>Los octetos se alinean por la <b>izquierda</b>, de manera que un
      * patrón más corto que la dirección compara solo sus primeros octetos.</p>
      *
-     * <h2>Un patrón que queda todo en comodines coincide</h2>
+     * <h4>Un patrón que queda todo en comodines coincide</h4>
      *
      * <p>{@code *.*.*.*}, {@code 0.*.*.*}, {@code *.168.1.5} y {@code 0.0}
      * coinciden con cualquier dirección, que es lo que dicen. <b>La versión

@@ -7,6 +7,13 @@ validación de firma. El módulo **deriva de [RSHK jsifenlib](https://github.com
 [`LICENSE-rshk-jsifenlib.md`](LICENSE-rshk-jsifenlib.md) y en el [`NOTICE`](../NOTICE) del
 repositorio; el módulo se publica bajo la LGPL v3, como el resto de JavaBeanStack.
 
+Documentación de uso, en [`docs/`](docs/):
+
+- [`guia_de_uso.md`](docs/guia_de_uso.md): guía para integrar la librería en una aplicación (configuración,
+  emisión en dos pasos, eventos, consultas, errores, simulador y entrada neutra con ejemplos verificados).
+- [`entrada_neutra.md`](docs/entrada_neutra.md): referencia de la entrada neutra (`api.entrada`, provisional) y
+  de su gestor de eventos: interfaz, valores por omisión, normalizaciones, valores no admitidos y rutas.
+
 ## Estado
 
 - **Versión:** `2.2.0` (Jakarta EE 11, Java 25). Paquetes `org.javabeanstack.sifen.*`; nombre de
