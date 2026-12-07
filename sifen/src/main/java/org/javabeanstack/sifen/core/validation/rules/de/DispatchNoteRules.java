@@ -46,6 +46,11 @@ final class DispatchNoteRules extends RuleSet<DocumentoElectronico, TgCamNRE> {
 
     DispatchNoteRules() {
         super("E-gCamNRE", RuleGroup.E, "gDtipDE.gCamNRE");
+        // I7-279: fuera de la remisión gCamNRE no se escribe; sus reglas de campo no se evalúan y queda solo E500a (no se usa
+        // notWrittenIf(""), que apagaría también E500a, error por M3-42)
+        for (String campo : new String[]{"iMotEmiNR", "dDesMotEmiNR", "iRespEmiNR", "dKmR", "dFecEm"}) {
+            notWrittenIf(campo, s -> DEData.iTiDE(s.root()) != 0 && DEData.iTiDE(s.root()) != 7);
+        }
         declare(rule("E500").field("").error().dCodRes("2600").showValue(),
                 groupRequiredIf(s -> DEData.iTiDE(s.root()) == 7));
         // M3-42 (revisada, queda en error): gCamNRE no se escribe fuera de la remisión, pero su iMotEmiNR = 5 hace que TgTransp escriba dNuDespImp en una factura

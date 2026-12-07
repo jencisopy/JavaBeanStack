@@ -34,6 +34,7 @@ import org.javabeanstack.sifen.core.validation.RuleGroup;
 import org.javabeanstack.sifen.core.validation.NotEvaluatedReason;
 import org.javabeanstack.sifen.core.validation.Subject;
 import org.javabeanstack.sifen.core.validation.support.DEData;
+import org.javabeanstack.sifen.internal.calc.Scales;
 
 /**
  * Grupo E del MT, E9.2: gGrupEner (energía eléctrica).
@@ -59,8 +60,10 @@ final class EnergyRules extends RuleSet<DocumentoElectronico, TgGrupEner> {
                 passes(s -> !lecturas(s) || s.e().getdLecAct().compareTo(s.e().getdLecAnt()) >= 0));
         declare(rule("JBS-E-125").field("dConKwh").error().showValue().source(RuleSource.NT_023),
                 passes(s -> ValueChecks.decimal(s.e().getdConKwh(), 11, 2), s -> s.e().getdConKwh()));
+        // E7-12: con un importe fuera del tope de los cálculos la resta no termina; no se juzga (lo informa su formato)
         declare(rule("JBS-E-126").field("dConKwh").warning().showValue().source(RuleSource.NT_023),
                 passes(s -> !lecturas(s) || s.e().getdConKwh() == null
+                || !Scales.calculable(s.e().getdLecAct(), s.e().getdLecAnt(), s.e().getdConKwh())
                 || s.e().getdConKwh().compareTo(s.e().getdLecAct().subtract(s.e().getdLecAnt())) == 0));
     }
 

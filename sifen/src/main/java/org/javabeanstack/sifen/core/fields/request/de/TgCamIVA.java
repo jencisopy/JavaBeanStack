@@ -87,10 +87,13 @@ public class TgCamIVA extends SifenObjectBase {
 
     /**
      * I4-11: un valor entero pasa a escala 0 —con decimales ({@code 10.00}) o con escala negativa ({@code 1E+1},
-     * lo que da {@code stripTrailingZeros()}, I4-14)—, para que se escriba {@code 10}; los demás, sin cambio.
+     * lo que da {@code stripTrailingZeros()}, I4-14)—, para que se escriba {@code 10}; los demás, sin cambio. Un valor
+     * distinto de cero con un exponente de más de 1000 ({@code 1E+100000000}, el tope de {@code Scales.calculable})
+     * queda como está: {@code setScale(0)} no terminaba (E7-15) y la validación lo rechaza ({@code E734a}). El cero se
+     * normaliza siempre (es inmediato). El tope se escribe acá para que el modelo no dependa de {@code internal.calc}.
      */
     private static BigDecimal integral(BigDecimal v) {
-        if (v == null || v.scale() == 0) {
+        if (v == null || v.scale() == 0 || (v.signum() != 0 && v.scale() < -1000)) {
             return v;
         }
         if (v.scale() < 0) {

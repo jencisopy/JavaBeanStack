@@ -96,22 +96,26 @@ public class AdvertenciasEntradaNeutraTest {
     }
 
     /**
-     * Un dato de la remisión cargado en una factura: además de E500a, la validación trae los errores de los campos de la
-     * remisión que faltan (responsable de la emisión y kilómetros); sin transporte, no el del despacho de importación.
+     * Un dato de la remisión cargado en una factura: la validación trae solo E500a, sin pedir los campos de la remisión
+     * (responsable de la emisión, kilómetros) ni el despacho de importación (jbs-sifen, JBSSIF·I7-279; antes los traía).
      */
     @Test
-    public void unDatoDeLaRemisionEnUnaFacturaTraeE500aYLosErroresDeLaRemision() throws Exception {
+    public void unDatoDeLaRemisionEnUnaFacturaTraeSoloE500a() throws Exception {
         try (ISifenClient sifen = SifenClient.create(sim.config())) {
             EntradaValidada v = sifen.validate(facturaContado("0000102").motivoTraslado(TiMotivTras.IMPORTACION).build());
             List<String> codigos = codigosDeError(v);
-            Assertions.assertTrue(codigos.containsAll(List.of("E500a", "JBS-E-27", "JBS-E-28")), codigos.toString());
-            Assertions.assertFalse(codigos.contains("JBS-E-150"), codigos.toString());
+            Assertions.assertTrue(codigos.contains("E500a"), codigos.toString());
+            Assertions.assertFalse(codigos.contains("JBS-E-27") || codigos.contains("JBS-E-28") || codigos.contains("JBS-E-150"),
+                    codigos.toString());
         }
     }
 
-    /** Con transporte y el motivo 5 (importación), además, el número de despacho de importación (JBS-E-150). */
+    /**
+     * Con transporte y el motivo 5 (importación) tampoco pide el número de despacho de importación (JBS-E-150): queda solo
+     * E500a (jbs-sifen, JBSSIF·I7-279).
+     */
     @Test
-    public void conTransporteYMotivoImportacionTraeTambienJbsE150() throws Exception {
+    public void conTransporteYMotivoImportacionTraeSoloE500a() throws Exception {
         try (ISifenClient sifen = SifenClient.create(sim.config())) {
             LocalDate hoy = LocalDate.now(FacturaEntradaEjemplo.ASUNCION);
             Transporte transporte = Transporte.create(TiModTrans.TERRESTRE, TiRespFlete.EMISOR_FACTURA_ELECTRONICA)
@@ -121,7 +125,8 @@ public class AdvertenciasEntradaNeutraTest {
             EntradaValidada v = sifen.validate(facturaContado("0000103").motivoTraslado(TiMotivTras.IMPORTACION)
                     .transporte(transporte).build());
             List<String> codigos = codigosDeError(v);
-            Assertions.assertTrue(codigos.containsAll(List.of("E500a", "JBS-E-27", "JBS-E-28", "JBS-E-150")),
+            Assertions.assertTrue(codigos.contains("E500a"), codigos.toString());
+            Assertions.assertFalse(codigos.contains("JBS-E-27") || codigos.contains("JBS-E-28") || codigos.contains("JBS-E-150"),
                     codigos.toString());
         }
     }

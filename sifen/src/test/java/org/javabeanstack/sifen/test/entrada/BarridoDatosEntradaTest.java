@@ -679,20 +679,19 @@ public class BarridoDatosEntradaTest {
     }
 
     /**
-     * Defecto conocido del modelo {@code Tg*} (I5-01): N1 pasa un {@code Integer} negativo como texto con su signo y el
-     * getter devuelve {@code "-1"}, pero el setter de {@code Tg*} lo completa con ceros y el XML lleva {@code "0-1"}:
-     * el getter no es lo que va al XML (D40). La validación lo informa. Cuando se corrija el setter, este test falla y
-     * hay que invertirlo.
+     * Un número negativo (I5-01): N1 pasa un {@code Integer} negativo como texto con su signo y el getter devuelve
+     * {@code "-1"}; el setter de {@code Tg*} ya no completa con ceros un valor que no son todos dígitos, así que llega
+     * tal cual, {@code "-1"} (jbs-sifen, JBSSIF·I7-280; antes {@code "0-1"}). La validación lo informa.
      */
     @Test
-    public void defectoConocidoI5_01_unNegativoLlegaAlXmlCompletadoConCeros() throws Exception {
+    public void unNegativoLlegaTalCualYLoInformaLaValidacion() throws Exception {
         EntradaDE entrada = valida().numero(-1, 1, 1).build();
         Assertions.assertEquals("-1", entrada.getEstablecimiento());
-        Assertions.assertEquals("0-1", cliente.toDocument(entrada).getgTimb().getdEst());
+        Assertions.assertEquals("-1", cliente.toDocument(entrada).getgTimb().getdEst());
         Assertions.assertTrue(cliente.validate(entrada).getErrores().stream().anyMatch(e -> e.getRuta().equals("establecimiento")));
         DocumentoAsociado d = DocumentoAsociado.impreso("12345678", -1, 1, 1, 1, LocalDate.of(2026, 10, 1));
         Assertions.assertEquals("-1", d.getEstablecimiento());
-        Assertions.assertEquals("0-1", cliente.toDocument(CasosEntrada.de22().documentoAsociado(d).build()).getgCamDEAsocList().get(1)
+        Assertions.assertEquals("-1", cliente.toDocument(CasosEntrada.de22().documentoAsociado(d).build()).getgCamDEAsocList().get(1)
                 .getdEstDocAso());
     }
 }

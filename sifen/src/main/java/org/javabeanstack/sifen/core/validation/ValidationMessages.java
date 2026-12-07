@@ -32,6 +32,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.javabeanstack.sifen.internal.calc.Scales;
 
 /**
  * Único lugar de los textos de la validación previa (en español).
@@ -214,8 +215,30 @@ public final class ValidationMessages {
             return "";
         }
         if (arg instanceof BigDecimal numero) {
-            return numero.toPlainString();
+            return numero(numero);
+        }
+        if (arg instanceof java.math.BigInteger entero && entero.bitLength() > MAX_BITS_ENTERO) {
+            return "";
         }
         return String.valueOf(arg);
     }
+
+    /**
+     * Texto de un número en un mensaje: sin exponente ({@code toPlainString()}), salvo que esté fuera del tope de los
+     * cálculos ({@code Scales.calculable}); entonces, con exponente ({@code toString()}), que es corto (plan JBSSIF, E7-16:
+     * con {@code 1E+2000000000} el texto plano no entraba en la memoria). Dentro del tope el texto es el de siempre.
+     *
+     * @param n número; no nulo.
+     * @return el texto.
+     */
+    static String numero(BigDecimal n) {
+        return Scales.calculable(n) ? n.toPlainString() : n.toString();
+    }
+
+    /**
+     * Bits de un {@code BigInteger} por encima de los cuales su valor no se muestra (unas 1000 cifras, el tope de
+     * {@code Scales.calculable}): su {@code toString()} no termina con un entero enorme ({@code 2^400000000}, que se
+     * construye al instante). Plan JBSSIF, ciclo 2 de E7-11.
+     */
+    static final int MAX_BITS_ENTERO = 3400;
 }

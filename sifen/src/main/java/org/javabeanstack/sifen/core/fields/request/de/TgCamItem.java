@@ -87,7 +87,8 @@ public class TgCamItem extends SifenObjectBase {
 
     public void setdDncpG(String dDncpG) {
         // I6-09: null queda null (la línea base escribía «0000null» y el ítem salía con un código DNCP inválido)
-        this.dDncpG = internalRawOr(String.class, dDncpG == null ? null : SifenUtil.leftPad(dDncpG, '0', 8));
+        // I7-280: completa con ceros solo si son todos dígitos ("-1" quedaba "0-1"); si no, lo informa la regla de formato
+        this.dDncpG = internalRawOr(String.class, dDncpG == null ? null : SifenUtil.leftPadDigits(dDncpG, 8));
     }
 
     public String getdDncpE() {

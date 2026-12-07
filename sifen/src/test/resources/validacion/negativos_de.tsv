@@ -641,3 +641,7 @@ JBS-E-186	DE-23/obj	nulo	gDtipDE.gTransp.gCamTrans.dDomFisc	=
 JBS-E-187	DE-23/obj	nulo	gDtipDE.gTransp.gCamTrans.dDirChof	=
 D208c	DE-16/obj	set:8000000@gDtipDE.gCamItem[0].gValorItem.dPUniProSer ; set:MUESTRAS_MEDICAS@gDatGralOpe.gOpeCom.iTipTra	-	gDatGralOpe.gDatRec.iTipIDRec
 JBS-D-58	DE-01/xml	set:a#b@xx.com@gDatGralOpe.gDatRec.dEmailRec	-	gDatGralOpe.gDatRec.dEmailRec
+# E7-18 (plan JBSSIF, ciclo 2 de E7-10/E7-11): las tres fechas con regla de formato propia pasan de no evaluadas (TYPE) a evaluadas: un año fuera de 1–9999
+JBS-E-03	*	set:+20262-01-15	gDtipDE.gCamFE.dFecEmNR	=
+JBS-E-56	*	set:+20262-01-15	gDtipDE.gCamCond.gPagCred.gCuotas[].dVencCuo	=
+JBS-E-95	*	set:+20262-01-15	gDtipDE.gCamItem[].gRasMerc.dVencMerc	=

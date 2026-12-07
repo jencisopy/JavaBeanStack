@@ -26,6 +26,7 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.regex.Pattern;
 import org.javabeanstack.sifen.core.validation.ValidationContext;
+import org.javabeanstack.sifen.internal.calc.Scales;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
 
 /**
@@ -119,6 +120,19 @@ public final class ValueChecks {
      * Formato numérico del MT {@code N 1-e p(0-d)}: hasta {@code enteros} cifras enteras y hasta
      * {@code decimales} decimales (la escala del {@link BigDecimal}: es la que se escribe en el XML).
      *
+     * <p>Una escala negativa cuenta como 0 decimales: el XML lo escribe como entero, sin exponente ({@code 1E+3} sale
+     * {@code 1000}; plan JBSSIF, E7-10), y sus cifras enteras incluyen los ceros del exponente. Un valor menor que
+     * 0,000001 ({@code 0.00000001}) se escribe también sin exponente y cuenta los decimales de su escala.</p>
+     *
+     * <p>Las cifras enteras salen de {@code precision() - scale()}, sin materializar el número (plan JBSSIF, E7-11):
+     * antes se contaban con {@code setScale(0)} y {@code toPlainString()}, que con un exponente enorme
+     * ({@code 1E+100000000}) no terminaban. El 0 y los valores menores que 1 tienen una cifra entera.</p>
+     *
+     * <p>Un importe fuera del tope de los cálculos ({@code Scales.calculable}: escala o cifras enteras por encima de
+     * 1000) no cumple. Con los largos del MT el resultado es el de antes en todo valor salvo uno: el cero con un exponente
+     * de más de 999 ({@code 0E+100000000}), que antes cumplía (se escribe {@code 0}) y llegaba al armado, donde las
+     * sumas con su escala no terminaban (E7-11).</p>
+     *
      * @param valor     número; {@code null} cumple.
      * @param enteros   cifras enteras máximas.
      * @param decimales decimales máximos.
@@ -128,8 +142,11 @@ public final class ValueChecks {
         if (valor == null) {
             return true;
         }
+        if (!Scales.calculable(valor)) {
+            return false;
+        }
         int escala = Math.max(valor.scale(), 0);
-        int cifrasEnteras = valor.abs().setScale(0, java.math.RoundingMode.DOWN).toPlainString().length();
+        long cifrasEnteras = valor.signum() == 0 ? 1 : Math.max(valor.precision() - (long) valor.scale(), 1);
         return escala <= decimales && cifrasEnteras <= enteros;
     }
 
@@ -156,12 +173,16 @@ public final class ValueChecks {
     /**
      * {@code true} si está ausente o tiene a lo sumo {@code max} cifras y no es negativo.
      *
+     * <p>Con más de {@code 4 × max} bits tiene más de {@code max} cifras ({@code 2^(4 max) > 10^max}), y se responde sin
+     * {@code toString()}: un entero enorme barato de construir ({@code BigInteger.ONE.shiftLeft(400000000)}) no terminaba
+     * (plan JBSSIF, ciclo 2 de E7-11). El resultado es el mismo para todo valor.</p>
+     *
      * @param valor dato a comprobar.
      * @param max máximo.
      * @return {@code true} si se cumple.
      */
     public static boolean maxDigits(BigInteger valor, int max) {
-        return valor == null || (valor.signum() >= 0 && valor.toString().length() <= max);
+        return valor == null || (valor.signum() >= 0 && valor.bitLength() <= 4L * max && valor.toString().length() <= max);
     }
 
     /**

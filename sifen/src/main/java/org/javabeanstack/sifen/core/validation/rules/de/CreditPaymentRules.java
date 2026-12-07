@@ -39,6 +39,7 @@ import java.util.List;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamCond;
 import org.javabeanstack.sifen.core.fields.request.de.TgCuotas;
 import org.javabeanstack.sifen.core.types.CMondT;
+import org.javabeanstack.sifen.internal.calc.Scales;
 
 /**
  * Grupo E del MT, E7.2: gPagCred (crédito y cuotas a nivel lista).
@@ -99,7 +100,10 @@ final class CreditPaymentRules extends RuleSet<DocumentoElectronico, TgPagCred> 
         return s.e().getiCondCred() == null ? 0 : s.e().getiCondCred().getVal();
     }
 
-    /** JBS-E-51 (aviso): Σ cuotas contra el saldo a financiar (total − entrega), si todas están en la moneda del DE. */
+    /**
+     * JBS-E-51 (aviso): Σ cuotas contra el saldo a financiar (total − entrega), si todas están en la moneda del DE. Un
+     * importe con un exponente fuera del tope del cálculo ({@link Scales#calculable}, E7-11) no se puede juzgar.
+     */
     private static boolean cuotasCoinciden(DocumentoElectronico de, TgPagCred cred) {
         List<TgCuotas> cuotas = cred.getgCuotasList();
         if (cuotas == null || cuotas.isEmpty()) {
@@ -109,13 +113,13 @@ final class CreditPaymentRules extends RuleSet<DocumentoElectronico, TgPagCred> 
         for (TgCuotas q : cuotas) {
             CMondT moneda = q == null ? null : q.getcMoneCuo();
             BigDecimal monto = q == null ? null : q.getdMonCuota();
-            if (monto == null || moneda == null || moneda != DEData.cMoneOpe(de)) {
+            if (monto == null || moneda == null || moneda != DEData.cMoneOpe(de) || !Scales.calculable(monto)) {
                 return true;
             }
             suma = suma.add(monto);
         }
         BigDecimal total = DEData.operationTotal(de);
-        if (total == null) {
+        if (total == null || !Scales.calculable(cred.getdMonEnt())) {
             return true;
         }
         BigDecimal saldo = total.subtract(cred.getdMonEnt() == null ? BigDecimal.ZERO : cred.getdMonEnt());

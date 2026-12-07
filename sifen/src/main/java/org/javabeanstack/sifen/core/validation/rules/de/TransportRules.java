@@ -47,7 +47,7 @@ final class TransportRules extends RuleSet<DocumentoElectronico, TgTransp> {
         super("E-gTransp", RuleGroup.E, "gDtipDE.gTransp");
         // I3-42 (§3.8, ciclo 2): datos que la librería no escribe; sus reglas de ERROR no se evalúan
         notWrittenIf("", s -> (org.javabeanstack.sifen.core.validation.support.DEData.iTiDE(s.root()) == 4 || org.javabeanstack.sifen.core.validation.support.DEData.iTiDE(s.root()) == 5 || org.javabeanstack.sifen.core.validation.support.DEData.iTiDE(s.root()) == 6)); // TgDtipDE: gTransp solo con iTiDE = 7 o 1
-        notWrittenIf("dNuDespImp", s -> org.javabeanstack.sifen.core.validation.support.DEData.iMotEmiNR(s.root()) != 5); // TgTransp: dNuDespImp solo con iMotEmiNR = 5
+        notWrittenIf("dNuDespImp", s -> motivoRemision(s) != 5); // TgTransp: dNuDespImp solo con iMotEmiNR = 5 (y en la remisión, E7-17)
         declare(rule("E900").field("").error().dCodRes("2100").showValue(),
                 groupRequiredIf(s -> nre(s)));
         // M3-42: TgDtipDE escribe gTransp solo con iTiDE = 7 o 1 — aviso: el dato no llega al XML
@@ -66,7 +66,7 @@ final class TransportRules extends RuleSet<DocumentoElectronico, TgTransp> {
         declare(rule("JBS-E-149").field("dNuManif").error().showValue(),
                 length(TgTransp::getdNuManif, 1, 15));
         declare(rule("JBS-E-150").field("dNuDespImp").error().showValue(),
-                requiredIf(s -> DEData.iMotEmiNR(s.root()) == 5, TgTransp::getdNuDespImp));
+                requiredIf(s -> motivoRemision(s) == 5, TgTransp::getdNuDespImp));
         declare(rule("JBS-E-151").field("dNuDespImp").error().showValue(),
                 length(TgTransp::getdNuDespImp, 16, 16));
         declare(rule("E909").field("dIniTras").error().dCodRes("2107").showValue(),
@@ -101,6 +101,16 @@ final class TransportRules extends RuleSet<DocumentoElectronico, TgTransp> {
 
     static boolean nre(Subject<DocumentoElectronico, ?> s) {
         return DEData.iTiDE(s.root()) == 7;
+    }
+
+    /**
+     * {@code iMotEmiNR} si el DE es una remisión (o falta el tipo, que informa otra regla); si no, 0. El armado escribe
+     * {@code dNuDespImp} solo con el motivo de una remisión (E7-17), así que un {@code gCamNRE} ajeno en una factura no
+     * exige ni habilita {@code dNuDespImp} (I7-279; E500a ya lo informa).
+     */
+    static int motivoRemision(Subject<DocumentoElectronico, ?> s) {
+        int tipo = DEData.iTiDE(s.root());
+        return tipo == 0 || tipo == 7 ? DEData.iMotEmiNR(s.root()) : 0;
     }
 
     static boolean sinTransporte(Subject<DocumentoElectronico, ?> s) {

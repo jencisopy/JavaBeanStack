@@ -31,7 +31,6 @@ import org.javabeanstack.sifen.core.validation.support.ValueChecks;
 import org.javabeanstack.sifen.core.validation.RuleSet;
 import org.javabeanstack.sifen.core.validation.RuleSource;
 import org.javabeanstack.sifen.core.validation.RuleGroup;
-import org.javabeanstack.sifen.core.validation.NotEvaluatedReason;
 import org.javabeanstack.sifen.core.validation.Subject;
 import org.javabeanstack.sifen.core.validation.support.DEData;
 
@@ -57,8 +56,9 @@ final class InvoiceRules extends RuleSet<DocumentoElectronico, TgCamFE> {
         declare(rule("E012").field("dDesIndPres").error().dCodRes("1352").showValue(),
                 passes(s -> s.e().getiIndPres() == null || s.e().getiIndPres().getVal() != 9
                 || (present(s.e().getdDesIndPres()) && ValueChecks.length(s.e().getdDesIndPres(), 10, 30)), s -> s.e().getdDesIndPres()));
-        declareNotEvaluated(rule("JBS-E-03").field("dFecEmNR").error().showValue(),
-                NotEvaluatedReason.TYPE);
+        // E7-18: el tipo LocalDate admite años fuera de 1–9999, que LocalDate.toString() escribe con signo (+20262-01-15)
+        declare(rule("JBS-E-03").field("dFecEmNR").error().showValue(),
+                passes(s -> s.e().getdFecEmNR() == null || (s.e().getdFecEmNR().getYear() >= 1 && s.e().getdFecEmNR().getYear() <= 9999), s -> s.e().getdFecEmNR()));
     }
 
     @Override

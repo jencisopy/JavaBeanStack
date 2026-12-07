@@ -173,8 +173,8 @@ public class GrupoAjenoEntradaTest {
 
     /**
      * Factura con transporte, {@code motivoTraslado(5)} y {@code numeroDespacho(...)}: no es válida por E500a, así que
-     * {@code sign} no la firma. El armado lee el motivo de {@code gCamNRE} y escribiría {@code dNuDespImp} en el
-     * {@code gTransp} de la factura: comportamiento del armado que se advierte en el javadoc, no se corrige acá.
+     * {@code sign} no la firma. El armado ya no lleva el motivo de {@code gCamNRE} al transporte de una factura, así que no
+     * escribe {@code dNuDespImp} en su {@code gTransp} (jbs-sifen, JBSSIF·E7-17; antes lo escribía).
      */
     @Test
     public void facturaConTransporteYMotivoDeImportacionNoEsValida() throws Exception {
@@ -190,9 +190,9 @@ public class GrupoAjenoEntradaTest {
             SifenException x = Assertions.assertThrows(SifenException.class, () -> conValidacion.sign(de));
             Assertions.assertTrue(x.getErrors().stream().anyMatch(e -> e.getCode().equals("E500a")), x.getErrors().toString());
         }
-        // lo que advierte el javadoc de motivoTraslado: el armado escribe dNuDespImp en el gTransp de la factura
+        // el armado no escribe dNuDespImp en el gTransp de la factura (JBSSIF·E7-17)
         String xml = cliente.toDocument(entrada).generarXml(FixturesSifen.contexto(cfg), cfg);
-        Assertions.assertTrue(xml.contains("<dNuDespImp>DESPACHO-1</dNuDespImp>"), "comportamiento del armado (M3-42)");
+        Assertions.assertFalse(xml.contains("<dNuDespImp>"), "el motivo de un gCamNRE ajeno no llega al transporte (E7-17)");
     }
 
     /**

@@ -35,6 +35,7 @@ import org.w3c.dom.Attr;
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
 import org.javabeanstack.sifen.internal.calc.FieldRuleException;
+import org.javabeanstack.sifen.internal.calc.Scales;
 
 /**
  * Escritura de elementos del XML (plan JBSSIF, Fase 7, §7.2.3): el único lugar que crea elementos, da formato a
@@ -66,6 +67,12 @@ import org.javabeanstack.sifen.internal.calc.FieldRuleException;
  * la ruta del campo, y {@link #requiredNonZero} para los primitivos sin cargar (E3-04). La usan solo los sitios de los
  * defectos corregidos; {@link #value} y {@link #text} no cambian (las demás escrituras siguen como estaban hasta el paso
  * §7.3.6 del ADR).</p>
+ *
+ * <p>Única excepción, desde E7-10 (plan JBSSIF, 2026-12-07): {@link #value} escribe un {@link BigDecimal} con
+ * {@link BigDecimal#toPlainString()}, sin exponente, porque {@code xs:decimal} no lo admite. Con escala de 0 a 6 da el
+ * mismo texto que antes; cambia solo con escala negativa ({@code 1E+3} → {@code 1000}) o con más de 6 decimales y un
+ * valor absoluto menor que 0,000001, el cero incluido ({@code 1E-8} → {@code 0.00000001}, {@code 0E-8} →
+ * {@code 0.00000000}). El nulo y los demás tipos siguen igual.</p>
  */
 public final class XmlOut {
 
@@ -105,11 +112,29 @@ public final class XmlOut {
      * {@code String.valueOf(campo)}). Para un primitivo da el mismo texto que la sobrecarga primitiva de
      * {@code String.valueOf}.
      *
+     * <p>Un {@link BigDecimal} se escribe con {@link BigDecimal#toPlainString()} (plan JBSSIF, E7-10): su
+     * {@code toString()} usa exponente con escala negativa ({@code 1E+3}) o con más de 6 decimales y un valor absoluto
+     * menor que 0,000001 ({@code 1E-8}, {@code 0E-8}), y {@code xs:decimal} no lo admite. En los demás casos los dos dan
+     * el mismo texto. Fuera del tope de los cálculos ({@code Scales.calculable}), con {@code toString()}, como antes: es
+     * corto (ciclo 2 de E7-10, con la validación previa apagada).</p>
+     *
      * @param element elemento, creado con {@link #add}.
      * @param value   valor; puede ser {@code null}.
      */
     public void value(SOAPElement element, Object value) {
-        element.setTextContent(String.valueOf(value));
+        element.setTextContent(value instanceof BigDecimal number ? plain(number) : String.valueOf(value));
+    }
+
+    /**
+     * Texto de un importe: {@code toPlainString()} (E7-10), salvo que esté fuera del tope de los cálculos
+     * ({@code Scales.calculable}); entonces {@code toString()}, como antes de E7-10. Solo llega al armado así con la
+     * validación previa apagada (la activa lo rechaza): con {@code 1E+2000000000} el texto plano no entraba en la memoria.
+     *
+     * @param number importe; no nulo.
+     * @return el texto.
+     */
+    private static String plain(BigDecimal number) {
+        return Scales.calculable(number) ? number.toPlainString() : number.toString();
     }
 
     /**

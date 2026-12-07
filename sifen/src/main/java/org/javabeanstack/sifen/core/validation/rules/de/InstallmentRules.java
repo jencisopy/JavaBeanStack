@@ -56,8 +56,9 @@ final class InstallmentRules extends RuleSet<DocumentoElectronico, TgCuotas> {
                 onNull(s -> s.e() != null && present(s.e().getdMonCuota()), s -> null));
         declare(rule("JBS-E-55").field("dMonCuota").error().showValue(),
                 decimal(TgCuotas::getdMonCuota, 15, 4, true));
-        declareNotEvaluated(rule("JBS-E-56").field("dVencCuo").error().showValue(),
-                NotEvaluatedReason.TYPE);
+        // E7-18: el tipo LocalDate admite años fuera de 1–9999, que LocalDate.toString() escribe con signo (+20262-01-15)
+        declare(rule("JBS-E-56").field("dVencCuo").error().showValue(),
+                passes(s -> s.e().getdVencCuo() == null || (s.e().getdVencCuo().getYear() >= 1 && s.e().getdVencCuo().getYear() <= 9999), s -> s.e().getdVencCuo()));
     }
 
     @Override

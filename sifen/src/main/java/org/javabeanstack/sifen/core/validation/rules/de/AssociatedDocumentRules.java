@@ -139,7 +139,8 @@ final class AssociatedDocumentRules extends RuleSet<DocumentoElectronico, TgCamD
         declare(rule("H016").field("dNumCons").error().dCodRes("2430").showValue(),
                 required(TgCamDEAsoc::getdNumCons)); // M3-59: el caso lo excluye notWrittenIf
         declare(rule("JBS-H-10").field("dNumCons").error().showValue(),
-                passes(s -> s.e().getdNumCons() == null || (s.e().getdNumCons().signum() >= 0 && s.e().getdNumCons().toString().length() == 11),
+                passes(s -> s.e().getdNumCons() == null || (s.e().getdNumCons().signum() >= 0
+                        && s.e().getdNumCons().bitLength() <= 44 && s.e().getdNumCons().toString().length() == 11),
                 s -> s.e().getdNumCons()));
         // M3-42: TgCamDEAsoc escribe dNumCons solo con iTipDocAso = 3 e iTipCons = 2 — aviso: el dato no llega al XML
         declare(rule("H016a").field("dNumCons").warning().dCodRes("2431").showValue(),

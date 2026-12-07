@@ -49,7 +49,8 @@ public class TrGeVeInu extends SifenObjectBase {
 
     public void setdEst(String dEst) {
         // E3-06 (§7.8): null queda null, como en setdDncpG (la línea base dejaba «null» acolchado)
-        this.dEst = internalRawOr(String.class, dEst == null ? null : SifenUtil.leftPad(dEst, '0', 3));
+        // I7-280: completa con ceros solo si son todos dígitos ("-1" quedaba "0-1"); si no, lo informa la regla de formato
+        this.dEst = internalRawOr(String.class, dEst == null ? null : SifenUtil.leftPadDigits(dEst, 3));
     }
 
     public String getdPunExp() {
@@ -58,7 +59,8 @@ public class TrGeVeInu extends SifenObjectBase {
 
     public void setdPunExp(String dPunExp) {
         // E3-06 (§7.8): null queda null, como en setdDncpG (la línea base dejaba «null» acolchado)
-        this.dPunExp = internalRawOr(String.class, dPunExp == null ? null : SifenUtil.leftPad(dPunExp, '0', 3));
+        // I7-280: completa con ceros solo si son todos dígitos ("-1" quedaba "0-1"); si no, lo informa la regla de formato
+        this.dPunExp = internalRawOr(String.class, dPunExp == null ? null : SifenUtil.leftPadDigits(dPunExp, 3));
     }
 
     public String getdNumIn() {
@@ -67,7 +69,8 @@ public class TrGeVeInu extends SifenObjectBase {
 
     public void setdNumIn(String dNumIn) {
         // E3-06 (§7.8): null queda null, como en setdDncpG (la línea base dejaba «null» acolchado)
-        this.dNumIn = internalRawOr(String.class, dNumIn == null ? null : SifenUtil.leftPad(dNumIn, '0', 7));
+        // I7-280: completa con ceros solo si son todos dígitos ("-1" quedaba "0-1"); si no, lo informa la regla de formato
+        this.dNumIn = internalRawOr(String.class, dNumIn == null ? null : SifenUtil.leftPadDigits(dNumIn, 7));
     }
 
     public String getdNumFin() {
@@ -76,7 +79,8 @@ public class TrGeVeInu extends SifenObjectBase {
 
     public void setdNumFin(String dNumFin) {
         // E3-06 (§7.8): null queda null, como en setdDncpG (la línea base dejaba «null» acolchado)
-        this.dNumFin = internalRawOr(String.class, dNumFin == null ? null : SifenUtil.leftPad(dNumFin, '0', 7));
+        // I7-280: completa con ceros solo si son todos dígitos ("-1" quedaba "0-1"); si no, lo informa la regla de formato
+        this.dNumFin = internalRawOr(String.class, dNumFin == null ? null : SifenUtil.leftPadDigits(dNumFin, 7));
     }
 
     public TTiDE getiTiDE() {

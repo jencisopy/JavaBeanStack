@@ -92,6 +92,15 @@ final class ErrorMessages {
         }
     }
 
+    /**
+     * Texto de un número en un mensaje: sin exponente, salvo con una escala o unas cifras enteras de más de 1000 (el tope
+     * de {@code Scales.calculable}, escrito acá porque las excepciones no dependen de {@code internal.calc}); entonces con
+     * exponente, que es corto (plan JBSSIF, E7-16).
+     */
+    private static String numero(BigDecimal n) {
+        return Math.abs((long) n.scale()) > 1000 || n.precision() - (long) n.scale() > 1000 ? n.toString() : n.toPlainString();
+    }
+
     private static String reemplazar(String plantilla, Object... args) {
         if (args == null || args.length == 0) {
             return plantilla;
@@ -99,7 +108,7 @@ final class ErrorMessages {
         String texto = plantilla;
         for (int i = 0; i < args.length; i++) {
             Object a = args[i];
-            String valor = a == null ? "" : a instanceof BigDecimal n ? n.toPlainString() : String.valueOf(a);
+            String valor = a == null ? "" : a instanceof BigDecimal n ? numero(n) : String.valueOf(a);
             texto = texto.replace("{" + i + "}", valor);
         }
         return texto;

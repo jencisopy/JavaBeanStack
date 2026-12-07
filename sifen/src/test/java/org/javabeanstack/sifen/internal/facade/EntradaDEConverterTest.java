@@ -393,7 +393,7 @@ public class EntradaDEConverterTest {
 
     /**
      * El conversor copia el importe tal cual, también en notación científica, sin normalizarlo (S15; M2-08). Lo que
-     * hace después el armado con ese valor es otro test ({@link #defectoConocidoM3_02_notacionCientificaEnElXml()}).
+     * hace después el armado con ese valor es otro test ({@link #importeConExponenteSaleSinNotacionCientificaEnElXml()}).
      */
     @Test
     public void notacionCientificaSeCopiaTalCual() throws Exception {
@@ -406,25 +406,22 @@ public class EntradaDEConverterTest {
     }
 
     /**
-     * <b>Defecto conocido del armado del XML</b> (DA10; M3-02): el armado escribe
-     * los decimales con {@code BigDecimal.toString()} ({@code XmlOut}), así que un importe de escala negativa
-     * ({@code "1e3"}, o el resultado de {@code stripTrailingZeros()}) sale como {@code 1E+3} y uno menor que 0,000001
-     * ({@code 0.00000001}) como {@code 1E-8}. El XSD no lo admite, SIFEN lo rechaza y la validación no lo detecta. Pasa
-     * igual por el camino {@code Tg*}: no es de la entrada neutra.
-     *
-     * <p>Este test fija lo que pasa <b>hoy</b>; no es el comportamiento deseado. <b>Se invierte cuando se
-     * corrija {@code XmlOut}</b> (escribir con {@code toPlainString()}): entonces el XML tiene que llevar {@code 1000} y
-     * {@code 0.00000001}.</p>
+     * El armado del XML escribe los importes sin notación científica (DA10; M3-02 de JBSENT, corregido en jbs-sifen por
+     * JBSSIF·E7-10): {@code XmlOut} escribe con {@code toPlainString()}, así que un importe de escala negativa
+     * ({@code "1e3"}, o el resultado de {@code stripTrailingZeros()}) sale {@code 1000} y uno menor que 0,000001
+     * ({@code 0.00000001}) sale {@code 0.00000001}, como pide {@code xs:decimal}. Antes salían {@code 1E+3} y
+     * {@code 1E-8}, que SIFEN rechaza. Vale igual por el camino {@code Tg*}.
      */
     @Test
-    public void defectoConocidoM3_02_notacionCientificaEnElXml() throws Exception {
+    public void importeConExponenteSaleSinNotacionCientificaEnElXml() throws Exception {
         Item exponente = Item.create("A", "A").cantidad("1e3").precioUnitario(10).iva10().build();
         Item chico = Item.create("B", "B").cantidad("0.00000001").precioUnitario(10).iva10().build();
         DocumentoElectronico de = convertir(CasosEntrada.de01().item(exponente).item(chico).build());
         SifenConfig cfg = FixturesSifen.configuracion();
         String xml = de.generarXml(FixturesSifen.contexto(cfg), cfg);
-        Assertions.assertTrue(xml.contains("<dCantProSer>1E+3</dCantProSer>"), "defecto conocido M3-02 (escala negativa)");
-        Assertions.assertTrue(xml.contains("<dCantProSer>1E-8</dCantProSer>"), "defecto conocido M3-02 (menor que 0,000001)");
+        Assertions.assertTrue(xml.contains("<dCantProSer>1000</dCantProSer>"), "escala negativa, sin exponente (E7-10)");
+        Assertions.assertTrue(xml.contains("<dCantProSer>0.00000001</dCantProSer>"), "menor que 0,000001, sin exponente (E7-10)");
+        Assertions.assertFalse(xml.contains("E+3<") || xml.contains("E-8<"), "ningún importe con notación científica");
     }
 
     /** CA3-05: el conversor no calcula ni valida (el grep del criterio, vacío). */

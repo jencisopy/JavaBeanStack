@@ -120,7 +120,11 @@ public final class ValidationError implements Serializable {
                     // M3-09: un bean o una colección podría llevar datos personales en su toString.
                     return null;
                 }
-                String texto = valor instanceof BigDecimal numero ? numero.toPlainString() : String.valueOf(valor);
+                // E7-16: un número fuera del tope de los cálculos se muestra con exponente (el texto plano no entra en memoria)
+                if (valor instanceof java.math.BigInteger entero && entero.bitLength() > ValidationMessages.MAX_BITS_ENTERO) {
+                    return null; // ciclo 2 de E7-11: su toString() no termina; no se muestra
+                }
+                String texto = valor instanceof BigDecimal numero ? ValidationMessages.numero(numero) : String.valueOf(valor);
                 return texto.length() <= MAX_VALUE_LENGTH ? texto : texto.substring(0, MAX_VALUE_LENGTH) + "…";
             case LENGTH_ONLY:
                 if (valor instanceof CharSequence cadena) {
