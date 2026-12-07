@@ -1792,7 +1792,7 @@ de.getgTotSub().setdComi(new BigDecimal("110000"));   // comisión de 100.000 m�
   10000.00, `dTotIVA` 110000.00 y `dTotGralOpe` 1210000. El 0260 confirma esos valores; no confirma la
   fórmula, porque F026 no tiene una validación propia en el MT.
 - En guaraníes se carga sin decimales: `dTotGralOpe` hereda la escala de `dComi`.
-- En una **autofactura** la comisión no se informa: la librería la ignora, sin avisar.
+- En una **autofactura** la comisión no se informa: la librería no la escribe en el XML y la validación previa da el aviso `JBS-F-09` («En la autofactura no se informa la comisión: el dato cargado no se envía a SIFEN»).
 
 #### Lo que no tiene un envío aprobado
 
