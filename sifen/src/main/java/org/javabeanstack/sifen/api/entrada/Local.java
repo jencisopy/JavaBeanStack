@@ -64,6 +64,26 @@ public final class Local {
     }
 
     /**
+     * Copia del local con otro teléfono, para el gestor de eventos (diseño, «Orden dentro de {@code build()}», paso
+     * 4). Lo demás pasa tal cual, con sus valores no admitidos (el teléfono es un texto, que nunca es un valor no
+     * admitido).
+     */
+    private Local(Local o, String telefono) {
+        this.direccion = o.direccion;
+        this.numeroCasa = o.numeroCasa;
+        this.complementoDireccion1 = o.complementoDireccion1;
+        this.complementoDireccion2 = o.complementoDireccion2;
+        this.ubicacion = o.ubicacion;
+        this.telefono = telefono;
+        this.noAdmitidos = o.noAdmitidos;
+    }
+
+    /** Copia con otro teléfono (gestor de eventos). */
+    Local conTelefono(String valor) {
+        return new Local(this, valor);
+    }
+
+    /**
      * Empieza un local.
      *
      * @param direccion la dirección ({@code dDirLocSal} o {@code dDirLocEnt}; obligatoria, JBS-E-152 o JBS-E-162).

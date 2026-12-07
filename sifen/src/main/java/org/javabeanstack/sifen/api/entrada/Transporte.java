@@ -99,6 +99,40 @@ public final class Transporte {
     }
 
     /**
+     * Copia del transporte con otro local de salida y otras entregas, para el gestor de eventos (diseño, «Orden dentro
+     * de {@code build()}», paso 4): los locales rearmados solo cambian el teléfono, así que los valores no admitidos
+     * pasan tal cual, como todo lo demás.
+     */
+    private Transporte(Transporte o, Local salida, List<Local> entregas) {
+        this.modalidad = o.modalidad;
+        this.responsableFlete = o.responsableFlete;
+        this.tipo = o.tipo;
+        this.condicionNegociacion = o.condicionNegociacion;
+        this.numeroManifiesto = o.numeroManifiesto;
+        this.numeroDespacho = o.numeroDespacho;
+        this.inicioTraslado = o.inicioTraslado;
+        this.finTraslado = o.finTraslado;
+        this.paisDestino = o.paisDestino;
+        this.salida = salida;
+        this.entregas = List.copyOf(entregas);
+        this.vehiculos = o.vehiculos;
+        this.transportista = o.transportista;
+        this.noAdmitidos = o.noAdmitidos;
+    }
+
+    /** Copia con otro local de salida (gestor de eventos). */
+    Transporte conSalida(Local valor) {
+        return new Transporte(this, valor, entregas);
+    }
+
+    /** Copia con otro local de entrega en la posición {@code indice} (gestor de eventos). */
+    Transporte conEntrega(int indice, Local valor) {
+        List<Local> l = new ArrayList<>(entregas);
+        l.set(indice, valor);
+        return new Transporte(this, salida, l);
+    }
+
+    /**
      * Empieza un transporte.
      *
      * @param modalidad la modalidad ({@code iModTrans}; obligatoria, JBS-E-147).

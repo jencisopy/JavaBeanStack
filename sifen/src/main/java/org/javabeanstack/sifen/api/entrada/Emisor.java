@@ -83,6 +83,51 @@ public final class Emisor {
     }
 
     /**
+     * Copia del emisor con los campos del techo del gestor de eventos cambiados (diseño, «Orden dentro de
+     * {@code build()}», paso 4). Lo demás pasa tal cual, sin recalcular: el DV y los valores no admitidos ya resueltos
+     * (los cuatro campos son textos, que nunca son valores no admitidos).
+     */
+    private Emisor(Emisor o, String nombreFantasia, String complementoDireccion1, String complementoDireccion2,
+            String sucursal) {
+        this.ruc = o.ruc;
+        this.dv = o.dv;
+        this.tipoContribuyente = o.tipoContribuyente;
+        this.tipoRegimen = o.tipoRegimen;
+        this.razonSocial = o.razonSocial;
+        this.nombreFantasia = nombreFantasia;
+        this.direccion = o.direccion;
+        this.numeroCasa = o.numeroCasa;
+        this.complementoDireccion1 = complementoDireccion1;
+        this.complementoDireccion2 = complementoDireccion2;
+        this.ubicacion = o.ubicacion;
+        this.telefono = o.telefono;
+        this.email = o.email;
+        this.sucursal = sucursal;
+        this.actividades = o.actividades;
+        this.noAdmitidos = o.noAdmitidos;
+    }
+
+    /** Copia con otro nombre de fantasía (gestor de eventos). */
+    Emisor conNombreFantasia(String valor) {
+        return new Emisor(this, valor, complementoDireccion1, complementoDireccion2, sucursal);
+    }
+
+    /** Copia con otro primer complemento de la dirección (gestor de eventos). */
+    Emisor conComplementoDireccion1(String valor) {
+        return new Emisor(this, nombreFantasia, valor, complementoDireccion2, sucursal);
+    }
+
+    /** Copia con otro segundo complemento de la dirección (gestor de eventos). */
+    Emisor conComplementoDireccion2(String valor) {
+        return new Emisor(this, nombreFantasia, complementoDireccion1, valor, sucursal);
+    }
+
+    /** Copia con otra sucursal (gestor de eventos). */
+    Emisor conSucursal(String valor) {
+        return new Emisor(this, nombreFantasia, complementoDireccion1, complementoDireccion2, valor);
+    }
+
+    /**
      * Empieza un emisor.
      *
      * @return el <i>builder</i>, sin datos.

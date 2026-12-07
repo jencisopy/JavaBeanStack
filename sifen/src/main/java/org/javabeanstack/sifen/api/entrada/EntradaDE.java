@@ -34,6 +34,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.javabeanstack.sifen.Provisional;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TTiDE;
@@ -87,6 +89,7 @@ import org.javabeanstack.sifen.core.types.TiRespEmiNR;
  */
 @Provisional
 public final class EntradaDE {
+    private static final Logger LOGGER = LogManager.getLogger(EntradaDE.class);
     /** Sistema de facturación por omisión ({@code dSisFact} = 1, D40). */
     private static final int SISTEMA_FACTURACION = 1;
     /** Largo del establecimiento y del punto de expedición ({@code dEst}, {@code dPunExp}). */
@@ -140,6 +143,10 @@ public final class EntradaDE {
     private final Transporte transporte;
     private final Vendedor vendedor;
     private final Map<String, String> noAdmitidos;
+    /** Los valores no admitidos propios de la entrada, sin los de sus objetos: para volver a reunirlos en la copia. */
+    private final Map<String, String> noAdmitidosPropios;
+    /** Lo que hizo el gestor de eventos; fuera de {@code equals}, {@code hashCode} y {@code toString} (D46). */
+    private final List<Ajuste> ajustes;
 
     private EntradaDE(Builder b) {
         Carga c = b.carga;
@@ -192,7 +199,125 @@ public final class EntradaDE {
         this.fechaFactura = b.fechaFactura;
         this.transporte = b.transporte;
         this.vendedor = b.vendedor;
-        this.noAdmitidos = Valores.mapa(reunirNoAdmitidos(c.mapa()));
+        this.noAdmitidosPropios = Valores.mapa(c.mapa());
+        this.noAdmitidos = Valores.mapa(reunirNoAdmitidos(noAdmitidosPropios));
+        this.ajustes = List.of();
+    }
+
+    /**
+     * Entrada final del gestor de eventos (diseño, «Orden dentro de {@code build()}», paso 5): copia la del paso 1 sin
+     * recalcular nada (el código de seguridad, los ítems, los pagos y el crédito ya resueltos), con los objetos que
+     * rearmó el gestor y sus ajustes, y vuelve a reunir los valores no admitidos.
+     */
+    private EntradaDE(EntradaDE o, String infoEmisor, Emisor emisor, Receptor receptor, Transporte transporte,
+            List<Ajuste> ajustes) {
+        this.tipoDocumento = o.tipoDocumento;
+        this.numeroTimbrado = o.numeroTimbrado;
+        this.inicioTimbrado = o.inicioTimbrado;
+        this.establecimiento = o.establecimiento;
+        this.punto = o.punto;
+        this.numero = o.numero;
+        this.serie = o.serie;
+        this.fechaEmision = o.fechaEmision;
+        this.tipoEmision = o.tipoEmision;
+        this.codigoSeguridad = o.codigoSeguridad;
+        this.infoEmisor = infoEmisor;
+        this.infoFisco = o.infoFisco;
+        this.fechaFirma = o.fechaFirma;
+        this.sistemaFacturacion = o.sistemaFacturacion;
+        this.tipoTransaccion = o.tipoTransaccion;
+        this.tipoImpuesto = o.tipoImpuesto;
+        this.moneda = o.moneda;
+        this.tipoCambio = o.tipoCambio;
+        this.tipoCambioPorItem = o.tipoCambioPorItem;
+        this.condicionAnticipo = o.condicionAnticipo;
+        this.emisor = emisor;
+        this.receptor = receptor;
+        this.indicadorPresencia = o.indicadorPresencia;
+        this.descripcionPresencia = o.descripcionPresencia;
+        this.fechaEmisionRemision = o.fechaEmisionRemision;
+        this.motivo = o.motivo;
+        this.items = o.items;
+        this.condicion = o.condicion;
+        this.pagos = o.pagos;
+        this.credito = o.credito;
+        this.documentosAsociados = o.documentosAsociados;
+        this.redondeoSedeco = o.redondeoSedeco;
+        this.comision = o.comision;
+        this.motivoTraslado = o.motivoTraslado;
+        this.descripcionMotivoTraslado = o.descripcionMotivoTraslado;
+        this.responsableEmision = o.responsableEmision;
+        this.kilometros = o.kilometros;
+        this.fechaFactura = o.fechaFactura;
+        this.transporte = transporte;
+        this.vendedor = o.vendedor;
+        this.noAdmitidosPropios = o.noAdmitidosPropios;
+        this.noAdmitidos = Valores.mapa(reunirNoAdmitidos(noAdmitidosPropios));
+        this.ajustes = List.copyOf(ajustes);
+    }
+
+    /**
+     * Pasos 2 a 5 del gestor de eventos sobre esta entrada, que es la del paso 1 (diseño, «Orden dentro de
+     * {@code build()}»): {@code beforeBuild}, cierre de la vista con copia de lo escrito, aplicación sobre instancias
+     * nuevas y entrada final por copia. Si el gestor lanza, se descarta todo y queda un único ajuste
+     * {@code GESTOR_FALLIDO} (D47).
+     */
+    private EntradaDE conGestor(IGestorEntrada gestor, PoliticaEntrada politica) {
+        VistaEntrada vista = new VistaEntrada(this, politica);
+        boolean termino = false;
+        try {
+            gestor.beforeBuild(vista);
+            termino = true;
+        } catch (Exception e) {
+            vista.descartar();
+            if (e instanceof InterruptedException) {
+                Thread.currentThread().interrupt();   // se atrapa, pero el hilo conserva la marca de interrupción
+            }
+            LOGGER.warn("El gestor de eventos de la entrada {} lanzó {}: se descartan sus cambios (GESTOR_FALLIDO).",
+                    gestor.getClass().getName(), e.getClass().getName());
+            LOGGER.debug("Detalle de la excepción del gestor de eventos de la entrada.", e);
+            return new EntradaDE(this, infoEmisor, emisor, receptor, transporte, List.of(Ajuste.fallido(e)));
+        } finally {
+            if (!termino) {
+                vista.descartar();   // también ante un Error, que no se atrapa: la vista queda cerrada
+            }
+        }
+        VistaEntrada.Escritura escrito = vista.cerrar();
+        if (escrito.ajustes().isEmpty()) {
+            return this;
+        }
+        String info = infoEmisor;
+        Emisor em = emisor;
+        Receptor re = receptor;
+        Transporte tr = transporte;
+        for (Map.Entry<String, Object> c : escrito.cambios().entrySet()) {
+            String ruta = c.getKey();
+            Object v = c.getValue();
+            switch (Techo.forma(ruta)) {
+                case "infoEmisor" -> info = (String) v;
+                case "emisor.nombreFantasia" -> em = em.conNombreFantasia((String) v);
+                case "emisor.complementoDireccion1" -> em = em.conComplementoDireccion1((String) v);
+                case "emisor.complementoDireccion2" -> em = em.conComplementoDireccion2((String) v);
+                case "emisor.sucursal" -> em = em.conSucursal((String) v);
+                case "receptor.nombreFantasia" -> re = re.conNombreFantasia((String) v);
+                case "receptor.direccion" -> re = re.conDireccion((String) v);
+                case "receptor.numeroCasa" -> re = re.conNumeroCasa((Integer) v);
+                case "receptor.ubicacion" -> re = re.conUbicacion((Ubicacion) v);
+                case "receptor.telefono" -> re = re.conTelefono((String) v);
+                case "receptor.celular" -> re = re.conCelular((String) v);
+                case "receptor.email" -> re = re.conEmail((String) v);
+                case "receptor.codigoCliente" -> re = re.conCodigoCliente((String) v);
+                case "transporte.salida.telefono" -> tr = tr.conSalida(tr.getSalida().conTelefono((String) v));
+                case "transporte.entregas[].telefono" -> {
+                    int i = Techo.indice(ruta);
+                    tr = tr.conEntrega(i, tr.getEntregas().get(i).conTelefono((String) v));
+                }
+                default -> {
+                    // inalcanzable: la vista solo aplica rutas del techo, y cada una tiene su caso
+                }
+            }
+        }
+        return new EntradaDE(this, info, em, re, tr, escrito.ajustes());
     }
 
     /**
@@ -760,6 +885,22 @@ public final class EntradaDE {
         return noAdmitidos;
     }
 
+    /**
+     * Devuelve lo que hizo el gestor de eventos ({@code Builder.gestor(...)}, D46): un {@link Ajuste} por cada campo
+     * que cambió ({@code ASIGNADO}, {@code MODIFICADO}, {@code VACIADO}), uno por cada escritura que no se pudo hacer
+     * ({@code IGNORADO_NO_PERMITIDO}, con su motivo) o, si el gestor lanzó una excepción, un único
+     * {@code GESTOR_FALLIDO}. Orden: las rutas por su primera escritura y, dentro de una ruta, primero lo aplicado.
+     *
+     * <p>Los ajustes no entran en {@code equals}, {@code hashCode} ni {@code toString}: dos entradas con los mismos
+     * datos son iguales, haya pasado o no un gestor. Una entrada armada desde otra ({@code notaCredito(factura, cdc)})
+     * no los hereda, ni hereda el gestor ni la política.</p>
+     *
+     * @return una lista inmodificable; vacía sin gestor o si el gestor no tocó nada.
+     */
+    public List<Ajuste> getAjustes() {
+        return ajustes;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -861,6 +1002,8 @@ public final class EntradaDE {
         private LocalDate fechaFactura;
         private Transporte transporte;
         private Vendedor vendedor;
+        private IGestorEntrada gestor;
+        private PoliticaEntrada politica;
 
         /** Lo usan las fábricas de {@link EntradaDE}, que fijan el tipo de documento. */
         private Builder(TTiDE tipoDocumento) {
@@ -1668,6 +1811,32 @@ public final class EntradaDE {
         }
 
         /**
+         * Asigna el gestor de eventos de la entrada (D44): {@link #build()} lo llama una vez, con
+         * {@link IGestorEntrada#beforeBuild(VistaEntrada)}, sobre la entrada ya normalizada y con sus valores por
+         * omisión. Puede escribir solo los campos del techo que deje la política ({@link #politica(PoliticaEntrada)});
+         * lo que hizo queda en {@link EntradaDE#getAjustes()}. Una nota armada desde esta entrada no hereda el gestor.
+         *
+         * @param gestor el gestor; {@code null} es «sin gestor», como no llamar al método.
+         * @return este <i>builder</i>.
+         */
+        public Builder gestor(IGestorEntrada gestor) {
+            this.gestor = gestor;
+            return this;
+        }
+
+        /**
+         * Asigna la política del gestor de eventos (D45): qué campos del techo puede escribir en este documento. Sin
+         * gestor no tiene efecto. Una nota armada desde esta entrada no hereda la política.
+         *
+         * @param politica la política; {@code null}, o no llamar al método, es {@link PoliticaEntrada#todoElTecho()}.
+         * @return este <i>builder</i>.
+         */
+        public Builder politica(PoliticaEntrada politica) {
+            this.politica = politica;
+            return this;
+        }
+
+        /**
          * Construye la entrada: aplica las normalizaciones, pone los valores por omisión (D40) y resuelve los pagos y
          * el crédito con la moneda de la operación (instancias nuevas; los objetos cargados no cambian) y las cuotas
          * generadas (D34). En la nota de remisión no pone el tipo de impuesto ni el redondeo por omisión (DA1) y
@@ -1675,10 +1844,20 @@ public final class EntradaDE {
          * datos (D42). Sin {@code codigoSeguridad(...)}, genera uno al azar en cada llamada. No valida ni lanza
          * por contenido.
          *
+         * <p>Con un gestor de eventos ({@link #gestor(IGestorEntrada)}), después de lo anterior corre
+         * {@code beforeBuild} y la entrada que devuelve es una copia de esa con lo que el gestor escribió, sobre
+         * instancias nuevas del receptor, el emisor o el transporte (los objetos cargados no cambian), con el mismo
+         * código de seguridad y sus ajustes. Si el gestor lanza, no lanza: devuelve la entrada como se cargó, con un
+         * único ajuste {@code GESTOR_FALLIDO}.</p>
+         *
          * @return la entrada.
          */
         public EntradaDE build() {
-            return new EntradaDE(this);
+            EntradaDE paso1 = new EntradaDE(this);
+            if (gestor == null) {
+                return paso1;
+            }
+            return paso1.conGestor(gestor, politica == null ? PoliticaEntrada.todoElTecho() : politica);
         }
     }
 }

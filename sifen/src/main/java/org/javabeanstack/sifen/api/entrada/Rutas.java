@@ -23,9 +23,12 @@
 package org.javabeanstack.sifen.api.entrada;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Tabla de rutas de {@link EntradaDE#pathOf(String)} (diseño, «Tabla de rutas de {@code pathOf}»):
@@ -123,6 +126,56 @@ final class Rutas {
             return traducida == null ? ruta : traducida;
         } catch (RuntimeException e) {
             return ruta; // nunca lanza: una ruta mal formada se devuelve igual
+        }
+    }
+
+    /**
+     * Si una ruta de la entrada existe, para el gestor de eventos (diseño, «Qué ruta existe»): es una ruta de salida de
+     * esta tabla ({@code receptor.telefono}, {@code items[].cantidad}), una ruta del techo o un prefijo de objeto de
+     * cualquiera de las dos ({@code receptor}, {@code receptor.ubicacion}, {@code transporte.entregas[]}). Sale de este
+     * mismo árbol, sin otra tabla.
+     *
+     * @param forma la ruta con {@code []} en las listas (la vista la pasa a esta forma antes de preguntar).
+     * @return {@code true} si existe; {@code false} si es nula o no existe.
+     */
+    static boolean existe(String forma) {
+        return forma != null && EXISTENTES.contains(forma);
+    }
+
+    /** Las rutas que existen, con {@code []} en las listas; se arma una vez. */
+    private static final Set<String> EXISTENTES = existentes();
+
+    private static Set<String> existentes() {
+        Set<String> salidas = new LinkedHashSet<>();
+        juntarSalidas(RAIZ, "", salidas);
+        salidas.addAll(Techo.RUTAS);
+        Set<String> todas = new LinkedHashSet<>();
+        for (String r : salidas) {
+            String[] partes = r.split("\\.");
+            StringBuilder prefijo = new StringBuilder();
+            for (String p : partes) {
+                if (prefijo.length() > 0) {
+                    prefijo.append('.');
+                }
+                if (p.endsWith("[]")) {
+                    todas.add(prefijo + p.substring(0, p.length() - 2));
+                }
+                prefijo.append(p);
+                todas.add(prefijo.toString());
+            }
+        }
+        return Collections.unmodifiableSet(todas);
+    }
+
+    /** Recorre el árbol armando cada ruta del MT ({@code []} en las listas) y guarda su traducción por {@link #recorrer}. */
+    private static void juntarSalidas(Map<String, Nodo> hijos, String mt, Set<String> salidas) {
+        for (Map.Entry<String, Nodo> e : hijos.entrySet()) {
+            String ruta = (mt.isEmpty() ? "" : mt + ".") + e.getKey() + (e.getValue().lista() ? "[]" : "");
+            String traducida = recorrer(ruta);
+            if (traducida != null) {
+                salidas.add(traducida);
+            }
+            juntarSalidas(e.getValue().hijos(), ruta, salidas);
         }
     }
 
