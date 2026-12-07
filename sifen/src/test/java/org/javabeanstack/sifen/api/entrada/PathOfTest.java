@@ -119,29 +119,7 @@ public class PathOfTest {
     /** La lista cerrada «sin traducción» del diseño (78 rutas) se devuelve igual. */
     @Test
     public void sinTraduccion() {
-        List<String> lista = List.of("rDE.dVerFor", "Id", "dDVId", "gOpeDE", "gOpeDE.dDesTipEmi", "gTimb", "gTimb.dDesTiDE",
-                "gDatGralOpe", "gDatGralOpe.gOpeCom", "gDatGralOpe.gOpeCom.dDesTipTra", "gDatGralOpe.gOpeCom.dDesTImp",
-                "gDatGralOpe.gOpeCom.dDesMoneOpe", "gDatGralOpe.gOpeCom.dDesCondAnt", "gDatGralOpe.gEmis.dDesDepEmi",
-                "gDatGralOpe.gDatRec.dDesPaisRe", "gDatGralOpe.gDatRec.dDesDepRec", "gDtipDE", "gDtipDE.gCamFE",
-                "gDtipDE.gCamAE.dDesNatVen", "gDtipDE.gCamAE.dDTipIDVen", "gDtipDE.gCamAE.dDesDepVen",
-                "gDtipDE.gCamAE.dDesDepProv", "gDtipDE.gCamNCDE", "gDtipDE.gCamNCDE.dDesMotEmi", "gDtipDE.gCamNRE",
-                "gDtipDE.gCamNRE.dDesRespEmiNR", "gDtipDE.gCamCond.dDCondOpe", "gDtipDE.gCamCond.gPaConEIni[].dDMoneTiPag",
-                "gDtipDE.gCamCond.gPagCred.dDCondCred", "gDtipDE.gCamCond.gPagCred.gCuotas[].dDMoneCuo",
-                "gDtipDE.gCamItem[].dDncpG", "gDtipDE.gCamItem[].dDncpE", "gDtipDE.gCamItem[].dDesUniMed",
-                "gDtipDE.gCamItem[].dDesPaisOrig", "gDtipDE.gCamItem[].dDesRelMerc",
-                "gDtipDE.gCamItem[].gValorItem.dTotBruOpeItem", "gDtipDE.gCamItem[].gValorItem.gValorRestaItem.dPorcDesIt",
-                "gDtipDE.gCamItem[].gValorItem.gValorRestaItem.dTotOpeItem",
-                "gDtipDE.gCamItem[].gValorItem.gValorRestaItem.dTotOpeGs", "gDtipDE.gCamItem[].gCamIVA.dDesAfecIVA",
-                "gDtipDE.gCamItem[].gCamIVA.dBasGravIVA", "gDtipDE.gCamItem[].gCamIVA.dLiqIVAItem",
-                "gDtipDE.gCamItem[].gCamIVA.dBasExe", "gDtipDE.gTransp.dDesTipTrans", "gDtipDE.gTransp.dDesModTrans",
-                "gDtipDE.gTransp.dDesPaisDest", "gDtipDE.gTransp.gCamSal.dDesDepSal", "gDtipDE.gTransp.gCamEnt[].dDesDepEnt",
-                "gDtipDE.gTransp.gCamTrans.dDTipIDTrans", "gDtipDE.gTransp.gCamTrans.dDesNacTrans", "gTotSub",
-                "gTotSub.dSubExe", "gTotSub.dSubExo", "gTotSub.dSub5", "gTotSub.dSub10", "gTotSub.dTotOpe",
-                "gTotSub.dTotDesc", "gTotSub.dTotDescGlotem", "gTotSub.dTotAntItem", "gTotSub.dTotAnt",
-                "gTotSub.dPorcDescTotal", "gTotSub.dDescTotal", "gTotSub.dAnticipo", "gTotSub.dRedon", "gTotSub.dTotGralOpe",
-                "gTotSub.dIVA5", "gTotSub.dIVA10", "gTotSub.dTotIVA", "gTotSub.dBaseGrav5", "gTotSub.dBaseGrav10",
-                "gTotSub.dTBasGraIVA", "gTotSub.dTotalGs", "gCamDEAsoc[].dDesTipDocAso", "gCamDEAsoc[].dDTipoDocAso",
-                "gCamDEAsoc[].dNumComRet", "gCamDEAsoc[].dNumResCF", "gCamDEAsoc[].dDesTipCons", "gCamDEAsoc[].dRucFus");
+        List<String> lista = RutasSinTraduccion.LISTA;
         Assertions.assertEquals(78, lista.size());
         for (String ruta : lista) {
             igual(ruta);
@@ -153,6 +131,7 @@ public class PathOfTest {
     /** Los siete prefijos de grupos excluidos se devuelven igual. */
     @Test
     public void prefijosExcluidos() {
+        Assertions.assertEquals(7, RutasSinTraduccion.PREFIJOS.size());
         for (String ruta : List.of("gDtipDE.gCamFE.gCompPub.dModCont", "gDtipDE.gCamEsp", "gCamGen.dOrdCompra",
                 "gDatGralOpe.gEmis.gRespDE.iTipIDRespDE", "gDatGralOpe.gOpeCom.gOblAfe[0].cOblAfe",
                 "gDtipDE.gCamItem[0].gRasMerc.dNumLote", "gDtipDE.gCamItem[].gVehNuevo.dChasis")) {

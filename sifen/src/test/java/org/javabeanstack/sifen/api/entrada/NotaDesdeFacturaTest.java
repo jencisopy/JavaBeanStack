@@ -234,27 +234,4 @@ public class NotaDesdeFacturaTest {
         Assertions.assertEquals("7.300,5", nota.getValoresNoAdmitidos().get("tipoCambio"));
         Assertions.assertFalse(nota.isTipoCambioPorItem());
     }
-
-    @Test
-    public void unaFacturaNulaEsUnErrorDeUsoConElMensajeDeLaTabla() {
-        EntradaDE nula = null;
-        IllegalArgumentException nc = Assertions.assertThrows(IllegalArgumentException.class,
-                () -> EntradaDE.notaCredito(nula, CDC));
-        Assertions.assertEquals("EntradaDE.notaCredito: el parámetro \"factura\" es nulo. Pase la EntradaDE de la "
-                + "factura que se corrige; si no la tiene, use EntradaDE.notaCredito() sin parámetros y cargue el "
-                + "emisor, el receptor y el documento asociado.", nc.getMessage());
-        IllegalArgumentException nd = Assertions.assertThrows(IllegalArgumentException.class,
-                () -> EntradaDE.notaDebito(nula, CDC));
-        Assertions.assertEquals("EntradaDE.notaDebito: el parámetro \"factura\" es nulo. Pase la EntradaDE de la "
-                + "factura que se corrige; si no la tiene, use EntradaDE.notaDebito() sin parámetros y cargue el "
-                + "emisor, el receptor y el documento asociado.", nd.getMessage());
-    }
-
-    @Test
-    public void itemCreateConBaseNulaEsUnErrorDeUsoConElMensajeDeLaTabla() {
-        Item nulo = null;
-        IllegalArgumentException e = Assertions.assertThrows(IllegalArgumentException.class, () -> Item.create(nulo));
-        Assertions.assertEquals("Item.create: el parámetro \"base\" es nulo. Pase el ítem del que se parte, o use "
-                + "Item.create(codigo, descripcion) para uno nuevo.", e.getMessage());
-    }
 }

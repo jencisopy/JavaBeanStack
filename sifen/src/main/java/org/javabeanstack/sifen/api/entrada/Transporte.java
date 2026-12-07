@@ -377,13 +377,15 @@ public final class Transporte {
         /**
          * Carga las fechas del traslado ({@code dIniTras}, {@code dFinTras}; en la remisión, E909 y E910).
          *
-         * @param inicio la fecha de inicio.
-         * @param fin la fecha de fin.
+         * @param inicio la fecha de inicio ({@code inicioTraslado}). Una fecha con año fuera de 1 a 9999 no se carga:
+         *        queda como valor no admitido (DA16).
+         * @param fin la fecha de fin ({@code finTraslado}). Una fecha con año fuera de 1 a 9999 no se carga: queda
+         *        como valor no admitido (DA16).
          * @return este <i>builder</i>.
          */
         public Builder traslado(LocalDate inicio, LocalDate fin) {
-            this.inicioTraslado = inicio;
-            this.finTraslado = fin;
+            this.inicioTraslado = carga.fecha("inicioTraslado", inicio);
+            this.finTraslado = carga.fecha("finTraslado", fin);
             return this;
         }
 

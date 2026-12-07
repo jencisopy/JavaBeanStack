@@ -56,12 +56,14 @@ public final class Cuota {
      * admitido (DA9).</p>
      *
      * @param monto el monto de la cuota ({@code dMonCuota}; obligatorio, JBS-E-54); {@code null} es «no cargado».
-     * @param vencimiento el vencimiento ({@code dVencCuo}).
+     * @param vencimiento el vencimiento ({@code dVencCuo}). Una fecha con año fuera de 1 a 9999 no se carga: queda
+     *        como valor no admitido (DA16). El crédito lo informa como
+     *        {@code cuotas[i].vencimiento}.
      * @return la cuota.
      */
     public static Cuota create(BigDecimal monto, LocalDate vencimiento) {
         Carga carga = new Carga();
-        return new Cuota(carga.importe("monto", monto), vencimiento, carga);
+        return new Cuota(carga.importe("monto", monto), carga.fecha("vencimiento", vencimiento), carga);
     }
 
     /**
@@ -72,12 +74,14 @@ public final class Cuota {
      * admitido (DA9).</p>
      *
      * @param monto el monto de la cuota ({@code dMonCuota}), con punto decimal; {@code null} es «no cargado».
-     * @param vencimiento el vencimiento ({@code dVencCuo}).
+     * @param vencimiento el vencimiento ({@code dVencCuo}). Una fecha con año fuera de 1 a 9999 no se carga: queda
+     *        como valor no admitido (DA16). El crédito lo informa como
+     *        {@code cuotas[i].vencimiento}.
      * @return la cuota.
      */
     public static Cuota create(String monto, LocalDate vencimiento) {
         Carga carga = new Carga();
-        return new Cuota(carga.importe("monto", monto), vencimiento, carga);
+        return new Cuota(carga.importe("monto", monto), carga.fecha("vencimiento", vencimiento), carga);
     }
 
     /**
@@ -87,12 +91,14 @@ public final class Cuota {
      * admitido (DA9).</p>
      *
      * @param monto el monto de la cuota ({@code dMonCuota}), sin decimales.
-     * @param vencimiento el vencimiento ({@code dVencCuo}).
+     * @param vencimiento el vencimiento ({@code dVencCuo}). Una fecha con año fuera de 1 a 9999 no se carga: queda
+     *        como valor no admitido (DA16). El crédito lo informa como
+     *        {@code cuotas[i].vencimiento}.
      * @return la cuota.
      */
     public static Cuota create(long monto, LocalDate vencimiento) {
         Carga carga = new Carga();
-        return new Cuota(carga.importe("monto", monto), vencimiento, carga);
+        return new Cuota(carga.importe("monto", monto), carga.fecha("vencimiento", vencimiento), carga);
     }
 
     /**

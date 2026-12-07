@@ -107,6 +107,7 @@ public class RemisionEntradaTest {
      * el valor por omisión, el ítem original no cambia y el documento lleva 1, 0 y 0.
      */
     @Test
+    @CasoDeLista("V15")
     public void de57SoloPorLaEntradaValidaConElValorPorOmision() throws Exception {
         // Given: el ítem tal como lo arma el integrador, sin la relevancia
         Item original = CasosEntrada.itemDe57();

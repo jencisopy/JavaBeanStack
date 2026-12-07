@@ -104,7 +104,8 @@ public final class DocumentoAsociado {
      * @param punto el punto de expedición ({@code dPExpDocAso}); con solo dígitos, a 3 con ceros.
      * @param numero el número ({@code dNumDocAso}); con solo dígitos, a 7 con ceros.
      * @param tipo el tipo de documento impreso ({@code iTipoDocAso}).
-     * @param fecha la fecha de emisión ({@code dFecEmiDI}).
+     * @param fecha la fecha de emisión ({@code dFecEmiDI}). Una fecha con año fuera de 1 a 9999 no se carga: queda
+     *        como valor no admitido (DA16).
      * @return el documento asociado.
      */
     public static DocumentoAsociado impreso(String timbrado, String establecimiento, String punto, String numero,
@@ -112,7 +113,7 @@ public final class DocumentoAsociado {
         Carga carga = new Carga();
         return new DocumentoAsociado(TiTipDocAso.IMPRESO, null, timbrado, Valores.ceros(establecimiento, LARGO_ESTABLECIMIENTO),
                 Valores.ceros(punto, LARGO_ESTABLECIMIENTO), Valores.ceros(numero, LARGO_NUMERO),
-                carga.enumerado("tipoDocumentoImpreso", tipo), fecha, carga);
+                carga.enumerado("tipoDocumentoImpreso", tipo), carga.fecha("fecha", fecha), carga);
     }
 
     /**
@@ -124,7 +125,8 @@ public final class DocumentoAsociado {
      * @param punto el punto de expedición ({@code dPExpDocAso}); con solo dígitos, a 3 con ceros.
      * @param numero el número ({@code dNumDocAso}); con solo dígitos, a 7 con ceros.
      * @param tipo el código del tipo de documento impreso ({@code iTipoDocAso}).
-     * @param fecha la fecha de emisión ({@code dFecEmiDI}).
+     * @param fecha la fecha de emisión ({@code dFecEmiDI}). Una fecha con año fuera de 1 a 9999 no se carga: queda
+     *        como valor no admitido (DA16).
      * @return el documento asociado.
      */
     public static DocumentoAsociado impreso(String timbrado, String establecimiento, String punto, String numero,
@@ -132,7 +134,8 @@ public final class DocumentoAsociado {
         Carga carga = new Carga();
         TiTIpoDoc t = carga.codigo("tipoDocumentoImpreso", TiTIpoDoc.values(), tipo, TiTIpoDoc::getVal);
         return new DocumentoAsociado(TiTipDocAso.IMPRESO, null, timbrado, Valores.ceros(establecimiento, LARGO_ESTABLECIMIENTO),
-                Valores.ceros(punto, LARGO_ESTABLECIMIENTO), Valores.ceros(numero, LARGO_NUMERO), t, fecha, carga);
+                Valores.ceros(punto, LARGO_ESTABLECIMIENTO), Valores.ceros(numero, LARGO_NUMERO), t,
+                carga.fecha("fecha", fecha), carga);
     }
 
     /**
@@ -144,7 +147,8 @@ public final class DocumentoAsociado {
      * @param punto el punto de expedición ({@code dPExpDocAso}).
      * @param numero el número ({@code dNumDocAso}).
      * @param tipo el tipo de documento impreso ({@code iTipoDocAso}).
-     * @param fecha la fecha de emisión ({@code dFecEmiDI}).
+     * @param fecha la fecha de emisión ({@code dFecEmiDI}). Una fecha con año fuera de 1 a 9999 no se carga: queda
+     *        como valor no admitido (DA16).
      * @return el documento asociado.
      */
     public static DocumentoAsociado impreso(String timbrado, Integer establecimiento, Integer punto, Integer numero,
@@ -152,7 +156,7 @@ public final class DocumentoAsociado {
         Carga carga = new Carga();
         return new DocumentoAsociado(TiTipDocAso.IMPRESO, null, timbrado, Valores.ceros(establecimiento, LARGO_ESTABLECIMIENTO),
                 Valores.ceros(punto, LARGO_ESTABLECIMIENTO), Valores.ceros(numero, LARGO_NUMERO),
-                carga.enumerado("tipoDocumentoImpreso", tipo), fecha, carga);
+                carga.enumerado("tipoDocumentoImpreso", tipo), carga.fecha("fecha", fecha), carga);
     }
 
     /**
@@ -164,7 +168,8 @@ public final class DocumentoAsociado {
      * @param punto el punto de expedición ({@code dPExpDocAso}).
      * @param numero el número ({@code dNumDocAso}).
      * @param tipo el código del tipo de documento impreso ({@code iTipoDocAso}).
-     * @param fecha la fecha de emisión ({@code dFecEmiDI}).
+     * @param fecha la fecha de emisión ({@code dFecEmiDI}). Una fecha con año fuera de 1 a 9999 no se carga: queda
+     *        como valor no admitido (DA16).
      * @return el documento asociado.
      */
     public static DocumentoAsociado impreso(String timbrado, Integer establecimiento, Integer punto, Integer numero,
@@ -172,7 +177,8 @@ public final class DocumentoAsociado {
         Carga carga = new Carga();
         TiTIpoDoc t = carga.codigo("tipoDocumentoImpreso", TiTIpoDoc.values(), tipo, TiTIpoDoc::getVal);
         return new DocumentoAsociado(TiTipDocAso.IMPRESO, null, timbrado, Valores.ceros(establecimiento, LARGO_ESTABLECIMIENTO),
-                Valores.ceros(punto, LARGO_ESTABLECIMIENTO), Valores.ceros(numero, LARGO_NUMERO), t, fecha, carga);
+                Valores.ceros(punto, LARGO_ESTABLECIMIENTO), Valores.ceros(numero, LARGO_NUMERO), t,
+                carga.fecha("fecha", fecha), carga);
     }
 
     /**

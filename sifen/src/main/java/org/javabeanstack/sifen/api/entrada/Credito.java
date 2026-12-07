@@ -48,7 +48,8 @@ import org.javabeanstack.sifen.core.types.CMondT;
  * {@code Credito} nuevo con las cuotas resueltas. Cada cuota es el total dividido por la cantidad, truncado a los
  * decimales de la moneda de las cuotas (0 en PYG, 2 en las demás o sin moneda); la última absorbe el resto. La cuota
  * {@code i} (desde 0) vence en {@code primerVencimiento.plus(periodicidad.multipliedBy(i))}. Si falta un dato, la
- * cantidad es menor que 1 o una fecha queda fuera de rango, no se genera ninguna; una cantidad mayor que 999 tampoco
+ * cantidad es menor que 1 o una fecha queda fuera de rango (también un vencimiento con el año fuera de 1 a 9999, DA16),
+ * no se genera ninguna; una cantidad mayor que 999 tampoco
  * y queda como valor no admitido en {@code cantidadCuotas}. Las cuotas cargadas con {@code cuota(...)} van después
  * de las generadas.</p>
  *
@@ -155,7 +156,8 @@ public final class Credito {
      * @param cantidad cuántas cuotas se generan; no fija {@code dCuotas}. Mayor que 999: ninguna, y valor no admitido.
      * @param total el total a repartir; {@code null} no genera ninguna. Un importe con más de 18 dígitos enteros o más de
      *        18 decimales no se carga: queda como valor no admitido en {@code cuotas} y no genera ninguna (DA9).
-     * @param primerVencimiento el vencimiento de la primera cuota.
+     * @param primerVencimiento el vencimiento de la primera cuota. Una fecha con año fuera de 1 a 9999 no se carga:
+     *        queda como valor no admitido en {@code cuotas} y no genera ninguna (DA16).
      * @param periodicidad el período entre vencimientos ({@code Period.ofMonths(1)}).
      * @return el <i>builder</i>.
      */
@@ -171,7 +173,8 @@ public final class Credito {
      *
      * @param cantidad cuántas cuotas se generan; no fija {@code dCuotas}. Mayor que 999: ninguna, y valor no admitido.
      * @param total el total a repartir, con punto decimal.
-     * @param primerVencimiento el vencimiento de la primera cuota.
+     * @param primerVencimiento el vencimiento de la primera cuota. Una fecha con año fuera de 1 a 9999 no se carga:
+     *        queda como valor no admitido en {@code cuotas} y no genera ninguna (DA16).
      * @param periodicidad el período entre vencimientos.
      * @return el <i>builder</i>.
      */
@@ -186,7 +189,8 @@ public final class Credito {
      * @param cantidad cuántas cuotas se generan; no fija {@code dCuotas}. Mayor que 999: ninguna, y valor no admitido.
      * @param total el total a repartir, sin decimales; uno de 19 dígitos no se carga: queda como valor no
      *        admitido en {@code cuotas} (DA9).
-     * @param primerVencimiento el vencimiento de la primera cuota.
+     * @param primerVencimiento el vencimiento de la primera cuota. Una fecha con año fuera de 1 a 9999 no se carga:
+     *        queda como valor no admitido en {@code cuotas} y no genera ninguna (DA16).
      * @param periodicidad el período entre vencimientos.
      * @return el <i>builder</i>.
      */
@@ -240,6 +244,9 @@ public final class Credito {
             BigDecimal suma = BigDecimal.ZERO;
             for (int i = 0; i < n; i++) {
                 LocalDate vence = generarPrimerVencimiento.plus(generarPeriodicidad.multipliedBy(i));
+                if (!Carga.anioAdmitido(vence.getYear())) {
+                    return new ArrayList<>();   // un vencimiento fuera del formato del MT (DA16): ninguna cuota
+                }
                 BigDecimal m = i < n - 1 ? monto : generarTotal.subtract(suma);
                 suma = suma.add(m);
                 lista.add(Cuota.create(m, vence));
@@ -394,7 +401,8 @@ public final class Credito {
             this.cuotasGeneradas = true;
             // un total fuera de la cota (DA9) ya llega nulo, con su original en la clave «total», que pasa a «cuotas»
             this.generarTotal = total;
-            this.generarPrimerVencimiento = primerVencimiento;
+            // un primer vencimiento con el año fuera de 1 a 9999 (DA16) no se carga y su original también va a «cuotas»
+            this.generarPrimerVencimiento = carga.fecha("primerVencimiento", primerVencimiento);
             this.generarPeriodicidad = periodicidad;
             if (cantidad != null && cantidad > MAX_CUOTAS) {
                 this.generarNoAdmitida = String.valueOf(cantidad);
@@ -402,10 +410,17 @@ public final class Credito {
             } else {
                 this.generarCantidad = cantidad;
             }
-            String totalNoAdmitido = carga.mapa().get("total");
-            if (totalNoAdmitido != null) {
-                carga.admitido("total");
-                carga.noAdmitido("cuotas", totalNoAdmitido);
+            // los dos datos que no se pudieron usar van bajo «cuotas», en el orden de los parámetros (DA3, DA4, DA16)
+            List<String> originales = new ArrayList<>();
+            for (String clave : new String[] {"total", "primerVencimiento"}) {
+                String original = carga.mapa().get(clave);
+                if (original != null) {
+                    carga.admitido(clave);
+                    originales.add(original);
+                }
+            }
+            if (!originales.isEmpty()) {
+                carga.noAdmitido("cuotas", String.join("; ", originales));
             }
             return this;
         }

@@ -73,6 +73,7 @@ import org.javabeanstack.sifen.core.types.TiTipDocRec;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.CasosEntrada;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
+import org.javabeanstack.sifen.test.entrada.CasoDeLista;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -91,6 +92,7 @@ public class EntradaDEConverterTest {
 
     /** Una factura vacía: solo lo que dice S1, S2, S3, S4, S8 y S11, y ningún dato inventado. */
     @Test
+    @CasoDeLista("S1")
     public void facturaVaciaCreaSoloLosGruposDeEstructura() throws Exception {
         EntradaDE entrada = EntradaDE.factura().codigoSeguridad("000000007").build();
         DocumentoElectronico de = convertir(entrada);
@@ -242,6 +244,7 @@ public class EntradaDEConverterTest {
 
     /** S7: gValorItem solo con precio; gCamIVA solo con afectación, tasa o proporción; los datos del ítem, copiados. */
     @Test
+    @CasoDeLista("S7")
     public void gruposDelItem() throws Exception {
         Item conTodo = Item.create("A", "ITEM A").unidadMedida(TcUniMed.kg).cantidad("1.5").precioUnitario("10.25").tipoCambio(7300)
                 .afectacionIva(4).tasaIva(5).proporcionIva(30).descuento(1).descuentoGlobal(2).anticipo(3).anticipoGlobal(4)
@@ -285,6 +288,7 @@ public class EntradaDEConverterTest {
 
     /** S8 y el emisor y receptor completos, con la ubicación y el DV. */
     @Test
+    @CasoDeLista("S8")
     public void emisorYReceptor() throws Exception {
         Emisor emisor = Emisor.create().ruc("80123456").tipoContribuyente(TiTipCont.PERSONA_JURIDICA).tipoRegimen(1)
                 .razonSocial("EMPRESA").nombreFantasia("FANTASIA").direccion("CALLE").numeroCasa(10)
@@ -331,6 +335,7 @@ public class EntradaDEConverterTest {
 
     /** S12: 1 con tipoCambio, 2 con tipoCambioPorItem. */
     @Test
+    @CasoDeLista("S12")
     public void condicionDelTipoDeCambio() throws Exception {
         TgOpeCom global = convertir(EntradaDE.factura().moneda("USD").tipoCambio("7300.25").build()).getgDatGralOpe().getgOpeCom();
         Assertions.assertEquals(TdCondTiCam.GLOBAL, global.getdCondTiCam());
@@ -342,6 +347,7 @@ public class EntradaDEConverterTest {
 
     /** S11 y el documento asociado electrónico e impreso. */
     @Test
+    @CasoDeLista("S11")
     public void documentosAsociados() throws Exception {
         DocumentoElectronico de = convertir(EntradaDE.notaCredito().documentoAsociado(DocumentoAsociado.electronico("CDC1"))
                 .documentoAsociado(DocumentoAsociado.impreso("12345678", 1, 2, 3, TiTIpoDoc.FACTURA, LocalDate.of(2026, 1, 1))).build());

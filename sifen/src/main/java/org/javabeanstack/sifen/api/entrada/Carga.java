@@ -24,6 +24,7 @@ package org.javabeanstack.sifen.api.entrada;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
@@ -44,6 +45,10 @@ import java.util.function.ToIntFunction;
 final class Carga {
     /** Cota de dígitos enteros y de decimales de los importes y las cantidades (DA9). */
     static final int MAX_DIGITOS = 18;
+    /** Primer año que cabe en el formato de fecha del MT (AAAA, F 10 y F 19; DA16). */
+    static final int ANIO_MINIMO = 1;
+    /** Último año que cabe en el formato de fecha del MT (AAAA; DA16). */
+    static final int ANIO_MAXIMO = 9999;
 
     private final LinkedHashMap<String, String> noAdmitidos = new LinkedHashMap<>();
 
@@ -305,58 +310,114 @@ final class Carga {
     }
 
     /**
-     * Una fecha con hora local (N3): se toma como hora de Asunción y se le quitan las fracciones de segundo (D37).
+     * La cota de fechas de DA16, en un solo lugar: el año tiene que caber en el formato AAAA del MT (de 1 a 9999). Se
+     * mira sobre la fecha ya normalizada (después de N3: llevarla a la hora de Asunción puede cambiar el año).
      *
-     * @param clave el nombre del dato.
-     * @param valor la fecha; {@code null} es «no cargado».
-     * @return la fecha normalizada.
+     * @param anio el año de la fecha ya normalizada.
+     * @return {@code true} si el año cabe en el formato del MT.
      */
-    LocalDateTime fecha(String clave, LocalDateTime valor) {
-        admitido(clave);
-        return valor == null ? null : valor.truncatedTo(ChronoUnit.SECONDS);
+    static boolean anioAdmitido(int anio) {
+        return anio >= ANIO_MINIMO && anio <= ANIO_MAXIMO;
     }
 
     /**
-     * Una fecha con zona (N3): pasa a la hora de Asunción, sin fracciones de segundo.
+     * Aplica la cota de DA16 a una fecha ya normalizada: si el año no cabe, la fecha no se carga y el valor original
+     * queda como no admitido (D26).
+     *
+     * @param <T> el tipo de la fecha normalizada.
+     * @param clave el nombre del dato.
+     * @param original lo que se pasó, antes de N3 (se guarda su {@code toString()}).
+     * @param normalizada la fecha ya normalizada.
+     * @param anio el año de la fecha normalizada.
+     * @return la fecha, o {@code null} si el año no cabe.
+     */
+    private <T> T cotaDeFecha(String clave, Object original, T normalizada, int anio) {
+        if (!anioAdmitido(anio)) {
+            noAdmitido(clave, original);
+            return null;
+        }
+        admitido(clave);
+        return normalizada;
+    }
+
+    /**
+     * Una fecha sin hora: se carga tal cual, con la cota de DA16. Una fecha con año fuera de 1 a 9999 no se carga:
+     * queda como valor no admitido.
      *
      * @param clave el nombre del dato.
      * @param valor la fecha; {@code null} es «no cargado».
-     * @return la fecha normalizada, o {@code null} si no se cargó o no se puede convertir (valor no admitido).
+     * @return la fecha, o {@code null} si no se cargó o su año no cabe en el formato del MT (valor no admitido).
+     */
+    LocalDate fecha(String clave, LocalDate valor) {
+        if (valor == null) {
+            admitido(clave);
+            return null;
+        }
+        return cotaDeFecha(clave, valor, valor, valor.getYear());
+    }
+
+    /**
+     * Una fecha con hora local (N3): se toma como hora de Asunción y se le quitan las fracciones de segundo (D37). Una
+     * fecha con año fuera de 1 a 9999 no se carga: queda como valor no admitido (DA16).
+     *
+     * @param clave el nombre del dato.
+     * @param valor la fecha; {@code null} es «no cargado».
+     * @return la fecha normalizada, o {@code null} si no se cargó o su año no cabe (valor no admitido).
+     */
+    LocalDateTime fecha(String clave, LocalDateTime valor) {
+        if (valor == null) {
+            admitido(clave);
+            return null;
+        }
+        LocalDateTime l = valor.truncatedTo(ChronoUnit.SECONDS);
+        return cotaDeFecha(clave, valor, l, l.getYear());
+    }
+
+    /**
+     * Una fecha con zona (N3): pasa a la hora de Asunción, sin fracciones de segundo. Una fecha con año fuera de 1 a
+     * 9999, ya en la hora de Asunción, no se carga: queda como valor no admitido (DA16).
+     *
+     * @param clave el nombre del dato.
+     * @param valor la fecha; {@code null} es «no cargado».
+     * @return la fecha normalizada, o {@code null} si no se cargó, no se puede convertir o su año no cabe (valor no
+     *         admitido).
      */
     LocalDateTime fecha(String clave, ZonedDateTime valor) {
         if (valor == null) {
             admitido(clave);
             return null;
         }
+        LocalDateTime l;
         try {
-            LocalDateTime l = valor.withZoneSameInstant(Valores.ASUNCION).toLocalDateTime().truncatedTo(ChronoUnit.SECONDS);
-            admitido(clave);
-            return l;
+            l = valor.withZoneSameInstant(Valores.ASUNCION).toLocalDateTime().truncatedTo(ChronoUnit.SECONDS);
         } catch (RuntimeException e) {
             noAdmitido(clave, valor);
             return null;
         }
+        return cotaDeFecha(clave, valor, l, l.getYear());
     }
 
     /**
-     * Un instante (N3): pasa a la hora de Asunción, sin fracciones de segundo.
+     * Un instante (N3): pasa a la hora de Asunción, sin fracciones de segundo. Un instante con año fuera de 1 a 9999, ya
+     * en la hora de Asunción, no se carga: queda como valor no admitido (DA16).
      *
      * @param clave el nombre del dato.
      * @param valor el instante; {@code null} es «no cargado».
-     * @return la fecha normalizada, o {@code null} si no se cargó o no se puede convertir (valor no admitido).
+     * @return la fecha normalizada, o {@code null} si no se cargó, no se puede convertir o su año no cabe (valor no
+     *         admitido).
      */
     LocalDateTime fecha(String clave, Instant valor) {
         if (valor == null) {
             admitido(clave);
             return null;
         }
+        LocalDateTime l;
         try {
-            LocalDateTime l = LocalDateTime.ofInstant(valor, Valores.ASUNCION).truncatedTo(ChronoUnit.SECONDS);
-            admitido(clave);
-            return l;
+            l = LocalDateTime.ofInstant(valor, Valores.ASUNCION).truncatedTo(ChronoUnit.SECONDS);
         } catch (RuntimeException e) {
             noAdmitido(clave, valor);
             return null;
         }
+        return cotaDeFecha(clave, valor, l, l.getYear());
     }
 }

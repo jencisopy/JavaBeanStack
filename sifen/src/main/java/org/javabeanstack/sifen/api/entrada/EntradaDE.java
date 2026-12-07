@@ -888,12 +888,13 @@ public final class EntradaDE {
          * Carga el timbrado ({@code dNumTim}, {@code dFeIniT}; obligatorios, JBS-C-04, JBS-C-13).
          *
          * @param numero el número de timbrado.
-         * @param inicioVigencia el inicio de vigencia del timbrado.
+         * @param inicioVigencia el inicio de vigencia del timbrado ({@code inicioTimbrado}). Una fecha con año fuera
+         *        de 1 a 9999 no se carga: queda como valor no admitido (DA16).
          * @return este <i>builder</i>.
          */
         public Builder timbrado(Integer numero, LocalDate inicioVigencia) {
             this.numeroTimbrado = carga.entero("numeroTimbrado", numero);
-            this.inicioTimbrado = inicioVigencia;
+            this.inicioTimbrado = carga.fecha("inicioTimbrado", inicioVigencia);
             return this;
         }
 
@@ -945,7 +946,8 @@ public final class EntradaDE {
          * Carga la fecha de emisión ({@code dFeEmiDE}; obligatoria, JBS-D-02). Se toma como hora de Asunción y se le
          * quitan las fracciones de segundo (N3, D37).
          *
-         * @param fecha la fecha y hora.
+         * @param fecha la fecha y hora. Una fecha con año fuera de 1 a 9999 no se carga: queda como valor no admitido
+         *        (DA16).
          * @return este <i>builder</i>.
          */
         public Builder fechaEmision(LocalDateTime fecha) {
@@ -957,7 +959,8 @@ public final class EntradaDE {
          * Carga la fecha de emisión desde una fecha con zona: pasa a la hora de Asunción, sin fracciones de segundo
          * (N3).
          *
-         * @param fecha la fecha y hora con zona.
+         * @param fecha la fecha y hora con zona; el año se mira ya en la hora de Asunción. Una fecha con año fuera de
+         *        1 a 9999 no se carga: queda como valor no admitido (DA16).
          * @return este <i>builder</i>.
          */
         public Builder fechaEmision(ZonedDateTime fecha) {
@@ -968,7 +971,8 @@ public final class EntradaDE {
         /**
          * Carga la fecha de emisión desde un instante: pasa a la hora de Asunción, sin fracciones de segundo (N3).
          *
-         * @param fecha el instante.
+         * @param fecha el instante; el año se mira ya en la hora de Asunción. Una fecha con año fuera de 1 a 9999 no
+         *        se carga: queda como valor no admitido (DA16).
          * @return este <i>builder</i>.
          */
         public Builder fechaEmision(Instant fecha) {
@@ -1037,7 +1041,8 @@ public final class EntradaDE {
          * Carga la fecha de firma ({@code dFecFirma}). Sin cargar, la pone {@code sign}. Se toma como hora de Asunción
          * y se le quitan las fracciones de segundo (N3).
          *
-         * @param fecha la fecha y hora.
+         * @param fecha la fecha y hora. Una fecha con año fuera de 1 a 9999 no se carga: queda como valor no admitido
+         *        (DA16).
          * @return este <i>builder</i>.
          */
         public Builder fechaFirma(LocalDateTime fecha) {
@@ -1049,7 +1054,8 @@ public final class EntradaDE {
          * Carga la fecha de firma desde una fecha con zona: pasa a la hora de Asunción, sin fracciones de segundo
          * (N3).
          *
-         * @param fecha la fecha y hora con zona.
+         * @param fecha la fecha y hora con zona; el año se mira ya en la hora de Asunción. Una fecha con año fuera de
+         *        1 a 9999 no se carga: queda como valor no admitido (DA16).
          * @return este <i>builder</i>.
          */
         public Builder fechaFirma(ZonedDateTime fecha) {
@@ -1060,7 +1066,8 @@ public final class EntradaDE {
         /**
          * Carga la fecha de firma desde un instante: pasa a la hora de Asunción, sin fracciones de segundo (N3).
          *
-         * @param fecha el instante.
+         * @param fecha el instante; el año se mira ya en la hora de Asunción. Una fecha con año fuera de 1 a 9999 no
+         *        se carga: queda como valor no admitido (DA16).
          * @return este <i>builder</i>.
          */
         public Builder fechaFirma(Instant fecha) {
@@ -1313,11 +1320,11 @@ public final class EntradaDE {
          * y {@code validate} da el aviso E010a en {@code getAvisos()}; la entrada sigue válida y el dato no sale en el
          * XML (S13, DA14).</p>
          *
-         * @param fecha la fecha.
+         * @param fecha la fecha. Una fecha con año fuera de 1 a 9999 no se carga: queda como valor no admitido (DA16).
          * @return este <i>builder</i>.
          */
         public Builder fechaEmisionRemision(LocalDate fecha) {
-            this.fechaEmisionRemision = fecha;
+            this.fechaEmisionRemision = carga.fecha("fechaEmisionRemision", fecha);
             return this;
         }
 
@@ -1625,11 +1632,11 @@ public final class EntradaDE {
          * <p>Fuera de su tipo de documento (la nota de remisión) se carga igual y lo informa la validación: crea
          * {@code gCamNRE} y {@code validate} da el error E500a, así que la entrada no es válida (S13, DA14).</p>
          *
-         * @param fecha la fecha.
+         * @param fecha la fecha. Una fecha con año fuera de 1 a 9999 no se carga: queda como valor no admitido (DA16).
          * @return este <i>builder</i>.
          */
         public Builder fechaFactura(LocalDate fecha) {
-            this.fechaFactura = fecha;
+            this.fechaFactura = carga.fecha("fechaFactura", fecha);
             return this;
         }
 

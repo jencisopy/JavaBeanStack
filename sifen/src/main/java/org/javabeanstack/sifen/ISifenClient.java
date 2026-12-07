@@ -181,7 +181,9 @@ public interface ISifenClient extends AutoCloseable {
      * @param entrada la entrada neutra.
      * @return el documento; nunca {@code null}.
      * @throws SifenException {@code JBS-VAL-01} si {@code entrada} es {@code null} (como {@code sign(null)});
-     *                        {@code JBS-INT-00} ante una falla interna no prevista. Nunca por el contenido.
+     *                        {@code JBS-INT-00} ante una falla interna no prevista, con la causa original y el id de
+     *                        correlación. Los dos salen con el mensaje de su código del catálogo, no con uno propio
+     *                        (DA15). Nunca por el contenido.
      */
     @Provisional
     default DocumentoElectronico toDocument(EntradaDE entrada) throws SifenException {
@@ -205,7 +207,9 @@ public interface ISifenClient extends AutoCloseable {
      *
      * @param entrada la entrada neutra.
      * @return el resultado; nunca {@code null}.
-     * @throws SifenException como {@link #toDocument(EntradaDE)}.
+     * @throws SifenException como {@link #toDocument(EntradaDE)}: {@code JBS-VAL-01} con {@code entrada} nula y
+     *                        {@code JBS-INT-00} ante una falla interna no prevista, los dos con el mensaje de su código
+     *                        del catálogo, no con uno propio (DA15).
      */
     @Provisional
     default EntradaValidada validate(EntradaDE entrada) throws SifenException {

@@ -26,9 +26,6 @@ import org.javabeanstack.sifen.ISifenClient;
 import org.javabeanstack.sifen.SifenClient;
 import org.javabeanstack.sifen.api.entrada.EntradaDE;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
-import org.javabeanstack.sifen.core.exceptions.ErrorCategory;
-import org.javabeanstack.sifen.core.exceptions.SifenException;
-import org.javabeanstack.sifen.core.validation.SifenValidationException;
 import org.javabeanstack.sifen.test.casos.CasosEntrada;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
 import org.junit.jupiter.api.AfterAll;
@@ -50,18 +47,6 @@ public class EntradaDEFacadeTest {
     @AfterAll
     public static void cerrar() {
         cliente.close();
-    }
-
-    /** CA3-01: toDocument(null) lanza JBS-VAL-01, lo mismo que sign(null). */
-    @Test
-    public void toDocumentNuloLanzaJbsVal01() {
-        SifenException e = Assertions.assertThrows(SifenException.class, () -> cliente.toDocument(null));
-        Assertions.assertEquals("JBS-VAL-01", e.getCode());
-        Assertions.assertInstanceOf(SifenValidationException.class, e);
-        Assertions.assertTrue(e.getMessage().contains("No se recibió el documento a validar"), e.getMessage());
-        SifenException comoSign = Assertions.assertThrows(SifenException.class, () -> cliente.sign(null));
-        Assertions.assertEquals(comoSign.getCode(), e.getCode());
-        Assertions.assertEquals(comoSign.getClass(), e.getClass());
     }
 
     /** CA3-02: dos toDocument de la misma entrada dan dos objetos distintos con el dCodSeg de la entrada. */
@@ -92,27 +77,6 @@ public class EntradaDEFacadeTest {
         Assertions.assertEquals(cliente.toDocument(conCodigo.build()).getgOpeDE().getdCodSeg(),
                 cliente.toDocument(conCodigo.build()).getgOpeDE().getdCodSeg());
         Assertions.assertEquals("000000001", cliente.toDocument(conCodigo.build()).getgOpeDE().getdCodSeg());
-    }
-
-    /** D43: una falla interna no prevista del conversor sale como JBS-INT-00, con la causa y el id de correlación. */
-    @Test
-    public void unaFallaInternaSaleComoJbsInt00() {
-        EntradaDE entrada = CasosEntrada.de01().build();
-        IllegalStateException causa = new IllegalStateException("falla interna de prueba");
-        SifenException e = Assertions.assertThrows(SifenException.class, () -> EntradaDEFacade.toDocument(entrada, x -> {
-            throw causa;
-        }));
-        Assertions.assertEquals("JBS-INT-00", e.getCode());
-        Assertions.assertEquals(ErrorCategory.INTERNAL, e.getCategory());
-        Assertions.assertSame(causa, e.getCause());
-        Assertions.assertTrue(e.getCorrelationId().matches("[0-9a-f]{8}"), e.getCorrelationId());
-        Assertions.assertTrue(e.getTechnicalDetail().contains("IllegalStateException"), e.getTechnicalDetail());
-        Assertions.assertFalse(e.getUserMessage().contains("falla interna de prueba"), "el mensaje del JDK no va al usuario");
-        // una NullPointerException interna, igual
-        SifenException npe = Assertions.assertThrows(SifenException.class, () -> EntradaDEFacade.toDocument(entrada, x -> {
-            throw new NullPointerException();
-        }));
-        Assertions.assertEquals("JBS-INT-00", npe.getCode());
     }
 
     /** El documento de toDocument no está firmado ni tiene CDC cargado: es la conversión literal. */

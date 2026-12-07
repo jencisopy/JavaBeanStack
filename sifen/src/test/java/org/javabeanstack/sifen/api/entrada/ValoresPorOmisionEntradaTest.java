@@ -34,6 +34,7 @@ import org.javabeanstack.sifen.core.types.TcUniMed;
 import org.javabeanstack.sifen.core.types.TiAfecIVA;
 import org.javabeanstack.sifen.core.types.TiTiPago;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
+import org.javabeanstack.sifen.test.entrada.CasoDeLista;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -72,6 +73,32 @@ public class ValoresPorOmisionEntradaTest {
 
     // ------------------------------------------------------------------ DV (dDVEmi, dDVRec, dDVProTar)
 
+    /**
+     * V01 (§5.6): la fila de los DV entera, los cinco datos (dDVEmi, dDVRec, dDVTrans, dDVProTar y dDVAg): sin cargar,
+     * {@code build()} calcula el DV sobre el RUC y el getter lo devuelve; cargado, pasa tal cual.
+     */
+    @Test
+    @CasoDeLista("V01")
+    public void losCincoDvSeCalculanSiNoSeCargan() {
+        String ruc = DatosEntrada.RUC_EMISOR;
+        Integer dv = dvDe(ruc);
+        Assertions.assertEquals(dv, Emisor.create().ruc(ruc).build().getDv(), "dDVEmi");
+        Assertions.assertEquals(dv, Receptor.contribuyente(ruc, 1, "X").build().getDv(), "dDVRec");
+        Transportista t = Transportista.contribuyente(ruc, "X").agente("AGENTE", "2345678", "CALLE").build();
+        Assertions.assertEquals(dv, t.getDv(), "dDVTrans");
+        Assertions.assertEquals(dvDe("2345678"), t.getDvAgente(), "dDVAg");
+        Assertions.assertEquals(dvDe("2345678"), PagoTarjeta.create(1, 1).procesadora("P", "2345678").build().getDvProcesadora(),
+                "dDVProTar");
+        // cargados, pasan tal cual (aunque estén mal: lo informa la validación)
+        Assertions.assertEquals(Integer.valueOf(8), Emisor.create().ruc(ruc).dv(8).build().getDv());
+        Assertions.assertEquals(Integer.valueOf(8), Receptor.contribuyente(ruc, 1, "X").dv(8).build().getDv());
+        Transportista cargado = Transportista.contribuyente(ruc, "X").dv(8).agente("AGENTE", "2345678", "CALLE").dvAgente(8).build();
+        Assertions.assertEquals(Integer.valueOf(8), cargado.getDv());
+        Assertions.assertEquals(Integer.valueOf(8), cargado.getDvAgente());
+        Assertions.assertEquals(Integer.valueOf(8), PagoTarjeta.create(1, 1).procesadora("P", "2345678").dvProcesadora(8).build()
+                .getDvProcesadora());
+    }
+
     @Test
     public void dvDelEmisor() {
         Assertions.assertEquals(dvDe(DatosEntrada.RUC_EMISOR), Emisor.create().ruc(DatosEntrada.RUC_EMISOR).build().getDv());
@@ -108,6 +135,7 @@ public class ValoresPorOmisionEntradaTest {
     // ------------------------------------------------------------------ cPaisRec
 
     @Test
+    @CasoDeLista("V02")
     public void paisDelReceptorContribuyente() {
         Assertions.assertEquals(PaisType.PRY, DatosEntrada.receptor().getPais());
         Assertions.assertEquals(PaisType.ARG, Receptor.contribuyente("1", 1, "X").pais(PaisType.ARG).build().getPais());
@@ -120,6 +148,7 @@ public class ValoresPorOmisionEntradaTest {
     // ------------------------------------------------------------------ cUniMed
 
     @Test
+    @CasoDeLista("V03")
     public void unidadDeMedida() {
         Assertions.assertEquals(TcUniMed.UNI, Item.create("A", "B").build().getUnidadMedida());
         Assertions.assertEquals(TcUniMed.kg, Item.create("A", "B").unidadMedida(TcUniMed.kg).build().getUnidadMedida());
@@ -131,6 +160,7 @@ public class ValoresPorOmisionEntradaTest {
     // ------------------------------------------------------------------ dDescItem, dDescGloItem
 
     @Test
+    @CasoDeLista("V04")
     public void descuentosEnCeroSoloConPrecioUnitario() {
         Item conPrecio = Item.create("A", "B").precioUnitario(100).build();
         Assertions.assertEquals(BigDecimal.ZERO, conPrecio.getDescuento());
@@ -149,6 +179,7 @@ public class ValoresPorOmisionEntradaTest {
     // ------------------------------------------------------------------ dPropIVA
 
     @Test
+    @CasoDeLista("V05")
     public void proporcionDelIvaCienConAfectacionGravada() {
         Assertions.assertEquals(BigDecimal.valueOf(100), Item.create("A", "B").afectacionIva(TiAfecIVA.GRAVADO).tasaIva(10).build().getProporcionIva());
         Assertions.assertEquals(BigDecimal.valueOf(30), Item.create("A", "B").afectacionIva(4).tasaIva(5).proporcionIva(30).build().getProporcionIva());
@@ -183,6 +214,7 @@ public class ValoresPorOmisionEntradaTest {
     // ------------------------------------------------------------------ dSisFact, iTipEmi, iTImp, redondeo
 
     @Test
+    @CasoDeLista("V07")
     public void sistemaDeFacturacion() {
         Assertions.assertEquals(Integer.valueOf(1), EntradaDE.factura().build().getSistemaFacturacion());
         Assertions.assertEquals(Integer.valueOf(2), EntradaDE.factura().sistemaFacturacion(2).build().getSistemaFacturacion());
@@ -190,6 +222,7 @@ public class ValoresPorOmisionEntradaTest {
     }
 
     @Test
+    @CasoDeLista("V08")
     public void tipoDeEmision() {
         Assertions.assertEquals(TTipEmi.NORMAL, EntradaDE.notaCredito().build().getTipoEmision());
         Assertions.assertEquals(TTipEmi.CONTINGENCIA, EntradaDE.factura().tipoEmision(TTipEmi.CONTINGENCIA).build().getTipoEmision());
@@ -197,23 +230,32 @@ public class ValoresPorOmisionEntradaTest {
     }
 
     @Test
+    @CasoDeLista("V09")
     public void tipoDeImpuesto() {
         Assertions.assertEquals(TTImp.IVA, EntradaDE.notaDebito().build().getTipoImpuesto());
         Assertions.assertEquals(TTImp.RENTA, EntradaDE.factura().tipoImpuesto(3).build().getTipoImpuesto());
         EntradaDE noAdmitido = EntradaDE.factura().tipoImpuesto(9).build();
         Assertions.assertNull(noAdmitido.getTipoImpuesto());
         Assertions.assertEquals("9", noAdmitido.getValoresNoAdmitidos().get("tipoImpuesto"));
+        // la otra mitad de la fila (M5-08): en la remisión no se aplica, queda null; cargado, se conserva (DA1)
+        Assertions.assertNull(EntradaDE.notaRemision().build().getTipoImpuesto());
+        Assertions.assertEquals(TTImp.IVA, EntradaDE.notaRemision().tipoImpuesto(TTImp.IVA).build().getTipoImpuesto());
     }
 
     @Test
+    @CasoDeLista("V10")
     public void redondeo() {
         Assertions.assertEquals(Boolean.TRUE, EntradaDE.factura().build().getRedondeoSedeco());
         Assertions.assertEquals(Boolean.FALSE, EntradaDE.factura().redondeoSedeco(false).build().getRedondeoSedeco());
+        // la otra mitad de la fila (M5-08): en la remisión no se aplica, queda null; cargado, se conserva (DA1)
+        Assertions.assertNull(EntradaDE.notaRemision().build().getRedondeoSedeco());
+        Assertions.assertEquals(Boolean.TRUE, EntradaDE.notaRemision().redondeoSedeco(true).build().getRedondeoSedeco());
     }
 
     // ------------------------------------------------------------------ dCodSeg
 
     @Test
+    @CasoDeLista("V11")
     public void codigoDeSeguridad() {
         // Given: un builder sin codigoSeguridad
         EntradaDE.Builder b = EntradaDE.factura();
@@ -240,6 +282,7 @@ public class ValoresPorOmisionEntradaTest {
     // ------------------------------------------------------------------ cMoneTiPag
 
     @Test
+    @CasoDeLista("V12")
     public void monedaDelPago() {
         // Given: el pago que arma el integrador, sin moneda
         Pago pago = Pago.create(TiTiPago.EFECTIVO).monto(22000).build();
@@ -274,6 +317,7 @@ public class ValoresPorOmisionEntradaTest {
     // ------------------------------------------------------------------ cMoneCuo y dCuotas
 
     @Test
+    @CasoDeLista("V13")
     public void monedaDeLasCuotas() {
         Credito credito = Credito.enCuotas().cuota(Cuota.create(100, FECHA)).build();
         EntradaDE e = DatosEntrada.factura().moneda(CMondT.USD).credito(credito).build();
@@ -288,6 +332,7 @@ public class ValoresPorOmisionEntradaTest {
     }
 
     @Test
+    @CasoDeLista("V14")
     public void cantidadDeCuotas() {
         Credito credito = Credito.enCuotas().cuota(Cuota.create(100, FECHA)).cuota(Cuota.create(100, FECHA.plusMonths(1))).build();
         Assertions.assertNull(credito.getCantidadCuotas());

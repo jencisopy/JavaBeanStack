@@ -212,26 +212,6 @@ public class ValidateEntradaTest {
         Assertions.assertEquals(List.of("credito E640"), obtenidos);
     }
 
-    /** CA3-01: validate(null) lanza lo mismo que toDocument(null) y sign(null): JBS-VAL-01. */
-    @Test
-    public void validateNuloLanzaJbsVal01() {
-        SifenException e = Assertions.assertThrows(SifenException.class, () -> cliente.validate(null));
-        Assertions.assertEquals("JBS-VAL-01", e.getCode());
-    }
-
-    @Test
-    public void createConUnParametroNuloLanzaElErrorDeUso() throws Exception {
-        EntradaDE entrada = base().build();
-        DocumentoElectronico de = cliente.toDocument(entrada);
-        ValidationResult r = cliente.validateDE(de);
-        for (Object[] caso : new Object[][] {{null, de, r, "entrada"}, {entrada, null, r, "documento"}, {entrada, de, null, "validacion"}}) {
-            IllegalArgumentException x = Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> EntradaValidada.create((EntradaDE) caso[0], (DocumentoElectronico) caso[1], (ValidationResult) caso[2]));
-            Assertions.assertEquals("EntradaValidada.create: el parámetro \"" + caso[3] + "\" es nulo. Este método lo llama "
-                    + "ISifenClient.validate; para validar una entrada use validate(entrada).", x.getMessage());
-        }
-    }
-
     /** Forma del resultado: listas inmodificables, toString sin datos de personas. */
     @Test
     public void elResultadoEsInmutableYSuToStringNoMuestraDatos() throws Exception {

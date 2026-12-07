@@ -69,6 +69,7 @@ import org.javabeanstack.sifen.core.types.TiTipDocAso;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.CasosEntrada;
+import org.javabeanstack.sifen.test.entrada.CasoDeLista;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -126,6 +127,7 @@ public class EntradaDEConverterRemisionTest {
 
     /** S3 en la remisión: cualquier dato de gOpeCom lo crea (lo informa D010a), incluida la marca de cambio por ítem. */
     @Test
+    @CasoDeLista("S3")
     public void enLaRemisionGOpeComSoloSiSeCargoAlgunoDeSusDatos() throws Exception {
         Assertions.assertEquals(TTipTra.VENTA_MERCADERIA, convertir(EntradaDE.notaRemision()
                 .tipoTransaccion(TTipTra.VENTA_MERCADERIA).build()).getgDatGralOpe().getgOpeCom().getiTipTra());
@@ -147,6 +149,7 @@ public class EntradaDEConverterRemisionTest {
 
     /** S4 en la remisión: gTotSub solo con la comisión o el redondeo cargados (F001a). */
     @Test
+    @CasoDeLista("S4")
     public void enLaRemisionGTotSubSoloConComisionORedondeo() throws Exception {
         DocumentoElectronico conRedondeo = convertir(EntradaDE.notaRemision().redondeoSedeco(false).build());
         Assertions.assertEquals(Boolean.FALSE, conRedondeo.getgTotSub().getRedondeo());
@@ -159,6 +162,7 @@ public class EntradaDEConverterRemisionTest {
 
     /** S15 y D42: la relevancia de la mercadería que pone {@code build()} en la remisión llega al ítem tal cual. */
     @Test
+    @CasoDeLista("S15")
     public void laRelevanciaPorOmisionLlegaAlItem() throws Exception {
         DocumentoElectronico de = convertir(EntradaDE.notaRemision().item(Item.create("A", "B").cantidad(1).build())
                 .item(Item.create("C", "D").cantidad(1).porcentajeQuiebraMerma(5).build()).build());
@@ -276,6 +280,7 @@ public class EntradaDEConverterRemisionTest {
 
     /** S9: un transporte sin salida ni transportista no los crea; las listas vacías van vacías. */
     @Test
+    @CasoDeLista("S9")
     public void transporteSinSubgrupos() throws Exception {
         TgTransp g = convertir(EntradaDE.notaRemision().transporte(Transporte.create(1, 1).build()).build())
                 .getgDtipDE().getgTransp();
@@ -290,6 +295,7 @@ public class EntradaDEConverterRemisionTest {
 
     /** S2 y S10: la autofactura crea gCamAE; sin vendedor queda vacío. */
     @Test
+    @CasoDeLista("S10")
     public void autofacturaSinVendedorCreaGCamAEVacio() throws Exception {
         DocumentoElectronico de = convertir(EntradaDE.autofactura().build());
         Assertions.assertEquals(TTiDE.AUTOFACTURA_ELECTRONICA, de.getgTimb().getiTiDE());
@@ -335,6 +341,7 @@ public class EntradaDEConverterRemisionTest {
      * ahí (S2). Reemplaza al test que fijaba la duda 1, rechazada.
      */
     @Test
+    @CasoDeLista("S13")
     public void elGrupoDeOtroTipoSeCreaSiSeCargoAlgunoDeSusDatos() throws Exception {
         Vendedor v = Vendedor.noContribuyente(1, "1", "V").build();
         DocumentoElectronico factura = convertir(EntradaDE.factura().vendedor(v).motivoTraslado(1).kilometros(5)
@@ -452,6 +459,7 @@ public class EntradaDEConverterRemisionTest {
 
     /** CA4-05: el vehículo deduce {@code dTipIdenVeh} (2 con matrícula; si no, 1 con identificación; si no, sin cargar). */
     @Test
+    @CasoDeLista("V06")
     public void vehiculoDeduceElTipoDeIdentificacion() throws Exception {
         Assertions.assertEquals(2, tipoIdentificacion(Vehiculo.create("A", "B").matricula("M").identificacion("I").build()));
         Assertions.assertEquals(1, tipoIdentificacion(Vehiculo.create("A", "B").identificacion("I").build()));

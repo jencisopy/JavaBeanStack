@@ -32,6 +32,7 @@ import java.util.Map;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TiTIpoDoc;
 import org.javabeanstack.sifen.core.types.TiTiPago;
+import org.javabeanstack.sifen.test.entrada.CasoDeLista;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -52,6 +53,7 @@ public class NormalizacionesEntradaTest {
     }
 
     @Test
+    @CasoDeLista("N1")
     public void n1NumeroDesdeTextoCompletaConCeros() {
         EntradaDE e = EntradaDE.factura().numero("1", " 2 ", "1").build();
         Assertions.assertEquals("001", e.getEstablecimiento());
@@ -102,6 +104,7 @@ public class NormalizacionesEntradaTest {
     // ------------------------------------------------------------------ N2: códigos primitivos
 
     @Test
+    @CasoDeLista("N2")
     public void n2ElCodigoAlfabeticoSeBuscaConTrimYSinDistinguirMayusculas() {
         Assertions.assertEquals(CMondT.PYG, EntradaDE.factura().moneda(" pyg ").build().getMoneda());
         Assertions.assertEquals(CMondT.USD, Pago.create(1).moneda("Usd").build().getMoneda());
@@ -122,6 +125,7 @@ public class NormalizacionesEntradaTest {
     // ------------------------------------------------------------------ N3: fechas
 
     @Test
+    @CasoDeLista("N3")
     public void n3UnaFechaConOtraZonaSaleEnHoraDeAsuncion() {
         // 12:00 UTC del 15 de enero son las 09:00 en Asunción (UTC-3, con las reglas vieja y nueva)
         ZonedDateTime utc = ZonedDateTime.of(2026, 1, 15, 12, 0, 0, 0, ZoneId.of("UTC"));
@@ -159,6 +163,7 @@ public class NormalizacionesEntradaTest {
     // ------------------------------------------------------------------ N4: textos
 
     @Test
+    @CasoDeLista("N4")
     public void n4LosTextosSeRecortanYVacioEsNoCargado() {
         Emisor e = Emisor.create().razonSocial("  EMPRESA  ").nombreFantasia("   ").telefono("").build();
         Assertions.assertEquals("EMPRESA", e.getRazonSocial());
@@ -176,6 +181,7 @@ public class NormalizacionesEntradaTest {
     // ------------------------------------------------------------------ N5: importes
 
     @Test
+    @CasoDeLista("N5")
     public void n5LosAtajosStringYLongDanLoMismoQueBigDecimal() {
         Item bd = Item.create("A", "B").cantidad(new BigDecimal("2")).precioUnitario(new BigDecimal("2.5")).build();
         Item tx = Item.create("A", "B").cantidad("2").precioUnitario(" 2.5 ").build();
@@ -223,6 +229,7 @@ public class NormalizacionesEntradaTest {
     // ------------------------------------------------------------------ N6: GTIN como texto
 
     @Test
+    @CasoDeLista("N6")
     public void n6UnGtinConSoloDigitosPasaANumero() {
         Item i = Item.create("A", "B").gtin(" 7891234567890 ").gtinPaquete("17891234567897").build();
         Assertions.assertEquals(7891234567890L, i.getGtin());
