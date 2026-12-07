@@ -159,8 +159,8 @@ public class EntradaDECashPaymentTest {
 
     /**
      * CA3-04 (parte de la remisión, por {@code Tg*}): sin totales, el pago queda sin monto y la validación informa E600a
-     * (aviso). La remisión por la entrada llega con {@code notaRemision()} en §4.1 (DA1); hasta entonces se prueba el paso
-     * sobre la remisión DE-23 armada por {@code Tg*}.
+     * (aviso). Acá se prueba el paso sobre la remisión DE-23 armada por {@code Tg*}; la remisión armada por la entrada
+     * ({@code notaRemision()...contadoEfectivo()}, §4.4, DA12) está en {@code RemisionEntradaTest}.
      */
     @Test
     public void remisionSinTotalesDejaElPagoSinMonto() throws Exception {

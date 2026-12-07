@@ -169,6 +169,27 @@ public final class Item {
     }
 
     /**
+     * Una copia de este ítem con la relevancia de la mercadería «sin tolerancia» (D42): 1 (tolerancia de quiebra), 0 y
+     * 0. Solo si el ítem no trae ninguno de los tres datos, ni cargado ni con un valor no admitido (E1-23): si trae
+     * alguno, no se completa nada y lo que falte lo informa la validación (E715, E717). La usa {@code EntradaDE.build()}
+     * solo en la nota de remisión.
+     *
+     * @return este mismo ítem si trae alguno de los tres datos; si no, uno nuevo con los tres.
+     */
+    Item conRelevanciaPorOmision() {
+        if (relevanciaMercaderia != null || cantidadQuiebraMerma != null || porcentajeQuiebraMerma != null
+                || noAdmitidos.containsKey("relevanciaMercaderia") || noAdmitidos.containsKey("cantidadQuiebraMerma")
+                || noAdmitidos.containsKey("porcentajeQuiebraMerma")) {
+            return this;
+        }
+        Builder b = create(this);
+        b.relevanciaMercaderia = TcRelMerc.TOLERANCIA_DE_QUIEBRA;
+        b.cantidadQuiebraMerma = BigDecimal.ZERO;
+        b.porcentajeQuiebraMerma = BigDecimal.ZERO;
+        return b.build();
+    }
+
+    /**
      * Devuelve el código interno ({@code dCodInt}).
      *
      * @return el código, o {@code null} si no se cargó.

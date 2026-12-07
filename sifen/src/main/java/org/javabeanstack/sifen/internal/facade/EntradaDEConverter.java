@@ -22,6 +22,7 @@
  */
 package org.javabeanstack.sifen.internal.facade;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import org.javabeanstack.sifen.api.entrada.ActividadEconomica;
@@ -31,20 +32,30 @@ import org.javabeanstack.sifen.api.entrada.DocumentoAsociado;
 import org.javabeanstack.sifen.api.entrada.Emisor;
 import org.javabeanstack.sifen.api.entrada.EntradaDE;
 import org.javabeanstack.sifen.api.entrada.Item;
+import org.javabeanstack.sifen.api.entrada.Local;
 import org.javabeanstack.sifen.api.entrada.Pago;
 import org.javabeanstack.sifen.api.entrada.PagoCheque;
 import org.javabeanstack.sifen.api.entrada.PagoTarjeta;
 import org.javabeanstack.sifen.api.entrada.Receptor;
+import org.javabeanstack.sifen.api.entrada.Transporte;
+import org.javabeanstack.sifen.api.entrada.Transportista;
 import org.javabeanstack.sifen.api.entrada.Ubicacion;
+import org.javabeanstack.sifen.api.entrada.Vehiculo;
+import org.javabeanstack.sifen.api.entrada.Vendedor;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.core.fields.request.de.TdDatGralOpe;
 import org.javabeanstack.sifen.core.fields.request.de.TgActEco;
+import org.javabeanstack.sifen.core.fields.request.de.TgCamAE;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamCond;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamDEAsoc;
+import org.javabeanstack.sifen.core.fields.request.de.TgCamEnt;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamFE;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamIVA;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamItem;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamNCDE;
+import org.javabeanstack.sifen.core.fields.request.de.TgCamNRE;
+import org.javabeanstack.sifen.core.fields.request.de.TgCamSal;
+import org.javabeanstack.sifen.core.fields.request.de.TgCamTrans;
 import org.javabeanstack.sifen.core.fields.request.de.TgCuotas;
 import org.javabeanstack.sifen.core.fields.request.de.TgDatRec;
 import org.javabeanstack.sifen.core.fields.request.de.TgDtipDE;
@@ -57,14 +68,17 @@ import org.javabeanstack.sifen.core.fields.request.de.TgPagCred;
 import org.javabeanstack.sifen.core.fields.request.de.TgPagTarCD;
 import org.javabeanstack.sifen.core.fields.request.de.TgTimb;
 import org.javabeanstack.sifen.core.fields.request.de.TgTotSub;
+import org.javabeanstack.sifen.core.fields.request.de.TgTransp;
 import org.javabeanstack.sifen.core.fields.request.de.TgValorItem;
 import org.javabeanstack.sifen.core.fields.request.de.TgValorRestaItem;
+import org.javabeanstack.sifen.core.fields.request.de.TgVehTras;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.core.types.TdCondTiCam;
 import org.javabeanstack.sifen.core.types.TiCondCred;
 import org.javabeanstack.sifen.core.types.TiCondOpe;
 import org.javabeanstack.sifen.core.types.TiNatRec;
+import org.javabeanstack.sifen.core.types.TiNatVen;
 import org.javabeanstack.sifen.core.types.TiTiPago;
 import org.javabeanstack.sifen.core.types.TiTipDocAso;
 
@@ -78,10 +92,13 @@ import org.javabeanstack.sifen.core.types.TiTipDocAso;
  * ({@code Integer} a {@code short} o {@code int}) ya caben en el tipo de destino: el rango lo controla
  * {@code build()} (D27), y acá solo se cambia el tipo.</p>
  *
- * <p>Reglas de estructura (S1 a S15) para la factura y las notas de crédito y débito; la remisión, la autofactura y
- * el transporte son de la Fase 4 (§4.2). Un dato que no corresponde al tipo de documento se carga igual y lo informa
- * la validación (S13). Con {@code contadoEfectivo()} crea el pago en efectivo sin monto: el monto lo completa
- * {@code EntradaDECashPayment}, otro paso de este paquete.</p>
+ * <p>Reglas de estructura (S1 a S15) para los cinco tipos de documento: la factura y las notas (Fase 3, §3.1) y la
+ * remisión, la autofactura y el transporte (Fase 4, §4.2), con el mismo código de transporte en la factura y en la
+ * remisión (S9). Un dato que no corresponde al tipo de documento se carga igual y lo informa
+ * la validación (S13, DA14): su grupo se crea si algún getter suyo no es {@code null} (el armado escribe solo el grupo
+ * del {@code iTiDE}, salvo la lectura de {@code gCamNRE.iMotEmiNR} para el {@code gTransp}). Con
+ * {@code contadoEfectivo()} crea el pago en efectivo sin monto: el monto lo completa {@code EntradaDECashPayment}, otro
+ * paso de este paquete.</p>
  *
  * <p>No lanza por contenido. Una falla interna no prevista la traduce {@code EntradaDEFacade} a
  * {@code JBS-INT-00} (D43).</p>
@@ -109,11 +126,26 @@ final class EntradaDEConverter {
         de.setgTimb(timbrado(entrada));
         de.setgDatGralOpe(datosGenerales(entrada));
         de.setgDtipDE(datosDelTipo(entrada));
-        if (entrada.getTipoDocumento() != TTiDE.NOTA_DE_REMISION_ELECTRONICA) {
+        // S4: gTotSub siempre, salvo en la remisión, donde solo va si se cargó la comisión o el redondeo (F001a)
+        if (!esRemision(entrada) || entrada.getComision() != null || entrada.getRedondeoSedeco() != null) {
             de.setgTotSub(totales(entrada));
         }
         de.setgCamDEAsocList(documentosAsociados(entrada.getDocumentosAsociados()));
         return de;
+    }
+
+    private static boolean esRemision(EntradaDE entrada) {
+        return entrada.getTipoDocumento() == TTiDE.NOTA_DE_REMISION_ELECTRONICA;
+    }
+
+    /**
+     * S3 en la remisión: si se cargó alguno de los datos de {@code gOpeCom} (lo informa D010a). La marca de cambio por
+     * ítem cuenta, porque escribe {@code dCondTiCam}, que es de ese grupo.
+     */
+    private static boolean conOperacionComercial(EntradaDE entrada) {
+        return entrada.getTipoTransaccion() != null || entrada.getTipoImpuesto() != null || entrada.getMoneda() != null
+                || entrada.getTipoCambio() != null || entrada.isTipoCambioPorItem()
+                || entrada.getCondicionAnticipo() != null;
     }
 
     // ------------------------------------------------------------------ S1: grupos de siempre
@@ -165,8 +197,8 @@ final class EntradaDEConverter {
         if (entrada.getFechaEmision() != null) {
             gral.setdFeEmiDE(entrada.getFechaEmision());
         }
-        // S3: gOpeCom siempre, salvo en la remisión (Fase 4)
-        if (entrada.getTipoDocumento() != TTiDE.NOTA_DE_REMISION_ELECTRONICA) {
+        // S3: gOpeCom siempre, salvo en la remisión, donde solo va si se cargó alguno de sus datos
+        if (!esRemision(entrada) || conOperacionComercial(entrada)) {
             gral.setgOpeCom(operacionComercial(entrada));
         }
         // S8: emisor y receptor, solo si se cargaron
@@ -355,15 +387,26 @@ final class EntradaDEConverter {
     private static TgDtipDE datosDelTipo(EntradaDE entrada) {
         TgDtipDE dtip = new TgDtipDE();
         TTiDE tipo = entrada.getTipoDocumento();
-        // S2: el grupo propio se crea siempre, aunque no tenga datos
-        if (tipo == TTiDE.FACTURA_ELECTRONICA) {
+        // S2: el grupo propio se crea siempre, aunque no tenga datos. S13 y DA14: el grupo de otro tipo se crea si algún
+        // getter suyo no es null, y lo informa la validación (E010a, E300a, E400a avisos; E500a error). Un valor no
+        // admitido deja el getter en null: no crea el grupo y lo informa validate como valor no admitido (D26).
+        if (tipo == TTiDE.FACTURA_ELECTRONICA || conDatosFactura(entrada)) {
             dtip.setgCamFE(camposFactura(entrada));
-        } else if (tipo == TTiDE.NOTA_DE_CREDITO_ELECTRONICA || tipo == TTiDE.NOTA_DE_DEBITO_ELECTRONICA) {
+        }
+        if (tipo == TTiDE.AUTOFACTURA_ELECTRONICA || entrada.getVendedor() != null) {
+            // S10: los datos de gCamAE salen del vendedor; sin vendedor queda vacío
+            dtip.setgCamAE(autofactura(entrada.getVendedor()));
+        }
+        if (tipo == TTiDE.NOTA_DE_CREDITO_ELECTRONICA || tipo == TTiDE.NOTA_DE_DEBITO_ELECTRONICA
+                || entrada.getMotivo() != null) {
             TgCamNCDE nota = new TgCamNCDE();
             if (entrada.getMotivo() != null) {
                 nota.setiMotEmi(entrada.getMotivo());
             }
             dtip.setgCamNCDE(nota);
+        }
+        if (tipo == TTiDE.NOTA_DE_REMISION_ELECTRONICA || conDatosRemision(entrada)) {
+            dtip.setgCamNRE(remision(entrada));
         }
         // S5: gCamCond solo si se cargó la condición, en cualquier tipo de documento (fuera de FE y AFE, E600a)
         if (entrada.isContado() || entrada.isCredito()) {
@@ -375,7 +418,308 @@ final class EntradaDEConverter {
             items.add(item(item));
         }
         dtip.setgCamItemList(items);
+        // S9: gTransp solo si se cargó el transporte, en cualquier tipo de documento (el mismo código en FE y NR)
+        if (entrada.getTransporte() != null) {
+            dtip.setgTransp(transporte(entrada.getTransporte()));
+        }
         return dtip;
+    }
+
+    /** DA14: algún dato de {@code gCamFE} cargado (para crearlo fuera de la factura). */
+    private static boolean conDatosFactura(EntradaDE entrada) {
+        return entrada.getIndicadorPresencia() != null || entrada.getDescripcionPresencia() != null
+                || entrada.getFechaEmisionRemision() != null;
+    }
+
+    /** DA14: algún dato de {@code gCamNRE} cargado (para crearlo fuera de la remisión). */
+    private static boolean conDatosRemision(EntradaDE entrada) {
+        return entrada.getMotivoTraslado() != null || entrada.getDescripcionMotivoTraslado() != null
+                || entrada.getResponsableEmision() != null || entrada.getKilometros() != null
+                || entrada.getFechaFactura() != null;
+    }
+
+    private static TgCamNRE remision(EntradaDE entrada) {
+        TgCamNRE nr = new TgCamNRE();
+        if (entrada.getMotivoTraslado() != null) {
+            nr.setiMotEmiNR(entrada.getMotivoTraslado());
+        }
+        if (entrada.getDescripcionMotivoTraslado() != null) {
+            nr.setdDesMotEmiNR(entrada.getDescripcionMotivoTraslado());
+        }
+        if (entrada.getResponsableEmision() != null) {
+            nr.setiRespEmiNR(entrada.getResponsableEmision());
+        }
+        if (entrada.getKilometros() != null) {
+            nr.setdKmR(entrada.getKilometros());
+        }
+        if (entrada.getFechaFactura() != null) {
+            nr.setdFecEm(entrada.getFechaFactura());
+        }
+        return nr;
+    }
+
+    private static TgCamAE autofactura(Vendedor v) {
+        TgCamAE ae = new TgCamAE();
+        if (v == null) {
+            return ae;
+        }
+        ae.setiNatVen(v.isExtranjero() ? TiNatVen.EXTRANJERO : TiNatVen.NO_CONTRIBUYENTE);
+        if (v.getTipoDocumento() != null) {
+            ae.setiTipIDVen(v.getTipoDocumento());
+        }
+        if (v.getNumeroDocumento() != null) {
+            ae.setdNumIDVen(v.getNumeroDocumento());
+        }
+        if (v.getNombre() != null) {
+            ae.setdNomVen(v.getNombre());
+        }
+        if (v.getDireccion() != null) {
+            ae.setdDirVen(v.getDireccion());
+        }
+        if (v.getNumeroCasa() != null) {
+            ae.setdNumCasVen(v.getNumeroCasa());
+        }
+        Ubicacion u = v.getUbicacion();
+        if (u != null) {
+            if (u.getDepartamento() != null) {
+                ae.setcDepVen(u.getDepartamento());
+            }
+            if (u.getDistrito() != null) {
+                ae.setcDisVen(u.getDistrito().shortValue());
+            }
+            if (u.getDescripcionDistrito() != null) {
+                ae.setdDesDisVen(u.getDescripcionDistrito());
+            }
+            if (u.getCiudad() != null) {
+                ae.setcCiuVen(u.getCiudad());
+            }
+            if (u.getDescripcionCiudad() != null) {
+                ae.setdDesCiuVen(u.getDescripcionCiudad());
+            }
+        }
+        if (v.getDireccionTransaccion() != null) {
+            ae.setdDirProv(v.getDireccionTransaccion());
+        }
+        Ubicacion p = v.getUbicacionTransaccion();
+        if (p != null) {
+            if (p.getDepartamento() != null) {
+                ae.setcDepProv(p.getDepartamento());
+            }
+            if (p.getDistrito() != null) {
+                ae.setcDisProv(p.getDistrito().shortValue());
+            }
+            if (p.getDescripcionDistrito() != null) {
+                ae.setdDesDisProv(p.getDescripcionDistrito());
+            }
+            if (p.getCiudad() != null) {
+                ae.setcCiuProv(p.getCiudad());
+            }
+            if (p.getDescripcionCiudad() != null) {
+                ae.setdDesCiuProv(p.getDescripcionCiudad());
+            }
+        }
+        return ae;
+    }
+
+    // ------------------------------------------------------------------ S9: transporte (factura y remisión)
+
+    private static TgTransp transporte(Transporte t) {
+        TgTransp g = new TgTransp();
+        if (t.getTipo() != null) {
+            g.setiTipTrans(t.getTipo());
+        }
+        if (t.getModalidad() != null) {
+            g.setiModTrans(t.getModalidad());
+        }
+        if (t.getResponsableFlete() != null) {
+            g.setiRespFlete(t.getResponsableFlete());
+        }
+        if (t.getCondicionNegociacion() != null) {
+            g.setcCondNeg(t.getCondicionNegociacion());
+        }
+        if (t.getNumeroManifiesto() != null) {
+            g.setdNuManif(t.getNumeroManifiesto());
+        }
+        if (t.getNumeroDespacho() != null) {
+            g.setdNuDespImp(t.getNumeroDespacho());
+        }
+        if (t.getInicioTraslado() != null) {
+            g.setdIniTras(t.getInicioTraslado());
+        }
+        if (t.getFinTraslado() != null) {
+            g.setdFinTras(t.getFinTraslado());
+        }
+        if (t.getPaisDestino() != null) {
+            g.setcPaisDest(t.getPaisDestino());
+        }
+        // S9: gCamSal y gCamTrans solo si se cargaron; gCamEnt[] y gVehTras[], listas con lo cargado
+        if (t.getSalida() != null) {
+            g.setgCamSal(salida(t.getSalida()));
+        }
+        List<TgCamEnt> entregas = new ArrayList<>();
+        for (Local l : t.getEntregas()) {
+            entregas.add(entrega(l));
+        }
+        g.setgCamEntList(entregas);
+        List<TgVehTras> vehiculos = new ArrayList<>();
+        for (Vehiculo v : t.getVehiculos()) {
+            vehiculos.add(vehiculo(v));
+        }
+        g.setgVehTrasList(vehiculos);
+        if (t.getTransportista() != null) {
+            g.setgCamTrans(transportista(t.getTransportista()));
+        }
+        return g;
+    }
+
+    private static TgCamSal salida(Local l) {
+        TgCamSal g = new TgCamSal();
+        if (l.getDireccion() != null) {
+            g.setdDirLocSal(l.getDireccion());
+        }
+        if (l.getNumeroCasa() != null) {
+            g.setdNumCasSal(l.getNumeroCasa().shortValue());
+        }
+        if (l.getComplementoDireccion1() != null) {
+            g.setdComp1Sal(l.getComplementoDireccion1());
+        }
+        if (l.getComplementoDireccion2() != null) {
+            g.setdComp2Sal(l.getComplementoDireccion2());
+        }
+        Ubicacion u = l.getUbicacion();
+        if (u != null) {
+            if (u.getDepartamento() != null) {
+                g.setcDepSal(u.getDepartamento());
+            }
+            if (u.getDistrito() != null) {
+                g.setcDisSal(u.getDistrito().shortValue());
+            }
+            if (u.getDescripcionDistrito() != null) {
+                g.setdDesDisSal(u.getDescripcionDistrito());
+            }
+            if (u.getCiudad() != null) {
+                g.setcCiuSal(u.getCiudad());
+            }
+            if (u.getDescripcionCiudad() != null) {
+                g.setdDesCiuSal(u.getDescripcionCiudad());
+            }
+        }
+        if (l.getTelefono() != null) {
+            g.setdTelSal(l.getTelefono());
+        }
+        return g;
+    }
+
+    private static TgCamEnt entrega(Local l) {
+        TgCamEnt g = new TgCamEnt();
+        if (l.getDireccion() != null) {
+            g.setdDirLocEnt(l.getDireccion());
+        }
+        if (l.getNumeroCasa() != null) {
+            g.setdNumCasEnt(l.getNumeroCasa().shortValue());
+        }
+        if (l.getComplementoDireccion1() != null) {
+            g.setdComp1Ent(l.getComplementoDireccion1());
+        }
+        if (l.getComplementoDireccion2() != null) {
+            g.setdComp2Ent(l.getComplementoDireccion2());
+        }
+        Ubicacion u = l.getUbicacion();
+        if (u != null) {
+            if (u.getDepartamento() != null) {
+                g.setcDepEnt(u.getDepartamento());
+            }
+            if (u.getDistrito() != null) {
+                g.setcDisEnt(u.getDistrito().shortValue());
+            }
+            if (u.getDescripcionDistrito() != null) {
+                g.setdDesDisEnt(u.getDescripcionDistrito());
+            }
+            if (u.getCiudad() != null) {
+                g.setcCiuEnt(u.getCiudad());
+            }
+            if (u.getDescripcionCiudad() != null) {
+                g.setdDesCiuEnt(u.getDescripcionCiudad());
+            }
+        }
+        if (l.getTelefono() != null) {
+            g.setdTelEnt(l.getTelefono());
+        }
+        return g;
+    }
+
+    private static TgVehTras vehiculo(Vehiculo v) {
+        TgVehTras g = new TgVehTras();
+        if (v.getTipo() != null) {
+            g.setdTiVehTras(v.getTipo());
+        }
+        if (v.getMarca() != null) {
+            g.setdMarVeh(v.getMarca());
+        }
+        if (v.getTipoIdentificacion() != null) {
+            g.setdTipIdenVeh(v.getTipoIdentificacion().shortValue());
+        }
+        if (v.getIdentificacion() != null) {
+            g.setdNroIDVeh(v.getIdentificacion());
+        }
+        if (v.getDatosAdicionales() != null) {
+            g.setdAdicVeh(v.getDatosAdicionales());
+        }
+        if (v.getMatricula() != null) {
+            g.setdNroMatVeh(v.getMatricula());
+        }
+        if (v.getNumeroVuelo() != null) {
+            g.setdNroVuelo(v.getNumeroVuelo());
+        }
+        return g;
+    }
+
+    private static TgCamTrans transportista(Transportista t) {
+        TgCamTrans g = new TgCamTrans();
+        g.setiNatTrans(t.isContribuyente() ? TiNatRec.CONTRIBUYENTE : TiNatRec.NO_CONTRIBUYENTE);
+        if (t.getNombre() != null) {
+            g.setdNomTrans(t.getNombre());
+        }
+        if (t.getRuc() != null) {
+            g.setdRucTrans(t.getRuc());
+        }
+        if (t.getDv() != null) {
+            g.setdDVTrans(t.getDv().shortValue());
+        }
+        if (t.getTipoDocumento() != null) {
+            g.setiTipIDTrans(t.getTipoDocumento());
+        }
+        if (t.getNumeroDocumento() != null) {
+            g.setdNumIDTrans(t.getNumeroDocumento());
+        }
+        if (t.getNacionalidad() != null) {
+            g.setcNacTrans(t.getNacionalidad());
+        }
+        if (t.getDocumentoChofer() != null) {
+            g.setdNumIDChof(t.getDocumentoChofer());
+        }
+        if (t.getNombreChofer() != null) {
+            g.setdNomChof(t.getNombreChofer());
+        }
+        if (t.getDomicilioFiscal() != null) {
+            g.setdDomFisc(t.getDomicilioFiscal());
+        }
+        if (t.getDireccionChofer() != null) {
+            g.setdDirChof(t.getDireccionChofer());
+        }
+        if (t.getNombreAgente() != null) {
+            g.setdNombAg(t.getNombreAgente());
+        }
+        if (t.getRucAgente() != null) {
+            g.setdRucAg(t.getRucAgente());
+        }
+        if (t.getDvAgente() != null) {
+            g.setdDVAg(t.getDvAgente().shortValue());
+        }
+        if (t.getDireccionAgente() != null) {
+            g.setdDirAge(t.getDireccionAgente());
+        }
+        return g;
     }
 
     private static TgCamFE camposFactura(EntradaDE entrada) {
@@ -623,7 +967,10 @@ final class EntradaDEConverter {
 
     // ------------------------------------------------------------------ S4 y S11
 
-    /** S4: {@code new TgTotSub()} con el redondeo de la entrada y la comisión, si se cargó. */
+    /**
+     * S4: {@code new TgTotSub()} con el redondeo de la entrada y la comisión, si se cargó. En la remisión solo se llama
+     * si se cargó alguno de los dos.
+     */
     private static TgTotSub totales(EntradaDE entrada) {
         TgTotSub tot = new TgTotSub();
         if (entrada.getRedondeoSedeco() != null) {
@@ -644,6 +991,8 @@ final class EntradaDEConverter {
                 g.setiTipDocAso(TiTipDocAso.ELECTRONICO);
             } else if (d.isImpreso()) {
                 g.setiTipDocAso(TiTipDocAso.IMPRESO);
+            } else if (d.isConstancia()) {
+                g.setiTipDocAso(TiTipDocAso.CONSTANCIA_ELECTRONICA);
             }
             if (d.getCdc() != null) {
                 g.setdCdCDERef(d.getCdc());
@@ -665,6 +1014,15 @@ final class EntradaDEConverter {
             }
             if (d.getFecha() != null) {
                 g.setdFecEmiDI(d.getFecha());
+            }
+            if (d.getTipoConstancia() != null) {
+                g.setiTipCons(d.getTipoConstancia());
+            }
+            if (d.getNumeroConstancia() != null) {
+                g.setdNumCons(BigInteger.valueOf(d.getNumeroConstancia()));
+            }
+            if (d.getNumeroControl() != null) {
+                g.setdNumControl(d.getNumeroControl());
             }
             lista.add(g);
         }

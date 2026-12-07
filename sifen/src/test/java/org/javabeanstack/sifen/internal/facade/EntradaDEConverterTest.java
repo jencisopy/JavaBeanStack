@@ -70,6 +70,7 @@ import org.javabeanstack.sifen.core.types.TiTiPago;
 import org.javabeanstack.sifen.core.types.TiTipCont;
 import org.javabeanstack.sifen.core.types.TiTipDocAso;
 import org.javabeanstack.sifen.core.types.TiTipDocRec;
+import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.CasosEntrada;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
 import org.junit.jupiter.api.Assertions;
@@ -162,7 +163,7 @@ public class EntradaDEConverterTest {
     @Test
     public void contadoConYSinPagos() throws Exception {
         Pago tarjeta = Pago.create(TiTiPago.TARJETA_DE_CREDITO).monto("100.50").moneda("USD").tipoCambio(7300)
-                .descripcion("VISA").tarjeta(PagoTarjeta.create(TiDenTarj.VISA, TiForProPa.POS).procesadora("PROC SA", "80000001")
+                .descripcion("VISA").tarjeta(PagoTarjeta.create(TiDenTarj.VISA, TiForProPa.POS).procesadora("PROC SA", CasosDePrueba.RUC_EMISOR)
                         .codigoAutorizacion(1234567890L).titular("TITULAR").ultimosDigitos(1234).build()).build();
         Pago cheque = Pago.create(TiTiPago.CHEQUE).monto(5).cheque(PagoCheque.create("12", "BANCO")).build();
         DocumentoElectronico de = convertir(EntradaDE.factura().moneda(CMondT.PYG).contado(tarjeta, cheque).build());
@@ -179,7 +180,7 @@ public class EntradaDEConverterTest {
         Assertions.assertEquals(TiDenTarj.VISA, t.getgPagTarCD().getiDenTarj());
         Assertions.assertEquals(TiForProPa.POS, t.getgPagTarCD().getiForProPa());
         Assertions.assertEquals("PROC SA", t.getgPagTarCD().getdRSProTar());
-        Assertions.assertEquals("80000001", t.getgPagTarCD().getdRUCProTar());
+        Assertions.assertEquals(CasosDePrueba.RUC_EMISOR, t.getgPagTarCD().getdRUCProTar());
         Assertions.assertEquals(1234567890L, t.getgPagTarCD().getdCodAuOpe());
         Assertions.assertEquals("TITULAR", t.getgPagTarCD().getdNomTit());
         Assertions.assertEquals((short) 1234, t.getgPagTarCD().getdNumTarj());

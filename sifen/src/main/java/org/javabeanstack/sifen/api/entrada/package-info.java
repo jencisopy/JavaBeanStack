@@ -22,10 +22,11 @@
  */
 /**
  * <b>Entrada neutra</b> de {@code jbs-sifen} (plan JBSENT, PROVISIONAL): tipos inmutables, en español y con
- * <i>builder</i> para armar una factura, una nota de crédito o una nota de débito sin tocar el grafo {@code Tg*}.
+ * <i>builder</i> para armar una factura, una autofactura, una nota de crédito, una nota de débito o una nota de
+ * remisión (con su transporte, que también admite la factura) sin tocar el grafo {@code Tg*}.
  * La entrada no reemplaza al modelo: se convierte al {@code DocumentoElectronico} de siempre, que sigue por el
- * pipeline de siempre (validación, firma, grabación y envío). La nota de remisión, el transporte y la autofactura se
- * suman en la Fase 4 del plan; la conversión y la validación de la entrada, en la Fase 3.
+ * pipeline de siempre (validación, firma, grabación y envío). Lo que la entrada no cubre (compra pública, grupos
+ * sectoriales, carga y campos generales) se completa con setters {@code Tg*} sobre lo que devuelve {@code toDocument}.
  *
  * <p>Reglas comunes:</p>
  * <ul>

@@ -111,6 +111,14 @@ public final class EntradaValidada {
      * Devuelve los errores: los de {@code DEValidator}, en su orden, y después los valores no admitidos, en el orden de
      * la entrada.
      *
+     * <p>Ese orden es fijo (I4-03), el de {@link EntradaDE#getValoresNoAdmitidos()}: primero los propios de la entrada y
+     * después los del emisor, el receptor, los ítems, los pagos, el crédito, los documentos asociados, el transporte y el
+     * vendedor, cada uno en su orden de carga.</p>
+     *
+     * <p>Un dato cargado en un tipo de documento que no le corresponde aparece acá solo si es de la remisión (E500a); el
+     * de la factura, la autofactura o las notas aparece en {@link #getAvisos()} (E010a, E300a, E400a) y deja la entrada
+     * válida: conviene revisar los avisos (DA14).</p>
+     *
      * <p>Hay <b>un error por clave</b> de {@link EntradaDE#getValoresNoAdmitidos()}, no uno por valor (DA13): la ruta es
      * una sola y el error lleva el texto completo de la clave, que en {@code credito.cantidadCuotas} puede traer dos
      * valores separados por {@code "; "} (DA4).</p>
@@ -123,6 +131,12 @@ public final class EntradaValidada {
 
     /**
      * Devuelve los avisos de {@code DEValidator} (severidad {@code WARNING}), que no impiden firmar.
+     *
+     * <p>Revíselos: un dato cargado en un tipo de documento que no le corresponde aparece acá y no en
+     * {@link #getErrores()}. El vendedor fuera de la autofactura (E300a, ruta {@code vendedor}), el motivo de la nota
+     * fuera de las notas (E400a, ruta {@code gDtipDE.gCamNCDE}) y los datos de la factura fuera de ella (E010a, ruta
+     * {@code gDtipDE.gCamFE}) dejan {@link #isValida()} verdadero y no salen en el XML: el dato se pierde con solo un
+     * aviso (S13, DA14).</p>
      *
      * @return una lista inmodificable; vacía si no hay ninguno.
      */

@@ -157,6 +157,32 @@ public class NotaDesdeFacturaTest {
         Assertions.assertEquals(1, nota.getDocumentosAsociados().size());
     }
 
+    /**
+     * M4-04 (fila «Comisión, redondeo, transporte y documentos asociados de la factura» de CA2-06): una factura con
+     * transporte, vendedor y los datos de la remisión da una nota sin ninguno de ellos (D33).
+     */
+    @Test
+    public void noSeCopianElTransporteElVendedorNiLosDatosDeLaRemision() {
+        EntradaDE f = DatosEntrada.factura()
+                .transporte(Transporte.create(1, 1).salida(Local.create("CALLE FICTICIA", DatosEntrada.ubicacion()).build())
+                        .build())
+                .vendedor(Vendedor.noContribuyente(1, "2345678", "VENDEDOR FICTICIO").build())
+                .motivoTraslado(1).descripcionMotivoTraslado("TEXTO").responsableEmision(1).kilometros(25)
+                .fechaFactura(LocalDate.of(2026, 3, 11))
+                .build();
+        Assertions.assertNotNull(f.getTransporte());
+        Assertions.assertNotNull(f.getVendedor());
+        for (EntradaDE nota : new EntradaDE[] {EntradaDE.notaCredito(f, CDC).build(), EntradaDE.notaDebito(f, CDC).build()}) {
+            Assertions.assertNull(nota.getTransporte());
+            Assertions.assertNull(nota.getVendedor());
+            Assertions.assertNull(nota.getMotivoTraslado());
+            Assertions.assertNull(nota.getDescripcionMotivoTraslado());
+            Assertions.assertNull(nota.getResponsableEmision());
+            Assertions.assertNull(nota.getKilometros());
+            Assertions.assertNull(nota.getFechaFactura());
+        }
+    }
+
     @Test
     public void notaTotalConLosItemsDeLaFactura() {
         EntradaDE f = DatosEntrada.factura().item(Item.create("P002", "OTRO").cantidad(1).precioUnitario(5000).iva5().build()).build();

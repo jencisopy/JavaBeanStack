@@ -27,22 +27,34 @@ import org.javabeanstack.sifen.api.entrada.DocumentoAsociado;
 import org.javabeanstack.sifen.api.entrada.Emisor;
 import org.javabeanstack.sifen.api.entrada.EntradaDE;
 import org.javabeanstack.sifen.api.entrada.Item;
+import org.javabeanstack.sifen.api.entrada.Local;
 import org.javabeanstack.sifen.api.entrada.Pago;
 import org.javabeanstack.sifen.api.entrada.Receptor;
+import org.javabeanstack.sifen.api.entrada.Transporte;
+import org.javabeanstack.sifen.api.entrada.Transportista;
 import org.javabeanstack.sifen.api.entrada.Ubicacion;
+import org.javabeanstack.sifen.api.entrada.Vehiculo;
+import org.javabeanstack.sifen.api.entrada.Vendedor;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TDepartamento;
 import org.javabeanstack.sifen.core.types.TTipTra;
+import org.javabeanstack.sifen.core.types.TdTipCons;
 import org.javabeanstack.sifen.core.types.TiIndPres;
+import org.javabeanstack.sifen.core.types.TiModTrans;
 import org.javabeanstack.sifen.core.types.TiMotEmi;
+import org.javabeanstack.sifen.core.types.TiMotivTras;
+import org.javabeanstack.sifen.core.types.TiRespEmiNR;
+import org.javabeanstack.sifen.core.types.TiRespFlete;
+import org.javabeanstack.sifen.core.types.TiTTrans;
+import org.javabeanstack.sifen.core.types.TiTipDoc;
 import org.javabeanstack.sifen.core.types.TiTIpoDoc;
 import org.javabeanstack.sifen.core.types.TiTiOpe;
 import org.javabeanstack.sifen.core.types.TiTiPago;
 import org.javabeanstack.sifen.core.types.TiTipCont;
 
 /**
- * Casos de {@link CasosDePrueba} y {@link CasosFase12} armados por la entrada neutra (plan JBSENT, Fase 3): los mismos
- * datos, sin ningún setter {@code Tg*}. Fijan {@code codigoSeguridad} y {@code fechaFirma} como los casos, para que el
+ * Casos de {@link CasosDePrueba} y {@link CasosFase12} armados por la entrada neutra (plan JBSENT, Fases 3 y 4): los
+ * mismos datos, sin ningún setter {@code Tg*}. Fijan {@code codigoSeguridad} y {@code fechaFirma} como los casos, para que el
  * XML sea el del golden (CA3-06).
  *
  * <p>Los <i>builders</i> se devuelven sin {@code build()} para que cada test cambie lo que necesita.</p>
@@ -163,5 +175,157 @@ public final class CasosEntrada {
                 .indicadorPresencia(TiIndPres.OPERACION_PRESENCIAL)
                 .item(gravado10("SERV-062", "SERVICIO DE INTERMEDIACION", 1, 1100000))
                 .comision(CasosFase12.COMISION);
+    }
+
+    // ------------------------------------------------------------------ Fase 4: autofactura, remisión y transporte
+
+    /** La ubicación de todos los domicilios de los casos. */
+    private static Ubicacion asuncion() {
+        return Ubicacion.create(TDepartamento.CAPITAL, 1, "ASUNCION (DISTRITO)");
+    }
+
+    /** El emisor ficticio como receptor: el de la autofactura (DE-20), sin dirección. */
+    private static Receptor emisorComoReceptor() {
+        return Receptor.contribuyente(CasosDePrueba.RUC_EMISOR, TiTipCont.PERSONA_JURIDICA, "EMPRESA FICTICIA DE PRUEBA S.A.")
+                .tipoOperacion(TiTiOpe.B2B)
+                .dv(Integer.valueOf(CasosDePrueba.DV_EMISOR))
+                .build();
+    }
+
+    /**
+     * DE-20 ({@code autofactura}): autofactura PYG al contado, a un vendedor no contribuyente, con la constancia de no
+     * contribuyente. El receptor es el propio emisor (D17).
+     *
+     * @return el <i>builder</i>.
+     */
+    public static EntradaDE.Builder de20() {
+        return EntradaDE.autofactura()
+                .timbrado(CasosDePrueba.TIMBRADO, CasosDePrueba.INICIO_TIMBRADO)
+                .numero("001", "001", "20")
+                .fechaEmision(CasosDePrueba.FECHA_EMISION)
+                .fechaFirma(CasosDePrueba.FECHA_FIRMA)
+                .codigoSeguridad("000000020")
+                .emisor(emisor())
+                .receptor(emisorComoReceptor())
+                .tipoTransaccion(TTipTra.COMPRA_PRODUCTOS)
+                .moneda(CMondT.PYG)
+                .vendedor(Vendedor.noContribuyente(TiTipDoc.CEDULA_PARAGUAYA, "2345678", "VENDEDOR FICTICIO")
+                        .direccion("CAMINO FICTICIO")
+                        .numeroCasa(0)
+                        .ubicacion(asuncion())
+                        .lugarTransaccion("CAMINO FICTICIO", asuncion())
+                        .build())
+                .item(Item.create("ITEM-0201", "PRODUCTO AGRICOLA DE PRUEBA").cantidad(10).precioUnitario(15000).build())
+                .contado(Pago.create(TiTiPago.EFECTIVO).monto(150000).build())
+                .documentoAsociado(DocumentoAsociado.constancia(TdTipCons.CONSTANCIA_NO_CONTRIBUYENTE));
+    }
+
+    /**
+     * El transporte terrestre de DE-23: propio, del 24 al 25/11/2026, una salida, una entrega, un camión con matrícula
+     * y el emisor como transportista, con su chofer.
+     *
+     * @param marca la marca del camión («MARCA FICTICIA» en DE-23, «TOYOTA» en DE-57 a DE-60).
+     * @return el transporte.
+     */
+    public static Transporte transporteTerrestre(String marca) {
+        return Transporte.create(TiModTrans.TERRESTRE, TiRespFlete.EMISOR_FACTURA_ELECTRONICA)
+                .tipo(TiTTrans.PROPIO)
+                .traslado(LocalDate.of(2026, 11, 24), LocalDate.of(2026, 11, 25))
+                .salida(Local.create("CALLE FICTICIA", asuncion()).numeroCasa(123).build())
+                .entrega(Local.create("RUTA FICTICIA KM 1", asuncion()).numeroCasa(0).build())
+                .vehiculo(Vehiculo.create("CAMION", marca).matricula("AAA000").build())
+                .transportista(Transportista.contribuyente(CasosDePrueba.RUC_EMISOR, "EMPRESA FICTICIA DE PRUEBA S.A.")
+                        .dv(Integer.valueOf(CasosDePrueba.DV_EMISOR))
+                        .chofer("3456789", "CHOFER FICTICIO", "CALLE FICTICIA")
+                        .domicilioFiscal("CALLE FICTICIA")
+                        .build())
+                .build();
+    }
+
+    /**
+     * DE-23 ({@code nota-remision}): remisión por ventas, sin {@code gOpeCom} ni {@code gTotSub}, con el transporte
+     * terrestre. El ítem no trae la relevancia de la mercadería: {@code build()} pone el valor por omisión de D42, que
+     * el golden no lleva; el test lo vacía por {@code Tg*} sobre lo que devuelve {@code toDocument} (diferencia
+     * admitida, D42).
+     *
+     * @return el <i>builder</i>.
+     */
+    public static EntradaDE.Builder de23() {
+        return remision("23", "000000023", receptorContribuyente(), "MARCA FICTICIA")
+                .motivoTraslado(TiMotivTras.TRASLADO_POR_VENTAS)
+                .item(Item.create("ITEM-0231", "MERCADERIA DE PRUEBA 231").cantidad(12).build());
+    }
+
+    /**
+     * DE-57 ({@code CasosFase12.nrEntreLocales()}): remisión por traslado entre locales, con el emisor como receptor y
+     * las leyendas del ambiente de pruebas, armada solo por la entrada: la relevancia de la mercadería sale del valor
+     * por omisión de D42 (CA4-06).
+     *
+     * @return el <i>builder</i>.
+     */
+    public static EntradaDE.Builder de57() {
+        return de57SinItems().item(itemDe57());
+    }
+
+    /**
+     * El ítem de DE-57 tal como lo arma el integrador: sin la relevancia de la mercadería (la pone {@code build()}).
+     *
+     * @return el ítem.
+     */
+    public static Item itemDe57() {
+        return Item.create("ITEM-0231", CasosFase12.LEYENDA_ITEM).cantidad(12).build();
+    }
+
+    /**
+     * DE-57 sin ítems, para que cada test cargue los suyos (CA4-06).
+     *
+     * @return el <i>builder</i>.
+     */
+    public static EntradaDE.Builder de57SinItems() {
+        Receptor receptorEmisor = Receptor.contribuyente(CasosDePrueba.RUC_EMISOR, TiTipCont.PERSONA_JURIDICA,
+                        "EMPRESA FICTICIA DE PRUEBA S.A.")
+                .tipoOperacion(TiTiOpe.B2B)
+                .dv(Integer.valueOf(CasosDePrueba.DV_EMISOR))
+                .direccion("RUTA FICTICIA KM 1")
+                .numeroCasa(0)
+                .ubicacion(asuncion())
+                .email("recepcion@example.com")
+                .build();
+        return remision("57", "000000057", receptorEmisor, "TOYOTA")
+                .emisor(emisorConLeyenda())
+                .motivoTraslado(TiMotivTras.TRASLADO_ENTRE_LOCALES);
+    }
+
+    /** El emisor de los casos con la leyenda del ambiente de pruebas (D105), como lo deja {@code CasosFase12.leyendas}. */
+    public static Emisor emisorConLeyenda() {
+        return Emisor.create()
+                .ruc(CasosDePrueba.RUC_EMISOR)
+                .dv(Integer.valueOf(CasosDePrueba.DV_EMISOR))
+                .tipoContribuyente(TiTipCont.PERSONA_JURIDICA)
+                .razonSocial(CasosFase12.LEYENDA_EMISOR)
+                .direccion("CALLE FICTICIA")
+                .numeroCasa(123)
+                .ubicacion(asuncion())
+                .telefono("0210000000")
+                .email("facturacion@example.com")
+                .actividad("46900", "VENTA AL POR MAYOR NO ESPECIALIZADA")
+                .build();
+    }
+
+    /** La remisión base de DE-23 sin el motivo ni los ítems, que pone cada caso. */
+    private static EntradaDE.Builder remision(String numero, String codigoSeguridad, Receptor receptor, String marca) {
+        return EntradaDE.notaRemision()
+                .timbrado(CasosDePrueba.TIMBRADO, CasosDePrueba.INICIO_TIMBRADO)
+                .numero("001", "001", numero)
+                .fechaEmision(CasosDePrueba.FECHA_EMISION)
+                .fechaFirma(CasosDePrueba.FECHA_FIRMA)
+                .codigoSeguridad(codigoSeguridad)
+                .infoFisco("Traslado de mercaderias de prueba")
+                .emisor(emisor())
+                .receptor(receptor)
+                .responsableEmision(TiRespEmiNR.EMISOR_FACTURA)
+                .kilometros(25)
+                .fechaFactura(LocalDate.of(2026, 11, 24))
+                .transporte(transporteTerrestre(marca));
     }
 }

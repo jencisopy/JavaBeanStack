@@ -28,8 +28,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * {@link EntradaDE#pathOf(String)} (plan JBSENT, §3.2; diseño, «Tabla de rutas de {@code pathOf}»): las filas de las
- * tablas de listas, raíz y objetos de los 22 grupos de la factura y las notas, la lista cerrada «sin traducción», los
- * siete prefijos excluidos y los bordes. El test de rutas completo, contra todas las reglas del catálogo, es de §5.5.
+ * tablas de listas, raíz y objetos de los 22 grupos de la factura y las notas y de los 7 de la remisión, el transporte y
+ * la autofactura (Fase 4), la lista cerrada «sin traducción», los siete prefijos excluidos y los bordes. El test de rutas completo, contra todas las reglas del catálogo, es de §5.5.
  */
 public class PathOfTest {
 
@@ -160,11 +160,95 @@ public class PathOfTest {
         }
     }
 
-    /** Lo de la remisión, el transporte y la autofactura se traduce en la Fase 4 (§4.2): hasta entonces, igual. */
+    /**
+     * Fase 4 (§4.2, E4, E6 y E10 del MT): la remisión, el transporte y la autofactura, fila por fila de las tablas del
+     * diseño. Reemplaza al test de la Fase 3 que fijaba que estas rutas se devolvían igual.
+     */
     @Test
-    public void gruposDeLaFase4SeDevuelvenIgual() {
-        for (String ruta : List.of("gDtipDE.gCamNRE.iMotEmiNR", "gDtipDE.gTransp", "gDtipDE.gTransp.gCamSal.dDirLocSal",
-                "gDtipDE.gTransp.gVehTras[0].dMarVeh", "gDtipDE.gCamAE", "gDtipDE.gCamAE.dNomVen")) {
+    public void remisionTransporteYAutofactura() {
+        // listas
+        traduce("gDtipDE.gTransp.gCamEnt[]", "transporte.entregas");
+        traduce("gDtipDE.gTransp.gCamEnt", "transporte.entregas");
+        traduce("gDtipDE.gTransp.gVehTras[]", "transporte.vehiculos");
+        // raíz: los datos sueltos de la remisión (gCamNRE no es un objeto de la entrada)
+        traduce("gDtipDE.gCamNRE.iMotEmiNR", "motivoTraslado");
+        traduce("gDtipDE.gCamNRE.dDesMotEmiNR", "descripcionMotivoTraslado");
+        traduce("gDtipDE.gCamNRE.iRespEmiNR", "responsableEmision");
+        traduce("gDtipDE.gCamNRE.dKmR", "kilometros");
+        traduce("gDtipDE.gCamNRE.dFecEm", "fechaFactura");
+        // objetos
+        traduce("gDtipDE.gCamAE", "vendedor");
+        traduce("gDtipDE.gCamAE.iNatVen", "vendedor");
+        String[][] vendedor = {
+            {"iTipIDVen", "tipoDocumento"}, {"dNumIDVen", "numeroDocumento"}, {"dNomVen", "nombre"}, {"dDirVen", "direccion"},
+            {"dNumCasVen", "numeroCasa"}, {"cDepVen", "ubicacion.departamento"}, {"cDisVen", "ubicacion.distrito"},
+            {"dDesDisVen", "ubicacion.descripcionDistrito"}, {"cCiuVen", "ubicacion.ciudad"},
+            {"dDesCiuVen", "ubicacion.descripcionCiudad"}, {"dDirProv", "direccionTransaccion"},
+            {"cDepProv", "ubicacionTransaccion.departamento"}, {"cDisProv", "ubicacionTransaccion.distrito"},
+            {"dDesDisProv", "ubicacionTransaccion.descripcionDistrito"}, {"cCiuProv", "ubicacionTransaccion.ciudad"},
+            {"dDesCiuProv", "ubicacionTransaccion.descripcionCiudad"},
+        };
+        for (String[] f : vendedor) {
+            traduce("gDtipDE.gCamAE." + f[0], "vendedor." + f[1]);
+        }
+        traduce("gDtipDE.gTransp", "transporte");
+        String[][] transporte = {
+            {"iTipTrans", "tipo"}, {"iModTrans", "modalidad"}, {"iRespFlete", "responsableFlete"},
+            {"cCondNeg", "condicionNegociacion"}, {"dNuManif", "numeroManifiesto"}, {"dNuDespImp", "numeroDespacho"},
+            {"dIniTras", "inicioTraslado"}, {"dFinTras", "finTraslado"}, {"cPaisDest", "paisDestino"},
+        };
+        for (String[] f : transporte) {
+            traduce("gDtipDE.gTransp." + f[0], "transporte." + f[1]);
+        }
+        traduce("gDtipDE.gTransp.gCamSal", "transporte.salida");
+        traduce("gDtipDE.gTransp.gCamEnt[1]", "transporte.entregas[1]");
+        for (String suf : List.of("Sal", "Ent")) {
+            String mt = suf.equals("Sal") ? "gDtipDE.gTransp.gCamSal." : "gDtipDE.gTransp.gCamEnt[2].";
+            String en = suf.equals("Sal") ? "transporte.salida." : "transporte.entregas[2].";
+            String[][] local = {
+                {"dDirLoc", "direccion"}, {"dNumCas", "numeroCasa"}, {"dComp1", "complementoDireccion1"},
+                {"dComp2", "complementoDireccion2"}, {"cDep", "ubicacion.departamento"}, {"cDis", "ubicacion.distrito"},
+                {"dDesDis", "ubicacion.descripcionDistrito"}, {"cCiu", "ubicacion.ciudad"},
+                {"dDesCiu", "ubicacion.descripcionCiudad"}, {"dTel", "telefono"},
+            };
+            for (String[] f : local) {
+                traduce(mt + f[0] + suf, en + f[1]);
+            }
+        }
+        traduce("gDtipDE.gTransp.gCamEnt[].dDirLocEnt", "transporte.entregas[].direccion");
+        traduce("gDtipDE.gTransp.gVehTras[0]", "transporte.vehiculos[0]");
+        String[][] vehiculo = {
+            {"dTiVehTras", "tipo"}, {"dMarVeh", "marca"}, {"dTipIdenVeh", "tipoIdentificacion"},
+            {"dNroIDVeh", "identificacion"}, {"dAdicVeh", "datosAdicionales"}, {"dNroMatVeh", "matricula"},
+            {"dNroVuelo", "numeroVuelo"},
+        };
+        for (String[] f : vehiculo) {
+            traduce("gDtipDE.gTransp.gVehTras[3]." + f[0], "transporte.vehiculos[3]." + f[1]);
+        }
+        traduce("gDtipDE.gTransp.gCamTrans", "transporte.transportista");
+        traduce("gDtipDE.gTransp.gCamTrans.iNatTrans", "transporte.transportista");
+        String[][] transportista = {
+            {"dNomTrans", "nombre"}, {"dRucTrans", "ruc"}, {"dDVTrans", "dv"}, {"iTipIDTrans", "tipoDocumento"},
+            {"dNumIDTrans", "numeroDocumento"}, {"cNacTrans", "nacionalidad"}, {"dDomFisc", "domicilioFiscal"},
+            {"dNumIDChof", "documentoChofer"}, {"dNomChof", "nombreChofer"}, {"dDirChof", "direccionChofer"},
+            {"dNombAg", "nombreAgente"}, {"dRucAg", "rucAgente"}, {"dDVAg", "dvAgente"}, {"dDirAge", "direccionAgente"},
+        };
+        for (String[] f : transportista) {
+            traduce("gDtipDE.gTransp.gCamTrans." + f[0], "transporte.transportista." + f[1]);
+        }
+        // la constancia del documento asociado
+        traduce("gCamDEAsoc[0].iTipCons", "documentosAsociados[0].tipoConstancia");
+        traduce("gCamDEAsoc[0].dNumCons", "documentosAsociados[0].numeroConstancia");
+    }
+
+    /** Fase 4, negativos: lo que no tiene equivalente en estos grupos se devuelve igual. */
+    @Test
+    public void remisionTransporteYAutofacturaSinTraduccion() {
+        for (String ruta : List.of("gDtipDE.gCamNRE", "gDtipDE.gCamNRE.dDesRespEmiNR", "gDtipDE.gTransp.dDesTipTrans",
+                "gDtipDE.gTransp.gCamSal.dDesDepSal", "gDtipDE.gTransp.gCamEnt[].dDesDepEnt",
+                "gDtipDE.gTransp.gCamEnt[0].dDesDepEnt", "gDtipDE.gCamAE.dDesNatVen", "gDtipDE.gCamAE.dDesDepProv",
+                "gDtipDE.gTransp.gCamTrans.dDesNacTrans", "gDtipDE.gTransp.gCamSal[0].dDirLocSal",
+                "gDtipDE.gTransp.gCamSal.dDirLocEnt", "gDtipDE.gCamAE.dRucVen", "gDtipDE.gTransp.gVehTras.otro")) {
             igual(ruta);
         }
     }

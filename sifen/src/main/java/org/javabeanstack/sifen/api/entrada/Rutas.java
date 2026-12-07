@@ -37,9 +37,9 @@ import java.util.Map;
  * árbol, o que termina en un nodo sin traducción, se devuelve igual: es la lista cerrada «sin traducción» del diseño
  * (envoltorios, descripciones, importes calculados y grupos excluidos).</p>
  *
- * <p>Cubre los 22 grupos de la factura y las notas (Fase 3). La remisión ({@code gCamNRE}), el transporte
- * ({@code gTransp} y sus subgrupos) y la autofactura ({@code gCamAE}) se agregan en la Fase 4 (§4.2): hasta entonces sus
- * rutas se devuelven igual. Nunca lanza.</p>
+ * <p>Cubre los 22 grupos de la factura y las notas (Fase 3) y los 7 de la remisión ({@code gCamNRE}), el transporte
+ * ({@code gTransp}, {@code gCamSal}, {@code gCamEnt}, {@code gVehTras}, {@code gCamTrans}) y la autofactura
+ * ({@code gCamAE}) (Fase 4, §4.2). Nunca lanza.</p>
  */
 final class Rutas {
     /** Los segmentos de primer nivel del MT; el árbol es inmutable y se comparte entre hilos. */
@@ -208,12 +208,20 @@ final class Rutas {
         fe.dato("dDesIndPres", "descripcionPresencia");
         fe.dato("dFecEmNR", "fechaEmisionRemision");
         dtip.grupo("gCamNCDE", "", false).dato("iMotEmi", "motivo");
+        Armado nre = dtip.grupo("gCamNRE", "", false);
+        nre.dato("iMotEmiNR", "motivoTraslado");
+        nre.dato("dDesMotEmiNR", "descripcionMotivoTraslado");
+        nre.dato("iRespEmiNR", "responsableEmision");
+        nre.dato("dKmR", "kilometros");
+        nre.dato("dFecEm", "fechaFactura");
+        vendedor(dtip.grupo("gCamAE", "vendedor", true));
         Armado cond = dtip.grupo("gCamCond", "", true);
         cond.alFinal = "condicion";
         cond.dato("iCondOpe", "condicion");
         pago(cond.lista("gPaConEIni", "pagos"));
         credito(cond.grupo("gPagCred", "credito", true));
         item(dtip.lista("gCamItem", "items"));
+        transporte(dtip.grupo("gTransp", "transporte", true));
 
         raiz.grupo("gTotSub", "", false).dato("dComi", "comision");
         documentoAsociado(raiz.lista("gCamDEAsoc", "documentosAsociados"));
@@ -263,11 +271,76 @@ final class Rutas {
 
     /** Los cinco datos de la ubicación con el sufijo del grupo ({@code cDepEmi}, {@code dDesCiuRec}…). */
     private static void ubicacion(Armado n, String sufijo) {
-        n.dato("cDep" + sufijo, "ubicacion.departamento");
-        n.dato("cDis" + sufijo, "ubicacion.distrito");
-        n.dato("dDesDis" + sufijo, "ubicacion.descripcionDistrito");
-        n.dato("cCiu" + sufijo, "ubicacion.ciudad");
-        n.dato("dDesCiu" + sufijo, "ubicacion.descripcionCiudad");
+        ubicacion(n, sufijo, "ubicacion");
+    }
+
+    /** Los cinco datos de una ubicación con el sufijo del grupo y el nombre del objeto en la entrada. */
+    private static void ubicacion(Armado n, String sufijo, String objeto) {
+        n.dato("cDep" + sufijo, objeto + ".departamento");
+        n.dato("cDis" + sufijo, objeto + ".distrito");
+        n.dato("dDesDis" + sufijo, objeto + ".descripcionDistrito");
+        n.dato("cCiu" + sufijo, objeto + ".ciudad");
+        n.dato("dDesCiu" + sufijo, objeto + ".descripcionCiudad");
+    }
+
+    private static void vendedor(Armado v) {
+        v.dato("iNatVen", "");
+        v.dato("iTipIDVen", "tipoDocumento");
+        v.dato("dNumIDVen", "numeroDocumento");
+        v.dato("dNomVen", "nombre");
+        v.dato("dDirVen", "direccion");
+        v.dato("dNumCasVen", "numeroCasa");
+        ubicacion(v, "Ven");
+        v.dato("dDirProv", "direccionTransaccion");
+        ubicacion(v, "Prov", "ubicacionTransaccion");
+    }
+
+    private static void transporte(Armado t) {
+        t.dato("iTipTrans", "tipo");
+        t.dato("iModTrans", "modalidad");
+        t.dato("iRespFlete", "responsableFlete");
+        t.dato("cCondNeg", "condicionNegociacion");
+        t.dato("dNuManif", "numeroManifiesto");
+        t.dato("dNuDespImp", "numeroDespacho");
+        t.dato("dIniTras", "inicioTraslado");
+        t.dato("dFinTras", "finTraslado");
+        t.dato("cPaisDest", "paisDestino");
+        local(t.grupo("gCamSal", "salida", true), "Sal");
+        local(t.lista("gCamEnt", "entregas"), "Ent");
+        Armado veh = t.lista("gVehTras", "vehiculos");
+        veh.dato("dTiVehTras", "tipo");
+        veh.dato("dMarVeh", "marca");
+        veh.dato("dTipIdenVeh", "tipoIdentificacion");
+        veh.dato("dNroIDVeh", "identificacion");
+        veh.dato("dAdicVeh", "datosAdicionales");
+        veh.dato("dNroMatVeh", "matricula");
+        veh.dato("dNroVuelo", "numeroVuelo");
+        Armado tr = t.grupo("gCamTrans", "transportista", true);
+        tr.dato("iNatTrans", "");
+        tr.dato("dNomTrans", "nombre");
+        tr.dato("dRucTrans", "ruc");
+        tr.dato("dDVTrans", "dv");
+        tr.dato("iTipIDTrans", "tipoDocumento");
+        tr.dato("dNumIDTrans", "numeroDocumento");
+        tr.dato("cNacTrans", "nacionalidad");
+        tr.dato("dDomFisc", "domicilioFiscal");
+        tr.dato("dNumIDChof", "documentoChofer");
+        tr.dato("dNomChof", "nombreChofer");
+        tr.dato("dDirChof", "direccionChofer");
+        tr.dato("dNombAg", "nombreAgente");
+        tr.dato("dRucAg", "rucAgente");
+        tr.dato("dDVAg", "dvAgente");
+        tr.dato("dDirAge", "direccionAgente");
+    }
+
+    /** Un local de salida ({@code Sal}) o de entrega ({@code Ent}). */
+    private static void local(Armado l, String sufijo) {
+        l.dato("dDirLoc" + sufijo, "direccion");
+        l.dato("dNumCas" + sufijo, "numeroCasa");
+        l.dato("dComp1" + sufijo, "complementoDireccion1");
+        l.dato("dComp2" + sufijo, "complementoDireccion2");
+        ubicacion(l, sufijo);
+        l.dato("dTel" + sufijo, "telefono");
     }
 
     private static void pago(Armado p) {

@@ -28,8 +28,8 @@ import org.javabeanstack.sifen.Provisional;
 import org.javabeanstack.sifen.core.types.TDepartamento;
 
 /**
- * Departamento, distrito y ciudad de un domicilio de la entrada neutra (plan JBSENT): del emisor, del receptor y, en
- * la Fase 4, de los locales y del vendedor. Las descripciones del distrito y de la ciudad las da la aplicación (la
+ * Departamento, distrito y ciudad de un domicilio de la entrada neutra (plan JBSENT): del emisor, del receptor, de los
+ * locales del transporte y del vendedor y el lugar de la transacción de la autofactura. Las descripciones del distrito y de la ciudad las da la aplicación (la
  * librería no tiene la tabla de la DNIT); la del departamento la deriva la librería del código al convertir.
  *
  * <p>Inmutable y apta para compartir entre hilos; se crea con {@code create(...)}. Un código de departamento que no

@@ -43,6 +43,8 @@ import org.javabeanstack.sifen.core.types.TTipTra;
 import org.javabeanstack.sifen.core.types.TiCondAnt;
 import org.javabeanstack.sifen.core.types.TiIndPres;
 import org.javabeanstack.sifen.core.types.TiMotEmi;
+import org.javabeanstack.sifen.core.types.TiMotivTras;
+import org.javabeanstack.sifen.core.types.TiRespEmiNR;
 
 /**
  * Un documento electrónico en la entrada neutra de {@code jbs-sifen} (plan JBSENT): timbrado, numeración, fechas,
@@ -51,8 +53,14 @@ import org.javabeanstack.sifen.core.types.TiMotEmi;
  * siempre.
  *
  * <p>Inmutable y apto para compartir entre hilos. Se arma con una fábrica por tipo de documento, que fija
- * {@code iTiDE} y el grupo propio ({@link #factura()}, {@link #notaCredito()}, {@link #notaDebito()}), y su
- * {@link Builder}. La nota de crédito o de débito se puede empezar desde la factura que corrige
+ * {@code iTiDE} y el grupo propio ({@link #factura()}, {@link #autofactura()}, {@link #notaCredito()},
+ * {@link #notaDebito()}, {@link #notaRemision()}), y su {@link Builder}: un solo <i>builder</i> para los cinco tipos
+ * (D15). Un dato que no corresponde al tipo de documento se carga igual y lo informa la validación (S13, DA14): el
+ * conversor crea su grupo si se cargó alguno de sus datos (un valor no admitido solo no lo crea: lo informa la
+ * validación como valor no admitido); los datos de la remisión fuera de ella dan el error E500a, y
+ * los de la factura, la autofactura o las notas fuera de su tipo dan los avisos E010a, E300a y E400a, que dejan la
+ * entrada válida y no salen en el XML: hay que revisar {@code EntradaValidada.getAvisos()}. La nota de crédito o de
+ * débito se puede empezar desde la factura que corrige
  * ({@link #notaCredito(EntradaDE, String)}, {@link #notaDebito(EntradaDE, String)}; D20, D33).</p>
  *
  * <p>{@link Builder#build()} no valida ni lanza por contenido: aplica las normalizaciones (D12), pone los valores por
@@ -61,13 +69,20 @@ import org.javabeanstack.sifen.core.types.TiMotEmi;
  * firma que pone {@code sign}) no está en los getters. Un dato que no se puede cargar en el modelo queda en
  * {@link #getValoresNoAdmitidos()} (D26) y la validación lo informa.</p>
  *
+ * <p><b>Nota de remisión</b> (D42, DA1). En la remisión no se aplican los valores por omisión del tipo de impuesto ni
+ * del redondeo ({@link #getTipoImpuesto()} y {@link #getRedondeoSedeco()} quedan {@code null} si no se cargan), y cada
+ * ítem que no trae ninguno de los tres datos de la relevancia de la mercadería recibe «sin tolerancia»: 1 (tolerancia
+ * de quiebra), 0 y 0, que {@link #getItems()} muestra. Si el ítem trae alguno, no se completa nada y lo que falte lo
+ * informa la validación (E715, E717).</p>
+ *
  * <p><b>Código de seguridad.</b> Si no se carga con {@code codigoSeguridad(...)}, {@code build()} genera uno al azar
  * una vez y queda en la entrada: convertir varias veces la misma entrada da el mismo CDC, pero dos {@code build()}
  * sin {@code codigoSeguridad(...)} dan entradas con códigos distintos (y otro CDC).</p>
  *
  * <p><b>Objetos leídos de otra entrada.</b> {@link #getItems()}, {@link #getPagos()} y {@link #getCredito()}
  * devuelven las instancias resueltas por {@code build()}, con los valores por omisión, que viajan como cargados si se
- * las pasa a otra entrada. Su {@code toString} muestra el tipo de documento, la numeración, la fecha de emisión, la
+ * las pasa a otra entrada: la relevancia de la mercadería de una remisión llega así a una factura, donde JBS-E-75 la
+ * prohíbe (M1-24). Su {@code toString} muestra el tipo de documento, la numeración, la fecha de emisión, la
  * moneda y la cantidad de ítems, sin datos de personas.</p>
  */
 @Provisional
@@ -117,10 +132,18 @@ public final class EntradaDE {
     private final List<DocumentoAsociado> documentosAsociados;
     private final Boolean redondeoSedeco;
     private final BigDecimal comision;
+    private final TiMotivTras motivoTraslado;
+    private final String descripcionMotivoTraslado;
+    private final TiRespEmiNR responsableEmision;
+    private final Integer kilometros;
+    private final LocalDate fechaFactura;
+    private final Transporte transporte;
+    private final Vendedor vendedor;
     private final Map<String, String> noAdmitidos;
 
     private EntradaDE(Builder b) {
         Carga c = b.carga;
+        boolean remision = b.tipoDocumento == TTiDE.NOTA_DE_REMISION_ELECTRONICA;
         this.tipoDocumento = b.tipoDocumento;
         this.numeroTimbrado = b.numeroTimbrado;
         this.inicioTimbrado = b.inicioTimbrado;
@@ -137,7 +160,9 @@ public final class EntradaDE {
         this.sistemaFacturacion = b.sistemaFacturacion == null && !c.esNoAdmitido("sistemaFacturacion")
                 ? Integer.valueOf(SISTEMA_FACTURACION) : b.sistemaFacturacion;
         this.tipoTransaccion = b.tipoTransaccion;
-        this.tipoImpuesto = b.tipoImpuesto == null && !c.esNoAdmitido("tipoImpuesto") ? TTImp.IVA : b.tipoImpuesto;
+        // DA1: en la remisión no hay gOpeCom por omisión, así que tampoco iTImp por omisión
+        this.tipoImpuesto = !remision && b.tipoImpuesto == null && !c.esNoAdmitido("tipoImpuesto") ? TTImp.IVA
+                : b.tipoImpuesto;
         this.moneda = b.moneda;
         this.tipoCambio = b.tipoCambio;
         this.tipoCambioPorItem = b.tipoCambioPorItem;
@@ -148,7 +173,7 @@ public final class EntradaDE {
         this.descripcionPresencia = b.descripcionPresencia;
         this.fechaEmisionRemision = b.fechaEmisionRemision;
         this.motivo = b.motivo;
-        this.items = Valores.lista(b.items);
+        this.items = Valores.lista(remision ? conRelevanciaPorOmision(b.items) : b.items);
         this.condicion = b.condicion;
         List<Pago> resueltos = new ArrayList<>(b.pagos.size());
         for (Pago p : b.pagos) {
@@ -157,9 +182,29 @@ public final class EntradaDE {
         this.pagos = Valores.lista(resueltos);
         this.credito = b.credito == null ? null : b.credito.conCuotasGeneradas(b.moneda);
         this.documentosAsociados = Valores.lista(b.documentosAsociados);
-        this.redondeoSedeco = b.redondeoSedeco == null ? Boolean.TRUE : b.redondeoSedeco;
+        // DA1: en la remisión no hay gTotSub por omisión, así que tampoco redondeo por omisión
+        this.redondeoSedeco = !remision && b.redondeoSedeco == null ? Boolean.TRUE : b.redondeoSedeco;
         this.comision = b.comision;
+        this.motivoTraslado = b.motivoTraslado;
+        this.descripcionMotivoTraslado = b.descripcionMotivoTraslado;
+        this.responsableEmision = b.responsableEmision;
+        this.kilometros = b.kilometros;
+        this.fechaFactura = b.fechaFactura;
+        this.transporte = b.transporte;
+        this.vendedor = b.vendedor;
         this.noAdmitidos = Valores.mapa(reunirNoAdmitidos(c.mapa()));
+    }
+
+    /**
+     * Los ítems de la remisión con la relevancia de la mercadería «sin tolerancia» en los que no traen ninguno de los
+     * tres datos (D42): instancias nuevas; los ítems cargados no cambian.
+     */
+    private static List<Item> conRelevanciaPorOmision(List<Item> cargados) {
+        List<Item> resueltos = new ArrayList<>(cargados.size());
+        for (Item i : cargados) {
+            resueltos.add(i.conRelevanciaPorOmision());
+        }
+        return resueltos;
     }
 
     /** Los valores no admitidos de la entrada y de todos sus objetos, con la ruta completa (D26). */
@@ -183,6 +228,12 @@ public final class EntradaDE {
         for (int i = 0; i < documentosAsociados.size(); i++) {
             Valores.conPrefijo(todos, "documentosAsociados[" + i + "]", documentosAsociados.get(i).getValoresNoAdmitidos());
         }
+        if (transporte != null) {
+            Valores.conPrefijo(todos, "transporte", transporte.getValoresNoAdmitidos());
+        }
+        if (vendedor != null) {
+            Valores.conPrefijo(todos, "vendedor", vendedor.getValoresNoAdmitidos());
+        }
         return todos;
     }
 
@@ -193,6 +244,17 @@ public final class EntradaDE {
      */
     public static Builder factura() {
         return new Builder(TTiDE.FACTURA_ELECTRONICA);
+    }
+
+    /**
+     * Empieza una autofactura electrónica ({@code iTiDE} = 4, con {@code gCamAE}). El vendedor y el lugar de la
+     * transacción van con {@link Builder#vendedor(Vendedor)}; el receptor es el propio emisor y lo carga la aplicación
+     * con {@code Receptor.contribuyente(...)}, y la constancia va con {@code DocumentoAsociado.constancia(...)} (D17).
+     *
+     * @return el <i>builder</i>.
+     */
+    public static Builder autofactura() {
+        return new Builder(TTiDE.AUTOFACTURA_ELECTRONICA);
     }
 
     /**
@@ -211,6 +273,18 @@ public final class EntradaDE {
      */
     public static Builder notaDebito() {
         return new Builder(TTiDE.NOTA_DE_DEBITO_ELECTRONICA);
+    }
+
+    /**
+     * Empieza una nota de remisión electrónica ({@code iTiDE} = 7, con {@code gCamNRE}). Sin {@code gOpeCom} ni
+     * {@code gTotSub}, salvo que se cargue alguno de sus datos (S3, S4); el transporte va con
+     * {@link Builder#transporte(Transporte)}. {@code build()} no pone el tipo de impuesto ni el redondeo por omisión
+     * (DA1) y completa la relevancia de la mercadería de los ítems que no traen ninguno de sus tres datos (D42).
+     *
+     * @return el <i>builder</i>.
+     */
+    public static Builder notaRemision() {
+        return new Builder(TTiDE.NOTA_DE_REMISION_ELECTRONICA);
     }
 
     /**
@@ -265,8 +339,10 @@ public final class EntradaDE {
      *       calculado, un grupo que se completa por {@code Tg*}) se devuelve igual.</li>
      * </ul>
      *
-     * <p>Hoy traduce los grupos de la factura y las notas; las rutas de la remisión, el transporte y la autofactura se
-     * devuelven igual hasta que esos tipos lleguen a la entrada (Fase 4 del plan).</p>
+     * <p>Traduce los grupos de los cinco tipos de documento: los de la factura y las notas, la remisión
+     * ({@code gDtipDE.gCamNRE.dKmR} es {@code kilometros}), el transporte ({@code gDtipDE.gTransp.gCamEnt[0].dDirLocEnt}
+     * es {@code transporte.entregas[0].direccion}) y la autofactura ({@code gDtipDE.gCamAE.dNomVen} es
+     * {@code vendedor.nombre}).</p>
      *
      * @param ruta la ruta del MT.
      * @return la ruta de la entrada, la misma si no tiene equivalente, o {@code null} si {@code ruta} es {@code null}.
@@ -420,9 +496,10 @@ public final class EntradaDE {
     }
 
     /**
-     * Devuelve el tipo de impuesto afectado ({@code iTImp}): el cargado o {@code IVA} (D40).
+     * Devuelve el tipo de impuesto afectado ({@code iTImp}): el cargado o {@code IVA} (D40). En la nota de remisión no
+     * hay valor por omisión (DA1).
      *
-     * @return el tipo, o {@code null} si se cargó un código no admitido.
+     * @return el tipo, o {@code null} si se cargó un código no admitido o, en la remisión, si no se cargó.
      */
     public TTImp getTipoImpuesto() {
         return tipoImpuesto;
@@ -587,9 +664,9 @@ public final class EntradaDE {
 
     /**
      * Devuelve si se aplica el redondeo de la librería ({@code TgTotSub.setRedondeo}): el cargado o {@code true}
-     * (D40).
+     * (D40). En la nota de remisión no hay valor por omisión (DA1).
      *
-     * @return el redondeo.
+     * @return el redondeo; {@code null} en la remisión si no se cargó.
      */
     public Boolean getRedondeoSedeco() {
         return redondeoSedeco;
@@ -605,9 +682,77 @@ public final class EntradaDE {
     }
 
     /**
+     * Devuelve el motivo del traslado de la nota de remisión ({@code iMotEmiNR}).
+     *
+     * @return el motivo, o {@code null} si no se cargó o no es admitido.
+     */
+    public TiMotivTras getMotivoTraslado() {
+        return motivoTraslado;
+    }
+
+    /**
+     * Devuelve la descripción del motivo del traslado ({@code dDesMotEmiNR}).
+     *
+     * @return la descripción, o {@code null} si no se cargó.
+     */
+    public String getDescripcionMotivoTraslado() {
+        return descripcionMotivoTraslado;
+    }
+
+    /**
+     * Devuelve el responsable de la emisión de la nota de remisión ({@code iRespEmiNR}).
+     *
+     * @return el responsable, o {@code null} si no se cargó o no es admitido.
+     */
+    public TiRespEmiNR getResponsableEmision() {
+        return responsableEmision;
+    }
+
+    /**
+     * Devuelve los kilómetros estimados del recorrido ({@code dKmR}).
+     *
+     * @return los kilómetros, o {@code null} si no se cargaron.
+     */
+    public Integer getKilometros() {
+        return kilometros;
+    }
+
+    /**
+     * Devuelve la fecha estimada de la factura de la nota de remisión ({@code dFecEm}).
+     *
+     * @return la fecha, o {@code null} si no se cargó.
+     */
+    public LocalDate getFechaFactura() {
+        return fechaFactura;
+    }
+
+    /**
+     * Devuelve el transporte ({@code gTransp}): obligatorio en la remisión, opcional en la factura.
+     *
+     * @return el transporte, o {@code null} si no se cargó.
+     */
+    public Transporte getTransporte() {
+        return transporte;
+    }
+
+    /**
+     * Devuelve el vendedor y el lugar de la transacción de la autofactura ({@code gCamAE}).
+     *
+     * @return el vendedor, o {@code null} si no se cargó.
+     */
+    public Vendedor getVendedor() {
+        return vendedor;
+    }
+
+    /**
      * Devuelve los valores no admitidos (D26) de la entrada y de todos sus objetos, con la ruta completa
      * ({@code moneda}, {@code items[2].unidadMedida}, {@code receptor.ubicacion.distrito},
-     * {@code pagos[0].tarjeta.denominacion}) y el valor original. La validación los informa siempre como error.
+     * {@code pagos[0].tarjeta.denominacion}, {@code transporte.entregas[0].numeroCasa}, {@code vendedor.tipoDocumento})
+     * y el valor original. La validación los informa siempre como error.
+     *
+     * <p>El orden es fijo (I4-03): primero los propios de la entrada, en el orden de carga, y después los del emisor, el
+     * receptor, los ítems, los pagos, el crédito, los documentos asociados, el transporte y el vendedor, cada uno en su
+     * orden de carga. Es el orden en que {@code EntradaValidada.getErrores()} los informa.</p>
      *
      * @return un mapa inmodificable; vacío si no hay ninguno.
      */
@@ -640,7 +785,11 @@ public final class EntradaDE {
                 && items.equals(e.items) && condicion == e.condicion && pagos.equals(e.pagos)
                 && Objects.equals(credito, e.credito) && documentosAsociados.equals(e.documentosAsociados)
                 && Objects.equals(redondeoSedeco, e.redondeoSedeco) && Objects.equals(comision, e.comision)
-                && noAdmitidos.equals(e.noAdmitidos);
+                && motivoTraslado == e.motivoTraslado
+                && Objects.equals(descripcionMotivoTraslado, e.descripcionMotivoTraslado)
+                && responsableEmision == e.responsableEmision && Objects.equals(kilometros, e.kilometros)
+                && Objects.equals(fechaFactura, e.fechaFactura) && Objects.equals(transporte, e.transporte)
+                && Objects.equals(vendedor, e.vendedor) && noAdmitidos.equals(e.noAdmitidos);
     }
 
     @Override
@@ -649,7 +798,8 @@ public final class EntradaDE {
                 fechaEmision, tipoEmision, codigoSeguridad, infoEmisor, infoFisco, fechaFirma, sistemaFacturacion,
                 tipoTransaccion, tipoImpuesto, moneda, tipoCambio, tipoCambioPorItem, condicionAnticipo, emisor,
                 receptor, indicadorPresencia, descripcionPresencia, fechaEmisionRemision, motivo, items, condicion,
-                pagos, credito, documentosAsociados, redondeoSedeco, comision, noAdmitidos);
+                pagos, credito, documentosAsociados, redondeoSedeco, comision, motivoTraslado, descripcionMotivoTraslado,
+                responsableEmision, kilometros, fechaFactura, transporte, vendedor, noAdmitidos);
     }
 
     @Override
@@ -704,6 +854,13 @@ public final class EntradaDE {
         private Credito credito;
         private Boolean redondeoSedeco;
         private BigDecimal comision;
+        private TiMotivTras motivoTraslado;
+        private String descripcionMotivoTraslado;
+        private TiRespEmiNR responsableEmision;
+        private Integer kilometros;
+        private LocalDate fechaFactura;
+        private Transporte transporte;
+        private Vendedor vendedor;
 
         /** Lo usan las fábricas de {@link EntradaDE}, que fijan el tipo de documento. */
         private Builder(TTiDE tipoDocumento) {
@@ -945,7 +1102,8 @@ public final class EntradaDE {
         }
 
         /**
-         * Carga el tipo de impuesto afectado ({@code iTImp}). Sin cargar, es {@code IVA} (D40).
+         * Carga el tipo de impuesto afectado ({@code iTImp}). Sin cargar, es {@code IVA} (D40), salvo en la nota de
+         * remisión, donde queda sin cargar (DA1).
          *
          * @param tipo el tipo.
          * @return este <i>builder</i>.
@@ -1105,6 +1263,10 @@ public final class EntradaDE {
         /**
          * Carga el indicador de presencia ({@code iIndPres}; en la factura, JBS-E-02).
          *
+         * <p>Fuera de su tipo de documento (la factura) se carga igual y lo informa la validación: crea {@code gCamFE}
+         * y {@code validate} da el aviso E010a en {@code getAvisos()}; la entrada sigue válida y el dato no sale en el
+         * XML (S13, DA14).</p>
+         *
          * @param indicador el indicador.
          * @return este <i>builder</i>.
          */
@@ -1116,6 +1278,10 @@ public final class EntradaDE {
         /**
          * Carga el indicador de presencia con su código del MT (N2). Un código que no existe es un valor no admitido.
          *
+         * <p>Fuera de su tipo de documento (la factura) se carga igual y lo informa la validación: crea {@code gCamFE}
+         * y {@code validate} da el aviso E010a en {@code getAvisos()}; la entrada sigue válida y el dato no sale en el
+         * XML (S13, DA14).</p>
+         *
          * @param indicador el código.
          * @return este <i>builder</i>.
          */
@@ -1126,6 +1292,10 @@ public final class EntradaDE {
 
         /**
          * Carga la descripción del indicador de presencia ({@code dDesIndPres}; con el código 9, E012).
+         *
+         * <p>Fuera de su tipo de documento (la factura) se carga igual y lo informa la validación: crea {@code gCamFE}
+         * y {@code validate} da el aviso E010a en {@code getAvisos()}; la entrada sigue válida y el dato no sale en el
+         * XML (S13, DA14).</p>
          *
          * @param texto la descripción.
          * @return este <i>builder</i>.
@@ -1139,6 +1309,10 @@ public final class EntradaDE {
          * Carga la fecha futura de emisión de la nota de remisión ({@code dFecEmNR}, en la factura): cuando la
          * remisión se emite después.
          *
+         * <p>Fuera de su tipo de documento (la factura) se carga igual y lo informa la validación: crea {@code gCamFE}
+         * y {@code validate} da el aviso E010a en {@code getAvisos()}; la entrada sigue válida y el dato no sale en el
+         * XML (S13, DA14).</p>
+         *
          * @param fecha la fecha.
          * @return este <i>builder</i>.
          */
@@ -1150,6 +1324,10 @@ public final class EntradaDE {
         /**
          * Carga el motivo de emisión de la nota ({@code iMotEmi}; en las notas, JBS-E-25).
          *
+         * <p>Fuera de su tipo de documento (las notas de crédito y de débito) se carga igual y lo informa la
+         * validación: crea {@code gCamNCDE} y {@code validate} da el aviso E400a en {@code getAvisos()}; la entrada
+         * sigue válida y el dato no sale en el XML (S13, DA14).</p>
+         *
          * @param motivo el motivo.
          * @return este <i>builder</i>.
          */
@@ -1160,6 +1338,10 @@ public final class EntradaDE {
 
         /**
          * Carga el motivo de emisión con su código del MT (N2). Un código que no existe es un valor no admitido.
+         *
+         * <p>Fuera de su tipo de documento (las notas de crédito y de débito) se carga igual y lo informa la
+         * validación: crea {@code gCamNCDE} y {@code validate} da el aviso E400a en {@code getAvisos()}; la entrada
+         * sigue válida y el dato no sale en el XML (S13, DA14).</p>
          *
          * @param motivo el código.
          * @return este <i>builder</i>.
@@ -1287,7 +1469,7 @@ public final class EntradaDE {
 
         /**
          * Carga si se aplica el redondeo de la librería ({@code TgTotSub.setRedondeo}). Sin cargar, es {@code true}
-         * (D40).
+         * (D40), salvo en la nota de remisión, donde queda sin cargar y no se crea {@code gTotSub} (DA1, S4).
          *
          * @param redondea {@code true} para redondear.
          * @return este <i>builder</i>.
@@ -1343,9 +1525,147 @@ public final class EntradaDE {
         }
 
         /**
+         * Carga el motivo del traslado de la nota de remisión ({@code iMotEmiNR}; en la remisión, JBS-E-26).
+         *
+         * <p>Fuera de su tipo de documento (la nota de remisión) se carga igual y lo informa la validación: crea
+         * {@code gCamNRE} y {@code validate} da el error E500a, así que la entrada no es válida (S13, DA14). Con el
+         * motivo 5 (importación) y un transporte en una factura, el armado puede escribir {@code dNuDespImp} en el
+         * {@code gTransp} de la factura (lee el motivo de {@code gCamNRE}); con la validación previa activa ese
+         * documento no llega a firmarse, por E500a; si se firma con la validación apagada, el XML lleva ese
+         * {@code dNuDespImp}. Es comportamiento del armado, no de la entrada.</p>
+         *
+         * @param motivo el motivo.
+         * @return este <i>builder</i>.
+         */
+        public Builder motivoTraslado(TiMotivTras motivo) {
+            this.motivoTraslado = carga.enumerado("motivoTraslado", motivo);
+            return this;
+        }
+
+        /**
+         * Carga el motivo del traslado con su código del MT (N2). Un código que no existe es un valor no admitido.
+         *
+         * <p>Fuera de su tipo de documento (la nota de remisión) se carga igual y lo informa la validación: crea
+         * {@code gCamNRE} y {@code validate} da el error E500a, así que la entrada no es válida (S13, DA14). Con el
+         * motivo 5 (importación) y un transporte en una factura, el armado puede escribir {@code dNuDespImp} en el
+         * {@code gTransp} de la factura (lee el motivo de {@code gCamNRE}); con la validación previa activa ese
+         * documento no llega a firmarse, por E500a; si se firma con la validación apagada, el XML lleva ese
+         * {@code dNuDespImp}. Es comportamiento del armado, no de la entrada.</p>
+         *
+         * @param motivo el código.
+         * @return este <i>builder</i>.
+         */
+        public Builder motivoTraslado(Integer motivo) {
+            this.motivoTraslado = carga.codigo("motivoTraslado", TiMotivTras.values(), motivo, TiMotivTras::getVal);
+            return this;
+        }
+
+        /**
+         * Carga la descripción del motivo del traslado ({@code dDesMotEmiNR}; con el código 99, E502).
+         *
+         * <p>Fuera de su tipo de documento (la nota de remisión) se carga igual y lo informa la validación: crea
+         * {@code gCamNRE} y {@code validate} da el error E500a, así que la entrada no es válida (S13, DA14).</p>
+         *
+         * @param texto la descripción.
+         * @return este <i>builder</i>.
+         */
+        public Builder descripcionMotivoTraslado(String texto) {
+            this.descripcionMotivoTraslado = Valores.texto(texto);
+            return this;
+        }
+
+        /**
+         * Carga el responsable de la emisión de la nota de remisión ({@code iRespEmiNR}; en la remisión, JBS-E-27).
+         *
+         * <p>Fuera de su tipo de documento (la nota de remisión) se carga igual y lo informa la validación: crea
+         * {@code gCamNRE} y {@code validate} da el error E500a, así que la entrada no es válida (S13, DA14).</p>
+         *
+         * @param responsable el responsable.
+         * @return este <i>builder</i>.
+         */
+        public Builder responsableEmision(TiRespEmiNR responsable) {
+            this.responsableEmision = carga.enumerado("responsableEmision", responsable);
+            return this;
+        }
+
+        /**
+         * Carga el responsable de la emisión con su código del MT (N2). Un código que no existe es un valor no
+         * admitido.
+         *
+         * <p>Fuera de su tipo de documento (la nota de remisión) se carga igual y lo informa la validación: crea
+         * {@code gCamNRE} y {@code validate} da el error E500a, así que la entrada no es válida (S13, DA14).</p>
+         *
+         * @param responsable el código.
+         * @return este <i>builder</i>.
+         */
+        public Builder responsableEmision(Integer responsable) {
+            this.responsableEmision = carga.codigo("responsableEmision", TiRespEmiNR.values(), responsable,
+                    TiRespEmiNR::getVal);
+            return this;
+        }
+
+        /**
+         * Carga los kilómetros estimados del recorrido ({@code dKmR}; en la remisión, JBS-E-28).
+         *
+         * <p>Fuera de su tipo de documento (la nota de remisión) se carga igual y lo informa la validación: crea
+         * {@code gCamNRE} y {@code validate} da el error E500a, así que la entrada no es válida (S13, DA14).</p>
+         *
+         * @param kilometros los kilómetros.
+         * @return este <i>builder</i>.
+         */
+        public Builder kilometros(Integer kilometros) {
+            this.kilometros = carga.entero("kilometros", kilometros);
+            return this;
+        }
+
+        /**
+         * Carga la fecha estimada de la factura de la nota de remisión ({@code dFecEm}; con el motivo 1 y sin
+         * documento asociado, E506a).
+         *
+         * <p>Fuera de su tipo de documento (la nota de remisión) se carga igual y lo informa la validación: crea
+         * {@code gCamNRE} y {@code validate} da el error E500a, así que la entrada no es válida (S13, DA14).</p>
+         *
+         * @param fecha la fecha.
+         * @return este <i>builder</i>.
+         */
+        public Builder fechaFactura(LocalDate fecha) {
+            this.fechaFactura = fecha;
+            return this;
+        }
+
+        /**
+         * Carga el transporte ({@code gTransp}; obligatorio en la remisión, E900; opcional en la factura). El mismo
+         * {@link Transporte} sirve a los dos (S9).
+         *
+         * @param transporte el transporte.
+         * @return este <i>builder</i>.
+         */
+        public Builder transporte(Transporte transporte) {
+            this.transporte = transporte;
+            return this;
+        }
+
+        /**
+         * Carga el vendedor y el lugar de la transacción de la autofactura ({@code gCamAE}; en la autofactura, E300).
+         *
+         * <p>Fuera de su tipo de documento (la autofactura) se carga igual y lo informa la validación: crea
+         * {@code gCamAE} y {@code validate} da el aviso E300a en {@code getAvisos()}, con la ruta {@code vendedor}; la
+         * entrada sigue válida y el dato no sale en el XML (S13, DA14).</p>
+         *
+         * @param vendedor el vendedor.
+         * @return este <i>builder</i>.
+         */
+        public Builder vendedor(Vendedor vendedor) {
+            this.vendedor = vendedor;
+            return this;
+        }
+
+        /**
          * Construye la entrada: aplica las normalizaciones, pone los valores por omisión (D40) y resuelve los pagos y
          * el crédito con la moneda de la operación (instancias nuevas; los objetos cargados no cambian) y las cuotas
-         * generadas (D34). Sin {@code codigoSeguridad(...)}, genera uno al azar en cada llamada. No valida ni lanza
+         * generadas (D34). En la nota de remisión no pone el tipo de impuesto ni el redondeo por omisión (DA1) y
+         * completa con instancias nuevas la relevancia de la mercadería de los ítems que no traen ninguno de sus tres
+         * datos (D42). Sin {@code codigoSeguridad(...)}, genera uno al azar en cada llamada. No valida ni lanza
          * por contenido.
          *
          * @return la entrada.
