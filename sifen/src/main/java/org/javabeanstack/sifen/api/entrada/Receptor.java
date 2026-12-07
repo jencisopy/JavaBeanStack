@@ -102,6 +102,83 @@ public final class Receptor {
     }
 
     /**
+     * Copia del receptor con los campos del techo del gestor de eventos cambiados (diseño, «Orden dentro de
+     * {@code build()}», paso 4). Lo demás pasa tal cual, sin recalcular: el DV, el país y los valores no admitidos ya
+     * resueltos. Los valores no admitidos de la ubicación se vuelven a reunir con la ubicación que queda.
+     */
+    private Receptor(Receptor o, String nombreFantasia, String direccion, Integer numeroCasa, Ubicacion ubicacion,
+            String telefono, String celular, String email, String codigoCliente) {
+        this.contribuyente = o.contribuyente;
+        this.ruc = o.ruc;
+        this.dv = o.dv;
+        this.tipoContribuyente = o.tipoContribuyente;
+        this.tipoDocumento = o.tipoDocumento;
+        this.descripcionTipoDocumento = o.descripcionTipoDocumento;
+        this.numeroDocumento = o.numeroDocumento;
+        this.razonSocial = o.razonSocial;
+        this.nombreFantasia = nombreFantasia;
+        this.tipoOperacion = o.tipoOperacion;
+        this.pais = o.pais;
+        this.direccion = direccion;
+        this.numeroCasa = numeroCasa;
+        this.ubicacion = ubicacion;
+        this.telefono = telefono;
+        this.celular = celular;
+        this.email = email;
+        this.codigoCliente = codigoCliente;
+        Map<String, String> todos = new LinkedHashMap<>();
+        for (Map.Entry<String, String> e : o.noAdmitidos.entrySet()) {
+            if (!e.getKey().startsWith("ubicacion.")) {
+                todos.put(e.getKey(), e.getValue());
+            }
+        }
+        if (ubicacion != null) {
+            Valores.conPrefijo(todos, "ubicacion", ubicacion.getValoresNoAdmitidos());
+        }
+        this.noAdmitidos = Valores.mapa(todos);
+    }
+
+    /** Copia con otro nombre de fantasía (gestor de eventos). */
+    Receptor conNombreFantasia(String valor) {
+        return new Receptor(this, valor, direccion, numeroCasa, ubicacion, telefono, celular, email, codigoCliente);
+    }
+
+    /** Copia con otra dirección (gestor de eventos). */
+    Receptor conDireccion(String valor) {
+        return new Receptor(this, nombreFantasia, valor, numeroCasa, ubicacion, telefono, celular, email, codigoCliente);
+    }
+
+    /** Copia con otro número de casa (gestor de eventos). */
+    Receptor conNumeroCasa(Integer valor) {
+        return new Receptor(this, nombreFantasia, direccion, valor, ubicacion, telefono, celular, email, codigoCliente);
+    }
+
+    /** Copia con otra ubicación (gestor de eventos). */
+    Receptor conUbicacion(Ubicacion valor) {
+        return new Receptor(this, nombreFantasia, direccion, numeroCasa, valor, telefono, celular, email, codigoCliente);
+    }
+
+    /** Copia con otro teléfono (gestor de eventos). */
+    Receptor conTelefono(String valor) {
+        return new Receptor(this, nombreFantasia, direccion, numeroCasa, ubicacion, valor, celular, email, codigoCliente);
+    }
+
+    /** Copia con otro celular (gestor de eventos). */
+    Receptor conCelular(String valor) {
+        return new Receptor(this, nombreFantasia, direccion, numeroCasa, ubicacion, telefono, valor, email, codigoCliente);
+    }
+
+    /** Copia con otro correo (gestor de eventos). */
+    Receptor conEmail(String valor) {
+        return new Receptor(this, nombreFantasia, direccion, numeroCasa, ubicacion, telefono, celular, valor, codigoCliente);
+    }
+
+    /** Copia con otro código de cliente (gestor de eventos). */
+    Receptor conCodigoCliente(String valor) {
+        return new Receptor(this, nombreFantasia, direccion, numeroCasa, ubicacion, telefono, celular, email, valor);
+    }
+
+    /**
      * Empieza un receptor contribuyente ({@code iNatRec} = 1).
      *
      * @param ruc el RUC ({@code dRucRec}; D205), sin DV ni guion; no se parte.

@@ -149,6 +149,19 @@ public final class EntradaValidada {
     }
 
     /**
+     * Devuelve lo que hizo el gestor de eventos con la entrada validada: los mismos ajustes que
+     * {@link EntradaDE#getAjustes()}, junto al resultado de la validación. Un ajuste no es un error: la validación
+     * corre sobre lo que quedó, y un {@code GESTOR_FALLIDO} no impide firmar.
+     *
+     * <p>No entran en {@code equals} ni en {@code hashCode}, como en la entrada.</p>
+     *
+     * @return una lista inmodificable; vacía sin gestor o si el gestor no tocó nada.
+     */
+    public List<Ajuste> getAjustes() {
+        return entrada.getAjustes();
+    }
+
+    /**
      * Devuelve el resultado de {@code DEValidator} tal cual, sin los valores no admitidos.
      *
      * @return el resultado.

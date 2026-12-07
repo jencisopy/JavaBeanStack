@@ -294,6 +294,10 @@ public class BarridoDatosEntradaTest {
             return PagoCheque.create("1", "BANCO");
         } else if (tipo == ActividadEconomica.class) {
             return ActividadEconomica.create("46900", "VENTA");
+        } else if (tipo == org.javabeanstack.sifen.api.entrada.IGestorEntrada.class) {
+            return org.javabeanstack.sifen.api.entrada.IGestorEntrada.flexible();     // gestor de eventos
+        } else if (tipo == org.javabeanstack.sifen.api.entrada.PoliticaEntrada.class) {
+            return org.javabeanstack.sifen.api.entrada.PoliticaEntrada.todoElTecho();
         }
         throw new IllegalArgumentException("Sin valor válido para " + tipo);
     }

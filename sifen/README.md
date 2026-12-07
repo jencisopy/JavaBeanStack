@@ -75,6 +75,15 @@ Qué ofrece:
   inglés (`build`, `create`, `toDocument`, `validate`, `get`/`is`, `pathOf`). Los ejemplos de
   `src/test/java/org/javabeanstack/sifen/ejemplos/` corren contra el simulador en cada build. Importes: cargarlos como
   texto plano o con `BigDecimal` sin escala negativa, nunca con `stripTrailingZeros()`; ver «Cambios de comportamiento».
+- **Gestor de eventos de la entrada** (provisional): un objeto opcional que se asigna con
+  `EntradaDE.Builder.gestor(...)` y que `build()` llama una vez (`beforeBuild`), con la entrada ya normalizada. Lee
+  todo y escribe solo los 15 campos opcionales del techo (`PoliticaEntrada.getTecho()`: contacto, dirección y
+  ubicación del receptor, textos opcionales del emisor, teléfonos de los locales e información del emisor), acotados
+  por una `PoliticaEntrada`. Tres de ellos solo se pueden vaciar, porque SIFEN los coteja contra el RUC o contra sus
+  tablas: el nombre de fantasía del emisor y el número de casa y la ubicación del receptor. Lo que no puede escribir
+  se ignora y queda anotado, sin lanzar. Cada cambio deja un `Ajuste` en `getAjustes()`, que conviene registrar.
+  `IGestorEntrada.flexible()` vacía el teléfono o el celular del receptor con caracteres que no son de un teléfono y
+  la dirección sin ciudad (salvo en la remisión y en B2F). Por omisión no hay gestor. Las acciones nuevas van en inglés: `beforeBuild`, `set` y `clear`.
 - **Diagnóstico**: `validateConfig()`, `getCertificateInfo()` (titular, RUC, vigencia) y
   `checkConnection()` (proxy, DNS, TCP, TLS, HTTP), sin enviar documentos.
 - **Validación previa** del DE con mensajes en español (ver abajo).
@@ -285,3 +294,4 @@ Respecto de `rshk-jsifenlib`:
 | 2.2.0 | Validación previa: `dVencCuo`, `dFecEmNR` y `dVencMerc` con un año fuera de 1 a 9999 (`LocalDate.of(20262, 1, 15)`) dan su error de formato (`JBS-E-56`, `JBS-E-03`, `JBS-E-95`); antes no se evaluaban y el XML salía con signo (`+20262-01-15`). Las demás fechas todavía no tienen esta comprobación | Quien tipea mal el año de esas tres fechas: la validación lo frena antes de que SIFEN lo rechace |
 | 2.2.0 | Los setters que completan con ceros un número de documento (`dEst`, `dPunExp`, `dNumDoc` del timbrado y de la inutilización, `dNumIn`, `dNumFin`, `dEstDocAso`, `dPExpDocAso`, `dNumDocAso`, `dDncpG`) lo hacen solo con un valor de dígitos: `-1` queda `-1` (antes `0-1`) y `1 2` queda `1 2` (antes `102`); la regla de formato lo informa. El código de cliente y el número de cheque, alfanuméricos, siguen como antes | Quien carga un número con signo, letras o espacios: el error muestra el valor que cargó. Quien cargaba números con espacios a la izquierda (` 1`) los recibe ahora como error de formato en vez de completados |
 | 2.2.0 | Validación previa: `dTiCamIt` cargado sin tipo de cambio por ítem (por ejemplo, en una factura en guaraníes) avisa `E725a` (el dato no se envía); antes avisaba solo con el tipo de cambio global y en guaraníes se descartaba sin aviso | Quien carga el tipo de cambio del ítem donde no corresponde: se entera de que no llega al XML |
+| 2.2.0 | Nuevo y provisional: el gestor de eventos de la entrada (`IGestorEntrada`, `VistaEntrada`, `PoliticaEntrada`, `Ajuste`, `ResultadoAjuste`; `EntradaDE.Builder.gestor(...)` y `politica(...)`, `getAjustes()`). Es opcional: sin gestor, `build()` no cambia nada. Con uno, `build()` lo llama una vez (`beforeBuild`) y el gestor puede escribir solo los 15 campos opcionales del techo que deje la política; lo demás se ignora y queda anotado, y si el gestor lanza, `build()` no lanza y deja un ajuste `GESTOR_FALLIDO` | Nadie que no asigne un gestor. Quien lo asigne: conviene registrar `getAjustes()`; `IGestorEntrada.flexible()` quita la dirección del receptor que no tiene ciudad, aunque SIFEN la aceptaría |
