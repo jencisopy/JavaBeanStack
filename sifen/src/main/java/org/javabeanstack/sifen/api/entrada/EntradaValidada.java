@@ -119,6 +119,10 @@ public final class EntradaValidada {
      * de la factura, la autofactura o las notas aparece en {@link #getAvisos()} (E010a, E300a, E400a) y deja la entrada
      * válida: conviene revisar los avisos (DA14).</p>
      *
+     * <p>El E500a de un dato de la remisión puede venir acompañado de los errores de los campos de la remisión que
+     * faltan: JBS-E-27 (responsable de la emisión), JBS-E-28 (kilómetros) y, con transporte y el motivo de traslado 5
+     * (importación), JBS-E-150 (número de despacho de importación).</p>
+     *
      * <p>Hay <b>un error por clave</b> de {@link EntradaDE#getValoresNoAdmitidos()}, no uno por valor (DA13): la ruta es
      * una sola y el error lleva el texto completo de la clave, que en {@code credito.cantidadCuotas} puede traer dos
      * valores separados por {@code "; "} (DA4).</p>
