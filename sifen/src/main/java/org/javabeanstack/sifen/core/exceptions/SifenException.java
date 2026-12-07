@@ -146,7 +146,9 @@ public class SifenException extends Exception {
 
     /**
      * Crea la excepción de una regla de configuración o certificado que se detecta fuera del
-     * validador (p. ej. al firmar sin validación previa).
+     * validador (p. ej. al firmar sin validación previa). Desde la 2.2.0 también la de una regla del
+     * contenido del documento que detecta el armado con la validación previa apagada (un dato
+     * obligatorio que falta; plan JBSSIF, §7.8).
      *
      * @param codigoRegla código de la regla ({@code JBS-CERT-01}…).
      * @param mensaje     mensaje de la regla.

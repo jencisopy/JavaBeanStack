@@ -82,7 +82,8 @@ public final class TgDatRecXml {
      * contribuyente ({@code iNatRec} 1); el documento de identidad si no lo es, salvo en B2F sin tipo de documento,
      * donde solo va {@code dNumIDRec} si viene; {@code dNomRec} nulo como «Sin Nombre»; el bloque de la dirección
      * con dirección, en la nota de remisión ({@code iTiDE} 7) o en B2F ({@code iTiOpe} 4), y la ciudad en ese mismo
-     * caso salvo en B2F.
+     * caso salvo en B2F. Desde §7.8 (I7-08) el departamento y la ciudad se escriben solo si están cargados (la ciudad,
+     * distinta de 0): la NT 003 los dejó opcionales.
      *
      * @param gDatRec     el grupo.
      * @param gDatGralOpe elemento padre (D001).
@@ -90,8 +91,8 @@ public final class TgDatRecXml {
      * @param out         escritor.
      * @throws SOAPException        si SAAJ no puede crear un elemento.
      * @throws NullPointerException sin {@code iNatRec}, sin {@code iTiOpe}, sin {@code cPaisRec}, sin
-     *                              {@code iTiContRec} con {@code iNatRec} 1, sin {@code cDepRec} cuando se escribe o
-     *                              sin {@code iTiDE} cuando no hay dirección, como hoy.
+     *                              {@code iTiContRec} con {@code iNatRec} 1 o sin {@code iTiDE} cuando no hay
+     *                              dirección, como hoy.
      */
     public static void write(TgDatRec gDatRec, SOAPElement gDatGralOpe, TTiDE iTiDE, XmlOut out) throws SOAPException {
         Objects.requireNonNull(gDatRec); // NPE antes de escribir nada, como la llamada sobre null
@@ -132,7 +133,9 @@ public final class TgDatRecXml {
                 out.text(out.add(g, D_DIR_REC), gDatRec.getdDirRec());
             out.value(out.add(g, D_NUM_CAS_REC), gDatRec.getdNumCasRec());
 
-            if (gDatRec.getiTiOpe().getVal() != 4) {
+            // I7-08 (§7.8): la NT 003 dejó opcionales el departamento y la ciudad aunque haya dirección (XSD vigente:
+            // minOccurs="0"); sin departamento no se escribe (antes, NullPointerException)
+            if (gDatRec.getiTiOpe().getVal() != 4 && gDatRec.getcDepRec() != null) {
                 out.value(out.add(g, C_DEP_REC), gDatRec.getcDepRec().getVal());
                 out.text(out.add(g, D_DES_DEP_REC), gDatRec.getcDepRec().getDescripcion());
             }
@@ -143,8 +146,9 @@ public final class TgDatRecXml {
             out.text(out.add(g, D_DES_DIS_REC), gDatRec.getdDesDisRec());
         }
 
+        // I7-08 (§7.8): sin ciudad (0, que tCiudad no admite) no se escribe; antes salía <cCiuRec>0</cCiuRec>
         if ((gDatRec.getdDirRec() != null || iTiDE.getVal() == 7 || gDatRec.getiTiOpe().getVal() == 4)
-                && gDatRec.getiTiOpe().getVal() != 4) {
+                && gDatRec.getiTiOpe().getVal() != 4 && gDatRec.getcCiuRec() != 0) {
             out.value(out.add(g, C_CIU_REC), gDatRec.getcCiuRec());
             out.text(out.add(g, D_DES_CIU_REC), gDatRec.getdDesCiuRec());
         }

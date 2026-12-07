@@ -84,7 +84,7 @@ public final class TrGeVeNotRecXml {
             out.text(out.add(g, D_NUM_ID), rGeVeNotRec.getdNumID());
         }
 
-        out.value(out.add(g, D_TOTAL_GS), rGeVeNotRec.getdTotalGs());
+        out.required(g, D_TOTAL_GS, rGeVeNotRec.getdTotalGs(), "JBS-EVENTO-19", "rEve.gGroupTiEvt.rGeVeNotRec.dTotalGs"); // E3-03 (§7.8)
     }
 
     /**

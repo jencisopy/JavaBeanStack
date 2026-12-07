@@ -33,6 +33,7 @@ import org.javabeanstack.sifen.core.types.TcRelMerc;
 import org.javabeanstack.sifen.core.types.TcUniMed;
 import org.javabeanstack.sifen.core.types.TdCondTiCam;
 import org.javabeanstack.sifen.core.types.TiTiOpe;
+import org.javabeanstack.sifen.internal.calc.FieldRuleException;
 import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.w3c.dom.Node;
@@ -140,7 +141,7 @@ public final class TgCamItemXml {
         out.text(out.add(g, D_DES_PRO_SER), gCamItem.getdDesProSer());
         out.value(out.add(g, C_UNI_MED), gCamItem.getcUniMed().getVal());
         out.text(out.add(g, D_DES_UNI_MED), gCamItem.getcUniMed().getAbreviatura());
-        out.value(out.add(g, D_CANT_PRO_SER), gCamItem.getdCantProSer());
+        out.required(g, D_CANT_PRO_SER, gCamItem.getdCantProSer(), "JBS-E-72", "gDtipDE.gCamItem[].dCantProSer"); // E3-03 (§7.8)
 
         if (gCamItem.getcPaisOrig() != null) {
             out.text(out.add(g, C_PAIS_ORIG), gCamItem.getcPaisOrig().name());
@@ -155,10 +156,16 @@ public final class TgCamItemXml {
             out.text(out.add(g, D_DES_REL_MERC), gCamItem.getcRelMerc().getDescripcion());
         }
 
-        if ((iTiDE.getVal() == 7 && gCamItem.getcRelMerc() != null) || gCamItem.getdCanQuiMer() != null)
+        // E3-03 (§7.8): en la remisión con relevancia de mercadería basta la cantidad o el porcentaje de quiebra (E717);
+        // se escribe el que viene y, sin ninguno, falta el dato. Antes los dos salían, con el texto «null» el que faltaba
+        if (iTiDE.getVal() == 7 && gCamItem.getcRelMerc() != null && gCamItem.getdCanQuiMer() == null
+                && gCamItem.getdPorQuiMer() == null)
+            throw new FieldRuleException("E717", "gDtipDE.gCamItem[].dCanQuiMer");
+
+        if (gCamItem.getdCanQuiMer() != null)
             out.value(out.add(g, D_CAN_QUI_MER), gCamItem.getdCanQuiMer());
 
-        if ((iTiDE.getVal() == 7 && gCamItem.getcRelMerc() != null) || gCamItem.getdPorQuiMer() != null)
+        if (gCamItem.getdPorQuiMer() != null)
             out.value(out.add(g, D_POR_QUI_MER), gCamItem.getdPorQuiMer());
 
         // E3-24 (MT E719): el CDC del anticipo va en la factura que APLICA el anticipo, cuando se informa

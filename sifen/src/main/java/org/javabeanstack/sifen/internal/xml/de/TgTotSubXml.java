@@ -105,8 +105,10 @@ public final class TgTotSubXml {
      * @param out     escritor.
      * @throws SOAPException        si SAAJ no puede crear un elemento.
      * @throws NullPointerException sin el grupo, sin {@code gOpeCom}, sin {@code gDtipDE}, o con los datos que hacen
-     *                              lanzar a {@code TotalsCalculator.compute}, como hoy.
-     * @throws ArithmeticException  en los casos de {@code TotalsCalculator.compute} (E7-02), como hoy.
+     *                              lanzar a {@code TotalsCalculator.compute}, como hoy (el descuento nulo ya no: vale
+     *                              0 desde §7.8, E2-03).
+     * @throws org.javabeanstack.sifen.internal.calc.FieldRuleException en los casos de {@code TotalsCalculator.compute}
+     *                              (E7-01 y E7-02, §7.8; antes, {@code ArithmeticException}).
      */
     public static void write(TgTotSub gTotSub, SOAPElement DE, TTiDE iTiDE, TgDtipDE gDtipDE, TgOpeCom gOpeCom,
                              XmlOut out) throws SOAPException {

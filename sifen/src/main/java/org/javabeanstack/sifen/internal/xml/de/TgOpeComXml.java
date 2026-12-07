@@ -79,7 +79,8 @@ public final class TgOpeComXml {
      * @throws SOAPException        si SAAJ no puede crear un elemento.
      * @throws NullPointerException sin {@code iTipTra} en la factura o la autofactura, sin {@code iTImp}, sin
      *                              {@code cMoneOpe} o sin {@code dCondTiCam} fuera de guaraníes, como hoy. Un
-     *                              {@code dTiCam} nulo con {@code dCondTiCam} 1 sale como el texto {@code null}.
+     *                              {@code dTiCam} nulo con {@code dCondTiCam} 1 lanza {@code FieldRuleException}
+     *                              ({@code D018}; antes salía el texto {@code null}, E3-03 de §7.8).
      */
     public static void write(TgOpeCom gOpeCom, SOAPElement gDatGralOpe, TTiDE iTiDE, XmlOut out) throws SOAPException {
         Objects.requireNonNull(gOpeCom); // NPE antes de escribir nada, como la llamada sobre null
@@ -97,7 +98,7 @@ public final class TgOpeComXml {
         if (!gOpeCom.getcMoneOpe().name().equals("PYG")) {
             out.value(out.add(g, D_COND_TI_CAM), gOpeCom.getdCondTiCam().getVal());
             if (gOpeCom.getdCondTiCam().getVal() == 1) {
-                out.value(out.add(g, D_TI_CAM), gOpeCom.getdTiCam());
+                out.required(g, D_TI_CAM, gOpeCom.getdTiCam(), "D018", "gDatGralOpe.gOpeCom.dTiCam"); // E3-03 (§7.8)
             }
         }
 

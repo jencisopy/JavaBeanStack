@@ -70,7 +70,7 @@ public final class TgVehTrasXml {
         SOAPElement g = out.add(gTransp, G_VEH_TRAS);
         out.text(out.add(g, D_TI_VEH_TRAS), gVehTras.getdTiVehTras());
         out.text(out.add(g, D_MAR_VEH), gVehTras.getdMarVeh());
-        out.value(out.add(g, D_TIP_IDEN_VEH), gVehTras.getdTipIdenVeh());
+        out.requiredNonZero(g, D_TIP_IDEN_VEH, gVehTras.getdTipIdenVeh(), "JBS-E-175", "gDtipDE.gTransp.gVehTras[].dTipIdenVeh"); // E3-04 (§7.8)
 
         if (gVehTras.getdTipIdenVeh() == 1)
             out.text(out.add(g, D_NRO_ID_VEH), gVehTras.getdNroIDVeh());

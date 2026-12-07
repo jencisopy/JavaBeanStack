@@ -77,7 +77,8 @@ public class TgCamDEAsoc extends SifenObjectBase {
     }
 
     public void setdEstDocAso(String dEstDocAso) {
-        this.dEstDocAso = internalRawOr(String.class, SifenUtil.leftPad(dEstDocAso, '0', 3));
+        // I7-73 (§7.8): null queda null, como en setdDncpG (la línea base dejaba «null» acolchado)
+        this.dEstDocAso = internalRawOr(String.class, dEstDocAso == null ? null : SifenUtil.leftPad(dEstDocAso, '0', 3));
     }
 
     public String getdPExpDocAso() {
@@ -85,7 +86,8 @@ public class TgCamDEAsoc extends SifenObjectBase {
     }
 
     public void setdPExpDocAso(String dPExpDocAso) {
-        this.dPExpDocAso = internalRawOr(String.class, SifenUtil.leftPad(dPExpDocAso, '0', 3));
+        // I7-73 (§7.8): null queda null, como en setdDncpG (la línea base dejaba «null» acolchado)
+        this.dPExpDocAso = internalRawOr(String.class, dPExpDocAso == null ? null : SifenUtil.leftPad(dPExpDocAso, '0', 3));
     }
 
     public String getdNumDocAso() {
@@ -93,7 +95,8 @@ public class TgCamDEAsoc extends SifenObjectBase {
     }
 
     public void setdNumDocAso(String dNumDocAso) {
-        this.dNumDocAso = internalRawOr(String.class, SifenUtil.leftPad(dNumDocAso, '0', 7));
+        // I7-73 (§7.8): null queda null, como en setdDncpG (la línea base dejaba «null» acolchado)
+        this.dNumDocAso = internalRawOr(String.class, dNumDocAso == null ? null : SifenUtil.leftPad(dNumDocAso, '0', 7));
     }
 
     public TiTIpoDoc getiTipoDocAso() {

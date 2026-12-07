@@ -149,10 +149,11 @@ final class ReceiverRules extends RuleSet<DocumentoElectronico, TgDatRec> {
         declare(rule("D218").field("dNumCasRec").error().dCodRes("1330").omitValue(),
                 passes(s -> !present(s.e().getdDirRec()) || maxDigits(s.e().getdNumCasRec(), 6), s -> s.e().getdNumCasRec()));
         // I7-08 (§7.3.7, decisión del usuario ESC-83 (c)): la NT 003 borró la obligación (1324 y D219 «obligatorio si se
-        // informa D213»); la regla es de la librería porque el armado escribe cDepRec con la dirección. Sigue ERROR: que
-        // deje de frenar, con el armado que omita lo no cargado, va a §7.8
-        declare(rule("JBS-D-49").field("cDepRec").error().showValue().source(RuleSource.JBS),
-                requiredIf(s -> present(s.e().getdDirRec()) && ope(s) != 0, TgDatRec::getcDepRec)); // M3-59: B2F lo excluye notWrittenIf
+        // informa D213»); la regla es de la librería porque el armado escribía cDepRec con la dirección. Desde §7.8 deja
+        // de frenar: es un aviso, y el armado no escribe el departamento que no se cargó (XSD vigente: minOccurs="0")
+        // M3-59 excluye solo los ERROR (notWrittenIf): el aviso deja fuera el B2F en el predicado, donde no se escribe
+        declare(rule("JBS-D-49").field("cDepRec").warning().showValue().source(RuleSource.JBS),
+                requiredIf(s -> present(s.e().getdDirRec()) && ope(s) != 0 && ope(s) != 4, TgDatRec::getcDepRec));
         // I3-42: TgDatRec escribe cDepRec solo con iTiOpe ≠ 4 — aviso: el dato no llega al XML
         declare(rule("JBS-D-50").field("cDepRec").warning().showValue().source(RuleSource.NT_003),
                 forbiddenIf(s -> ope(s) == 4, TgDatRec::getcDepRec));
@@ -162,10 +163,10 @@ final class ReceiverRules extends RuleSet<DocumentoElectronico, TgDatRec> {
                 passes(s -> maxDigits(s.e().getcDisRec(), 4), s -> s.e().getcDisRec()));
         declare(rule("JBS-D-52").field("dDesDisRec").error().showValue().source(RuleSource.NT_017),
                 passes(s -> present(s.e().getdDesDisRec()) && ValueChecks.length(s.e().getdDesDisRec(), 1, 30))); // M3-59: cDisRec = 0 lo excluye notWrittenIf
-        // I7-08 (§7.3.7, ESC-83 (c)): como JBS-D-49; la NT 003 borró 1327 (D223 «obligatorio si se informa D213»)
+        // I7-08 (§7.3.7, ESC-83 (c)): la NT 003 borró 1327 (D223 «obligatorio si se informa D213»). Desde §7.8 queda solo
+        // el control de formato (hasta 5 dígitos, tCiudad); el armado no escribe la ciudad 0 (sin cargar)
         declare(rule("JBS-D-53").field("cCiuRec").error().showValue().source(RuleSource.JBS),
-                passes(s -> !(present(s.e().getdDirRec()) && ope(s) != 0 && s.e().getcCiuRec() == 0)
-                && maxDigits(s.e().getcCiuRec(), 5), s -> s.e().getcCiuRec()));
+                passes(s -> maxDigits(s.e().getcCiuRec(), 5), s -> s.e().getcCiuRec()));
         // I3-42: TgDatRec escribe cCiuRec solo con iTiOpe ≠ 4 — aviso: el dato no llega al XML
         declare(rule("JBS-D-54").field("cCiuRec").warning().showValue().source(RuleSource.NT_003),
                 passes(s -> !(ope(s) == 4 && s.e().getcCiuRec() != 0), s -> s.e().getcCiuRec()));

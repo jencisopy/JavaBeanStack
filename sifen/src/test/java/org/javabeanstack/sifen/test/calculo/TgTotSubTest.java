@@ -29,7 +29,6 @@ import org.javabeanstack.sifen.core.validation.support.DEData;
 import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 import org.javabeanstack.sifen.test.casos.CasosFase12;
-import org.javabeanstack.sifen.test.casos.FallasFachada;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
 import org.javabeanstack.sifen.test.casos.XmlCanonico;
 import org.junit.jupiter.api.Assertions;
@@ -270,19 +269,23 @@ public class TgTotSubTest {
     // ------------------------------------------------------------- NPE de la línea base
 
     /**
-     * Sin descuento cargado (null) TgTotSub lanza NPE: dDescItem/dDescGloItem obligatorios de hecho (E2-03).
-     * Desde §3.8 la NPE sale envuelta en {@code JBS-INT-00} (la red de la fachada; ajuste de app-developer).
+     * Sin descuento cargado (null) TgTotSub lanzaba NPE: dDescItem/dDescGloItem obligatorios de hecho (E2-03); desde
+     * §3.8 salía envuelta en {@code JBS-INT-00}. Desde §7.8 (tanda de defectos) el descuento nulo vale 0 en el total,
+     * como con «indique 0»: el XML se genera y {@code dTotDesc} no cambia (el MT admite el descuento ausente).
      */
     @Test
     @Tag("linea-base")
-    public void descuentoNuloDaNullPointerE203() {
+    public void descuentoNuloDaNullPointerE203() throws Exception {
+        String conCero = caso("DE-05").construir().generarXml(ctx, cfg);
+
         DocumentoElectronico sinDescItem = caso("DE-05").construir();
         sinDescItem.getgDtipDE().getgCamItemList().get(0).getgValorItem().getgValorRestaItem().setdDescItem(null);
-        FallasFachada.npeInterna(() -> sinDescItem.generarXml(ctx, cfg));
+        Assertions.assertEquals(XmlCanonico.texto(conCero, "dTotDesc"), XmlCanonico.texto(sinDescItem.generarXml(ctx, cfg), "dTotDesc"));
 
         DocumentoElectronico sinDescGlo = caso("DE-05").construir();
         sinDescGlo.getgDtipDE().getgCamItemList().get(0).getgValorItem().getgValorRestaItem().setdDescGloItem(null);
-        FallasFachada.npeInterna(() -> sinDescGlo.generarXml(ctx, cfg));
+        Assertions.assertEquals(XmlCanonico.texto(conCero, "dTotDescGlotem"),
+                XmlCanonico.texto(sinDescGlo.generarXml(ctx, cfg), "dTotDescGlotem"));
     }
 
     /**

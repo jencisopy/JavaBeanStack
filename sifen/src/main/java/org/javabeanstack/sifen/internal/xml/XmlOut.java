@@ -34,6 +34,7 @@ import org.w3c.dom.Attr;
 
 import jakarta.xml.soap.SOAPElement;
 import jakarta.xml.soap.SOAPException;
+import org.javabeanstack.sifen.internal.calc.FieldRuleException;
 
 /**
  * Escritura de elementos del XML (plan JBSSIF, Fase 7, §7.2.3): el único lugar que crea elementos, da formato a
@@ -60,6 +61,11 @@ import jakarta.xml.soap.SOAPException;
  *
  * <p>No tiene estado: una instancia sirve para cualquier documento y cualquier hilo. En §7.3 cada escritura pasa a
  * declararse obligatoria u opcional (E3-02, E3-03, E3-06), y eso se resuelve acá.</p>
+ *
+ * <p>Desde §7.8 (tanda de defectos, E3-03) está {@link #required}: la escritura obligatoria, con el código de la regla y
+ * la ruta del campo, y {@link #requiredNonZero} para los primitivos sin cargar (E3-04). La usan solo los sitios de los
+ * defectos corregidos; {@link #value} y {@link #text} no cambian (las demás escrituras siguen como estaban hasta el paso
+ * §7.3.6 del ADR).</p>
  */
 public final class XmlOut {
 
@@ -104,6 +110,48 @@ public final class XmlOut {
      */
     public void value(SOAPElement element, Object value) {
         element.setTextContent(String.valueOf(value));
+    }
+
+    /**
+     * Escritura obligatoria (plan JBSSIF, §7.8, E3-03): con un valor, agrega el elemento y fija su texto como
+     * {@link #value}; sin valor, no agrega nada y lanza {@link FieldRuleException} con el código de la regla que da la
+     * validación previa para ese dato y su ruta. Antes el {@code null} salía como el texto {@code "null"}.
+     *
+     * @param parent elemento padre.
+     * @param name   nombre local del elemento, sin prefijo.
+     * @param value  valor; {@code null} es un dato que falta.
+     * @param rule   código de la regla de presencia ({@code D018}, {@code JBS-E-32}…).
+     * @param path   ruta del campo, sin índices ({@code gDatGralOpe.gOpeCom.dTiCam}).
+     * @throws SOAPException       si SAAJ no puede crear el elemento.
+     * @throws FieldRuleException  si el valor es {@code null}.
+     */
+    public void required(SOAPElement parent, String name, Object value, String rule, String path) throws SOAPException {
+        if (value == null) {
+            throw new FieldRuleException(rule, path);
+        }
+        value(add(parent, name), value);
+    }
+
+    /**
+     * Escritura obligatoria de un primitivo (plan JBSSIF, §7.8, E3-04): un campo {@code int} o {@code short} sin cargar
+     * vale 0, y en los campos que la usan el XSD vigente no admite el 0 ({@code positiveInteger}, una enumeración sin
+     * 0 o un patrón de dígitos), así que 0 es «no informado», como lo toma la validación previa. Con un valor distinto
+     * de 0 agrega el elemento y fija su texto como {@link #value}; con 0, no agrega nada y lanza
+     * {@link FieldRuleException}. Antes el 0 se escribía. No se usa en los dígitos verificadores, donde 0 es válido.
+     *
+     * @param parent elemento padre.
+     * @param name   nombre local del elemento, sin prefijo.
+     * @param value  valor del primitivo.
+     * @param rule   código de la regla de presencia ({@code JBS-D-23}, {@code JBS-C-04}…).
+     * @param path   ruta del campo, sin índices.
+     * @throws SOAPException       si SAAJ no puede crear el elemento.
+     * @throws FieldRuleException  si el valor es 0.
+     */
+    public void requiredNonZero(SOAPElement parent, String name, Number value, String rule, String path) throws SOAPException {
+        if (value.longValue() == 0) {
+            throw new FieldRuleException(rule, path);
+        }
+        value(add(parent, name), value);
     }
 
     /**

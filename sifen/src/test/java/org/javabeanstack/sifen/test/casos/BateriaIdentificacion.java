@@ -195,7 +195,8 @@ public final class BateriaIdentificacion {
                 de -> r(de).setdNomRec("Peña & Hijos \"Ñandú\" S.Á."), s(), "se escapa en el XML"));
         l.add(new Combinacion("ID-R02", "Nombre de 3 caracteres", B2B, de -> r(de).setdNomRec("ABC"), s("JBS-D-46"), "A 4-255"));
         l.add(new Combinacion("ID-R03", "Sin nombre (contribuyente)", B2B, de -> r(de).setdNomRec(null), s("JBS-D-45"), "la librería escribiría «Sin Nombre»"));
-        l.add(new Combinacion("ID-R04", "Dirección sin departamento", B2B, de -> r(de).setcDepRec(null), s("JBS-D-49"), ""));
+        l.add(new Combinacion("ID-R04", "Dirección sin departamento", B2B, de -> r(de).setcDepRec(null), s(),
+                "I7-08 (§7.8): la NT 003 lo dejó opcional; JBS-D-49 es un aviso y el XML sale sin cDepRec"));
         l.add(new Combinacion("ID-R05", "Dirección sin número de casa (dNumCasRec 0)", B2B, de -> r(de).setdNumCasRec(0), s(), "«0 si no tiene»"));
         l.add(new Combinacion("ID-R06", "Correo inválido", B2B, de -> r(de).setdEmailRec("no-es-correo"), s("JBS-D-58"), ""));
         return l;

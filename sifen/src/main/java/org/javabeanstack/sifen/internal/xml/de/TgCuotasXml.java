@@ -51,8 +51,8 @@ public final class TgCuotasXml {
     }
 
     /**
-     * Escribe {@code gCuotas} dentro de {@code gPagCred}. Un monto nulo sale como el texto {@code null}, como hoy; el
-     * vencimiento, si tiene valor.
+     * Escribe {@code gCuotas} dentro de {@code gPagCred}. Sin monto lanza {@code FieldRuleException} ({@code JBS-E-54};
+     * antes salía el texto {@code null}, E3-03 de §7.8); el vencimiento, si tiene valor.
      *
      * @param gCuotas  el grupo.
      * @param gPagCred elemento padre.
@@ -65,7 +65,7 @@ public final class TgCuotasXml {
         SOAPElement g = out.add(gPagCred, G_CUOTAS);
         out.text(out.add(g, C_MONE_CUO), gCuotas.getcMoneCuo().name());
         out.text(out.add(g, D_D_MONE_CUO), gCuotas.getcMoneCuo().getDescripcion());
-        out.value(out.add(g, D_MON_CUOTA), gCuotas.getdMonCuota());
+        out.required(g, D_MON_CUOTA, gCuotas.getdMonCuota(), "JBS-E-54", "gDtipDE.gCamCond.gPagCred.gCuotas[].dMonCuota"); // E3-03 (§7.8)
 
         if (gCuotas.getdVencCuo() != null)
             out.date(out.add(g, D_VENC_CUO), gCuotas.getdVencCuo());

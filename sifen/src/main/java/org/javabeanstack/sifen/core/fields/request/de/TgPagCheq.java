@@ -34,7 +34,8 @@ public class TgPagCheq extends SifenObjectBase {
     }
 
     public void setdNumCheq(String dNumCheq) {
-        this.dNumCheq = internalRawOr(String.class, SifenUtil.leftPad(dNumCheq, '0', 8));
+        // I7-73 (§7.8): null queda null, como en setdDncpG (la línea base dejaba «null» acolchado)
+        this.dNumCheq = internalRawOr(String.class, dNumCheq == null ? null : SifenUtil.leftPad(dNumCheq, '0', 8));
     }
 
     public String getdBcoEmi() {

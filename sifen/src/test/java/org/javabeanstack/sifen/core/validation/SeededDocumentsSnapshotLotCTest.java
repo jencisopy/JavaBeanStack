@@ -69,18 +69,19 @@ public class SeededDocumentsSnapshotLotCTest {
     /**
      * Mínimo de documentos {@code OK} que traen escrito cada elemento: los grupos del lote (c) y {@code dTotOpeGs}, que
      * M7-30 marca porque sale poco. Son los valores medidos sobre la foto al guardarla (2026-11-26, {@code lote_c.md}):
-     * como es determinista, el mínimo es lo medido; si §7.3 la regenera, se vuelve a medir.
+     * como es determinista, el mínimo es lo medido; si §7.3 la regenera, se vuelve a medir. Se volvieron a medir en
+     * §7.8 (tanda de defectos, 2026-12-06): los documentos con un dato obligatorio sin cargar dejaron de armar su XML.
      */
     static final Map<String, Integer> MINIMOS = new LinkedHashMap<>();
 
     static {
-        MINIMOS.put("gCamItem", 328);
-        MINIMOS.put("gValorItem", 315);
-        MINIMOS.put("gValorRestaItem", 315);
-        MINIMOS.put("dPorcDesIt", 315);
-        MINIMOS.put("gCamIVA", 308);
-        MINIMOS.put("gRasMerc", 202);
-        MINIMOS.put("gVehNuevo", 169);
+        MINIMOS.put("gCamItem", 209); // §7.8: 328 antes de la tanda de defectos
+        MINIMOS.put("gValorItem", 203); // §7.8: 315 antes de la tanda de defectos
+        MINIMOS.put("gValorRestaItem", 203); // §7.8: 315 antes de la tanda de defectos
+        MINIMOS.put("dPorcDesIt", 201); // §7.8: 315 antes de la tanda de defectos
+        MINIMOS.put("gCamIVA", 199); // §7.8: 308 antes de la tanda de defectos
+        MINIMOS.put("gRasMerc", 126); // §7.8: 202 antes de la tanda de defectos
+        MINIMOS.put("gVehNuevo", 113); // §7.8: 169 antes de la tanda de defectos
         MINIMOS.put("dTotOpeGs", 7);
     }
 

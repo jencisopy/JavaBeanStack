@@ -26,6 +26,7 @@ import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamCond;
 import org.javabeanstack.sifen.core.fields.request.de.TgPaConEIni;
 import org.javabeanstack.sifen.core.types.TiCondOpe;
+import org.javabeanstack.sifen.internal.calc.FieldRuleException;
 import org.javabeanstack.sifen.internal.xml.XmlIn;
 import org.javabeanstack.sifen.internal.xml.XmlOut;
 import org.w3c.dom.Node;
@@ -54,16 +55,20 @@ public final class TgCamCondXml {
     }
 
     /**
-     * Escribe {@code gCamCond} dentro de {@code gDtipDE}. Los pagos de la lista van con la condición contado, con una
-     * entrega inicial o si la lista está cargada; el crédito, solo con la condición crédito.
+     * Escribe {@code gCamCond} dentro de {@code gDtipDE}. Los pagos de la lista van con la condición contado o con una
+     * entrega inicial; el crédito, solo con la condición crédito.
+     *
+     * <p>Desde §7.8 (E3-02) un dato que falta o sobra en la condición da {@code FieldRuleException} con el código de la
+     * regla de la validación previa, en lugar de la {@code NullPointerException} o del XML que SIFEN rechaza: con la
+     * condición crédito y sin {@code gPagCred}, {@code E640}; con la condición contado y sin la lista de pagos,
+     * {@code E605}; con una entrega inicial y sin la lista, {@code E605a}; con la condición crédito, sin entrega inicial
+     * y con la lista, {@code E605b} (antes se escribía {@code gPaConEIni}, rechazo 1552).</p>
      *
      * @param gCamCond el grupo.
      * @param gDtipDE  elemento padre (E001).
      * @param out      escritor.
      * @throws SOAPException        si SAAJ no puede crear un elemento.
-     * @throws NullPointerException sin {@code iCondOpe}; sin {@code gPagCred} fuera del contado; con la condición
-     *                              contado o una entrega inicial y sin la lista de pagos; con un pago nulo; o con la
-     *                              condición crédito y sin {@code gPagCred}, como hoy.
+     * @throws NullPointerException sin {@code iCondOpe} o con un pago nulo, como hoy.
      */
     public static void write(TgCamCond gCamCond, SOAPElement gDtipDE, XmlOut out) throws SOAPException {
         Objects.requireNonNull(gCamCond); // NPE antes de escribir nada, como la llamada sobre null
@@ -71,9 +76,23 @@ public final class TgCamCondXml {
         out.value(out.add(g, I_COND_OPE), gCamCond.getiCondOpe().getVal());
         out.text(out.add(g, D_D_COND_OPE), gCamCond.getiCondOpe().getDescripcion());
 
-        if (gCamCond.getiCondOpe().getVal() == 1 || gCamCond.getgPagCred().getdMonEnt() != null
-                || gCamCond.getgPaConEIniList() != null) {
-            for (TgPaConEIni gPaConEIni : Objects.requireNonNull(gCamCond.getgPaConEIniList())) {
+        // E3-02 (§7.8): el crédito sin sus condiciones (E640) ya no da NPE al preguntar por la entrega inicial
+        boolean contado = gCamCond.getiCondOpe().getVal() == 1;
+        if (!contado && gCamCond.getgPagCred() == null) {
+            throw new FieldRuleException("E640", "gDtipDE.gCamCond.gPagCred");
+        }
+        boolean entregaInicial = !contado && gCamCond.getgPagCred().getdMonEnt() != null;
+        if (contado || entregaInicial) {
+            if (gCamCond.getgPaConEIniList() == null) {
+                throw new FieldRuleException(contado ? "E605" : "E605a", "gDtipDE.gCamCond.gPaConEIni[]");
+            }
+        } else if (gCamCond.getgPaConEIniList() != null && !gCamCond.getgPaConEIniList().isEmpty()) {
+            // una lista vacía no escribía nada y sigue sin escribir nada
+            throw new FieldRuleException("E605b", "gDtipDE.gCamCond.gPaConEIni[]");
+        }
+
+        if (contado || entregaInicial) {
+            for (TgPaConEIni gPaConEIni : gCamCond.getgPaConEIniList()) {
                 TgPaConEIniXml.write(gPaConEIni, g, out);
             }
         }

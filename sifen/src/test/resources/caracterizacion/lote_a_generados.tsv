@@ -1,11 +1,11 @@
 # Generados de la fuente (c) del diferencial del lote (a) de §7.2.3 (XmlWriteDifferentialLotATest).
 # documento TAB semilla TAB modo TAB base TAB iTiDE TAB generarXml (sha256 del XML o error normalizado)
 0	20261126	libre	DE-10/obj	6	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-1	20261127	completo	DE-24/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+1	20261127	completo	DE-24/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 2	20261128	libre	DE-12/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 3	20261129	completo	DE-29/obj	1	OK b5c738e647fa481a56404df6ed44e0e64637bffe2a7c6d01cf1303a5794eb0a8
 4	20261130	libre	DE-12/obj	7	ERROR SifenException[JBS-ENT-07]
-5	20261131	completo	DE-26/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+5	20261131	completo	DE-26/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 6	20261132	libre	DE-14/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 7	20261133	completo	DE-31/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 8	20261134	libre	DE-15/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
@@ -21,101 +21,101 @@
 18	20261144	libre	DE-03/xml	8	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 19	20261145	completo	DE-20/obj	4	OK e7a0ad836b13022e0ec9996f7d3d3d8b6a5c5c5763b299cb83efd22b205fb5ed
 20	20261146	libre	DE-32/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-21	20261147	completo	DE-17/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+21	20261147	completo	DE-17/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 22	20261148	libre	DE-05/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 23	20261149	completo	DE-22/obj	6	ERROR SifenException[JBS-ENT-07]
 24	20261150	libre	DE-06/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 25	20261151	completo	DE-19/xml	1	OK 2bb4b7121be5f32a937221ea79f5b0597e9bdfafad484fdc6bd32767857a404f
 26	20261152	libre	DE-25/xml	2	ERROR SifenException[JBS-ENT-07]
 27	20261153	completo	DE-10/xml	1	OK e39f690e12ac43d073535ea85b4f2bcf3bc4c2c51ad951c1abeadaf831e80bca
-28	20261154	libre	DE-26/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-29	20261155	completo	DE-11/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+28	20261154	libre	DE-26/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
+29	20261155	completo	DE-11/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 30	20261156	libre	DE-27/xml	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 31	20261157	completo	DE-12/xml	1	OK f53ef6886d36ae8e06f2499d374447e017894ab023a5546f5a43d6462ce78310
 32	20261158	libre	DE-28/obj	8	ERROR SifenException[JBS-ENT-07]
 33	20261159	completo	DE-13/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 34	20261160	libre	DE-29/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-35	20261161	completo	DE-15/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+35	20261161	completo	DE-15/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 36	20261162	libre	DE-30/obj	4	ERROR SifenException[JBS-ENT-07]
-37	20261163	completo	DE-16/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+37	20261163	completo	DE-16/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 38	20261164	libre	DE-31/xml	1	ERROR SifenException[JBS-ENT-07]
 39	20261165	completo	DE-17/xml	1	OK 74a5e03f7de7a17400177f1df6e46b6e76e9bf1df939c751857c59ebead8492b
 40	20261166	libre	DE-32/obj	5	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-41	20261167	completo	DE-18/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+41	20261167	completo	DE-18/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 42	20261168	libre	DE-16/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 43	20261169	completo	DE-01/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 44	20261170	libre	DE-17/obj	1	ERROR SifenException[JBS-ENT-07]
 45	20261171	completo	DE-30/xml	1	OK 57a1ffc78fdb9ca212b5f0fa8062ae5acca6e44be5557c96100f4b31c460edf0
 46	20261172	libre	DE-18/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-47	20261173	completo	DE-04/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+47	20261173	completo	DE-04/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 48	20261174	libre	DE-19/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 49	20261175	completo	DE-05/obj	1	ERROR SifenException[JBS-ENT-07]
 50	20261176	libre	DE-20/xml	4	ERROR SifenException[JBS-ENT-07]
 51	20261177	completo	DE-06/xml	1	OK 9ab8dbf6dc2b185bf1f73c45b2655d85c6d42012d8e06a403ad9fa660d331db2
 52	20261178	libre	DE-21/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 53	20261179	completo	DE-07/obj	1	OK 577228843a94e647487c3c8e07af852efe25656be4ce84b07ddb96a0db8815c2
-54	20261180	libre	DE-23/xml	7	OK c1b08548ea397eea69b2446700b503bda65089d7360763e06c972812ab478764
+54	20261180	libre	DE-23/xml	7	OK 1ce478f34c3f4c7910b3bba4bade33d7fdb4496099e8efef97bc8929866ba4ce
 55	20261181	completo	DE-08/xml	1	OK 5ed2be6180258d0e1bed106d6633b33ce6943a825636d0743404ac54f505d136
 56	20261182	libre	DE-23/obj	4	ERROR SifenException[JBS-ENT-07]
 57	20261183	completo	DE-09/obj	1	OK 76260c86a81728ab3fe4be95d7fdcd55cdd22a55a5dcdb117a57a8ce018a26a1
 58	20261184	libre	DE-14/obj	2	ERROR SifenException[JBS-ENT-07]
-59	20261185	completo	DE-28/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-60	20261186	libre	DE-11/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+59	20261185	completo	DE-28/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+60	20261186	libre	DE-11/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 61	20261187	completo	DE-29/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 62	20261188	libre	DE-17/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-63	20261189	completo	DE-30/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+63	20261189	completo	DE-30/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 64	20261190	libre	DE-13/xml	3	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 65	20261191	completo	DE-31/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-66	20261192	libre	DE-19/obj	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+66	20261192	libre	DE-19/obj	3	ERROR SifenException[E725] raiz=FieldRuleException
 67	20261193	completo	DE-32/xml	1	OK 7cf774ea42fc418ac92a8a565398ffe71b3b1f825f3113521491774a4454f533
 68	20261194	libre	DE-16/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-69	20261195	completo	DE-01/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-70	20261196	libre	DE-21/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-71	20261197	completo	DE-06/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+69	20261195	completo	DE-01/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+70	20261196	libre	DE-21/obj	5	ERROR SifenException[D018] raiz=FieldRuleException
+71	20261197	completo	DE-06/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 72	20261198	libre	DE-18/xml	4	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-73	20261199	completo	DE-03/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+73	20261199	completo	DE-03/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 74	20261200	libre	DE-06/obj	null	ERROR SifenException[JBS-ENT-07]
-75	20261201	completo	DE-19/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+75	20261201	completo	DE-19/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 76	20261202	libre	DE-02/xml	3	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-77	20261203	completo	DE-20/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+77	20261203	completo	DE-20/obj	4	ERROR SifenException[E725] raiz=FieldRuleException
 78	20261204	libre	DE-08/obj	8	OK 008ee95b99d654d5210f703b7ae00bdf54dad7c99af563a35c95ab3d28fe1ae5
 79	20261205	completo	DE-21/xml	5	OK f9aa0ad1d4102817dde55859df3b5b2a61c596c216ff693687428823c4b18358
 80	20261206	libre	DE-05/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-81	20261207	completo	DE-22/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+81	20261207	completo	DE-22/obj	6	ERROR SifenException[E725] raiz=FieldRuleException
 82	20261208	libre	DE-10/obj	5	ERROR SifenException[JBS-ENT-07]
 83	20261209	completo	DE-23/xml	7	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 84	20261210	libre	DE-07/xml	1	ERROR SifenException[JBS-ENT-07]
-85	20261211	completo	DE-24/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+85	20261211	completo	DE-24/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 86	20261212	libre	DE-12/obj	4	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-87	20261213	completo	DE-26/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+87	20261213	completo	DE-26/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 88	20261214	libre	DE-09/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-89	20261215	completo	DE-27/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+89	20261215	completo	DE-27/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 90	20261216	libre	DE-32/obj	8	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-91	20261217	completo	DE-17/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+91	20261217	completo	DE-17/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 92	20261218	libre	DE-29/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 93	20261219	completo	DE-14/xml	1	OK 30ccf79ff5f87bacafadd2c5dafd718d3f2f43f0748d2672ff4c0e69a24baa8c
-94	20261220	libre	DE-02/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+94	20261220	libre	DE-02/xml	1	ERROR SifenException[D018] raiz=FieldRuleException
 95	20261221	completo	DE-20/obj	4	OK f4b21d61c4abd1de5646700e1bdcfba91b9c1fff44d3de52f6f7ee9d728931a6
 96	20261222	libre	DE-31/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-97	20261223	completo	DE-17/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+97	20261223	completo	DE-17/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 98	20261224	libre	DE-04/xml	1	ERROR SifenException[JBS-ENT-07]
-99	20261225	completo	DE-22/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+99	20261225	completo	DE-22/obj	6	ERROR SifenException[E725] raiz=FieldRuleException
 100	20261226	libre	DE-05/obj	null	ERROR SifenException[JBS-ENT-07]
 101	20261227	completo	DE-19/xml	1	OK 25dc20dcccd7740a73de8acfa6168f5680289a1d4e66877866adc73c8d78b519
 102	20261228	libre	DE-07/xml	6	ERROR SifenException[JBS-ENT-07]
 103	20261229	completo	DE-24/obj	1	OK 7d531c9e4eeac438b5e2134c064c5a67258fef775ba6199840adba5b009f7c5c
 104	20261230	libre	DE-07/obj	5	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-105	20261231	completo	DE-21/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+105	20261231	completo	DE-21/xml	5	ERROR SifenException[E725] raiz=FieldRuleException
 106	20261232	libre	DE-23/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 107	20261233	completo	DE-09/obj	1	OK 39db7ae3e2ba6790c080bd97262d8befa2b44fd223fd62754c68ab7ebeddf828
 108	20261234	libre	DE-20/xml	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-109	20261235	completo	DE-06/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+109	20261235	completo	DE-06/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 110	20261236	libre	DE-25/obj	6	ERROR SifenException[JBS-ENT-07]
-111	20261237	completo	DE-11/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+111	20261237	completo	DE-11/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 112	20261238	libre	DE-22/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 113	20261239	completo	DE-08/xml	1	OK e044d9449d3ba188ad6e142f381f0a7ae7242814d475361c94b83556052fd58f
 114	20261240	libre	DE-28/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-115	20261241	completo	DE-13/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+115	20261241	completo	DE-13/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 116	20261242	libre	DE-24/xml	1	ERROR SifenException[JBS-ENT-07]
 117	20261243	completo	DE-10/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 118	20261244	libre	DE-30/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
@@ -125,21 +125,21 @@
 122	20261248	libre	DE-29/obj	1	ERROR SifenException[JBS-ENT-07]
 123	20261249	completo	DE-14/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 124	20261250	libre	DE-26/xml	2	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-125	20261251	completo	DE-11/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-126	20261252	libre	DE-31/obj	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-127	20261253	completo	DE-16/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+125	20261251	completo	DE-11/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+126	20261252	libre	DE-31/obj	2	ERROR SifenException[E725] raiz=FieldRuleException
+127	20261253	completo	DE-16/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 128	20261254	libre	DE-28/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 129	20261255	completo	DE-13/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 130	20261256	libre	DE-01/xml	1	ERROR SifenException[JBS-ENT-07]
-131	20261257	completo	DE-19/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+131	20261257	completo	DE-19/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 132	20261258	libre	DE-30/xml	7	ERROR SifenException[JBS-ENT-07]
 133	20261259	completo	DE-16/xml	1	OK 8c352fb511fde2345bfa19bc55a475262154d57fcbd37bbd705e87d2b50020e5
 134	20261260	libre	DE-03/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-135	20261261	completo	DE-21/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+135	20261261	completo	DE-21/obj	5	ERROR SifenException[E725] raiz=FieldRuleException
 136	20261262	libre	DE-32/xml	4	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-137	20261263	completo	DE-18/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+137	20261263	completo	DE-18/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 138	20261264	libre	DE-20/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-139	20261265	completo	DE-05/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+139	20261265	completo	DE-05/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 140	20261266	libre	DE-17/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 141	20261267	completo	DE-02/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 142	20261268	libre	DE-22/obj	7	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
@@ -164,20 +164,20 @@
 161	20261287	completo	DE-31/xml	1	OK 57166c3b2a963e15eb17f08345a0785e30fb49a21a5890430c96d87e22f34a51
 162	20261288	libre	DE-19/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 163	20261289	completo	DE-04/xml	1	OK 6597c9d9be97b9827b8c0e099ec148815db5783f872a6cf379e409ad7fb27f04
-164	20261290	libre	DE-20/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+164	20261290	libre	DE-20/obj	4	ERROR SifenException[E725] raiz=FieldRuleException
 165	20261291	completo	DE-05/obj	1	OK b17d4b001c4e2e559b1254b3894f9e389081f33ceb52534f9181898e93ffa927
 166	20261292	libre	DE-21/xml	7	ERROR SifenException[JBS-ENT-07]
 167	20261293	completo	DE-06/xml	1	OK ee9e67be662a356e430ea2410f13d932a886d9d06706c40c94595f34e4842c9a
 168	20261294	libre	DE-22/obj	1	ERROR SifenException[JBS-ENT-07]
 169	20261295	completo	DE-07/obj	1	OK cf4cfd5a00e8ba16e43ced261d5de7f482b1c9115f7428aa9c5cc56a4f91eae0
 170	20261296	libre	DE-06/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-171	20261297	completo	DE-23/obj	7	OK 451664d94bf5b55de5f56f23c75795ce32452b9c7160ce7bf81ca292cb8ef2aa
+171	20261297	completo	DE-23/obj	7	OK 2501d4a82791c4e77be5f3c3ff71a2609f3c5ee57d3ca53c7a804acc8d9272c4
 172	20261298	libre	DE-06/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-173	20261299	completo	DE-20/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+173	20261299	completo	DE-20/xml	4	ERROR SifenException[E725] raiz=FieldRuleException
 174	20261300	libre	DE-08/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-175	20261301	completo	DE-25/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+175	20261301	completo	DE-25/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 176	20261302	libre	DE-09/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-177	20261303	completo	DE-22/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+177	20261303	completo	DE-22/xml	6	ERROR SifenException[E725] raiz=FieldRuleException
 178	20261304	libre	DE-10/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 179	20261305	completo	DE-27/obj	1	OK 70c82319ccd04de20f9068fd16efce215329c04ac0e7e258c30787e3faf10556
 180	20261306	libre	DE-11/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -186,22 +186,22 @@
 183	20261309	completo	DE-30/obj	1	OK d075a6863a9e01dfbed42f9e3e92a40f20abbf849bd107dce2ef740be213f050
 184	20261310	libre	DE-13/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 185	20261311	completo	DE-27/xml	1	ERROR SifenException[JBS-ENT-07]
-186	20261312	libre	DE-32/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-187	20261313	completo	DE-17/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+186	20261312	libre	DE-32/xml	1	ERROR SifenException[D018] raiz=FieldRuleException
+187	20261313	completo	DE-17/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 188	20261314	libre	DE-01/xml	5	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 189	20261315	completo	DE-18/obj	1	OK 956f06a0a7e8552ec4f273f4ba8ea8861f5eec2d4ae30eb993158e1ac8f72be0
 190	20261316	libre	DE-06/obj	1	ERROR SifenException[JBS-ENT-07]
-191	20261317	completo	DE-20/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+191	20261317	completo	DE-20/xml	4	ERROR SifenException[E725] raiz=FieldRuleException
 192	20261318	libre	DE-03/xml	8	ERROR SifenException[JBS-ENT-07]
 193	20261319	completo	DE-21/obj	5	OK a008aaac01ec31e96defaf3c1f6425043651608afb888d71d031fb26903d5e22
 194	20261320	libre	DE-08/obj	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 195	20261321	completo	DE-22/xml	6	OK fe2e61de8bcb3cbd940c91fb9d053ef052dfc52dcb45561b54910ed3a152bee5
 196	20261322	libre	DE-05/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-197	20261323	completo	DE-23/obj	7	OK d395c8b1ef235310ccffb022ef28da7980dce82ad9bb5cee9f89c66eaf0eb3cf
-198	20261324	libre	DE-11/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-199	20261325	completo	DE-24/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+197	20261323	completo	DE-23/obj	7	OK 247dd2f09461a13e4c87a81a4b0c097e1c5b76e45bec274ef106380f4da0e59f
+198	20261324	libre	DE-11/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
+199	20261325	completo	DE-24/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 200	20261326	libre	DE-07/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-201	20261327	completo	DE-25/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+201	20261327	completo	DE-25/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 202	20261328	libre	DE-23/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 203	20261329	completo	DE-09/xml	1	OK 51cde0959d25b36067ab1c995179a0cc2ed26dad5829c82f2ebb7745d69640dc
 204	20261330	libre	DE-24/obj	1	ERROR SifenException[JBS-ENT-07]
@@ -209,25 +209,25 @@
 206	20261332	libre	DE-25/xml	null	ERROR SifenException[JBS-ENT-07]
 207	20261333	completo	DE-11/xml	1	ERROR SifenException[JBS-ENT-07]
 208	20261334	libre	DE-26/obj	1	OK b5bfa61a6e143f9ec07d36b6390f46cf47500157a13e12b278b60bb4c33b0364
-209	20261335	completo	DE-12/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+209	20261335	completo	DE-12/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 210	20261336	libre	DE-28/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-211	20261337	completo	DE-13/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+211	20261337	completo	DE-13/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 212	20261338	libre	DE-28/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 213	20261339	completo	DE-14/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 214	20261340	libre	DE-30/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-215	20261341	completo	DE-15/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+215	20261341	completo	DE-15/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 216	20261342	libre	DE-31/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 217	20261343	completo	DE-16/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 218	20261344	libre	DE-22/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 219	20261345	completo	DE-07/obj	1	OK 2a4444ca4b16fcadd7d8c406b246cf38ca96ca7a9097ae98a7f3f49d22c98fa3
 220	20261346	libre	DE-18/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-221	20261347	completo	DE-04/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+221	20261347	completo	DE-04/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 222	20261348	libre	DE-24/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-223	20261349	completo	DE-09/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+223	20261349	completo	DE-09/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 224	20261350	libre	DE-21/xml	2	ERROR SifenException[JBS-ENT-07]
-225	20261351	completo	DE-06/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+225	20261351	completo	DE-06/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 226	20261352	libre	DE-26/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-227	20261353	completo	DE-11/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+227	20261353	completo	DE-11/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 228	20261354	libre	DE-23/xml	7	ERROR SifenException[JBS-ENT-07]
 229	20261355	completo	DE-08/xml	1	OK 562972d0532d58f27dc8e644143a4b270f128ca1489686bbe34ef2ff2da5e35d
 230	20261356	libre	DE-28/obj	1	OK b6ae5625f819ec8d6deac392e933f84b1e158e91cd8524224b42a3eb73ebe700
@@ -235,21 +235,21 @@
 232	20261358	libre	DE-25/xml	7	ERROR SifenException[JBS-ENT-07]
 233	20261359	completo	DE-11/xml	1	OK 75cba5769de5bc5ead64ec33d57f694329205d25cecbbba2464aea6f60204e38
 234	20261360	libre	DE-13/obj	3	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-235	20261361	completo	DE-26/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+235	20261361	completo	DE-26/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 236	20261362	libre	DE-10/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-237	20261363	completo	DE-27/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+237	20261363	completo	DE-27/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 238	20261364	libre	DE-15/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-239	20261365	completo	DE-28/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+239	20261365	completo	DE-28/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 240	20261366	libre	DE-12/xml	1	ERROR SifenException[JBS-ENT-07]
 241	20261367	completo	DE-29/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 242	20261368	libre	DE-17/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-243	20261369	completo	DE-31/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+243	20261369	completo	DE-31/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 244	20261370	libre	DE-14/xml	3	OK 51133f4f9353f651cbe74d2139b1bd28927bb90456b68db055b920d501f17d70
-245	20261371	completo	DE-32/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+245	20261371	completo	DE-32/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 246	20261372	libre	DE-19/obj	3	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-247	20261373	completo	DE-05/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+247	20261373	completo	DE-05/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 248	20261374	libre	DE-16/xml	4	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-249	20261375	completo	DE-02/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+249	20261375	completo	DE-02/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 250	20261376	libre	DE-09/xml	4	ERROR SifenException[JBS-ENT-07]
 251	20261377	completo	DE-27/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 252	20261378	libre	DE-10/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -259,53 +259,53 @@
 256	20261382	libre	DE-13/obj	1	ERROR SifenException[JBS-ENT-07]
 257	20261383	completo	DE-26/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 258	20261384	libre	DE-14/xml	7	ERROR SifenException[JBS-ENT-07]
-259	20261385	completo	DE-31/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+259	20261385	completo	DE-31/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 260	20261386	libre	DE-15/obj	7	ERROR SifenException[JBS-ENT-07]
-261	20261387	completo	DE-28/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+261	20261387	completo	DE-28/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 262	20261388	libre	DE-16/xml	4	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-263	20261389	completo	DE-02/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+263	20261389	completo	DE-02/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 264	20261390	libre	DE-17/obj	1	ERROR SifenException[JBS-ENT-07]
 265	20261391	completo	DE-31/xml	1	OK 434c99e75beb42888425e6ad54bc0b04b9b19851e6b14d3d968f09c8e6bb3fde
-266	20261392	libre	DE-01/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+266	20261392	libre	DE-01/xml	2	ERROR SifenException[E725] raiz=FieldRuleException
 267	20261393	completo	DE-18/obj	1	ERROR SifenException[JBS-ENT-07]
 268	20261394	libre	DE-30/xml	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-269	20261395	completo	DE-15/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+269	20261395	completo	DE-15/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 270	20261396	libre	DE-03/xml	1	ERROR SifenException[JBS-ENT-07]
-271	20261397	completo	DE-20/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+271	20261397	completo	DE-20/obj	4	ERROR SifenException[E725] raiz=FieldRuleException
 272	20261398	libre	DE-32/xml	8	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 273	20261399	completo	DE-17/xml	1	ERROR SifenException[JBS-ENT-07]
 274	20261400	libre	DE-05/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 275	20261401	completo	DE-23/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 276	20261402	libre	DE-06/obj	1	ERROR SifenException[JBS-ENT-07]
-277	20261403	completo	DE-20/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+277	20261403	completo	DE-20/xml	4	ERROR SifenException[E725] raiz=FieldRuleException
 278	20261404	libre	DE-07/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 279	20261405	completo	DE-25/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 280	20261406	libre	DE-08/obj	1	OK 5bd98b4bba4c5ca11e00af1755b5d76342ec799c8f367b43a6e375cd3e7c1da6
 281	20261407	completo	DE-22/xml	6	OK 876149704a484a9972801f5a8e5fbecffefaf2abedbdabad33148d3f39a10ba0
 282	20261408	libre	DE-27/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-283	20261409	completo	DE-13/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+283	20261409	completo	DE-13/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 284	20261410	libre	DE-28/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-285	20261411	completo	DE-14/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+285	20261411	completo	DE-14/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 286	20261412	libre	DE-29/xml	1	ERROR SifenException[JBS-ENT-07]
 287	20261413	completo	DE-15/xml	1	OK 2c58cf78ec0b737cc43779618ac7f8860c2b0415ee8ec5d0a5d6ad82037afd7b
 288	20261414	libre	DE-30/obj	1	OK 8b161e58bbf79ae2104bb397982f75eb760c8bf90020949ec9eea8cf0bd43d5a
-289	20261415	completo	DE-16/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+289	20261415	completo	DE-16/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 290	20261416	libre	DE-31/xml	null	ERROR SifenException[JBS-ENT-07]
-291	20261417	completo	DE-17/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+291	20261417	completo	DE-17/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 292	20261418	libre	DE-32/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 293	20261419	completo	DE-18/obj	1	OK f20b047a9cce9ad6c8682c01ccff90899555b73db60fe0e72a50388733b1bc10
 294	20261420	libre	DE-06/obj	3	OK eb80990cb128f6751d2c79443e5c02b144b0a40a299c0759f5e6e184cdb96d26
 295	20261421	completo	DE-19/xml	1	OK f021f30e12f28df7c55a1aefe919b1c0f10d8c4fe2156b92503269da236d0706
 296	20261422	libre	DE-03/xml	8	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 297	20261423	completo	DE-20/obj	4	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-298	20261424	libre	DE-18/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+298	20261424	libre	DE-18/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 299	20261425	completo	DE-04/xml	1	OK b06e63c2959e1af03984400c0b1175de2a62f3cfc06b3890d866ee8615d207de
 300	20261426	libre	DE-19/obj	1	ERROR SifenException[JBS-ENT-07]
-301	20261427	completo	DE-05/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+301	20261427	completo	DE-05/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 302	20261428	libre	DE-20/xml	4	ERROR SifenException[JBS-ENT-07]
-303	20261429	completo	DE-06/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+303	20261429	completo	DE-06/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 304	20261430	libre	DE-21/obj	5	OK a587bf9051794eb5bc58c5e17e9ae57322a5785e8bbc065fd902d47bb0333b8a
-305	20261431	completo	DE-07/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+305	20261431	completo	DE-07/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 306	20261432	libre	DE-23/xml	null	ERROR SifenException[JBS-ENT-07]
 307	20261433	completo	DE-08/xml	1	OK c771621be26376e1f846abda8da9953c5507dd764e4c5b900da2541b1e3c119a
 308	20261434	libre	DE-24/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
@@ -313,9 +313,9 @@
 310	20261436	libre	DE-25/xml	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 311	20261437	completo	DE-10/xml	1	OK 11bd751c860c97170de3e48ca4be74d9ec72924e24e7199b3acc46162d872389
 312	20261438	libre	DE-26/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-313	20261439	completo	DE-11/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+313	20261439	completo	DE-11/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 314	20261440	libre	DE-17/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-315	20261441	completo	DE-30/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+315	20261441	completo	DE-30/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 316	20261442	libre	DE-14/xml	3	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 317	20261443	completo	DE-31/obj	1	OK 78853be3d7ae551ac79385637d64a61f02a817dddfe6db709ce91873f46db7ea
 318	20261444	libre	DE-19/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -323,21 +323,21 @@
 320	20261446	libre	DE-16/xml	1	OK c64003de302f25144e08ebe7ec269a75d265333f190f4e57c0b4648486a110e2
 321	20261447	completo	DE-01/xml	1	OK 49970315b2f24778f3ea6e381bb8246531fc3f0531f3c50c10e7afba7be21acc
 322	20261448	libre	DE-21/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-323	20261449	completo	DE-07/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+323	20261449	completo	DE-07/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 324	20261450	libre	DE-18/xml	4	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 325	20261451	completo	DE-04/xml	1	OK 5de305088bd7d22b58ecb71bcc981d5f63e58582ded7b7f5d650a38a451c26d5
-326	20261452	libre	DE-23/obj	7	OK f28af31c32e20ad636805eeece6881e913c72fd126ac67755112e2c3afc860b4
-327	20261453	completo	DE-09/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+326	20261452	libre	DE-23/obj	7	OK 2dbd7dc0966a177063616da5d50cef3bf1c705da85df07a55005d8f713262525
+327	20261453	completo	DE-09/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 328	20261454	libre	DE-20/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-329	20261455	completo	DE-06/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+329	20261455	completo	DE-06/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 330	20261456	libre	DE-08/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 331	20261457	completo	DE-21/xml	5	OK c1838ad8f6d6d7b3840f231c328ba1c67b1936f04e2c3389b33136bc649e35eb
 332	20261458	libre	DE-05/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-333	20261459	completo	DE-22/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+333	20261459	completo	DE-22/obj	6	ERROR SifenException[E725] raiz=FieldRuleException
 334	20261460	libre	DE-10/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-335	20261461	completo	DE-24/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+335	20261461	completo	DE-24/xml	1	ERROR SifenException[D018] raiz=FieldRuleException
 336	20261462	libre	DE-07/xml	8	OK 7971084de4a017a09b19b9f2d7e74c3e0ffac3cb7cd6e8d6c59772dcfc599d37
-337	20261463	completo	DE-25/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+337	20261463	completo	DE-25/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 338	20261464	libre	DE-12/obj	1	ERROR SifenException[JBS-ENT-07]
 339	20261465	completo	DE-26/xml	1	OK 1251f91116af7c511405e0577424b58f035c08032cb2248465e0eda1510e9339
 340	20261466	libre	DE-09/xml	1	ERROR SifenException[JBS-ENT-07]
@@ -345,23 +345,23 @@
 342	20261468	libre	DE-14/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 343	20261469	completo	DE-28/xml	1	OK b451027f95d80e51e0616171ab7352da75dee36dc94af2298208abfc70b7fd6a
 344	20261470	libre	DE-11/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-345	20261471	completo	DE-29/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+345	20261471	completo	DE-29/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 346	20261472	libre	DE-02/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-347	20261473	completo	DE-20/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+347	20261473	completo	DE-20/obj	4	ERROR SifenException[E725] raiz=FieldRuleException
 348	20261474	libre	DE-31/xml	5	ERROR SifenException[JBS-ENT-07]
 349	20261475	completo	DE-17/xml	1	OK 2c1d92701733376357c36c40356e8b126a642d66b95c6281e0d2af2020d1e4f9
 350	20261476	libre	DE-04/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-351	20261477	completo	DE-22/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+351	20261477	completo	DE-22/obj	6	ERROR SifenException[E725] raiz=FieldRuleException
 352	20261478	libre	DE-05/obj	1	ERROR SifenException[JBS-ENT-07]
-353	20261479	completo	DE-19/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-354	20261480	libre	DE-07/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+353	20261479	completo	DE-19/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+354	20261480	libre	DE-07/xml	1	ERROR SifenException[D018] raiz=FieldRuleException
 355	20261481	completo	DE-24/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 356	20261482	libre	DE-08/obj	1	OK 7a4e03e4de1177410ff36c30ee1dca4682bced509b47d86822c4cc543ee8d7dc
 357	20261483	completo	DE-21/xml	5	OK 81e39536d6ea6deb0cb8c2d8919a84b37bc8046680b27db8338d4675f3fd7560
 358	20261484	libre	DE-09/xml	6	ERROR SifenException[JBS-ENT-07]
 359	20261485	completo	DE-26/obj	1	OK 2af059fd37541847ac89c32b9af75396233ae2b43ae098ab15576eb507a65a8b
 360	20261486	libre	DE-10/obj	2	ERROR SifenException[JBS-ENT-07]
-361	20261487	completo	DE-23/xml	7	OK c226ad15f8bf0260d7f4762230e8dee8456d6c710eb2bc839636726505609fdd
+361	20261487	completo	DE-23/xml	7	OK 0b529370ec4a656288aa0de7ab45e13561f8229488eefcbd1e68e7d737751607
 362	20261488	libre	DE-25/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 363	20261489	completo	DE-11/obj	1	OK 56c813f9de5bbc1c95c5e46910687e521219875bb27e0c19fac976c18e0a3bda
 364	20261490	libre	DE-22/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -370,14 +370,14 @@
 367	20261493	completo	DE-13/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 368	20261494	libre	DE-25/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 369	20261495	completo	DE-10/xml	1	OK c6deb462117db0f5bf3f8367bfe3336211dbcdc12490f9bd03d0800917242a90
-370	20261496	libre	DE-30/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-371	20261497	completo	DE-15/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+370	20261496	libre	DE-30/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
+371	20261497	completo	DE-15/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 372	20261498	libre	DE-27/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 373	20261499	completo	DE-12/xml	null	ERROR SifenException[JBS-ENT-07]
 374	20261500	libre	DE-32/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 375	20261501	completo	DE-18/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 376	20261502	libre	DE-29/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-377	20261503	completo	DE-15/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+377	20261503	completo	DE-15/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 378	20261504	libre	DE-31/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 379	20261505	completo	DE-17/obj	1	OK 2adfa622720f2e0f547e46a14e23618dc5322d2b2f5d46f787973ff9aafd9e45
 380	20261506	libre	DE-28/xml	1	OK 9f088581990b31abcc238c6b73bc9c9ab36961caeffb6f6827603ca3d0a83e8b
@@ -387,11 +387,11 @@
 384	20261510	libre	DE-30/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 385	20261511	completo	DE-16/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 386	20261512	libre	DE-03/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-387	20261513	completo	DE-21/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+387	20261513	completo	DE-21/obj	5	ERROR SifenException[E725] raiz=FieldRuleException
 388	20261514	libre	DE-32/xml	6	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 389	20261515	completo	DE-18/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 390	20261516	libre	DE-06/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-391	20261517	completo	DE-23/obj	7	OK 0b3ecb19c7992634ca8422df2a34057e58196bbb8116ebd3eec7c85e51bf0491
+391	20261517	completo	DE-23/obj	7	OK 097c3952302afb03b5ff7ef5b2f8a2e5a672756cff08cc2febb80ba22f42da58
 392	20261518	libre	DE-07/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 393	20261519	completo	DE-20/xml	4	OK c5fa4e8ec988289b15d02d89527daa0e357fe2db3c7cb5abfd4d671fab9fef7c
 394	20261520	libre	DE-22/obj	6	ERROR SifenException[JBS-ENT-07]
@@ -399,7 +399,7 @@
 396	20261522	libre	DE-19/xml	2	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 397	20261523	completo	DE-05/xml	1	OK 5239c91a9d6b221406c7059298a2634198c5331a2a5e7a3484db056988f4b531
 398	20261524	libre	DE-24/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-399	20261525	completo	DE-10/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+399	20261525	completo	DE-10/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 400	20261526	libre	DE-21/xml	5	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 401	20261527	completo	DE-07/xml	1	ERROR SifenException[JBS-ENT-07]
 402	20261528	libre	DE-27/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -409,31 +409,31 @@
 406	20261532	libre	DE-29/obj	1	ERROR SifenException[JBS-ENT-07]
 407	20261533	completo	DE-14/obj	1	OK cf9dca2660ff16c2024860f5e1c78cd783c3cf9f9fd65be53eafed5df400e842
 408	20261534	libre	DE-26/xml	null	ERROR SifenException[JBS-ENT-07]
-409	20261535	completo	DE-11/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+409	20261535	completo	DE-11/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 410	20261536	libre	DE-17/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-411	20261537	completo	DE-02/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+411	20261537	completo	DE-02/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 412	20261538	libre	DE-18/obj	null	ERROR SifenException[JBS-ENT-07]
 413	20261539	completo	DE-31/xml	1	ERROR SifenException[JBS-ENT-07]
 414	20261540	libre	DE-19/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-415	20261541	completo	DE-04/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-416	20261542	libre	DE-20/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-417	20261543	completo	DE-05/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+415	20261541	completo	DE-04/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+416	20261542	libre	DE-20/obj	6	ERROR SifenException[D018] raiz=FieldRuleException
+417	20261543	completo	DE-05/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 418	20261544	libre	DE-21/xml	5	OK 07257333600f4ef4e552d7c78b70932617ee74f5667007efbef3ef3454f05a18
-419	20261545	completo	DE-07/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-420	20261546	libre	DE-22/obj	6	OK e4b6e0d856982286c2483beb4bfcc08ef37c6bc71ca3b11ccee811ca8c635359
+419	20261545	completo	DE-07/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+420	20261546	libre	DE-22/obj	6	ERROR SifenException[JBS-C-04] raiz=FieldRuleException
 421	20261547	completo	DE-08/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 422	20261548	libre	DE-23/xml	5	ERROR SifenException[JBS-ENT-07]
-423	20261549	completo	DE-09/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+423	20261549	completo	DE-09/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 424	20261550	libre	DE-24/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 425	20261551	completo	DE-10/obj	1	OK fd7268be5f5d84c8aaa8f84e8082e7d8b7201fb5996a9a0cbd906c5f6bfa7b3a
-426	20261552	libre	DE-08/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+426	20261552	libre	DE-08/xml	5	ERROR SifenException[D018] raiz=FieldRuleException
 427	20261553	completo	DE-25/obj	1	OK 3851260f1a68288bdf043dc7ef31c64fea93dd470fb0a1e6d8d0a18ea66d09ad
-428	20261554	libre	DE-09/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+428	20261554	libre	DE-09/obj	6	ERROR SifenException[D018] raiz=FieldRuleException
 429	20261555	completo	DE-22/xml	6	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 430	20261556	libre	DE-10/xml	4	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-431	20261557	completo	DE-28/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+431	20261557	completo	DE-28/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 432	20261558	libre	DE-11/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-433	20261559	completo	DE-25/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+433	20261559	completo	DE-25/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 434	20261560	libre	DE-12/xml	1	OK 9410ff3d7769f6d8b92bb54b9f9db91c71a853f1addbf63f5b6948bf2a2d46f8
 435	20261561	completo	DE-30/obj	1	OK f9f7841a39f2136cb758094daab572fc686bd7ffd806b0fa6ff4be854d66b3fe
 436	20261562	libre	DE-13/obj	1	ERROR SifenException[JBS-ENT-07]
@@ -443,69 +443,69 @@
 440	20261566	libre	DE-15/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 441	20261567	completo	DE-29/xml	1	ERROR SifenException[JBS-ENT-07]
 442	20261568	libre	DE-06/obj	1	ERROR SifenException[JBS-ENT-07]
-443	20261569	completo	DE-20/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+443	20261569	completo	DE-20/xml	4	ERROR SifenException[E725] raiz=FieldRuleException
 444	20261570	libre	DE-03/xml	4	ERROR SifenException[JBS-ENT-07]
-445	20261571	completo	DE-21/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+445	20261571	completo	DE-21/obj	5	ERROR SifenException[E725] raiz=FieldRuleException
 446	20261572	libre	DE-08/obj	8	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 447	20261573	completo	DE-22/xml	6	OK ed93330cf302508d76eeaba67e9ea506da1c97dfd35eaf1e44f3c4ea51c4bd7c
 448	20261574	libre	DE-05/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-449	20261575	completo	DE-23/obj	7	OK adf2e0717987e2ab447c7395ab63b8ffc766f79b8b36d8f139b512c003a4f579
+449	20261575	completo	DE-23/obj	7	OK a74173ab8a92a1cea7610c3f34f8a9d7922c613f31fca84c3d7fd5d5c982694a
 450	20261576	libre	DE-11/obj	1	ERROR SifenException[JBS-ENT-07]
 451	20261577	completo	DE-24/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-452	20261578	libre	DE-08/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-453	20261579	completo	DE-25/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+452	20261578	libre	DE-08/xml	2	ERROR SifenException[D018] raiz=FieldRuleException
+453	20261579	completo	DE-25/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 454	20261580	libre	DE-13/obj	1	OK 891d36c2d8d4b7d15e3b5eff1180a82fab11663b62eeb01ccfcdda526dcfbd91
-455	20261581	completo	DE-26/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+455	20261581	completo	DE-26/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 456	20261582	libre	DE-10/xml	4	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 457	20261583	completo	DE-27/obj	1	OK 0f0eacc7fc835613a43735ab43bf8ae528a9d0eb6cc9c9346382583ccce37187
 458	20261584	libre	DE-25/xml	1	OK 63091c161d0ab4c22a0bb6c93b1a3ac8c46736c3eadd4466e9f8e2f7ea3affa0
-459	20261585	completo	DE-11/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-460	20261586	libre	DE-26/obj	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+459	20261585	completo	DE-11/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+460	20261586	libre	DE-26/obj	2	ERROR SifenException[E725] raiz=FieldRuleException
 461	20261587	completo	DE-12/obj	1	OK 6057624e62f6d33961979ed7d87362773d2ab039c0c07dcde3466009b68e5e8f
 462	20261588	libre	DE-28/xml	1	ERROR SifenException[JBS-ENT-07]
 463	20261589	completo	DE-13/xml	1	OK 0889c841577d192638687fec388b6850d2139700df41071cf3f129e8ed37fcb8
 464	20261590	libre	DE-29/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-465	20261591	completo	DE-14/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+465	20261591	completo	DE-14/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 466	20261592	libre	DE-30/xml	7	ERROR SifenException[JBS-ENT-07]
-467	20261593	completo	DE-15/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+467	20261593	completo	DE-15/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 468	20261594	libre	DE-31/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 469	20261595	completo	DE-16/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 470	20261596	libre	DE-32/xml	1	OK eccfc251b8dc2d50361a1c58df282a1a19dfb901830ea7d11875628b720e4f48
 471	20261597	completo	DE-18/xml	1	OK 7dd7a38579eeaa4bc1845d46b80cee34efacdcf03b551aa0098f9c1ed8a07de8
 472	20261598	libre	DE-01/xml	1	OK b197e8afed1f07e1e92efc7cf2f00c29664d0d3f7c9a8f70f56e1e493aec64f3
-473	20261599	completo	DE-19/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+473	20261599	completo	DE-19/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 474	20261600	libre	DE-24/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-475	20261601	completo	DE-09/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+475	20261601	completo	DE-09/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 476	20261602	libre	DE-21/xml	5	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 477	20261603	completo	DE-06/xml	1	OK e118fb1465aa9c21fbc96219ecba8a03bb657f7d08023e28781c9100af279e7a
 478	20261604	libre	DE-26/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 479	20261605	completo	DE-12/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 480	20261606	libre	DE-23/xml	7	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-481	20261607	completo	DE-09/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+481	20261607	completo	DE-09/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 482	20261608	libre	DE-28/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-483	20261609	completo	DE-14/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+483	20261609	completo	DE-14/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 484	20261610	libre	DE-25/xml	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 485	20261611	completo	DE-11/xml	1	OK 75a4da711dd0abdc2d51601ad12dd700e8dabaa8387ee67c4fea357ef0b9d6f7
 486	20261612	libre	DE-30/obj	null	ERROR SifenException[JBS-ENT-07]
 487	20261613	completo	DE-16/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 488	20261614	libre	DE-27/xml	null	ERROR SifenException[JBS-ENT-07]
-489	20261615	completo	DE-13/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+489	20261615	completo	DE-13/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 490	20261616	libre	DE-15/obj	7	ERROR SifenException[JBS-ENT-07]
-491	20261617	completo	DE-29/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+491	20261617	completo	DE-29/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 492	20261618	libre	DE-12/xml	1	OK c2f258d1ab2fcffc41c3efd85c859abd910b910963cb78a0ba65dc2da81a27ad
 493	20261619	completo	DE-30/obj	1	OK df4d8dbfca0d5bbe83d152be3c931913759caefa1f24c37a3c738c2ac1365267
 494	20261620	libre	DE-17/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-495	20261621	completo	DE-31/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+495	20261621	completo	DE-31/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 496	20261622	libre	DE-14/xml	1	ERROR SifenException[JBS-ENT-07]
 497	20261623	completo	DE-32/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 498	20261624	libre	DE-19/obj	1	ERROR SifenException[JBS-ENT-07]
-499	20261625	completo	DE-05/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+499	20261625	completo	DE-05/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 500	20261626	libre	DE-16/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-501	20261627	completo	DE-02/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+501	20261627	completo	DE-02/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 502	20261628	libre	DE-22/obj	8	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-503	20261629	completo	DE-07/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+503	20261629	completo	DE-07/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 504	20261630	libre	DE-19/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-505	20261631	completo	DE-04/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+505	20261631	completo	DE-04/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 506	20261632	libre	DE-21/obj	5	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 507	20261633	completo	DE-06/obj	1	ERROR SifenException[JBS-ENT-07]
 508	20261634	libre	DE-18/xml	7	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
@@ -517,55 +517,55 @@
 514	20261640	libre	DE-25/obj	8	ERROR SifenException[JBS-ENT-07]
 515	20261641	completo	DE-11/obj	1	OK 2448131b3db3d8155c37463984c1d7d554d40be972898b73aea9ae284ff0d8cf
 516	20261642	libre	DE-22/xml	5	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-517	20261643	completo	DE-08/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+517	20261643	completo	DE-08/xml	1	ERROR SifenException[D018] raiz=FieldRuleException
 518	20261644	libre	DE-27/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-519	20261645	completo	DE-13/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+519	20261645	completo	DE-13/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 520	20261646	libre	DE-24/xml	4	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 521	20261647	completo	DE-10/xml	1	OK 834ab8e28a13fb9ce7a09f3c121366a9ddb63359c26c59fc10d4aa48fb6bab31
 522	20261648	libre	DE-12/obj	5	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 523	20261649	completo	DE-25/xml	1	OK 1bc67ba672c7abd6a96c9ee240dfef381218cd97ef4d26d9db8211172d8509f7
 524	20261650	libre	DE-09/xml	null	ERROR SifenException[JBS-ENT-07]
-525	20261651	completo	DE-26/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+525	20261651	completo	DE-26/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 526	20261652	libre	DE-14/obj	1	ERROR SifenException[JBS-ENT-07]
-527	20261653	completo	DE-28/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+527	20261653	completo	DE-28/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 528	20261654	libre	DE-11/xml	6	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-529	20261655	completo	DE-29/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+529	20261655	completo	DE-29/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 530	20261656	libre	DE-16/obj	6	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-531	20261657	completo	DE-30/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+531	20261657	completo	DE-30/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 532	20261658	libre	DE-13/xml	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-533	20261659	completo	DE-31/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+533	20261659	completo	DE-31/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 534	20261660	libre	DE-18/obj	5	ERROR SifenException[JBS-ENT-07]
 535	20261661	completo	DE-32/xml	1	ERROR SifenException[JBS-ENT-07]
 536	20261662	libre	DE-15/xml	1	ERROR SifenException[JBS-ENT-07]
-537	20261663	completo	DE-01/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+537	20261663	completo	DE-01/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 538	20261664	libre	DE-06/xml	6	ERROR SifenException[JBS-ENT-07]
 539	20261665	completo	DE-24/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 540	20261666	libre	DE-07/obj	1	OK 7076b9a6e199f8a40dc346e3bcf4eb0b6964a65b5dc1703dac52a694bb14dc87
-541	20261667	completo	DE-21/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+541	20261667	completo	DE-21/xml	5	ERROR SifenException[E725] raiz=FieldRuleException
 542	20261668	libre	DE-08/xml	1	OK bbda4bcaffc21e9dd45312e7a4dff0bee36a39d94b2a9573295c8703b58c6d2d
 543	20261669	completo	DE-26/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 544	20261670	libre	DE-09/obj	4	ERROR SifenException[JBS-ENT-07]
-545	20261671	completo	DE-23/xml	7	OK af8a5e2c3d3c56a96c278b349c95f918a34ec34af6e8f38777c8d6693bd20911
+545	20261671	completo	DE-23/xml	7	OK ad0639556c7c4c9f631ee88ccf3e6cd33b96b79f7d4c3a210561b1207ef00b84
 546	20261672	libre	DE-11/xml	1	ERROR SifenException[JBS-ENT-07]
 547	20261673	completo	DE-28/obj	1	OK 01bba349db3a14cfc465af301739887e551fca19aa5a5a00911eaaa769aac332
 548	20261674	libre	DE-12/obj	1	ERROR SifenException[JBS-ENT-07]
 549	20261675	completo	DE-25/xml	1	OK bf8d74c98267495f34cb3a362a7b2b97bfe0790eb3b0ed686202eda2c6bfc2ef
 550	20261676	libre	DE-13/xml	1	OK 41e29b5a92fb31bb84d43c8b88b60fb348918d55b97f804487211eb87df1ecee
-551	20261677	completo	DE-30/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+551	20261677	completo	DE-30/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 552	20261678	libre	DE-14/obj	1	ERROR SifenException[JBS-ENT-07]
-553	20261679	completo	DE-27/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+553	20261679	completo	DE-27/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 554	20261680	libre	DE-29/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-555	20261681	completo	DE-15/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+555	20261681	completo	DE-15/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 556	20261682	libre	DE-26/xml	7	ERROR SifenException[JBS-ENT-07]
-557	20261683	completo	DE-12/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+557	20261683	completo	DE-12/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 558	20261684	libre	DE-32/obj	7	ERROR SifenException[JBS-ENT-07]
-559	20261685	completo	DE-17/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+559	20261685	completo	DE-17/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 560	20261686	libre	DE-29/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 561	20261687	completo	DE-14/xml	1	OK 665fd0e91a2e0bfb07629e0fa808db2ef5fc8e9b08128234369f46bc4d69f582
 562	20261688	libre	DE-02/xml	1	OK 490ae72a982f05f6693c8422919f378e7a3ffc3e3f28a82665947110af03dccd
 563	20261689	completo	DE-19/obj	1	OK c7c6518814d56bfdf55267034b4f54943c0d8f9d44f8e268f29d7ab11e8cf5f2
 564	20261690	libre	DE-31/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-565	20261691	completo	DE-16/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+565	20261691	completo	DE-16/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 566	20261692	libre	DE-04/xml	1	OK f241ad79eec80add0bb0728099ed63cefaeafb40eb633e40561e4122856a6a4c
 567	20261693	completo	DE-22/obj	6	OK 78026b25dc9a78dbe57a074323245c92709737ba3ae94ec93a5e8287ba31fdf2
 568	20261694	libre	DE-05/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -579,13 +579,13 @@
 576	20261702	libre	DE-27/obj	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 577	20261703	completo	DE-13/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 578	20261704	libre	DE-28/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-579	20261705	completo	DE-14/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+579	20261705	completo	DE-14/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 580	20261706	libre	DE-29/obj	1	ERROR SifenException[JBS-ENT-07]
-581	20261707	completo	DE-15/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+581	20261707	completo	DE-15/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 582	20261708	libre	DE-30/xml	null	ERROR SifenException[JBS-ENT-07]
-583	20261709	completo	DE-16/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+583	20261709	completo	DE-16/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 584	20261710	libre	DE-31/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-585	20261711	completo	DE-17/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+585	20261711	completo	DE-17/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 586	20261712	libre	DE-15/xml	4	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 587	20261713	completo	DE-01/xml	1	OK 581777ae47d71b857178fd9570287d8029b41d706adaeffe1ad9b9c38bbbe473
 588	20261714	libre	DE-16/obj	8	ERROR SifenException[JBS-ENT-07]
@@ -595,12 +595,12 @@
 592	20261718	libre	DE-18/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 593	20261719	completo	DE-32/xml	1	ERROR SifenException[JBS-ENT-07]
 594	20261720	libre	DE-19/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-595	20261721	completo	DE-05/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+595	20261721	completo	DE-05/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 596	20261722	libre	DE-20/obj	4	ERROR SifenException[JBS-ENT-07]
 597	20261723	completo	DE-06/obj	1	ERROR SifenException[JBS-ENT-07]
 598	20261724	libre	DE-22/xml	7	ERROR SifenException[JBS-ENT-07]
 599	20261725	completo	DE-07/xml	1	OK 472d2562bd47372e98d53170cfed7a44a5b7d157959797ac9d2fab67b27e1aca
-600	20261726	libre	DE-23/obj	7	OK 9fe2d65a2dafd91770ebdbcdf2f163a90a110d34f116f749df08460b8ca75e94
+600	20261726	libre	DE-23/obj	7	OK 302c23180c28133a89cd08b8d7bd2aab13bead3c516ac0d6b462d1abef77864f
 601	20261727	completo	DE-08/obj	1	OK 02aad755b287a98aa20c01f34122f2fd4ce06c0cc3262e42588f734a43a87128
 602	20261728	libre	DE-13/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 603	20261729	completo	DE-27/xml	1	OK ac56e9f457a7e86d49ffb966f1ed8619bd559ca15b187663634fad97ef9d44c9
@@ -608,18 +608,18 @@
 605	20261731	completo	DE-28/obj	1	OK a5dc4e682f0a604480751f812b89c0d41d055cef285869484c1419590ef89c7c
 606	20261732	libre	DE-16/obj	1	ERROR SifenException[JBS-ENT-07]
 607	20261733	completo	DE-29/xml	1	OK 6dde7e60c825c85fb4f7805676ab1d9585923c983ee809428531454941f01041
-608	20261734	libre	DE-13/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-609	20261735	completo	DE-30/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+608	20261734	libre	DE-13/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+609	20261735	completo	DE-30/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 610	20261736	libre	DE-18/obj	1	OK 47ce49aabc8d82a2230f35976ab579ad185838eaa55480b82272174fe7f0a6e8
-611	20261737	completo	DE-31/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+611	20261737	completo	DE-31/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 612	20261738	libre	DE-15/xml	1	ERROR SifenException[JBS-ENT-07]
 613	20261739	completo	DE-32/obj	1	OK 8f54091b57130934575c777ae47ef8e4a4a96bee007ea0d291ee7148c4f444d5
 614	20261740	libre	DE-20/obj	4	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 615	20261741	completo	DE-06/obj	1	OK ff96076baa911c87b3f6c07ee84736a6f60a08e8c31efe7541fb7bd40b2c3898
 616	20261742	libre	DE-17/xml	1	ERROR SifenException[JBS-ENT-07]
-617	20261743	completo	DE-03/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+617	20261743	completo	DE-03/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 618	20261744	libre	DE-05/obj	null	ERROR SifenException[JBS-ENT-07]
-619	20261745	completo	DE-18/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+619	20261745	completo	DE-18/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 620	20261746	libre	DE-02/xml	1	ERROR SifenException[JBS-ENT-07]
 621	20261747	completo	DE-19/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 622	20261748	libre	DE-07/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -629,19 +629,19 @@
 626	20261752	libre	DE-09/obj	6	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 627	20261753	completo	DE-23/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 628	20261754	libre	DE-06/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-629	20261755	completo	DE-24/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+629	20261755	completo	DE-24/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 630	20261756	libre	DE-11/obj	6	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 631	20261757	completo	DE-25/xml	1	OK e2bc3a6aabc26d1f5f1c009f966f354714a13d5bdfe667ee044fdefaa6fb4c26
 632	20261758	libre	DE-08/xml	1	ERROR SifenException[JBS-ENT-07]
-633	20261759	completo	DE-26/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+633	20261759	completo	DE-26/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 634	20261760	libre	DE-10/obj	2	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 635	20261761	completo	DE-24/xml	1	OK c46724fb0dc459d6cbb1e96513d29dc805641f80230f1292210199463a3ea6e1
 636	20261762	libre	DE-07/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-637	20261763	completo	DE-25/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-638	20261764	libre	DE-13/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+637	20261763	completo	DE-25/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
+638	20261764	libre	DE-13/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 639	20261765	completo	DE-26/xml	1	OK bd6f8b4ad7ab7ab12090a278cc34f69dfc31a881befd16b8feff1efd1b971140
 640	20261766	libre	DE-09/xml	5	ERROR SifenException[JBS-ENT-07]
-641	20261767	completo	DE-27/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+641	20261767	completo	DE-27/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 642	20261768	libre	DE-15/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 643	20261769	completo	DE-28/xml	1	OK 64eb116e6d2922771a40842899ec6f80abbecd5d8a673a0e566042de864a9549
 644	20261770	libre	DE-12/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -649,11 +649,11 @@
 646	20261772	libre	DE-17/obj	1	ERROR SifenException[JBS-ENT-07]
 647	20261773	completo	DE-30/xml	1	OK 5d60754d5bad6d8f34cf8bd3b114c50e7abf69f3dd3ca9902b4c053abf700c73
 648	20261774	libre	DE-14/xml	5	ERROR SifenException[JBS-ENT-07]
-649	20261775	completo	DE-31/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+649	20261775	completo	DE-31/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 650	20261776	libre	DE-30/xml	3	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-651	20261777	completo	DE-15/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+651	20261777	completo	DE-15/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 652	20261778	libre	DE-30/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-653	20261779	completo	DE-16/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+653	20261779	completo	DE-16/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 654	20261780	libre	DE-32/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 655	20261781	completo	DE-17/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 656	20261782	libre	DE-01/xml	5	ERROR SifenException[JBS-ENT-07]
@@ -665,13 +665,13 @@
 662	20261788	libre	DE-08/obj	2	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 663	20261789	completo	DE-22/xml	6	ERROR SifenException[JBS-ENT-07]
 664	20261790	libre	DE-05/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-665	20261791	completo	DE-23/obj	7	OK 3dbf268f7311c96ceffec39ce9c098f1c5584ce29fcc7b9df9ea9ff75565527e
+665	20261791	completo	DE-23/obj	7	OK 94139fd365e51311fce615d0da6b20a7298c50aa4a746a22cc6ef32dc45147d5
 666	20261792	libre	DE-28/obj	3	ERROR SifenException[JBS-ENT-07]
-667	20261793	completo	DE-13/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+667	20261793	completo	DE-13/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 668	20261794	libre	DE-25/xml	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 669	20261795	completo	DE-10/xml	1	OK d89cbd6539649079dad7ef4e0d32e2d76809d64cd6fe3976c44c6fcfe6ec0ca6
 670	20261796	libre	DE-30/obj	6	ERROR SifenException[JBS-ENT-07]
-671	20261797	completo	DE-16/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+671	20261797	completo	DE-16/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 672	20261798	libre	DE-27/xml	1	ERROR SifenException[JBS-ENT-07]
 673	20261799	completo	DE-13/xml	1	OK 7a15f28104cd71fa90c76e0d14d260e1d173fdac698ea51e03cb9881f5a0dd42
 674	20261800	libre	DE-32/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -687,29 +687,29 @@
 684	20261810	libre	DE-16/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 685	20261811	completo	DE-02/xml	1	OK f6ba4f14cb505c73824993b0555279e8cf0b841ec03aeb04e4c3aa06b321f7af
 686	20261812	libre	DE-21/obj	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-687	20261813	completo	DE-07/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+687	20261813	completo	DE-07/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 688	20261814	libre	DE-18/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-689	20261815	completo	DE-04/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+689	20261815	completo	DE-04/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 690	20261816	libre	DE-24/obj	6	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 691	20261817	completo	DE-09/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 692	20261818	libre	DE-20/xml	8	ERROR SifenException[JBS-ENT-07]
 693	20261819	completo	DE-06/xml	1	OK 9eb10dd84e7fa2a2acb11da8261d9d6c8bd337903b6fc80134b78f0eb94e7529
 694	20261820	libre	DE-26/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-695	20261821	completo	DE-11/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+695	20261821	completo	DE-11/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 696	20261822	libre	DE-23/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 697	20261823	completo	DE-08/xml	1	OK c5a6ad845228b0657688b4e4d425fbebd723691e119b6abb48547965eeeb91b2
-698	20261824	libre	DE-14/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-699	20261825	completo	DE-31/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+698	20261824	libre	DE-14/xml	1	ERROR SifenException[D018] raiz=FieldRuleException
+699	20261825	completo	DE-31/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 700	20261826	libre	DE-14/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-701	20261827	completo	DE-28/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+701	20261827	completo	DE-28/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 702	20261828	libre	DE-16/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 703	20261829	completo	DE-01/xml	1	OK eeb299c22552bc1d01e89efa5f7b03c54ebf63059873c1d0f4c402486a4dbac3
 704	20261830	libre	DE-17/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-705	20261831	completo	DE-30/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+705	20261831	completo	DE-30/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 706	20261832	libre	DE-18/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-707	20261833	completo	DE-03/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+707	20261833	completo	DE-03/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 708	20261834	libre	DE-19/obj	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-709	20261835	completo	DE-32/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+709	20261835	completo	DE-32/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 710	20261836	libre	DE-20/xml	3	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 711	20261837	completo	DE-06/xml	1	OK bd389fc38696b02c8ae21c5d59ee49ae278f1cda4075a23cc647d3c94b361396
 712	20261838	libre	DE-21/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -725,25 +725,25 @@
 722	20261848	libre	DE-09/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 723	20261849	completo	DE-27/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 724	20261850	libre	DE-10/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-725	20261851	completo	DE-24/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-726	20261852	libre	DE-11/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-727	20261853	completo	DE-29/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+725	20261851	completo	DE-24/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+726	20261852	libre	DE-11/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+727	20261853	completo	DE-29/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 728	20261854	libre	DE-12/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 729	20261855	completo	DE-26/xml	1	ERROR SifenException[JBS-ENT-07]
 730	20261856	libre	DE-31/xml	null	ERROR SifenException[JBS-ENT-07]
 731	20261857	completo	DE-17/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 732	20261858	libre	DE-32/obj	1	ERROR SifenException[JBS-ENT-07]
-733	20261859	completo	DE-18/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-734	20261860	libre	DE-05/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+733	20261859	completo	DE-18/obj	1	ERROR SifenException[D018] raiz=FieldRuleException
+734	20261860	libre	DE-05/obj	8	ERROR SifenException[D018] raiz=FieldRuleException
 735	20261861	completo	DE-19/xml	1	OK 31c6dee2fd5979bd639fd5094b9b060421fc497e64f35a60efc1479af37d5bb2
 736	20261862	libre	DE-02/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-737	20261863	completo	DE-20/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+737	20261863	completo	DE-20/obj	4	ERROR SifenException[E725] raiz=FieldRuleException
 738	20261864	libre	DE-07/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-739	20261865	completo	DE-21/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+739	20261865	completo	DE-21/xml	5	ERROR SifenException[E725] raiz=FieldRuleException
 740	20261866	libre	DE-04/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 741	20261867	completo	DE-22/obj	6	OK 0e127696a7d84e1866232b7f58f6e79b50d55391cafb787feebcea4962a0a65e
 742	20261868	libre	DE-10/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-743	20261869	completo	DE-23/xml	7	OK 1a6510038b8c25bbcaa659e8c218e992c2131217552b31abd268d2e4799fadb2
+743	20261869	completo	DE-23/xml	7	OK 0ee8bf4ecb34a9dbf06094418e58d81e935cc3dcc109dd6fa470acc4f4bccb0b
 744	20261870	libre	DE-07/xml	1	OK 452a82e3a376aec7e0e6489c52740e10a0116008201b6a2abac95e5cc6bc18df
 745	20261871	completo	DE-24/obj	1	OK 04bb79f281216bfee5c211b27503d9117e9e74757ebc3db84970c344f7453595
 746	20261872	libre	DE-22/xml	6	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
@@ -751,19 +751,19 @@
 748	20261874	libre	DE-23/obj	7	ERROR SifenException[JBS-ENT-07]
 749	20261875	completo	DE-09/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 750	20261876	libre	DE-25/xml	null	ERROR SifenException[JBS-ENT-07]
-751	20261877	completo	DE-10/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-752	20261878	libre	DE-25/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+751	20261877	completo	DE-10/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+752	20261878	libre	DE-25/obj	8	ERROR SifenException[E725] raiz=FieldRuleException
 753	20261879	completo	DE-11/obj	1	OK 9aac9d54cee60db6eca1d51a4386c42e9d6a7d8be9120a6aa490ebd65e22d1ad
 754	20261880	libre	DE-27/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 755	20261881	completo	DE-12/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 756	20261882	libre	DE-28/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 757	20261883	completo	DE-13/obj	1	OK 09345400fd48a819a4e32adc6235f07f164548340f7bfe3093303754f8a5b1c4
 758	20261884	libre	DE-29/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-759	20261885	completo	DE-14/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+759	20261885	completo	DE-14/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 760	20261886	libre	DE-30/obj	1	OK b34e3dd6d96f04eec87cb27281a7720cdcf056e9673f1318eb3ab94223b11035
 761	20261887	completo	DE-15/obj	1	ERROR SifenException[JBS-ENT-07]
 762	20261888	libre	DE-23/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-763	20261889	completo	DE-09/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+763	20261889	completo	DE-09/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 764	20261890	libre	DE-20/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 765	20261891	completo	DE-06/xml	1	OK a356bc47f2de7cb5028fbd0ebd23b3b2db58971e1387b51d753d89be340c3c67
 766	20261892	libre	DE-25/obj	1	OK f1d8a3467728ff2cc7d7458aecb06ca16fcc3be21592d7c99627b192a0cf1790
@@ -771,7 +771,7 @@
 768	20261894	libre	DE-22/xml	6	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 769	20261895	completo	DE-08/xml	1	OK 67836d0ed75af3ccead2d1fddeb52a39d0387532203f797e767b3eb983f0b35f
 770	20261896	libre	DE-27/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-771	20261897	completo	DE-13/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+771	20261897	completo	DE-13/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 772	20261898	libre	DE-24/xml	2	ERROR SifenException[JBS-ENT-07]
 773	20261899	completo	DE-10/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 774	20261900	libre	DE-30/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -780,34 +780,34 @@
 777	20261903	completo	DE-12/xml	1	OK 5797ff9ae4cdba2eaa4e88ae6278496e0839f69991fceffa59cedb8c819821e5
 778	20261904	libre	DE-14/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 779	20261905	completo	DE-28/xml	1	ERROR SifenException[JBS-ENT-07]
-780	20261906	libre	DE-11/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-781	20261907	completo	DE-29/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+780	20261906	libre	DE-11/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+781	20261907	completo	DE-29/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 782	20261908	libre	DE-16/obj	6	ERROR SifenException[JBS-ENT-07]
 783	20261909	completo	DE-30/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 784	20261910	libre	DE-13/xml	1	ERROR SifenException[JBS-ENT-07]
-785	20261911	completo	DE-31/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+785	20261911	completo	DE-31/obj	1	ERROR SifenException[D018] raiz=FieldRuleException
 786	20261912	libre	DE-19/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-787	20261913	completo	DE-32/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+787	20261913	completo	DE-32/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 788	20261914	libre	DE-16/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 789	20261915	completo	DE-01/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 790	20261916	libre	DE-21/obj	5	ERROR SifenException[JBS-ENT-07]
-791	20261917	completo	DE-06/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+791	20261917	completo	DE-06/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 792	20261918	libre	DE-18/xml	7	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-793	20261919	completo	DE-03/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+793	20261919	completo	DE-03/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 794	20261920	libre	DE-09/xml	1	ERROR SifenException[JBS-ENT-07]
 795	20261921	completo	DE-26/obj	1	OK 826ca3f7dbbf38a4da8c6b7627dec7fc4cce60ef7985b3aee426d0aa9be3a5c2
 796	20261922	libre	DE-10/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-797	20261923	completo	DE-23/xml	7	OK 198f1be13999ebce13b915a38b4c4a5a7c5f178d53a1f4dfa473fdd113410d70
+797	20261923	completo	DE-23/xml	7	OK a417a4d1a48cb96bd8682980a3a92d012ea17b510a8061be1836d4cbaecee414
 798	20261924	libre	DE-11/xml	1	ERROR SifenException[JBS-ENT-07]
 799	20261925	completo	DE-28/obj	1	OK 43fb722b61a658b8af0e98f439e681cf62e69af5cb56213c71f1251fecd4e769
 800	20261926	libre	DE-12/obj	4	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 801	20261927	completo	DE-25/xml	1	OK 38dcfd34d295b90ad6f32250c11653e71f835dcfeb73141fb8c2ca8ac1915d9d
 802	20261928	libre	DE-13/xml	4	ERROR SifenException[JBS-ENT-07]
-803	20261929	completo	DE-31/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+803	20261929	completo	DE-31/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 804	20261930	libre	DE-14/obj	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 805	20261931	completo	DE-28/xml	1	OK 7071bf644b83a033f989817cd021ba461012251c4a3e17b282a76c5f639df936
 806	20261932	libre	DE-15/xml	4	ERROR SifenException[JBS-ENT-07]
-807	20261933	completo	DE-01/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+807	20261933	completo	DE-01/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 808	20261934	libre	DE-16/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 809	20261935	completo	DE-30/xml	1	OK 1640d3580c36d578f6ccfa6b7e81f17c3e758881200ee79cc7fa05de70fc4d71
 810	20261936	libre	DE-32/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
@@ -828,20 +828,20 @@
 825	20261951	completo	DE-21/xml	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 826	20261952	libre	DE-26/xml	1	OK bec35eefdb00c8a2962f065ebb29a29072081e13242624e8737b2d414a619082
 827	20261953	completo	DE-12/xml	1	OK 2a4f6f860ca1576b81c7b89460931b76fa115c48539f3aaeaeaa47ec57db6100
-828	20261954	libre	DE-27/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+828	20261954	libre	DE-27/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 829	20261955	completo	DE-13/obj	1	OK ee6a153c5846f75fa31f6c6f89017eafa74319963925485c464455ccea2b6eef
-830	20261956	libre	DE-28/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-831	20261957	completo	DE-14/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+830	20261956	libre	DE-28/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+831	20261957	completo	DE-14/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 832	20261958	libre	DE-29/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-833	20261959	completo	DE-15/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+833	20261959	completo	DE-15/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 834	20261960	libre	DE-31/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-835	20261961	completo	DE-16/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-836	20261962	libre	DE-32/obj	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+835	20261961	completo	DE-16/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+836	20261962	libre	DE-32/obj	3	ERROR SifenException[E725] raiz=FieldRuleException
 837	20261963	completo	DE-17/obj	1	OK 1da1e296d4e3ba222c1188023a02e2d335fb3fc69941930b8de5b79d861e568e
 838	20261964	libre	DE-05/obj	5	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 839	20261965	completo	DE-18/xml	1	OK 3e22ec03611360a37ba64cace918d835a61e1742d30e29277be401a018fbe446
 840	20261966	libre	DE-02/xml	3	OK 4d2acf90517e94e8b905e7eead75975bf1a880725ab4363f3599c3d5ab54e0a1
-841	20261967	completo	DE-19/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+841	20261967	completo	DE-19/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 842	20261968	libre	DE-17/xml	3	ERROR SifenException[JBS-ENT-07]
 843	20261969	completo	DE-03/xml	1	OK c751f8756d4b73e6720ed1f101b37a277cb37238932246bb5477367e23add47c
 844	20261970	libre	DE-18/obj	8	ERROR SifenException[JBS-ENT-07]
@@ -849,27 +849,27 @@
 846	20261972	libre	DE-20/xml	6	ERROR SifenException[JBS-ENT-07]
 847	20261973	completo	DE-05/xml	1	OK e16ff6f832e3e0d13b6214ba6c892bde3a3616b1fd59d61dd20a639f023a51ed
 848	20261974	libre	DE-21/obj	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-849	20261975	completo	DE-06/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+849	20261975	completo	DE-06/obj	1	ERROR SifenException[D018] raiz=FieldRuleException
 850	20261976	libre	DE-22/xml	1	ERROR SifenException[JBS-ENT-07]
 851	20261977	completo	DE-07/xml	1	OK 7e42cd49b016266c76ff0d25faf4ef4c63537532536bd71e440a03a314d2bb02
 852	20261978	libre	DE-23/obj	7	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 853	20261979	completo	DE-08/obj	1	OK 81e759677e6ba9a7239fd0dd1d4776b697503150ce6d3adbf7b6f1e394f39442
 854	20261980	libre	DE-24/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-855	20261981	completo	DE-10/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+855	20261981	completo	DE-10/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 856	20261982	libre	DE-25/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 857	20261983	completo	DE-11/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 858	20261984	libre	DE-16/obj	null	ERROR SifenException[JBS-ENT-07]
 859	20261985	completo	DE-29/xml	1	OK ed3f0560fcebc4ec0e3f1e3bebe4a1c884c3b04573d51106048bb763bd8ada71
 860	20261986	libre	DE-13/xml	5	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-861	20261987	completo	DE-30/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-862	20261988	libre	DE-18/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+861	20261987	completo	DE-30/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
+862	20261988	libre	DE-18/obj	1	ERROR SifenException[D018] raiz=FieldRuleException
 863	20261989	completo	DE-32/xml	1	OK a5cc47d61349b76db937cfbde46a72db794607c6659d6cd4e669ab65c0e98dbc
 864	20261990	libre	DE-15/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 865	20261991	completo	DE-01/xml	1	OK 4dc514f98d0ceba800c8981df7b32abb974b2c025b6255cb4d0c70b0b5df3a33
-866	20261992	libre	DE-20/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-867	20261993	completo	DE-06/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+866	20261992	libre	DE-20/obj	4	ERROR SifenException[E725] raiz=FieldRuleException
+867	20261993	completo	DE-06/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 868	20261994	libre	DE-17/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-869	20261995	completo	DE-03/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+869	20261995	completo	DE-03/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 870	20261996	libre	DE-22/obj	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 871	20261997	completo	DE-08/obj	1	OK 0595b058ebfcca4d5ab589602feffd22769687beae961654fc041ce918493dcb
 872	20261998	libre	DE-19/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
@@ -877,37 +877,37 @@
 874	20262000	libre	DE-07/obj	1	OK 8d957f18f4e9b93e089a292a2138c07ae3a915b34e95295f776bb8209e1d56e1
 875	20262001	completo	DE-21/xml	5	OK 1fdca1f8b637a01506dedec90fdac31c5c29268f11117debd6845402dc5989a4
 876	20262002	libre	DE-04/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-877	20262003	completo	DE-22/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+877	20262003	completo	DE-22/obj	6	ERROR SifenException[E725] raiz=FieldRuleException
 878	20262004	libre	DE-09/obj	7	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-879	20262005	completo	DE-23/xml	7	OK 9efebb7644019fedd6843a93b0f0cbd12a6ad1ac7ff7d1a3676850b557f35fe7
+879	20262005	completo	DE-23/xml	7	OK f4a1a48d9db99f818d0b4442b97d2c7562de0a4169403c9b857f6c927811752d
 880	20262006	libre	DE-06/xml	2	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 881	20262007	completo	DE-24/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 882	20262008	libre	DE-11/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-883	20262009	completo	DE-25/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+883	20262009	completo	DE-25/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 884	20262010	libre	DE-08/xml	1	OK 79bf4dc3143542af6d6cd25c660060f80cd4e4a9d3d136d8cca577967311c638
 885	20262011	completo	DE-26/obj	1	OK 8d34d91fbcacf1fd25ff7c696ac5fe828329ef2296474730beae340375017129
 886	20262012	libre	DE-14/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-887	20262013	completo	DE-27/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-888	20262014	libre	DE-11/xml	2	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+887	20262013	completo	DE-27/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+888	20262014	libre	DE-11/xml	2	ERROR SifenException[E725] raiz=FieldRuleException
 889	20262015	completo	DE-28/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-890	20262016	libre	DE-13/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-891	20262017	completo	DE-26/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+890	20262016	libre	DE-13/obj	5	ERROR SifenException[D018] raiz=FieldRuleException
+891	20262017	completo	DE-26/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 892	20262018	libre	DE-10/xml	1	ERROR SifenException[JBS-ENT-07]
 893	20262019	completo	DE-27/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 894	20262020	libre	DE-15/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-895	20262021	completo	DE-28/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+895	20262021	completo	DE-28/xml	1	ERROR SifenException[D018] raiz=FieldRuleException
 896	20262022	libre	DE-12/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 897	20262023	completo	DE-29/obj	1	OK 85df4311f582e3d679f5ffe553fcd809c70a6e60c16a15e69fa8c2e5ff507d10
 898	20262024	libre	DE-17/obj	1	ERROR SifenException[JBS-ENT-07]
 899	20262025	completo	DE-31/xml	1	OK 244499bd2bf01468363807de36feebd1d60445437e750755e527d50ca2715aa6
 900	20262026	libre	DE-14/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-901	20262027	completo	DE-32/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+901	20262027	completo	DE-32/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 902	20262028	libre	DE-19/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 903	20262029	completo	DE-05/obj	1	OK 4f2e3a5cbed03f9598ad9385e44b871ef90f7e744932fdbe05c91002bbbce714
-904	20262030	libre	DE-16/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-905	20262031	completo	DE-02/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+904	20262030	libre	DE-16/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+905	20262031	completo	DE-02/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 906	20262032	libre	DE-32/xml	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-907	20262033	completo	DE-17/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+907	20262033	completo	DE-17/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 908	20262034	libre	DE-01/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 909	20262035	completo	DE-18/obj	1	OK ed889c77270b52885ac706cb0561b4c0e8917ff830e019a53202192ec8e819c7
 910	20262036	libre	DE-06/obj	3	ERROR SifenException[JBS-ENT-07]
@@ -915,18 +915,18 @@
 912	20262038	libre	DE-03/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 913	20262039	completo	DE-21/obj	5	OK e6d7ec73c2a06cda8454ea4b66afa1f82dd9cf292d7a4168c8b6707e7f72d4c7
 914	20262040	libre	DE-08/obj	1	ERROR SifenException[JBS-ENT-07]
-915	20262041	completo	DE-22/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+915	20262041	completo	DE-22/xml	6	ERROR SifenException[E725] raiz=FieldRuleException
 916	20262042	libre	DE-05/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-917	20262043	completo	DE-23/obj	7	OK 74d05535e947579a76851cda7c25e2aaaaa8fa03ef7d83ba9b1f6f5753ddcba3
+917	20262043	completo	DE-23/obj	7	OK 82934d690d67bfed9fb7930fb6e05032359fd27dd8ab08f0d6645e79f9186e67
 918	20262044	libre	DE-10/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 919	20262045	completo	DE-24/xml	1	OK d633a4b0264e712ee544d6686bbfd555df1fc5dd8765cadd049e3a47aee894e4
-920	20262046	libre	DE-07/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+920	20262046	libre	DE-07/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 921	20262047	completo	DE-25/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 922	20262048	libre	DE-30/obj	1	OK 8a228cb04bc8e425f006f56d4d47891b0194908698a174820091be58db9ef525
-923	20262049	completo	DE-16/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+923	20262049	completo	DE-16/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 924	20262050	libre	DE-27/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 925	20262051	completo	DE-13/xml	1	OK d6574f3bcdbb0b315b4523111bb8a0f87e628550c97210d02c7732b1084e1c16
-926	20262052	libre	DE-32/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+926	20262052	libre	DE-32/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 927	20262053	completo	DE-18/obj	1	OK 6f18375ee34a965dcad2abde0f1bec84741ef38b39f35168c54e468c18e9f9b7
 928	20262054	libre	DE-29/xml	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 929	20262055	completo	DE-15/xml	1	OK 0139ecd3b3ef82b580d3144b1565dca7d42344417e8ee624a8e2c3ebbc4f1901
@@ -935,11 +935,11 @@
 932	20262058	libre	DE-32/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 933	20262059	completo	DE-17/xml	1	OK a4939dd443c6b025a08bcd3d49118557f8279ec090efbf506d05a4982a6f4a86
 934	20262060	libre	DE-05/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-935	20262061	completo	DE-22/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+935	20262061	completo	DE-22/obj	6	ERROR SifenException[E725] raiz=FieldRuleException
 936	20262062	libre	DE-06/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 937	20262063	completo	DE-19/xml	1	OK 272e45cc7a03143a1b36a238eaa05d0197723ba6587cf54d525c248d048d4231
 938	20262064	libre	DE-21/obj	5	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-939	20262065	completo	DE-07/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+939	20262065	completo	DE-07/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 940	20262066	libre	DE-18/xml	4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 941	20262067	completo	DE-04/xml	1	OK 1762ed60d414ad7d19a4c24b8b9b4c36a5d5ee326e9f29784a3fbb5b1fe11f1c
 942	20262068	libre	DE-24/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
@@ -947,56 +947,56 @@
 944	20262070	libre	DE-21/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 945	20262071	completo	DE-06/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 946	20262072	libre	DE-26/obj	2	ERROR SifenException[JBS-ENT-07]
-947	20262073	completo	DE-11/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+947	20262073	completo	DE-11/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 948	20262074	libre	DE-23/xml	7	ERROR SifenException[JBS-ENT-07]
 949	20262075	completo	DE-08/xml	1	OK 54908ad1fb99d5b50b2cc7eacf4c7a4c432b89ecbe9454e59cab637cca67deba
 950	20262076	libre	DE-28/obj	5	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 951	20262077	completo	DE-14/obj	1	OK a2c5eb2521923086026caaac767d7c74b2516c1a4e057a3941a056cbc64aa879
 952	20262078	libre	DE-25/xml	7	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 953	20262079	completo	DE-11/xml	1	ERROR SifenException[JBS-ENT-07]
-954	20262080	libre	DE-16/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-955	20262081	completo	DE-01/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+954	20262080	libre	DE-16/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+955	20262081	completo	DE-01/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 956	20262082	libre	DE-17/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-957	20262083	completo	DE-30/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+957	20262083	completo	DE-30/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 958	20262084	libre	DE-18/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 959	20262085	completo	DE-04/xml	1	OK 65034383ee51b8bb0b9280bd228333927d78ff4e420ff82f1a83da239e203bf0
 960	20262086	libre	DE-19/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-961	20262087	completo	DE-05/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+961	20262087	completo	DE-05/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 962	20262088	libre	DE-20/xml	4	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-963	20262089	completo	DE-06/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-964	20262090	libre	DE-21/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+963	20262089	completo	DE-06/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+964	20262090	libre	DE-21/obj	5	ERROR SifenException[E725] raiz=FieldRuleException
 965	20262091	completo	DE-07/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 966	20262092	libre	DE-22/xml	7	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 967	20262093	completo	DE-08/xml	1	OK 2030cff639cf529b9db3ce3e0e1e4ffd95198579378fa988b15754ad15d40562
 968	20262094	libre	DE-23/obj	7	ERROR SifenException[JBS-ENT-07]
 969	20262095	completo	DE-09/obj	1	OK 14154b5ce8356a3fc904e3a34f3574c8df6853cf83302d1d0e78dc895d5c187e
-970	20262096	libre	DE-07/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-971	20262097	completo	DE-25/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+970	20262096	libre	DE-07/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+971	20262097	completo	DE-25/obj	1	ERROR SifenException[E725] raiz=FieldRuleException
 972	20262098	libre	DE-08/obj	5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-973	20262099	completo	DE-22/xml	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-974	20262100	libre	DE-09/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+973	20262099	completo	DE-22/xml	6	ERROR SifenException[E725] raiz=FieldRuleException
+974	20262100	libre	DE-09/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 975	20262101	completo	DE-27/obj	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 976	20262102	libre	DE-10/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-977	20262103	completo	DE-24/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-978	20262104	libre	DE-11/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+977	20262103	completo	DE-24/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+978	20262104	libre	DE-11/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 979	20262105	completo	DE-29/obj	1	OK 54ebd319324f3755f8a599ce2e512f849d6cc662a580694c59f14e919beded6c
 980	20262106	libre	DE-12/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-981	20262107	completo	DE-26/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-982	20262108	libre	DE-14/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+981	20262107	completo	DE-26/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
+982	20262108	libre	DE-14/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 983	20262109	completo	DE-31/obj	1	OK 1dcb8e1ba2f45422e3eb8e29b5c14c6bdb40b1f163bffa557b1205b448f4ecdb
 984	20262110	libre	DE-15/obj	7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-985	20262111	completo	DE-28/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+985	20262111	completo	DE-28/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 986	20262112	libre	DE-05/obj	8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-987	20262113	completo	DE-19/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+987	20262113	completo	DE-19/xml	1	ERROR SifenException[E725] raiz=FieldRuleException
 988	20262114	libre	DE-02/xml	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
 989	20262115	completo	DE-20/obj	4	OK 655f668799cb32c73fe110b77405fec8c19ed365590d007e5e32eed2cbdc644b
 990	20262116	libre	DE-08/obj	4	ERROR SifenException[JBS-ENT-07]
 991	20262117	completo	DE-21/xml	5	OK 3f7b50981eef83a6855c85f8631dd09754a9dfea8ad8747dde917a129e68acd8
 992	20262118	libre	DE-05/xml	null	ERROR SifenException[JBS-ENT-07]
-993	20262119	completo	DE-22/obj	6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+993	20262119	completo	DE-22/obj	6	ERROR SifenException[E725] raiz=FieldRuleException
 994	20262120	libre	DE-10/obj	1	ERROR SifenException[JBS-INT-00] raiz=NumberFormatException
-995	20262121	completo	DE-23/xml	7	OK 7823549dc1559cb9247a47563c412ae13da070ab0dc8af4bcc6d3d77c72e193a
+995	20262121	completo	DE-23/xml	7	OK 17b0cc88346cd7fc9d324611bf7a932aac9588a47df91ecd20da2c7c28573cc4
 996	20262122	libre	DE-07/xml	3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 997	20262123	completo	DE-24/obj	1	OK bbd283680582bd283f6752c93c5aacc82b194be4054295bae8ee18be328003e9
 998	20262124	libre	DE-12/obj	1	ERROR SifenException[JBS-ENT-07]
-999	20262125	completo	DE-26/xml	1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+999	20262125	completo	DE-26/xml	1	ERROR SifenException[E725] raiz=FieldRuleException

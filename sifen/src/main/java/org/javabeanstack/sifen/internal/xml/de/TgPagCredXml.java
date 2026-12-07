@@ -76,7 +76,10 @@ public final class TgPagCredXml {
         if (gPagCred.getdPlazoCre() != null || gPagCred.getiCondCred().getVal() == 1)
             out.text(out.add(g, D_PLAZO_CRE), gPagCred.getdPlazoCre());
 
-        if (gPagCred.getdCuotas() != 0 || gPagCred.getiCondCred().getVal() == 2)
+        // E3-04 (§7.8): en cuotas la cantidad es obligatoria (E644); sin cargar valía 0 y se escribía
+        if (gPagCred.getiCondCred().getVal() == 2)
+            out.requiredNonZero(g, D_CUOTAS, gPagCred.getdCuotas(), "E644", "gDtipDE.gCamCond.gPagCred.dCuotas");
+        else if (gPagCred.getdCuotas() != 0)
             out.value(out.add(g, D_CUOTAS), gPagCred.getdCuotas());
 
         if (gPagCred.getdMonEnt() != null)

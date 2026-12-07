@@ -114,7 +114,7 @@ public final class TgEmisXml {
             out.value(out.add(g, C_DIS_EMI), gEmis.getcDisEmi());
             out.text(out.add(g, D_DES_DIS_EMI), gEmis.getdDesDisEmi());
         }
-        out.value(out.add(g, C_CIU_EMI), gEmis.getcCiuEmi());
+        out.requiredNonZero(g, C_CIU_EMI, gEmis.getcCiuEmi(), "JBS-D-23", "gDatGralOpe.gEmis.cCiuEmi"); // E3-04 (§7.8)
         out.text(out.add(g, D_DES_CIU_EMI), gEmis.getdDesCiuEmi());
         out.text(out.add(g, D_TEL_EMI), gEmis.getdTelEmi());
         out.text(out.add(g, D_EMAIL_E), gEmis.getdEmailE());

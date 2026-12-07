@@ -60,8 +60,8 @@ public final class TgPaConEIniXml {
     /**
      * Escribe {@code gPaConEIni} dentro de {@code gCamCond}. Con el tipo de pago 99 («Otro») la descripción es el
      * texto libre del consumidor (E3-23). El tipo de cambio va si tiene valor o fuera de guaraníes; un tipo de cambio
-     * nulo fuera de guaraníes y un monto nulo salen como el texto {@code null}, como hoy. La tarjeta, con los tipos
-     * de pago 3 y 4; el cheque, con el 2.
+     * nulo fuera de guaraníes ({@code E611}) y un monto nulo ({@code JBS-E-32}) lanzan {@code FieldRuleException} (antes
+     * salían como el texto {@code null}, E3-03 de §7.8). La tarjeta, con los tipos de pago 3 y 4; el cheque, con el 2.
      *
      * @param gPaConEIni el grupo.
      * @param gCamCond   elemento padre.
@@ -77,12 +77,12 @@ public final class TgPaConEIniXml {
         // E3-23: con 99 («Otro», E607) el texto libre del consumidor; la línea base lo ignoraba
         out.text(out.add(g, D_DES_TI_PAG), SifenUtil.describeWithOther(gPaConEIni.getiTiPago().getVal() == 99,
                 gPaConEIni.getiTiPago().getDescripcion(), gPaConEIni.getdDesTiPag()));
-        out.value(out.add(g, D_MON_TI_PAG), gPaConEIni.getdMonTiPag());
+        out.required(g, D_MON_TI_PAG, gPaConEIni.getdMonTiPag(), "JBS-E-32", "gDtipDE.gCamCond.gPaConEIni[].dMonTiPag"); // E3-03 (§7.8)
         out.text(out.add(g, C_MONE_TI_PAG), gPaConEIni.getcMoneTiPag().name());
         out.text(out.add(g, D_D_MONE_TI_PAG), gPaConEIni.getcMoneTiPag().getDescripcion());
 
         if (gPaConEIni.getdTiCamTiPag() != null || !gPaConEIni.getcMoneTiPag().name().equals("PYG"))
-            out.value(out.add(g, D_TI_CAM_TI_PAG), gPaConEIni.getdTiCamTiPag());
+            out.required(g, D_TI_CAM_TI_PAG, gPaConEIni.getdTiCamTiPag(), "E611", "gDtipDE.gCamCond.gPaConEIni[].dTiCamTiPag"); // E3-03 (§7.8)
 
         if (gPaConEIni.getiTiPago().getVal() == 3 || gPaConEIni.getiTiPago().getVal() == 4)
             TgPagTarCDXml.write(gPaConEIni.getgPagTarCD(), g, out);

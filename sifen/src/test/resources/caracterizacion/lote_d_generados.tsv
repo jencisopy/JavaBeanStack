@@ -3,9 +3,9 @@
 0	2026112604	de	libre	DE-12/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1	2026112605	evento	libre	EV-01+descon1	ev=Tr	ERROR NullPointerException
 2	2026112606	de	completo	DE-09/xml	iTiDE=1	OK 745ede63c019924e2f4ec9c405cf0d4052e87ac156c21c66ee03e72d9c998133
-3	2026112607	evento	completo	EV-01+notRec2	ev=Nom	OK 283b604961d6e82f87c067c4817634de2c1f86024591249215d5457aac9c1ffa
+3	2026112607	evento	completo	EV-01+notRec2	ev=Nom	ERROR FieldRuleException
 4	2026112608	de	libre	DE-32/obj	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-5	2026112609	evento	libre	EV-01+tr4	ev=Inu	ERROR SifenException[JBS-FIRMA-03] raiz=ResourceResolverException
+5	2026112609	evento	libre	EV-01+tr4	ev=Inu	ERROR FieldRuleException
 6	2026112610	de	completo	DE-29/xml	iTiDE=1	OK b2ed17b09e283e93c5c19c8b69b2a2350526d251431389decc275e408d5e243f
 7	2026112611	evento	completo	EV-01+tr2	ev=Can	OK 645d8a55b78405b11417b1264cf45c59951574d3874775758d957e438e843ba2
 8	2026112612	de	libre	DE-02/xml	iTiDE=2	OK b43d78577b5f88ab50b909a1ce58ac29de418a25b22a3d9ba111fcf302b33840
@@ -24,14 +24,14 @@
 21	2026112625	evento	libre	EV-05	ev=NotRec	ERROR NullPointerException
 22	2026112626	de	completo	DE-20/xml	iTiDE=4	OK f0b6f42ed60c49a7e4ce7b70e2cd359556239cab460968d142cb0e86ace86510
 23	2026112627	evento	completo	EV-04	ev=Conf	OK 570a3ddeba1b93e98d93a15390231f88ba054125aecd5de258eb23196c3d3ab2
-24	2026112628	de	libre	DE-25/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-25	2026112629	evento	libre	EV-01+notRec1	ev=Inu	OK 186c2312955758f5544761d7691aeb987bd2f014781fc7fcaa35e694ceab5ac8
+24	2026112628	de	libre	DE-25/obj	iTiDE=6	ERROR SifenException[D018] raiz=FieldRuleException
+25	2026112629	evento	libre	EV-01+notRec1	ev=Inu	ERROR FieldRuleException
 26	2026112630	de	completo	DE-22/xml	iTiDE=6	OK dfefb0c564523fffd36cddcc66e82d4c4edc8b2225c58288d4ccf6b16aaad270
 27	2026112631	evento	completo	EV-06	ev=Conf	OK 8ff924fdffc595cf9c3b17ea4283fb067d927bd4cbd70a90eac6fedc3c8489ae
 28	2026112632	de	libre	DE-28/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 29	2026112633	evento	libre	EV-01+descon1	ev=Tr	ERROR NullPointerException
 30	2026112634	de	completo	DE-25/xml	iTiDE=1	OK e42585749dbd6db8b2e14cbb69a69e68f8caea39de8bb6db9a5a4a168803b6b6
-31	2026112635	evento	completo	EV-01+notRec2	ev=Nom	OK d0cfa85a29d299d61ff8dd5dd207296429f3caa2a34f80f87df717bf845da261
+31	2026112635	evento	completo	EV-01+notRec2	ev=Nom	ERROR FieldRuleException
 32	2026112636	de	libre	DE-30/obj	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 33	2026112637	evento	libre	EV-01+tr1	ev=Conf	OK d1252de413adb76b4453ccb5719ff47821bb5dc9869d6bdac43a27df4c8db4b5
 34	2026112638	de	completo	DE-27/xml	iTiDE=1	OK 146a9fe2354c53dcb97e7591433ca5bc120eeb178fa72b4a693870329b4ad858
@@ -53,7 +53,7 @@
 50	2026112654	de	completo	DE-32/xml	iTiDE=1	OK 1779ed2f22e9e1c23dea2c2bbbe90dd957ce834452cc1aa07d0e8560daafc95a
 51	2026112655	evento	completo	EV-01	ev=NotRec	OK 0ccedde4472ef031a842df314e0a4f53a0c35beb96170a65b319c8dca2c9ed28
 52	2026112656	de	libre	DE-20/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-53	2026112657	evento	libre	EV-02	ev=Inu	OK 809f4e21cc7ff0b8f824a338930c512fd4a708db4b058c8525b379e7062b2983
+53	2026112657	evento	libre	EV-02	ev=Inu	ERROR FieldRuleException
 54	2026112658	de	completo	DE-17/xml	iTiDE=1	OK 245cfea4de3add1f02e4bf3b7c3ac3411f85dc64615abe42c7cf4a964d08dad3
 55	2026112659	evento	completo	EV-01	ev=NotRec	OK 043e5c3f38af541493d956f39d1d08de403676754ac07e558ca28e5821ba1c39
 56	2026112660	de	libre	DE-22/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -105,7 +105,7 @@
 102	2026112706	de	completo	DE-01/xml	iTiDE=1	OK b685551b852f4a79be8159a868fa788a5c50d64638ce31b50633899b8876080d
 103	2026112707	evento	completo	EV-01+tr4	ev=Nom	OK c6be8020604e29bac7b31d364db117b479a4b0352f03173fa479cbfa9df3f749
 104	2026112708	de	libre	DE-06/obj	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-105	2026112709	evento	libre	EV-03	ev=Nom	OK f1c033c85376e9d5cf0ade9599f70dcdad3c91ee9ac621573291da1686b6cf0d
+105	2026112709	evento	libre	EV-03	ev=Nom	ERROR FieldRuleException
 106	2026112710	de	completo	DE-03/xml	iTiDE=1	OK b7d214a36be14bfd5c5023ec3bac57d2eb061d7b2aead4f8eaa6008cd16ddc5d
 107	2026112711	evento	completo	EV-02	ev=Disconf	OK 3a77a2a2b60e6e577ff07a755a32a4e3b2171e7f06a62ccb3bbf375c5d7418a4
 108	2026112712	de	libre	DE-08/obj	iTiDE=3	OK 17beea5e8ebaff141af83b07e0a30e7b41f7552f3078a15b45ee66c6d7cd51d3
@@ -127,7 +127,7 @@
 124	2026112728	de	libre	DE-28/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 125	2026112729	evento	libre	EV-01+tr1	ev=Descon	OK bc5d81f5f91d82b9f9df6677f13e74b98f3f607804109a103d83cc25a20955c5
 126	2026112730	de	completo	DE-29/obj	iTiDE=1	OK dff801cac7980f81db4fcf1c5be18de00febd3556e664c9fc2e888e6b5c63b7b
-127	2026112731	evento	completo	EV-01+descon2	ev=Inu	OK 30c599c3f198008646db2bd9b9967d1914c9914fc2156d078c6ec71c3e9199dc
+127	2026112731	evento	completo	EV-01+descon2	ev=Inu	ERROR FieldRuleException
 128	2026112732	de	libre	DE-30/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 129	2026112733	evento	libre	EV-01+tr3	ev=ninguno	OK 8bbcfff46265e120ecf11e3f4f5ad30d10a139ef03945f398327cfa54447ab92
 130	2026112734	de	completo	DE-31/obj	iTiDE=1	OK 155031537c64a44ea3224f0a86768ac1e5757fb6a8b8cef8f3ef1dfac117a006
@@ -138,11 +138,11 @@
 135	2026112739	evento	completo	EV-02	ev=Disconf	OK 855648c7b205834a3d7d790330867c3ca7e7d011868fe71aac830a2a927f3db9
 136	2026112740	de	libre	DE-24/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 137	2026112741	evento	libre	EV-05	ev=Nom	OK 7bc1c45ad2b15c54f914fc4fa0f29a2cf961f3df628d32f229959bc1fd71bde9
-138	2026112742	de	completo	DE-21/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=ArithmeticException
+138	2026112742	de	completo	DE-21/xml	iTiDE=5	ERROR SifenException[JBS-F-05] raiz=FieldRuleException
 139	2026112743	evento	completo	EV-04	ev=Conf	OK 1be19fcfbbcf85e0ebcd7e81c5f79e88b32c7a91f7c568a2895461ef62a13311
 140	2026112744	de	libre	DE-26/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 141	2026112745	evento	libre	EV-01+notRec2	ev=Descon	OK 02a5352351f0801dc20c856278a3a66d910d70e4b0690cf52c634b5e5af6a0e9
-142	2026112746	de	completo	DE-23/xml	iTiDE=7	OK 4c92bff183760125bb5794661ef5119fff327d47696a3af7e812d465dce7093c
+142	2026112746	de	completo	DE-23/xml	iTiDE=7	OK 27b2574b7b42b28e946a01d6af28a84fd5de9d991e86a48fe912c1b85b3ef1d7
 143	2026112747	evento	completo	EV-06	ev=Disconf	OK 67ae8f8e21b924543af9f2dd4562ce81095661ab1f6a78338c7644fbbf962b9f
 144	2026112748	de	libre	DE-28/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 145	2026112749	evento	libre	EV-01+descon2	ev=grupo-nulo	ERROR NullPointerException
@@ -171,7 +171,7 @@
 168	2026112772	de	libre	DE-21/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 169	2026112773	evento	libre	EV-02	ev=Tr	ERROR NullPointerException
 170	2026112774	de	completo	DE-18/xml	iTiDE=1	OK 0d73e24b9965ffa2b928529093e7d0aef6ab67918e614e40d6fa76de3a777278
-171	2026112775	evento	completo	EV-01	ev=Nom	OK 740f35a950738847d5e6a45150bd4762713a3f5f647325e97bd2e0bd7e7627f6
+171	2026112775	evento	completo	EV-01	ev=Nom	ERROR FieldRuleException
 172	2026112776	de	libre	DE-23/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 173	2026112777	evento	libre	EV-04	ev=Conf+Descon	OK 8dc9f04d308eb9928dac2ace774b81be35db3802e2fab699206ee3a1306b621f
 174	2026112778	de	completo	DE-20/xml	iTiDE=4	OK e79f655288c6aa08eed14c7c1f03ac876d7dcac174f5aa9c33dd02dd95d62c1e
@@ -195,7 +195,7 @@
 192	2026112796	de	libre	DE-16/obj	iTiDE=null	ERROR SifenException[JBS-ENT-07]
 193	2026112797	evento	libre	EV-01+tr3	ev=grupo-nulo	ERROR NullPointerException
 194	2026112798	de	completo	DE-13/xml	iTiDE=1	OK 0c727799c8cabbd79e103e13a0448bf219d7be13db5eff59df94e451c980415a
-195	2026112799	evento	completo	EV-01+tr2	ev=Nom	OK de8c1c5ccb8df3e6ce5fe1154765f8b5745b1bd86aea7926917d4211043491d9
+195	2026112799	evento	completo	EV-01+tr2	ev=Nom	ERROR FieldRuleException
 196	2026112800	de	libre	DE-04/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 197	2026112801	evento	libre	EV-03	ev=Tr	OK 142665ce4e493251a3ee365c7db9795b53880950f0d4b9d922dd6b28c2df90d0
 198	2026112802	de	completo	DE-05/obj	iTiDE=1	OK 27a5a241e7faa244c044c4017b7051de336b4819ad95043f784b2afaf0682cba
@@ -225,12 +225,12 @@
 222	2026112826	de	completo	DE-29/xml	iTiDE=1	OK 6420482d7dae9b5d47cfe407808545413eb4e8b96ac39c5cb208525444a68221
 223	2026112827	evento	completo	EV-01+tr2	ev=Conf	OK cd331153be18be1a95bc703b0fab102b077ae0ac62b4baabb8fee0fbd7500fa8
 224	2026112828	de	libre	DE-02/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-225	2026112829	evento	libre	EV-01+tr5	ev=Inu	OK dcb0316e92f0ee59674ba13577e3fe99b1da7acd02d006e84c08b986e2e32614
+225	2026112829	evento	libre	EV-01+tr5	ev=Inu	ERROR FieldRuleException
 226	2026112830	de	completo	DE-31/xml	iTiDE=1	OK 958b01398972a6d691a1faa207bc822aa54ca329d04d0ba54de0a0d4ad0949a9
 227	2026112831	evento	completo	EV-01+tr4	ev=NotRec	OK 254fad298a13d80e6cb8720efac543352cbabc807adb8a984f562e5acdaf24a4
 228	2026112832	de	libre	DE-22/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 229	2026112833	evento	libre	EV-05	ev=Can+Descon	OK 80caedfb97f1895e6665f03efec6dfa860e05a7f684b8adc7551723ecfacaaf0
-230	2026112834	de	completo	DE-23/obj	iTiDE=7	OK 8fcfa2e39533b88d87a3fa3e318dcd9ee91a5c9ef5c5d6e82f5180cca09057e7
+230	2026112834	de	completo	DE-23/obj	iTiDE=7	OK e0f6b3d319cdd25f3f5ce77c636647f0859cc31080616175074eceae417fec6b
 231	2026112835	evento	completo	EV-04	ev=Descon	OK 5139e301336d3e33648dd17fd257c6dba17dcbd7f89855bd358d9b635182a1b7
 232	2026112836	de	libre	DE-24/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 233	2026112837	evento	libre	EV-01+notRec1	ev=ninguno	OK 8bbcfff46265e120ecf11e3f4f5ad30d10a139ef03945f398327cfa54447ab92
@@ -245,17 +245,17 @@
 242	2026112846	de	completo	DE-29/obj	iTiDE=1	OK 38ae6eb7813f5742015d39a31e54af812bd8c40301cadd699fcadb18a388169f
 243	2026112847	evento	completo	EV-01+tr1	ev=Conf	OK 0845ab6c6cc96861ca09e8d15cd43b2deb897970c7a15dade6c8fe016d602896
 244	2026112848	de	libre	DE-13/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-245	2026112849	evento	libre	EV-01+tr1	ev=Nom	OK 700af69f5e6d57aade93ab970eedb458301303e75b2a4e1b862f5bbcf38ebdf4
+245	2026112849	evento	libre	EV-01+tr1	ev=Nom	ERROR FieldRuleException
 246	2026112850	de	completo	DE-14/obj	iTiDE=1	OK 1358bc751e8289602977989992eaf603766f88c0f866ee483218de924d4388a0
 247	2026112851	evento	completo	EV-01+descon2	ev=Tr	OK f65851aa26954ac0536b9b022b13949a911d62e80f7f77630de4e2e67daba924
 248	2026112852	de	libre	DE-15/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 249	2026112853	evento	libre	EV-01+tr4	ev=Conf	OK c4758d4785729998580d57837b18274c0fa8594e491b36847c835013b6875f94
-250	2026112854	de	completo	DE-16/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=ArithmeticException
+250	2026112854	de	completo	DE-16/obj	iTiDE=1	ERROR SifenException[JBS-F-05] raiz=FieldRuleException
 251	2026112855	evento	completo	EV-01+tr3	ev=Disconf	OK 9b6fe6bbbda5e008d385f5f49aad50f24dd13e0c97825bc7ceb9b97eca5ff89c
 252	2026112856	de	libre	DE-17/xml	iTiDE=1	OK 922bc7b35c4d41db8b9bedb837a9ee908863a4daafa0b3e956a8131f22e7a5c1
 253	2026112857	evento	libre	EV-01	ev=Inu	OK 6d2f3814df070e73c0b5385757af7f9d03bc356b29a4441af578f0aa633e1254
 254	2026112858	de	completo	DE-18/obj	iTiDE=1	OK 46b5ec0f1f5800c07fd5e5bb230bdb21256986273d537d36b7aeb5bbd4853141
-255	2026112859	evento	completo	EV-01+tr5	ev=Inu	OK 5aeb90afa65a0f0db684839bd8c3cfb3c2588fd8b315f1b5255415b5c20ed287
+255	2026112859	evento	completo	EV-01+tr5	ev=Inu	ERROR FieldRuleException
 256	2026112860	de	libre	DE-19/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 257	2026112861	evento	libre	EV-03	ev=grupo-nulo	ERROR NullPointerException
 258	2026112862	de	completo	DE-20/obj	iTiDE=4	OK 308af6d32d34088f0ab3ba35f5ab4cb3d215585c850618001c54f8e4d55c0d83
@@ -282,8 +282,8 @@
 279	2026112883	evento	completo	EV-01+tr3	ev=Disconf	OK 66be9704cfb427d1d31bcf6e06ce627e04a3df275323f698fa720ea06f55c596
 280	2026112884	de	libre	DE-05/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 281	2026112885	evento	libre	EV-01	ev=Tr	OK 6a025461bc8bc81476e79f4b81c5cb7b08d9e8003c9cc83012e2c18074441022
-282	2026112886	de	completo	DE-02/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=ArithmeticException
-283	2026112887	evento	completo	EV-01+tr5	ev=NotRec	OK 31a50f876462fb5f3ebb4da94fa83f5dc14f78c51797863ff4be89db7a5d11e8
+282	2026112886	de	completo	DE-02/xml	iTiDE=1	ERROR SifenException[JBS-F-05] raiz=FieldRuleException
+283	2026112887	evento	completo	EV-01+tr5	ev=NotRec	ERROR FieldRuleException
 284	2026112888	de	libre	DE-07/obj	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 285	2026112889	evento	libre	EV-03	ev=Nom	ERROR SifenException[JBS-FIRMA-03] raiz=ResourceResolverException
 286	2026112890	de	completo	DE-04/xml	iTiDE=1	OK 861cbd2d91a31c6fc47516e21c73b09d7eb59e06ec06678784b1b302fe23f49a
@@ -297,7 +297,7 @@
 294	2026112898	de	completo	DE-05/xml	iTiDE=1	OK 9d867fcefe401b2d91945265498313a0a15d8df9d3b7c302b043af6dcde8b100
 295	2026112899	evento	completo	EV-04	ev=NotRec	OK 753e15694eecbe62eb722b9f3e4d218385a9e71bcfbffa76591f133607c16bc2
 296	2026112900	de	libre	DE-10/obj	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-297	2026112901	evento	libre	EV-01+notRec1	ev=Nom	OK 4fc9fb88ed1cf6989761e590860298d5a49a7a374bbaa31b9801abdbb21a98d0
+297	2026112901	evento	libre	EV-01+notRec1	ev=Nom	ERROR FieldRuleException
 298	2026112902	de	completo	DE-07/xml	iTiDE=1	OK bb5205c39e3434184667f3cc8aaa9d7d885e5a747663409db99fb10db1481933
 299	2026112903	evento	completo	EV-06	ev=Can	OK 62e08fd8b6e78fde7db25e4489def137337278d4514edb25d3c98f957dae90b2
 300	2026112904	de	libre	DE-12/obj	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -315,23 +315,23 @@
 312	2026112916	de	libre	DE-29/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 313	2026112917	evento	libre	EV-01+tr3	ev=Can	OK d890925fe011383b8b6605a61974a6a89c2711c607759ee2c75048774a4787fd
 314	2026112918	de	completo	DE-30/obj	iTiDE=1	OK 04575734e2cf01c4037bc188ff4ca36d3819ed30723887ae913616098f68c687
-315	2026112919	evento	completo	EV-01+tr2	ev=Nom	OK 91ed1555cdf4f7421782327f9aa475e9d66d310f7d519662bfb867fa9016f97a
+315	2026112919	evento	completo	EV-01+tr2	ev=Nom	ERROR FieldRuleException
 316	2026112920	de	libre	DE-32/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 317	2026112921	evento	libre	EV-01+tr5	ev=Tr	OK 618db7b137a69647af126d1a54a2e1974e506caa7bcb1b11af30b26b4f8a9ff7
 318	2026112922	de	completo	DE-01/xml	iTiDE=1	OK 606adb1cba5e176c3d20de30b2f8f40fbca5cd2991dd5d19fe645f1eaf569ff1
 319	2026112923	evento	completo	EV-01+tr4	ev=NotRec	OK b27d6b627052ec9921c02590c7537e3e958f2edb908c14ea3c343a3bded6cc46
 320	2026112924	de	libre	DE-06/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 321	2026112925	evento	libre	EV-02	ev=Can+Nom	OK 2b91196f64fe086ef147711c741f724c3d022e29ce54083061d86d32716b0617
-322	2026112926	de	completo	DE-03/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+322	2026112926	de	completo	DE-03/xml	iTiDE=1	ERROR SifenException[D018] raiz=FieldRuleException
 323	2026112927	evento	completo	EV-01	ev=Disconf	OK 58eb71d0e9639d83e29534ea7a1c3c235c2276e56009e8341816b275860c5653
 324	2026112928	de	libre	DE-26/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 325	2026112929	evento	libre	EV-01+notRec1	ev=Conf+Nom	OK 56b0c15b8b88acc32fa198348729c6d86c937851f1add22332ab5ad4978bd42f
-326	2026112930	de	completo	DE-23/xml	iTiDE=7	OK 6073cfcf0716e034e1f1f0ae0ea59314a7e12886ac567c45259fd6c604b52e72
+326	2026112930	de	completo	DE-23/xml	iTiDE=7	OK e5931a66c199433b40e633f5851e1e6cdd7ec327ce81e9a790d0180b8f00f8cc
 327	2026112931	evento	completo	EV-06	ev=Can+Descon	OK 93aafc47de2032be19fb98ad6f95d08f3534c79215795d8e6e213c161acc44d8
 328	2026112932	de	libre	DE-28/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 329	2026112933	evento	libre	EV-01+descon1	ev=Disconf	OK 135a9dcdfdd3f01683a67cdc795eaef60c8f96e536136133d6b7b511add536d1
 330	2026112934	de	completo	DE-25/xml	iTiDE=1	OK 988c25616f7dd54bb2b657740074814fb9e53934163bd8e68a054b600488202f
-331	2026112935	evento	completo	EV-01+notRec2	ev=Inu	OK a3da1606aaae537472d20fc3ab1773710c5f825bfe90a1d392d39842fefcd82a
+331	2026112935	evento	completo	EV-01+notRec2	ev=Inu	ERROR FieldRuleException
 332	2026112936	de	libre	DE-30/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 333	2026112937	evento	libre	EV-01+tr2	ev=NotRec	ERROR NullPointerException
 334	2026112938	de	completo	DE-27/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -343,11 +343,11 @@
 340	2026112944	de	libre	DE-17/obj	iTiDE=3	OK 0492f318577a9dcf6d98d1dc4b5ae1c4be81ee87b438c0f5b854a4e6d6d0fdea
 341	2026112945	evento	libre	EV-01+tr3	ev=ninguno	OK 8bbcfff46265e120ecf11e3f4f5ad30d10a139ef03945f398327cfa54447ab92
 342	2026112946	de	completo	DE-14/xml	iTiDE=1	OK 59a7e1bfea22d37958404227225275fee84c1eca44d9138ed1641a4eab20fa11
-343	2026112947	evento	completo	EV-01+tr2	ev=Inu	OK 31fcfe7d2440086576ad83261461da29809680996977953b4bf7440415824528
+343	2026112947	evento	completo	EV-01+tr2	ev=Inu	ERROR FieldRuleException
 344	2026112948	de	libre	DE-19/obj	iTiDE=null	ERROR SifenException[JBS-ENT-07]
-345	2026112949	evento	libre	EV-01	ev=Tr+Nom	OK af18b1b08aa087c86beb3b30b26350d59916e553326e1a2eefab77fb713513a6
+345	2026112949	evento	libre	EV-01	ev=Tr+Nom	ERROR FieldRuleException
 346	2026112950	de	completo	DE-16/xml	iTiDE=1	OK e1cfabd193bc4060166628424cced58f29e16d052d5a08c9cd9859a135bc94f1
-347	2026112951	evento	completo	EV-01+tr5	ev=Nom	OK 84c258ee2388d1b0428ac7b513f7801cb2a2c00b1853a8f7b63bd6aad79a24ea
+347	2026112951	evento	completo	EV-01+tr5	ev=Nom	ERROR FieldRuleException
 348	2026112952	de	libre	DE-21/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 349	2026112953	evento	libre	EV-03	ev=Conf	OK 7171a1dee019ea495308d9d72d445c247c5bab2d56fe46f9639509d901b900d9
 350	2026112954	de	completo	DE-18/xml	iTiDE=1	OK 7a2f8f8fc70d350c56c07ca177ed6e210d95a19da1c2e68dad74de6296668fff
@@ -363,7 +363,7 @@
 360	2026112964	de	libre	DE-13/xml	iTiDE=8	OK 96a106228cabf4897c5a7a7ce7a3cffe576a1463923cbbd45cb57dfdb5fd10b7
 361	2026112965	evento	libre	EV-01+tr2	ev=Descon	OK 4e21baa6b0b76df7d268ded3c107c66a4cb035f6454f989c5e702f9c41932c57
 362	2026112966	de	completo	DE-14/obj	iTiDE=1	OK 886b3310fac7f4433864de61cd44f11f1a46f7aa713a0077034c65be1d938b41
-363	2026112967	evento	completo	EV-01+tr1	ev=Inu	OK e978db5a3627c07b70e67d4b3e976043a126eb1823dab4a1c91e6bd7f6a65f57
+363	2026112967	evento	completo	EV-01+tr1	ev=Inu	ERROR FieldRuleException
 364	2026112968	de	libre	DE-16/xml	iTiDE=null	ERROR SifenException[JBS-ENT-07]
 365	2026112969	evento	libre	EV-01+tr4	ev=Tr	ERROR NullPointerException
 366	2026112970	de	completo	DE-17/obj	iTiDE=1	OK 56140e50b0c827c7a93448df1341bd7b2b0714721d552e970ddb6eeecbb1c5fd
@@ -371,11 +371,11 @@
 368	2026112972	de	libre	DE-18/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 369	2026112973	evento	libre	EV-01	ev=Can	OK 682c8f6a8c5ff8ef23962a72e0b45e2a4f28e21d1ca7839a28b3ab0d7bc45898
 370	2026112974	de	completo	DE-19/obj	iTiDE=1	OK d2cd88487b61c1c71be3782ea3fb460f209c3612977f71e4feba52fc7cd0a5f0
-371	2026112975	evento	completo	EV-01+tr5	ev=Nom	OK 0c14277111b15028c7d8f804f84932cce37adfe4ae9a263bb76fb81777868ddf
+371	2026112975	evento	completo	EV-01+tr5	ev=Nom	ERROR FieldRuleException
 372	2026112976	de	libre	DE-02/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 373	2026112977	evento	libre	EV-01	ev=Tr	OK da1952653e449455a44caf2c8d46920044e211375cdf826c81fd851c8fd05dde
 374	2026112978	de	completo	DE-31/xml	iTiDE=1	OK 5c0b06c2369a7a47799dcf532650037ecc6974bf82ab0b21661cf35f0b741803
-375	2026112979	evento	completo	EV-01+tr5	ev=Nom	OK ddef29ff3a5da704a63a89a3f9d2c2d6c979dcc32641df2772d106ce96f710be
+375	2026112979	evento	completo	EV-01+tr5	ev=Nom	ERROR FieldRuleException
 376	2026112980	de	libre	DE-05/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 377	2026112981	evento	libre	EV-03	ev=Disconf	OK 01b5bd3aab2cb7913eb035502f63b282127357fac6fe7867228058f2833ffb2f
 378	2026112982	de	completo	DE-06/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -402,7 +402,7 @@
 399	2026113003	evento	completo	EV-01	ev=Inu	OK 32bad5af79bd894530a3bffb737b3b74f7edee142636e176419550f2aa9e67af
 400	2026113004	de	libre	DE-07/obj	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 401	2026113005	evento	libre	EV-04	ev=Disconf	OK 34bb7353f39f644b87ae998cdb5bc0e2431ca7d303e0ef84e6b9ee3e8bae2442
-402	2026113006	de	completo	DE-04/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+402	2026113006	de	completo	DE-04/xml	iTiDE=1	ERROR SifenException[E725] raiz=FieldRuleException
 403	2026113007	evento	completo	EV-03	ev=Descon	OK 1debb99723836c7c2c70601d99003159d908f38d5edd41f290c00414f9ca0119
 404	2026113008	de	libre	DE-20/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 405	2026113009	evento	libre	EV-04	ev=Conf+Disconf	OK a02eef0094ba745bd36ad35c40f207b7ec52f16548c7e235c794e6ffebfc7696
@@ -410,15 +410,15 @@
 407	2026113011	evento	completo	EV-03	ev=Descon	OK 122547ac671ce61391f0f0893ace480f4628391814a45f812b16ce6fd70fe2f4
 408	2026113012	de	libre	DE-22/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 409	2026113013	evento	libre	EV-06	ev=Inu	OK f202542d8dd1102c50aaae9589917ae3b17ae7ab86287d49b947ea58965e3bd7
-410	2026113014	de	completo	DE-23/obj	iTiDE=7	OK 082d6acc50429429c7ed00a4bf07900d3ed31ea0c3d5b01a0dac4ac413d5a4d9
+410	2026113014	de	completo	DE-23/obj	iTiDE=7	OK d96657203356c9d524fa10d10179255402274e1ece46d1ff04f0b9c03fe8789e
 411	2026113015	evento	completo	EV-05	ev=Conf	OK 25582db6f1cd46fc4c4c3fc33d49f3f3a7682a67bcee51a437aca4c7b64fd9af
 412	2026113016	de	libre	DE-24/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-413	2026113017	evento	libre	EV-01+notRec2	ev=Nom	OK 6cf2a3e29a8b58b35d9ab09f6eff624daf4e5b2f68d3aeb994bc904cd0e65feb
+413	2026113017	evento	libre	EV-01+notRec2	ev=Nom	ERROR FieldRuleException
 414	2026113018	de	completo	DE-25/obj	iTiDE=1	OK afbea3e8c09e3e5818a40b579ac021d76a4af18919b1c3b5fd004c98752a92fe
 415	2026113019	evento	completo	EV-01+notRec1	ev=Nom	OK 17e30764dafa17596eccfabe7c4868eb308af1171610311be0abce6fb3ad156e
 416	2026113020	de	libre	DE-27/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 417	2026113021	evento	libre	EV-01+descon2	ev=Descon	ERROR NullPointerException
-418	2026113022	de	completo	DE-28/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=ArithmeticException
+418	2026113022	de	completo	DE-28/obj	iTiDE=1	ERROR SifenException[JBS-F-05] raiz=FieldRuleException
 419	2026113023	evento	completo	EV-01+descon1	ev=Conf	OK f93934d77284464b6939479d76465752208b4ee9004da1a78ab9a464b8063261
 420	2026113024	de	libre	DE-16/xml	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 421	2026113025	evento	libre	EV-01+tr5	ev=Descon	ERROR SifenException[JBS-FIRMA-03] raiz=ResourceResolverException
@@ -439,7 +439,7 @@
 436	2026113040	de	libre	DE-07/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 437	2026113041	evento	libre	EV-06	ev=Can+Tr	OK ef1dd43642af9d789ba0dc64f1b365b16acf7de9a8644e1447759e27a722af3b
 438	2026113042	de	completo	DE-08/obj	iTiDE=1	OK a980d62a362c85a6559fffdb3edba5ff088eb891493da1eac7383db96fd9443f
-439	2026113043	evento	completo	EV-05	ev=Inu	OK c0203b963e0b1e3605420b44c1a2da58c7f4c4e26dd654b44462bac844c9b6d3
+439	2026113043	evento	completo	EV-05	ev=Inu	ERROR FieldRuleException
 440	2026113044	de	libre	DE-10/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 441	2026113045	evento	libre	EV-01+notRec2	ev=Tr	OK 2d07314959a370823ffa1053ad6ccd5836af921a9d53c9723717ca1557e47e54
 442	2026113046	de	completo	DE-11/obj	iTiDE=1	OK bfe6e45682794992075c24ac474f43a39c1ce9ca1ee8203f3c0fbaed43305cf0
@@ -454,12 +454,12 @@
 451	2026113055	evento	completo	EV-01+tr1	ev=Can	OK 62a027bc412b488ba671a67a8a977ba2778583c67284a8f477ca798037d2980f
 452	2026113056	de	libre	DE-06/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 453	2026113057	evento	libre	EV-02	ev=Conf+Descon	OK b7afc87f40ddf808e88f25b2ec0379dc2425ce8d31393792f9b84a28f67a2830
-454	2026113058	de	completo	DE-03/xml	iTiDE=1	OK 79e7615c5196ba0fa16a32b21272e26238ebc7e63bad8638c7aa2536d5d981ea
+454	2026113058	de	completo	DE-03/xml	iTiDE=1	ERROR SifenException[E605b] raiz=FieldRuleException
 455	2026113059	evento	completo	EV-01	ev=Inu	OK 991296bb3a00f0aa0de79a380c26edba72e4502ee4cdabc5e17b0e23afe1a5fe
 456	2026113060	de	libre	DE-08/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 457	2026113061	evento	libre	EV-05	ev=Inu	OK 80f3c015068a4d4cb6be3bb2c7035f9867d6e3b37f1ea17e916cafe3aad098ba
 458	2026113062	de	completo	DE-05/xml	iTiDE=1	OK b68fe7cfb00b1f7f0e66138a1e8b81baaccfcc36cd7a45abf8b0a66c1af5a5e5
-459	2026113063	evento	completo	EV-03	ev=Nom	OK 1c82d509d006e8e19e5d6e74070101ebeba20e57e083b3eb81381940cb06c987
+459	2026113063	evento	completo	EV-03	ev=Nom	ERROR FieldRuleException
 460	2026113064	de	libre	DE-10/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 461	2026113065	evento	libre	EV-01+notRec1	ev=Nom	OK 4bf81abe8ebecc16c2d9e32b59a05b4d30d2b5bd7e899d7c5e6aceafb906fbce
 462	2026113066	de	completo	DE-07/xml	iTiDE=1	OK ff8070bff570821ad60ddbf82ac52383fd4b03f5a6b21e7b22f5261289a818f3
@@ -479,7 +479,7 @@
 476	2026113080	de	libre	DE-29/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 477	2026113081	evento	libre	EV-01+tr3	ev=Can	ERROR NullPointerException
 478	2026113082	de	completo	DE-30/obj	iTiDE=1	OK 6f90331bc64294802c23328b7817448141ad57a85df7461d9b72b5aa417223b4
-479	2026113083	evento	completo	EV-01+tr2	ev=Inu	OK 785a4bcf3a0300c4610d7a95fa59982de52a785a54fda4e9168d93e68ec3851b
+479	2026113083	evento	completo	EV-01+tr2	ev=Inu	ERROR FieldRuleException
 480	2026113084	de	libre	DE-32/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 481	2026113085	evento	libre	EV-01+tr5	ev=NotRec	OK b92f477118a6370e37ac77aae0736c31cc8cc1da994ba607a1b557e4c50c0c17
 482	2026113086	de	completo	DE-01/xml	iTiDE=1	OK f6d97a0ce263187713c3376a78b549a503af9b67995e1fe90f953a66c72de606
@@ -490,16 +490,16 @@
 487	2026113091	evento	completo	EV-04	ev=NotRec	OK 931fe49ec089819b447782f5e37f9a8f52cfd0e76efa19b7f389b6aa487fce1e
 488	2026113092	de	libre	DE-26/obj	iTiDE=null	ERROR SifenException[JBS-ENT-07]
 489	2026113093	evento	libre	EV-01+notRec1	ev=Tr	OK 657cd70cdada96c30b95c1900d8cc465528577225f84abb0e64863326b448b98
-490	2026113094	de	completo	DE-23/xml	iTiDE=7	OK a412016c4c2543e2564d895c712ff70ab9c4c586c47af25781cb98b3725a7331
+490	2026113094	de	completo	DE-23/xml	iTiDE=7	OK a2e11c52ca10c404b729f2340641ab72b304406ecda0d2e245b306830c4e143a
 491	2026113095	evento	completo	EV-06	ev=Can	OK 09b96c6f09df3787abace8480e70c208047a7dc423b45d323fe28694014436b7
 492	2026113096	de	libre	DE-28/obj	iTiDE=1	OK 7c581c22096210fa5b5b88b90370a2874ed517278b773ef5e0df488151080180
 493	2026113097	evento	libre	EV-01+descon1	ev=Descon	ERROR NullPointerException
 494	2026113098	de	completo	DE-25/xml	iTiDE=1	OK 1a8555128ec10b75b2e2cd9a137613313c78d41e7a252af631665da4227f9726
-495	2026113099	evento	completo	EV-01+notRec2	ev=Tr	OK 8fbf2c15de081d6b216c83a5f14a2f40d3176e46bcd7497cbea4498de42dd249
+495	2026113099	evento	completo	EV-01+notRec2	ev=Tr	ERROR FieldRuleException
 496	2026113100	de	libre	DE-30/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 497	2026113101	evento	libre	EV-01+tr2	ev=ninguno	OK 8bbcfff46265e120ecf11e3f4f5ad30d10a139ef03945f398327cfa54447ab92
 498	2026113102	de	completo	DE-27/xml	iTiDE=1	OK f77006852818680ff7af0997926a2e5d2d208b08d6a04474789c087c28240d71
-499	2026113103	evento	completo	EV-01+descon2	ev=Inu	OK 09b313dd9d1db9932e3b133b4266c4c7321485ef4804f5a66b2ffffa632201e5
+499	2026113103	evento	completo	EV-01+descon2	ev=Inu	ERROR FieldRuleException
 500	2026113104	de	libre	DE-15/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 501	2026113105	evento	libre	EV-01+tr1	ev=Can	OK f398c52df147c9897a78645899e446cf8a5cecc11599705d1a210c11b06e3ec3
 502	2026113106	de	completo	DE-12/xml	iTiDE=1	OK 6fbe437b095aa455377c03f0f20782b3c5551f0b893f00c4942a440c26f4c5c6
@@ -515,7 +515,7 @@
 512	2026113116	de	libre	DE-21/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 513	2026113117	evento	libre	EV-03	ev=Descon	OK 200e99c8e4f6b28f511ffcc88e95fcfdbdd0fe379714e053bcfa56e9f697bc8f
 514	2026113118	de	completo	DE-18/xml	iTiDE=1	OK 62e8527a0545eb10f6ce1d5521d19904b85ece293ac86b246dc404f50da61b98
-515	2026113119	evento	completo	EV-02	ev=Nom	OK 5e95fc9b8109f6b9bd6a759a25edef56e73b9e69e6bc8eed89f7f37fbdd62a0d
+515	2026113119	evento	completo	EV-02	ev=Nom	ERROR FieldRuleException
 516	2026113120	de	libre	DE-09/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 517	2026113121	evento	libre	EV-01+notRec2	ev=Nom	OK 5db1364e650e1ca8b4e586140330f8485493c932eea709c969f99b8f282f3bbd
 518	2026113122	de	completo	DE-10/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -525,7 +525,7 @@
 522	2026113126	de	completo	DE-12/obj	iTiDE=1	OK e431000ad6228d053ff018c3d70a01b2ceeec2fe0a639ec583e078b002644287
 523	2026113127	evento	completo	EV-01+descon1	ev=Tr	OK 1690f456004d3735f6b4bd9cf2432a032f496bdce0ce497d21dbe69712acda2e
 524	2026113128	de	libre	DE-13/xml	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-525	2026113129	evento	libre	EV-01+tr2	ev=Tr	OK 1da266fc68a53fc9d49537885c9d3d2eadbd9fed227cebe14696144f669b3b90
+525	2026113129	evento	libre	EV-01+tr2	ev=Tr	ERROR FieldRuleException
 526	2026113130	de	completo	DE-14/obj	iTiDE=1	OK cdfa77313b94782be0d1086d558846e33ec0d998a0ba35a34f3c16c45dfc9186
 527	2026113131	evento	completo	EV-01+tr1	ev=Disconf	OK 7f021adf68dd6a02704f973de232ead7cf5b82e252a0c9c3a63d3297e6db5f6b
 528	2026113132	de	libre	DE-16/xml	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -536,7 +536,7 @@
 533	2026113137	evento	libre	EV-01+tr4	ev=Can+Disconf	OK 8c45dbc8c64e996376a73450b50c713df51b3ff515a2a573a04fac9d8144fa18
 534	2026113138	de	completo	DE-29/xml	iTiDE=1	OK 72e743447692ba94b9646f7f0dd8489bde9bbeb7bf66a3d116a60959497adbc4
 535	2026113139	evento	completo	EV-01+tr3	ev=Inu	OK 4a44b7e45907fa0816a9953887bc44c2e5085da5b23f596e47ef389242390c08
-536	2026113140	de	libre	DE-02/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+536	2026113140	de	libre	DE-02/xml	iTiDE=4	ERROR SifenException[D018] raiz=FieldRuleException
 537	2026113141	evento	libre	EV-01	ev=Can	OK c57a1f3ed369cb02321daa3e9ec0974557a8c390ef3bf6482875a4e3273897ff
 538	2026113142	de	completo	DE-31/xml	iTiDE=1	OK 11ddafea2c048b82dedbf6b51d8b19cca6db1c18cb385d4860645dec8c84aca8
 539	2026113143	evento	completo	EV-01+tr5	ev=Inu	OK d198a91476960097d6b09b16f1044ad0e5fb5e4beedfc05a8ece9edbbabd6b43
@@ -546,7 +546,7 @@
 543	2026113147	evento	completo	EV-02	ev=Conf	OK 4538fbdd18258200f95ed49205bf7bad6e1f7169efa6f22094479b38f002127b
 544	2026113148	de	libre	DE-07/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 545	2026113149	evento	libre	EV-05	ev=Inu	OK 75e8897329f16527a9ca3c2ceebe1f972e9a979688d4a8755dc8b5e8b1ae0dee
-546	2026113150	de	completo	DE-08/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=ArithmeticException
+546	2026113150	de	completo	DE-08/obj	iTiDE=1	ERROR SifenException[JBS-F-05] raiz=FieldRuleException
 547	2026113151	evento	completo	EV-04	ev=NotRec	OK 8309cc63a310b69c10e6fd1bef7bcdd60768daa7533559d729665f2fe48a6e6d
 548	2026113152	de	libre	DE-06/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 549	2026113153	evento	libre	EV-04	ev=Tr	OK f7ec9ab54e2cb63ac575fbb70593759853cfbafab6f1a1468eb4b1ac7362f0c4
@@ -575,7 +575,7 @@
 572	2026113176	de	libre	DE-01/xml	iTiDE=1	OK f3707cd6c54f1cb994f1ff1ad2e794c9085e0847aa12cf73ba3ac15336a4e587
 573	2026113177	evento	libre	EV-01+tr5	ev=NotRec+Nom	OK f689a00b5b4046e7051286da432ffb729aa7c0a1c0176aaa26aad3910b6e6fa1
 574	2026113178	de	completo	DE-30/xml	iTiDE=1	OK 7cc3d5cd8cbde5ee858465e206d967f646db087a49edf142b083fadb6c7e62f7
-575	2026113179	evento	completo	EV-01+tr4	ev=Nom	OK 6f2113770d3746e011fe2b9a75327b1faa0ba19268ce1cc3282badc8e343467b
+575	2026113179	evento	completo	EV-01+tr4	ev=Nom	ERROR FieldRuleException
 576	2026113180	de	libre	DE-04/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 577	2026113181	evento	libre	EV-02	ev=NotRec	OK 0c34e63e186fc276670637490d42ca14dc53c7b6cf64c957a209b73ef1870eae
 578	2026113182	de	completo	DE-05/obj	iTiDE=1	OK caa0710ad032b2a5a671d756e7367b251b7363e850308ff2f616fbc726839ab0
@@ -611,13 +611,13 @@
 608	2026113212	de	libre	DE-21/xml	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 609	2026113213	evento	libre	EV-05	ev=Can	ERROR NullPointerException
 610	2026113214	de	completo	DE-22/obj	iTiDE=6	OK ad269d987baa4a405c0694ac6b82f2ff7cd9059d347bce821eebb59a51abe860
-611	2026113215	evento	completo	EV-04	ev=Nom	OK a83398ed0f3f1652b43ef3d33796c40e92918acb44d05361a033ecd46f58d6ba
+611	2026113215	evento	completo	EV-04	ev=Nom	ERROR FieldRuleException
 612	2026113216	de	libre	DE-13/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 613	2026113217	evento	libre	EV-01+descon2	ev=NotRec+Disconf	OK 8424dc6f4e903e5c6b2676b042acdc761bd7f5193e862e6f5577ed5f852c8229
 614	2026113218	de	completo	DE-10/xml	iTiDE=1	OK da09d1fdb7492c5beb217018a76b004d77e397065b0f5566db392f4552ae3a85
 615	2026113219	evento	completo	EV-01+notRec2	ev=Descon	OK 567f57346c9aa6c1b25a69040df797bc430202a2d425f468f9729e493a978c7b
 616	2026113220	de	libre	DE-15/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-617	2026113221	evento	libre	EV-01+tr2	ev=Nom	OK 31e88c51440250e258f7ae107e4165229b95dec7505a0327f8fbb37c3e3307ae
+617	2026113221	evento	libre	EV-01+tr2	ev=Nom	ERROR FieldRuleException
 618	2026113222	de	completo	DE-12/xml	iTiDE=1	OK bd18e6a7237d1f41bbb5cd83f695a57f4287c1968487b99d43120b6addd71496
 619	2026113223	evento	completo	EV-01+tr1	ev=Conf	OK 0a36b833c8a9f881ce4e3187fa58217e4dac1f40861749220ab561e7b1746105
 620	2026113224	de	libre	DE-17/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -647,7 +647,7 @@
 644	2026113248	de	libre	DE-31/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 645	2026113249	evento	libre	EV-01+tr2	ev=Can+NotRec	OK 19867b8768e5a36dbc58835176a60a0f6902302660c6ab4c60f9892ac142bdbc
 646	2026113250	de	completo	DE-28/xml	iTiDE=1	OK e0e0618fbacf5f6db77e2c2072fd3e2f4332573945e8e86b05a7a29782b6ebc9
-647	2026113251	evento	completo	EV-01+tr1	ev=Inu	OK e978604676ef69f6f565f1fb24563e54e11d832277fa6158eb39acf69682ff26
+647	2026113251	evento	completo	EV-01+tr1	ev=Inu	ERROR FieldRuleException
 648	2026113252	de	libre	DE-01/xml	iTiDE=1	OK 98a75f8a8378fa87c5063723578f7e3146521de0523c1f735ef2c4d66e61aeaa
 649	2026113253	evento	libre	EV-01+tr4	ev=Descon	OK aa168355e0dfd411783c3079447cc1a00cecfb323d17be82d7bd1be4e8308469
 650	2026113254	de	completo	DE-30/xml	iTiDE=1	OK 0a9fe7977bc4c2559ef2297e3b80e21db6fdea4c31ad5a33134b82cace7b81b7
@@ -670,16 +670,16 @@
 667	2026113271	evento	completo	EV-04	ev=Nom	OK 5d03949759de13d8f1f3e16b6d0b06f8f444571ad795df10e75a37c52666cc26
 668	2026113272	de	libre	DE-26/obj	iTiDE=8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 669	2026113273	evento	libre	EV-01+notRec2	ev=Can	OK fd7928fe3272c543c6680d6f8b97b6a429a3ca556d782707027ec76903732cb6
-670	2026113274	de	completo	DE-23/xml	iTiDE=7	OK 9ac99da829607087d09cd2e0a9ce86244b3fb4eb7ba6c93183f4cfc7006aed48
+670	2026113274	de	completo	DE-23/xml	iTiDE=7	OK be35e15d5f2c779d286acb683ee85425e0570dcdedd8594a69a0cfb63a3e28a3
 671	2026113275	evento	completo	EV-01+notRec1	ev=Inu	OK 828116bf4c00c4ea261578adf4d5a86021ecf411cb241389b10f8f340ec6fdce
 672	2026113276	de	libre	DE-28/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 673	2026113277	evento	libre	EV-01+descon2	ev=NotRec	OK 458fab22a660c0448e996c5b4bb0d0eab2378c7973925ffd46bc517e52e93e74
 674	2026113278	de	completo	DE-25/xml	iTiDE=1	OK 1f896023244633c17a74973a33739d7e00f6a00ec1ca1ac9bb1c07a62f8f6751
 675	2026113279	evento	completo	EV-01+descon1	ev=Conf	OK 79a4c5e88e322526a97fa98a104f6084a75ea9edf180450c6fa11aaa8a9cb799
 676	2026113280	de	libre	DE-27/obj	iTiDE=8	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-677	2026113281	evento	libre	EV-01+descon1	ev=Inu	OK 734b62f155ba36071456a39fd6729b52d275be6c6d9c74670ae97d2e902c817b
+677	2026113281	evento	libre	EV-01+descon1	ev=Inu	ERROR FieldRuleException
 678	2026113282	de	completo	DE-24/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-679	2026113283	evento	completo	EV-01+notRec2	ev=Inu+Conf	OK 1776ab67440a07b807a7d16f72a78f3c32e8c74342a63aa3ed8e02fffd7b14cc
+679	2026113283	evento	completo	EV-01+notRec2	ev=Inu+Conf	ERROR FieldRuleException
 680	2026113284	de	libre	DE-30/obj	iTiDE=2	OK 73c1bf0bc14b521e64f37096606417e244eb13d34f1c8f04313721c983b6fedd
 681	2026113285	evento	libre	EV-01+tr1	ev=Conf+Nom	ERROR NullPointerException
 682	2026113286	de	completo	DE-27/xml	iTiDE=1	OK d71472d9ec5a1868b4c4ec5b1b9d920a03f205d56ccf76db98303bb39482b7f7
@@ -693,12 +693,12 @@
 690	2026113294	de	completo	DE-31/xml	iTiDE=1	OK 14a64f95f2848a131ababeb50961c6ce44652e53ba26186c18333880ea2eb80c
 691	2026113295	evento	completo	EV-01+tr4	ev=Inu	OK b5b163bb20b234fa70224da53bf15bdcffc974f2952a829a921c18cd443a79fd
 692	2026113296	de	libre	DE-19/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-693	2026113297	evento	libre	EV-01+tr5	ev=Nom	OK 0f99df0f6c6c1f4898c692ec0f70683f959a4e3c06a75a33956ef8b4df7610b2
+693	2026113297	evento	libre	EV-01+tr5	ev=Nom	ERROR FieldRuleException
 694	2026113298	de	completo	DE-16/xml	iTiDE=1	OK 728f95b4eeb83b730c9497b98037a37d8a53d24c5e349d538961edd4433e86c6
-695	2026113299	evento	completo	EV-01+tr4	ev=Inu	OK 4e5452c2dbe30e200d688a3bb95d412b228a55fd73a923a186581d92afdb770d
+695	2026113299	evento	completo	EV-01+tr4	ev=Inu	ERROR FieldRuleException
 696	2026113300	de	libre	DE-21/obj	iTiDE=6	OK 70c09b72429c4954a1a79eef093a2bd94aaab9b832ffaa5f68c7079c21a7fb8f
 697	2026113301	evento	libre	EV-02	ev=Disconf	OK 9741842095d4c944cc87e9b7c01d6cd6cf33966931376d8bd81c5e7ca24192a7
-698	2026113302	de	completo	DE-18/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+698	2026113302	de	completo	DE-18/xml	iTiDE=1	ERROR SifenException[D018] raiz=FieldRuleException
 699	2026113303	evento	completo	EV-01	ev=Tr	OK e64b3a8712824d9207f338f89a4360a82f45a2b4a9eb02bcec6b50902447a260
 700	2026113304	de	libre	DE-23/obj	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 701	2026113305	evento	libre	EV-05	ev=Conf	OK aae8765e36b57fae512f1dd03e02bd4f0b8d8078f8de67a4cfacaa00eb609c64
@@ -719,7 +719,7 @@
 716	2026113320	de	libre	DE-17/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 717	2026113321	evento	libre	EV-01	ev=Can	OK f64ad407696a2359ab766dee80aae3ac2ba4a8f2cfa7f94dbae0351de83eb6dc
 718	2026113322	de	completo	DE-18/obj	iTiDE=1	OK 6405d41798747a4a559687c93e2701dd7cacbc0ed43b708633e0f17fe5f45a4a
-719	2026113323	evento	completo	EV-01+tr5	ev=Nom	OK 852b5716094893f6acd8728f17371448b99c04d8d392fe2d4f13bd3003b99523
+719	2026113323	evento	completo	EV-01+tr5	ev=Nom	ERROR FieldRuleException
 720	2026113324	de	libre	DE-20/xml	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 721	2026113325	evento	libre	EV-03	ev=Descon	OK 37385d7ee5e796e7f0f60f161d820a63f6ad1b3137cbe2168c1a978279d293dc
 722	2026113326	de	completo	DE-21/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -733,7 +733,7 @@
 730	2026113334	de	completo	DE-07/obj	iTiDE=1	OK 7afe528483735b7559e24eb22c7ab6d2be888d941aa5d291eb4b0e6f5f534cd3
 731	2026113335	evento	completo	EV-04	ev=Inu	OK 36439b878b1a3ecdacb2bd513fcd8e05308c7701e5bc4c071cc1e524a9e3bacd
 732	2026113336	de	libre	DE-09/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-733	2026113337	evento	libre	EV-01+notRec1	ev=Inu+Descon	OK 259d862773264ec173976848368c6cb193a4f696f5ef7f3876114b545e4ff98e
+733	2026113337	evento	libre	EV-01+notRec1	ev=Inu+Descon	ERROR FieldRuleException
 734	2026113338	de	completo	DE-10/obj	iTiDE=1	OK e84e22be01a4b9cddf9a8a9b907e55860cfd127202a318c39b3ad42dfa5c42c1
 735	2026113339	evento	completo	EV-06	ev=Conf	OK c6dbcd5414c7ded9dcf1c5fcb303083755b6973a0de71a213f43d5457b142509
 736	2026113340	de	libre	DE-11/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -750,15 +750,15 @@
 747	2026113351	evento	completo	EV-01+tr5	ev=Inu	OK f6249988cad71b0a25aedf1ff8e35029d48168755a9491b8f97972617cc7d418
 748	2026113352	de	libre	DE-07/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 749	2026113353	evento	libre	EV-04	ev=Descon+Tr	OK 94aed36ff3ae2167f87d9657627a7f353f1954867acefcafdad33f1fdb1cb7fa
-750	2026113354	de	completo	DE-04/xml	iTiDE=1	OK 9b9e0c34b25d7b4a65de1f0334b3174d26d68a52cefbcf918a5bb3722d4da829
-751	2026113355	evento	completo	EV-02	ev=Inu+Nom	OK ba48add1d5cdb63d41119d09b300fd996d35f9fff05b816e3926ccdc807a18ed
+750	2026113354	de	completo	DE-04/xml	iTiDE=1	ERROR SifenException[E605b] raiz=FieldRuleException
+751	2026113355	evento	completo	EV-02	ev=Inu+Nom	ERROR FieldRuleException
 752	2026113356	de	libre	DE-09/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 753	2026113357	evento	libre	EV-06	ev=Conf	OK e64b8d7217413de731db65de60f2234480b6cb8590ccb4090b0dd0bd16914cd0
 754	2026113358	de	completo	DE-06/xml	iTiDE=1	OK 3edd3d73df1dcc28c3a13fa81a94baaf57544572636f3066f88e915430b6fec1
 755	2026113359	evento	completo	EV-05	ev=Inu	OK 3461cbef0599eccd55990f407d8ded5d92b2870f89d062a8dc4a42bf41519d5a
 756	2026113360	de	libre	DE-22/xml	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 757	2026113361	evento	libre	EV-05	ev=Tr	ERROR SifenException[JBS-FIRMA-03] raiz=ResourceResolverException
-758	2026113362	de	completo	DE-23/obj	iTiDE=7	OK 2060b69f6021e63cd955d523bfcd9201bebd066becea829b6f63d7f8972a871e
+758	2026113362	de	completo	DE-23/obj	iTiDE=7	OK 757000cc2eeadab5dcbd273d1bc5421c5afe8fc9ecc86e4cbd841322fa139cd7
 759	2026113363	evento	completo	EV-04	ev=Disconf+Tr	OK f2ae8fef91fd68c14232197694c3a236e100f98d96b6741e88d409e605f88d7e
 760	2026113364	de	libre	DE-24/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 761	2026113365	evento	libre	EV-01+notRec2	ev=Descon	OK 5749b8f55a5eff60722a45abb1222ce33349c229d4c1e9c5fa7fafe06517a6ad
@@ -779,9 +779,9 @@
 776	2026113380	de	libre	DE-22/obj	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 777	2026113381	evento	libre	EV-04	ev=Tr	ERROR SifenException[JBS-FIRMA-03] raiz=ResourceResolverException
 778	2026113382	de	completo	DE-19/xml	iTiDE=1	OK 5b1e395602b1efd709e71b202c7d9614d9ef8bc2d56340a078f390dba2b356c4
-779	2026113383	evento	completo	EV-03	ev=Inu	OK e55cdd86e4af125f42c225060a4bf056446332dd6da4f755aff68ad2a2cb2cfb
+779	2026113383	evento	completo	EV-03	ev=Inu	ERROR FieldRuleException
 780	2026113384	de	libre	DE-25/obj	iTiDE=2	OK e7ade9c8218a14f43a4a72827b16818a915999410026b8d5d2717fd5023057d7
-781	2026113385	evento	libre	EV-06	ev=Inu	OK 31f008bac1d6c2032e3da2a53fc7d90719e37740160e5e7c39cd4d2e01f43ac5
+781	2026113385	evento	libre	EV-06	ev=Inu	ERROR FieldRuleException
 782	2026113386	de	completo	DE-22/xml	iTiDE=6	OK 8853b70aa35bc6fa2a1d03aaac2d2594276023c8e03dadf2325ac8b18db38a18
 783	2026113387	evento	completo	EV-05	ev=Descon	OK bcee72b86eb99e9f109e5d123cdd564f4bdc63a8525c53d914e299778306b090
 784	2026113388	de	libre	DE-27/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -789,7 +789,7 @@
 786	2026113390	de	completo	DE-24/xml	iTiDE=1	OK d2601d64420b14f42b0d198c54b1365ffe0ada759110a9273b1fb7eb7eb5c893
 787	2026113391	evento	completo	EV-01+notRec1	ev=NotRec	OK 24339a8dd2c283febeb49fecd7a0315cbf764b7c617a13fbdac12b729e214309
 788	2026113392	de	libre	DE-11/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-789	2026113393	evento	libre	EV-01+notRec2	ev=Inu	OK 11a097698bbf3e08c83830bcef8b30d720c9e039ba20ba429556530ef1f1bc2c
+789	2026113393	evento	libre	EV-01+notRec2	ev=Inu	ERROR FieldRuleException
 790	2026113394	de	completo	DE-08/xml	iTiDE=1	OK 88d5d9732ecdc2f53bf35a414b122b068840039e27ec5e08040ce87c5c8293b8
 791	2026113395	evento	completo	EV-01+notRec1	ev=Conf	OK b407dfc4f46347ae969bc2e7b696c585c2d40bf970e81133ca6d702bc988f8c5
 792	2026113396	de	libre	DE-14/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -797,9 +797,9 @@
 794	2026113398	de	completo	DE-11/xml	iTiDE=1	OK bc28049793f0ded039f16ad0e0826d6a17869d24f0334f1b7654e9cbdc12ef44
 795	2026113399	evento	completo	EV-01+descon1	ev=Inu	OK 10fdab05ae608f3f75767ff43872da67129b39568aa91989f40bcd5e47b78870
 796	2026113400	de	libre	DE-16/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-797	2026113401	evento	libre	EV-01+tr2	ev=NotRec	OK a2e50f402a1ef5ab04c42e12f44433a1460f5323c025d8cd69a7cca7204b0e47
+797	2026113401	evento	libre	EV-01+tr2	ev=NotRec	ERROR FieldRuleException
 798	2026113402	de	completo	DE-13/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-799	2026113403	evento	completo	EV-01+tr1	ev=Nom	OK 6fda39383d2ce7772542a8f8c37fa01812979c45654310bd210390d81ee59b96
+799	2026113403	evento	completo	EV-01+tr1	ev=Nom	ERROR FieldRuleException
 800	2026113404	de	libre	DE-18/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 801	2026113405	evento	libre	EV-01+tr5	ev=NotRec	OK 54c6569867981211e1b43716563128b13acad7ffc45eafede237c5d702790376
 802	2026113406	de	completo	DE-15/xml	iTiDE=1	OK ea0ca246ed081f41ba96c3fa323ce87dc7071bb81de3855414ec1bdad1837a1f
@@ -825,9 +825,9 @@
 822	2026113426	de	completo	DE-05/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 823	2026113427	evento	completo	EV-04	ev=Inu+Conf	OK dc499bb4fcf37ed0636ac19ecfed00b9a6d165dcb3d5f3fa1c7a2ffd44076cf0
 824	2026113428	de	libre	DE-10/obj	iTiDE=1	OK ed543c1825754f585882723763a95bdbdd872c07a2530118402db1cf6551a9d3
-825	2026113429	evento	libre	EV-01+notRec1	ev=Tr	OK 641265ac3e76e739b204853ed87cf6a8e7d366e94027d0ee335ba7a5e65022eb
+825	2026113429	evento	libre	EV-01+notRec1	ev=Tr	ERROR FieldRuleException
 826	2026113430	de	completo	DE-07/xml	iTiDE=1	OK 9ca8ed4954e8687b40b2e6f589c7bcb365f59309c3c5a433921d6725319c6128
-827	2026113431	evento	completo	EV-06	ev=Nom	OK a3d2c47c268a588bd09da308d93399629b33f4884c3ebfafad31261970379d03
+827	2026113431	evento	completo	EV-06	ev=Nom	ERROR FieldRuleException
 828	2026113432	de	libre	DE-13/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 829	2026113433	evento	libre	EV-01+descon1	ev=Conf	OK aa923dd29fc41660d79ae720061525cf314548b0586b1f4f760e89a4a4f47104
 830	2026113434	de	completo	DE-10/xml	iTiDE=1	OK 8d5442cef1da7c3528cf9f43dd243e6f2bb90194ca900eb5f7ed9c20e30319f3
@@ -844,7 +844,7 @@
 841	2026113445	evento	libre	EV-03	ev=NotRec	ERROR NullPointerException
 842	2026113446	de	completo	DE-06/obj	iTiDE=1	OK bf01d1365aa734bad5d07a6d2e468157db2760de23eaff1fe658b43f6601cdf0
 843	2026113447	evento	completo	EV-02	ev=Disconf	OK d157ae5b7354861ab05df695198ebb9d4a838188f67a114ab7eaae10a1cd5039
-844	2026113448	de	libre	DE-07/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+844	2026113448	de	libre	DE-07/xml	iTiDE=1	ERROR SifenException[D018] raiz=FieldRuleException
 845	2026113449	evento	libre	EV-06	ev=Can	OK 3adf0523b6b00e66536f12685f6a887aea5d08f92a872db7beb8d31c25227562
 846	2026113450	de	completo	DE-08/obj	iTiDE=1	OK 576cf6741f6d039ecd7a4a4b362ef89305e1d82a6504a207d4408d46b30a19e7
 847	2026113451	evento	completo	EV-04	ev=Inu	OK a4b6aa9cb5adec13de789c82496a79963a4969294aac57b2fa1faf7681e95fa1
@@ -854,10 +854,10 @@
 851	2026113455	evento	completo	EV-01+notRec1	ev=Nom	ERROR SifenException[JBS-FIRMA-03] raiz=ResourceResolverException
 852	2026113456	de	libre	DE-26/obj	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 853	2026113457	evento	libre	EV-01+notRec1	ev=Tr	ERROR NullPointerException
-854	2026113458	de	completo	DE-23/xml	iTiDE=7	OK c21ebf9e404f4bff1e362d9770fa1482fe23978eefbe577363ae919ea4775d73
-855	2026113459	evento	completo	EV-06	ev=Nom	OK e39be7995ae0560da6a09e6b59e3e78f329081aacc5a2fd3ef46b66e97e3ca48
+854	2026113458	de	completo	DE-23/xml	iTiDE=7	OK 884bd8f2a4fba8a3b41ac42ea4f6f83fa2381d5c59e69e7b1ebc71eb5c2821ec
+855	2026113459	evento	completo	EV-06	ev=Nom	ERROR FieldRuleException
 856	2026113460	de	libre	DE-28/obj	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-857	2026113461	evento	libre	EV-01+descon2	ev=Nom	OK 3e9411670c6cda4958f29af28e05ffa00e641860c3bd8db90813890b38c3a217
+857	2026113461	evento	libre	EV-01+descon2	ev=Nom	ERROR FieldRuleException
 858	2026113462	de	completo	DE-25/xml	iTiDE=1	OK 94808772c32547e9f9f0b6b7293f1b786525c5d0ad832802b7c041808b0b6d9e
 859	2026113463	evento	completo	EV-01+notRec2	ev=Descon	OK 60ecf8516cb40fbfd1ad8f439c4547e27ccb2303eb6c5d339c9d165ee97be7e9
 860	2026113464	de	libre	DE-30/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -874,13 +874,13 @@
 871	2026113475	evento	completo	EV-03	ev=Disconf	OK fd314b1d5b41a490b7dc1e94a0494b34c15e93a6a20bfe929b5f6094ea5a8c1f
 872	2026113476	de	libre	DE-22/xml	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 873	2026113477	evento	libre	EV-06	ev=Can	OK 791be315ce147787152fd1b92cd021c849bb51e13e0c1ee58dd79bb907c78b86
-874	2026113478	de	completo	DE-23/obj	iTiDE=7	OK 2d252c190c72cc68d240f4314968e5782be7b7547dec31c3e344f50890cab6d8
+874	2026113478	de	completo	DE-23/obj	iTiDE=7	OK 0f21b137221ecbd19144099241ff62c316bcb6c994cb0de6b25d7439264b31f3
 875	2026113479	evento	completo	EV-05	ev=Can	OK a123702a9d5fa8ef604d380e032cfd16f060ebe906a27f7a367a374617cfe76b
 876	2026113480	de	libre	DE-25/xml	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 877	2026113481	evento	libre	EV-01+notRec2	ev=NotRec	OK a3c27fe2db128251bd108d5cff8ad412e30ceaa6f08be651580e0dc2566e6950
 878	2026113482	de	completo	DE-26/obj	iTiDE=1	OK fee906df541075e005888a5cdce7049c5c230ae1e2435c8f854481bd64bdbbfd
 879	2026113483	evento	completo	EV-01+notRec1	ev=Descon+Tr	OK 978486ce8c97dd9015f9070857cfd2bdc95d2614a41cb39ac8f71993576f8fed
-880	2026113484	de	libre	DE-27/xml	iTiDE=3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+880	2026113484	de	libre	DE-27/xml	iTiDE=3	ERROR SifenException[D018] raiz=FieldRuleException
 881	2026113485	evento	libre	EV-01+descon2	ev=Disconf	OK b89cef4a3b3dc6b457b5736aa5c5b4a01b803a28e0ed5780a7242b82c8d5dba6
 882	2026113486	de	completo	DE-28/obj	iTiDE=1	OK 38ce6cbef886af9a5f7937004cc4e29f790a4ccf14c8bae50c755a49841565f3
 883	2026113487	evento	completo	EV-01+descon1	ev=Descon	OK 26cd1d1e80774decf93eddaa956b9ccd86c2f50c95cad0dc92d29e1d6086c32b
@@ -898,7 +898,7 @@
 895	2026113499	evento	completo	EV-01+tr3	ev=Descon	OK 95b3989881d6073d9c8687ad1a2fe1fc67c69b8b773c7c795740e38277a80bd7
 896	2026113500	de	libre	DE-18/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 897	2026113501	evento	libre	EV-02	ev=Tr	OK ff5aa181d1911ffe7a4f8ab2345e5bbe4d2486c72b2081ca3b147b4ed0760029
-898	2026113502	de	completo	DE-19/obj	iTiDE=1	OK dc25cd588431f7427f07171cd983404fc6564407d9d535d2e6db177056c2067c
+898	2026113502	de	completo	DE-19/obj	iTiDE=1	ERROR SifenException[E605b] raiz=FieldRuleException
 899	2026113503	evento	completo	EV-01+tr5	ev=Tr	OK a1c121a89f2c393cd216bd9fdf52022e36fef83563dd06b30cacec8409e734d1
 900	2026113504	de	libre	DE-10/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 901	2026113505	evento	libre	EV-06	ev=Descon	OK d7199dd7f9147da10a1713dfb83cffa4a59fbed08e5d76a6b0a9bef7df191105
@@ -941,19 +941,19 @@
 938	2026113542	de	completo	DE-29/xml	iTiDE=1	OK 325056b76aad0e196c167abb6ea1cb71ece6881547945fd894270c3030abbe14
 939	2026113543	evento	completo	EV-01+tr2	ev=Can	OK e050e8fab9d6b39c2e6188bf87db590f4162c06525e95dfbf81e50fb60c52c1d
 940	2026113544	de	libre	DE-02/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-941	2026113545	evento	libre	EV-01	ev=Nom	OK a211a5a01c3b4a4d104bdcfd3ff4b37229e7d988c1837e1de507fe2ba9c3387c
+941	2026113545	evento	libre	EV-01	ev=Nom	ERROR FieldRuleException
 942	2026113546	de	completo	DE-31/xml	iTiDE=1	OK ed7fcbe764007822cfb15de649ed9b46150283c617f396266a59ae309b184343
 943	2026113547	evento	completo	EV-01+tr5	ev=grupo-nulo	ERROR NullPointerException
 944	2026113548	de	libre	DE-04/xml	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 945	2026113549	evento	libre	EV-03	ev=Descon	ERROR NullPointerException
-946	2026113550	de	completo	DE-05/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+946	2026113550	de	completo	DE-05/obj	iTiDE=1	ERROR SifenException[E725] raiz=FieldRuleException
 947	2026113551	evento	completo	EV-02	ev=Tr	OK c528d56f941aa09c8c0db583644f9335fdaa1eee804872c0bd6baccc0248db41
 948	2026113552	de	libre	DE-21/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 949	2026113553	evento	libre	EV-03	ev=grupo-nulo	ERROR NullPointerException
 950	2026113554	de	completo	DE-18/xml	iTiDE=1	OK 0d73e24b9965ffa2b928529093e7d0aef6ab67918e614e40d6fa76de3a777278
-951	2026113555	evento	completo	EV-01	ev=Tr	OK 64de6067bec46c2bc556cfe09723f7c6df6c5f63c25cf3f94d110cb78288a0a7
+951	2026113555	evento	completo	EV-01	ev=Tr	ERROR FieldRuleException
 952	2026113556	de	libre	DE-23/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-953	2026113557	evento	libre	EV-05	ev=NotRec	OK 043b9b75956441ec1bd42b9fc56f3b77ac59be9aa7c1c4a8d8d7e72750ea605c
+953	2026113557	evento	libre	EV-05	ev=NotRec	ERROR FieldRuleException
 954	2026113558	de	completo	DE-20/xml	iTiDE=4	OK 40ef949b169b254942e4c99fdc660fb304135ba049b095a28bee64c9e4f5c553
 955	2026113559	evento	completo	EV-04	ev=Conf	ERROR NullPointerException
 956	2026113560	de	libre	DE-25/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -971,14 +971,14 @@
 968	2026113572	de	libre	DE-18/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 969	2026113573	evento	libre	EV-01	ev=Nom	OK 12dda6f87c08651f9e5296bdf567368e0503527442fd2e0de2e887e47ccfd6c1
 970	2026113574	de	completo	DE-18/obj	iTiDE=1	OK 9209afe5042b52cc6cc926748d86c311cdf45680845411b167159f46e93937a6
-971	2026113575	evento	completo	EV-01+tr5	ev=Inu	OK 91db5053482c23f0350c4dc4450814506e2d857d5875a6c71b5953d0e3402021
+971	2026113575	evento	completo	EV-01+tr5	ev=Inu	ERROR FieldRuleException
 972	2026113576	de	libre	DE-20/xml	iTiDE=4	OK ed12673de52f6048c59c2d63fff9cb9d4a85ba0d50fbab6713e910db2a841c04
 973	2026113577	evento	libre	EV-03	ev=Descon	ERROR NullPointerException
 974	2026113578	de	completo	DE-21/obj	iTiDE=5	OK 103816e65bb2e7e84607855d9f7201b23b63aa3dbbe5c50993542cca77a6d3d3
 975	2026113579	evento	completo	EV-02	ev=Tr	OK b71f0ec4fbc49ad0023d644f3f7793c298de3ef21017c70abcb5a2ab99bb6576
 976	2026113580	de	libre	DE-22/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 977	2026113581	evento	libre	EV-06	ev=ninguno	OK a27843e673b06131d779fa48fd94c2be777cdec0cfaf36255056b3909d8afaf4
-978	2026113582	de	completo	DE-23/obj	iTiDE=7	OK 082d6acc50429429c7ed00a4bf07900d3ed31ea0c3d5b01a0dac4ac413d5a4d9
+978	2026113582	de	completo	DE-23/obj	iTiDE=7	OK d96657203356c9d524fa10d10179255402274e1ece46d1ff04f0b9c03fe8789e
 979	2026113583	evento	completo	EV-04	ev=Disconf	OK 522a0494ff8845d758ac2d0148e17ebf86e36934142856a6fb6862b4ad88406a
 980	2026113584	de	libre	DE-07/xml	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 981	2026113585	evento	libre	EV-05	ev=Nom	OK 39a4dbeac38c6af1c96df37b16836e6a5bf95e01f576921e11460a4b7a19d539
@@ -993,7 +993,7 @@
 990	2026113594	de	completo	DE-12/obj	iTiDE=1	OK a02d402634158783dba46490d7a65a73398ecb242c2482764c34be3ad0037309
 991	2026113595	evento	completo	EV-01+notRec2	ev=Nom	OK fecd033b5ba489e0cab9be93c9444e9b4b618f0cd8a7a8bed57b86167ec51f2b
 992	2026113596	de	libre	DE-13/xml	iTiDE=null	ERROR SifenException[JBS-ENT-07]
-993	2026113597	evento	libre	EV-01+tr2	ev=NotRec	OK 2c2b15aaeb7fb5e382da4759ac3129fb2b0ec2875bd4d5ad76c499bd34408bde
+993	2026113597	evento	libre	EV-01+tr2	ev=NotRec	ERROR FieldRuleException
 994	2026113598	de	completo	DE-14/obj	iTiDE=1	OK 0ae3a8d8a721f666adcb1d33cdd9bc383eb09ecd65a518c5c663786ad7ac13fd
 995	2026113599	evento	completo	EV-01+tr1	ev=Descon	OK fcc4c99e7fa047aa6dd612a8ee35226f878d8ddb38ebba1d04affe4c99430865
 996	2026113600	de	libre	DE-05/obj	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -1022,7 +1022,7 @@
 1019	2026113623	evento	completo	EV-01+descon1	ev=Conf	OK 9760b47ca92324ee00c6db7f6289767fdb5d76f37c080bb2441b29af4667fa50
 1020	2026113624	de	libre	DE-29/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1021	2026113625	evento	libre	EV-01+tr2	ev=Disconf	OK ecca5d3de00c731b1a12e7d884db165973cfa8b42d4ce3f0c3ac6319a17de6ac
-1022	2026113626	de	completo	DE-29/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=ArithmeticException
+1022	2026113626	de	completo	DE-29/obj	iTiDE=1	ERROR SifenException[D018] raiz=FieldRuleException
 1023	2026113627	evento	completo	EV-01+tr1	ev=Nom	OK 7842aada6151478f05a4c4dc3d402a1cc36bc37381313d7d0cd98160b76ae6a6
 1024	2026113628	de	libre	DE-31/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1025	2026113629	evento	libre	EV-01+tr4	ev=Inu	ERROR NullPointerException
@@ -1036,7 +1036,7 @@
 1033	2026113637	evento	libre	EV-06	ev=ninguno	OK e5de7467576b85a3baf136ecf68b26261d7744281ee4256317ac35ffd791e02b
 1034	2026113638	de	completo	DE-22/xml	iTiDE=6	OK a2a00c2ad0a267a04c6bb519b059fe53bf72b9a8112defe1f66d4fb8bdd3b7d6
 1035	2026113639	evento	completo	EV-05	ev=Tr	OK a7d14ef63a1e58bd77291bfa158ee38849a55d2602e18a18567c2f46567c2448
-1036	2026113640	de	libre	DE-27/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+1036	2026113640	de	libre	DE-27/obj	iTiDE=5	ERROR SifenException[D018] raiz=FieldRuleException
 1037	2026113641	evento	libre	EV-01+descon1	ev=Conf	OK afa32635a36113b795ff0b2411a175944312030a02228f33f50ae09562e6092a
 1038	2026113642	de	completo	DE-24/xml	iTiDE=1	OK 9389e0cca149d093119f868f09801bc0dca4eb0c433fe424ac7a2c179853c27e
 1039	2026113643	evento	completo	EV-01+notRec1	ev=Nom	OK c8945f17db75e69e0b880addccb316647f1f0147b583a92e98ad343213187c44
@@ -1047,8 +1047,8 @@
 1044	2026113648	de	libre	DE-14/obj	iTiDE=null	ERROR SifenException[JBS-ENT-07]
 1045	2026113649	evento	libre	EV-01+descon2	ev=Inu	OK 3e1aaf07d98e92e363672095f5ee77f12819e09be3ac4240f1c72a83de175d9d
 1046	2026113650	de	completo	DE-11/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1047	2026113651	evento	completo	EV-01+descon1	ev=Nom	OK 14079051247d5d986c3dac0a27fc4b9312a515fe9cbd4ae34d90275ffb821451
-1048	2026113652	de	libre	DE-16/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+1047	2026113651	evento	completo	EV-01+descon1	ev=Nom	ERROR FieldRuleException
+1048	2026113652	de	libre	DE-16/obj	iTiDE=1	ERROR SifenException[D018] raiz=FieldRuleException
 1049	2026113653	evento	libre	EV-01+tr3	ev=Disconf	OK d255b27261f5bcd2c510e6c8554ccaad64b76ffa98b6f7f258f5f9508d416e1b
 1050	2026113654	de	completo	DE-13/xml	iTiDE=1	OK a61a687bfac2f91f0abd1f8e3f66458799ab52696f6bcaeb2e34491dd60f5bd0
 1051	2026113655	evento	completo	EV-01+tr1	ev=Descon	OK 8693a846cbbd5330c1d2e9af220bb57a7a8c91d12f6623072f6a662b07fd42ed
@@ -1059,7 +1059,7 @@
 1056	2026113660	de	libre	DE-20/obj	iTiDE=4	OK e16c1d69389f9e9871a993df5064f59cae163b463fa9df9c8dfdc12a4e66b947
 1057	2026113661	evento	libre	EV-02	ev=Conf+Nom	OK 6e8823ae387734d4e9843127ba36c8dd3a4a8d82cb0085f916d1e1e734a3c684
 1058	2026113662	de	completo	DE-17/xml	iTiDE=1	OK df0d4a43e93db39e0ac2fecb5544d18295425a2702739d6710e487af046a4f76
-1059	2026113663	evento	completo	EV-01	ev=Nom	OK 694ade511254c2bd37e6888551aae504386324e8fdb7bedcbed0ff165d13996e
+1059	2026113663	evento	completo	EV-01	ev=Nom	ERROR FieldRuleException
 1060	2026113664	de	libre	DE-19/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1061	2026113665	evento	libre	EV-01	ev=Disconf	OK 2bbbc02407109eea8a50f1402328756b713e9357f04f27abe85796702b0be435
 1062	2026113666	de	completo	DE-16/xml	iTiDE=1	OK 58be685ea477bebb444be4fa252cafbb98c337dea17e306a6f9b69fed3ca9b20
@@ -1074,7 +1074,7 @@
 1071	2026113675	evento	completo	EV-04	ev=Descon	OK e05a00c87102c44cb016df842093028b09fd97d4467688546351f97e2f687294
 1072	2026113676	de	libre	DE-26/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1073	2026113677	evento	libre	EV-01+notRec2	ev=Descon	ERROR NullPointerException
-1074	2026113678	de	completo	DE-23/xml	iTiDE=7	OK 4fefab3ff0a7e636b8b1de5e66ac3f409251a1e421647149b19e4e63b2d1e507
+1074	2026113678	de	completo	DE-23/xml	iTiDE=7	OK 8e16d40c89f7cdf36a02c57ba25b2d147f8cd04b1f3c2d5313e9d59f19135dd1
 1075	2026113679	evento	completo	EV-06	ev=Conf	OK 3fa868b332731036155e28ff4e228e2a2128522fb10982434c09a7c25127a360
 1076	2026113680	de	libre	DE-11/obj	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1077	2026113681	evento	libre	EV-01+notRec1	ev=Descon	ERROR SifenException[JBS-FIRMA-03] raiz=ResourceResolverException
@@ -1091,7 +1091,7 @@
 1088	2026113692	de	libre	DE-17/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1089	2026113693	evento	libre	EV-01+tr4	ev=Conf	ERROR NullPointerException
 1090	2026113694	de	completo	DE-14/xml	iTiDE=1	OK 9efd64c4b5a0067d0420bef53b61812e589b6f8fd433c0916081002ea1da41fc
-1091	2026113695	evento	completo	EV-01+tr3	ev=Nom	OK 8bdcf0767ba637bbe7da81cc6bbc3da887b8e0692156519113731f000b5de90f
+1091	2026113695	evento	completo	EV-01+tr3	ev=Nom	ERROR FieldRuleException
 1092	2026113696	de	libre	DE-05/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1093	2026113697	evento	libre	EV-04	ev=ninguno	OK 6d7a0361e4852883cd4f39edde3792b48e06fc70b1e665abd91c6a7fb13b92e4
 1094	2026113698	de	completo	DE-06/obj	iTiDE=1	OK fe260f8026b1f61274bc18b471b5a1319c94837a779e498a4ac014f2cbab52a2
@@ -1102,7 +1102,7 @@
 1099	2026113703	evento	completo	EV-05	ev=Inu	OK 2ad82aa39e611f7292e803153628f82a602d13883ec566655fd7eea0ca076871
 1100	2026113704	de	libre	DE-09/xml	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1101	2026113705	evento	libre	EV-01+notRec2	ev=Tr	OK 9cb1214ff19d90e65ff1699fa14f8fffd3f2e7c4606160e9b2d559e05b6c5945
-1102	2026113706	de	completo	DE-10/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=ArithmeticException
+1102	2026113706	de	completo	DE-10/obj	iTiDE=1	ERROR SifenException[JBS-F-05] raiz=FieldRuleException
 1103	2026113707	evento	completo	EV-01+notRec1	ev=Tr	OK 005aa656dca79e17d5f37bf30e65201adac629a163970d874bb9a30cb1ef20e9
 1104	2026113708	de	libre	DE-12/xml	iTiDE=8	OK 65455f0125f8e16a336c03e3fbdd8ad0678266ff3d3f38fbd8fa7064fef842cc
 1105	2026113709	evento	libre	EV-01+descon2	ev=Tr	OK a209695465d15d961d052e264745b3a423525d13865ab4ca61e74613357e3669
@@ -1110,7 +1110,7 @@
 1107	2026113711	evento	completo	EV-01+descon1	ev=Descon	OK 375e14638cdc0b789ac4704364c62bf1c80a561347fd9aa56be5447509997f22
 1108	2026113712	de	libre	DE-28/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1109	2026113713	evento	libre	EV-01+descon2	ev=Disconf	OK 79b51903ed55d98d754e73a3db7021d40dadc53db1af0d985ab697ab86edea19
-1110	2026113714	de	completo	DE-25/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=ArithmeticException
+1110	2026113714	de	completo	DE-25/xml	iTiDE=1	ERROR SifenException[JBS-F-05] raiz=FieldRuleException
 1111	2026113715	evento	completo	EV-01+descon1	ev=Descon	OK 16f2c9f1395878cb86299588ab144a398ec2a2a81fac1a7b17b03c7d05906b66
 1112	2026113716	de	libre	DE-30/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1113	2026113717	evento	libre	EV-01+tr2	ev=Inu	OK 7ea9d5248aa086d64c43b984a3cc3fa9f8ec768ebe511d454a9d77fb5e395603
@@ -1121,7 +1121,7 @@
 1118	2026113722	de	completo	DE-30/xml	iTiDE=1	OK 12dadbb57aa53cccd59e23dbdc9e0c5de07f97b850290640ec19e5e273efc234
 1119	2026113723	evento	completo	EV-01+tr3	ev=Can	OK 627149a3444281f792bdb63642557d32e800850089136fb75e2f1f906c4b0824
 1120	2026113724	de	libre	DE-03/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1121	2026113725	evento	libre	EV-01	ev=Inu+Disconf	OK b8b4e9b52cde9a4c870991174e0668ed04e9639b44fdb7eecbb6cb74ae558d31
+1121	2026113725	evento	libre	EV-01	ev=Inu+Disconf	ERROR FieldRuleException
 1122	2026113726	de	completo	DE-32/xml	iTiDE=1	OK 71fc9b8be5449d736c511a4011450ed63889323389cd5891e16a96b3def0da34
 1123	2026113727	evento	completo	EV-01+tr5	ev=grupo-nulo	ERROR NullPointerException
 1124	2026113728	de	libre	DE-23/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -1131,7 +1131,7 @@
 1128	2026113732	de	libre	DE-25/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1129	2026113733	evento	libre	EV-01+notRec2	ev=grupo-nulo	ERROR NullPointerException
 1130	2026113734	de	completo	DE-26/obj	iTiDE=1	OK a645f657eb40c572d37a48fa29f11f6e22959cea0c5b4ebcdc72c0501196f90f
-1131	2026113735	evento	completo	EV-01+notRec1	ev=Tr	OK ae2cb456d4fbb5b375c6779b4da3ada6e80ab96d9ae1b503e8c44c7b28b8416c
+1131	2026113735	evento	completo	EV-01+notRec1	ev=Tr	ERROR FieldRuleException
 1132	2026113736	de	libre	DE-27/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1133	2026113737	evento	libre	EV-01+tr1	ev=NotRec	ERROR NullPointerException
 1134	2026113738	de	completo	DE-28/obj	iTiDE=1	OK 07ee69cdff0321bba7288f155870d5a8ad19e43cb9700084adc8d8345fcc69ab
@@ -1154,7 +1154,7 @@
 1151	2026113755	evento	completo	EV-01	ev=Descon	OK d1306a15b4c0e2a545f49ea7434ec928f0a45dab33899dad1bb3dc7dc9490c08
 1152	2026113756	de	libre	DE-20/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1153	2026113757	evento	libre	EV-04	ev=NotRec	OK d9cdbe9274ac04b98b1dfe8a698c0c50230ba50f959e537bc7675c891e8ccecf
-1154	2026113758	de	completo	DE-21/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=ArithmeticException
+1154	2026113758	de	completo	DE-21/obj	iTiDE=5	ERROR SifenException[JBS-F-05] raiz=FieldRuleException
 1155	2026113759	evento	completo	EV-03	ev=Conf	OK 7b1c370bf8d575298c4d3c85bf7c35682950f995b0580e016b3a7de8b3799410
 1156	2026113760	de	libre	DE-12/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1157	2026113761	evento	libre	EV-01+descon1	ev=Disconf	OK 33e44e8af4a77fd99b386a506564810eac882daac7d4317799d77d42ccff777e
@@ -1165,21 +1165,21 @@
 1162	2026113766	de	completo	DE-11/xml	iTiDE=1	OK e25b6eb8199b38c4fff70fc5c1a210521782904d6fa8c1beea463617ca8e0272
 1163	2026113767	evento	completo	EV-01+descon2	ev=Conf+Disconf	OK 8c0a260987d3f51828e7948d22898857a8d9d5d4fdfee04e2ff86ffc6431ae08
 1164	2026113768	de	libre	DE-17/obj	iTiDE=null	ERROR SifenException[JBS-ENT-07]
-1165	2026113769	evento	libre	EV-01+tr3	ev=Inu	OK c133c25bbbe731d13cfacc86aac9c49459b4e01a9db358c70c4f7f6c072d24c3
-1166	2026113770	de	completo	DE-13/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=ArithmeticException
+1165	2026113769	evento	libre	EV-01+tr3	ev=Inu	ERROR FieldRuleException
+1166	2026113770	de	completo	DE-13/xml	iTiDE=1	ERROR SifenException[JBS-F-05] raiz=FieldRuleException
 1167	2026113771	evento	completo	EV-01+tr2	ev=Inu+Nom	OK 84d6720a69fa4e3b1382ffdbb2e71ecb0b3922ed4c565ae685d1f731b77f6e6b
 1168	2026113772	de	libre	DE-19/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1169	2026113773	evento	libre	EV-01+tr5	ev=Nom	OK 1380e2f7cd7f170d481884d4e47a0116c15afd0e9229f15fa2f53b1e9b9fa6e4
+1169	2026113773	evento	libre	EV-01+tr5	ev=Nom	ERROR FieldRuleException
 1170	2026113774	de	completo	DE-16/xml	iTiDE=1	OK abd1b197ec680839ee27ef435d7a734eea241f0ad00adac5a4d183c72145a180
 1171	2026113775	evento	completo	EV-01+tr4	ev=Can	OK cad7fc473f15b57889f71d1caacf1b066791ff320c6ab24696c4a4968c43fbbc
 1172	2026113776	de	libre	DE-31/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1173	2026113777	evento	libre	EV-01+tr5	ev=Nom	OK 3d958978eabb580774bac635584925509e916ef75a13fc53259ab6150f6addbf
+1173	2026113777	evento	libre	EV-01+tr5	ev=Nom	ERROR FieldRuleException
 1174	2026113778	de	completo	DE-32/obj	iTiDE=1	OK 03ff677578b816e99babd94d3b2192698c8d3ee00b022df45e1f6106dbd12627
 1175	2026113779	evento	completo	EV-01+tr4	ev=Can	OK 117b5cb38365ac159a2929e99d71d8ab4528837d1ec581ff2cc46894696a2db3
 1176	2026113780	de	libre	DE-06/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1177	2026113781	evento	libre	EV-02	ev=Disconf	OK b576d25bff600f51134cece0f4e2da64723301957443a6718b46936b0f628cf6
-1178	2026113782	de	completo	DE-03/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=ArithmeticException
-1179	2026113783	evento	completo	EV-01	ev=Inu	OK 80a381d342de1df539ba9983b7aeb2326b5540a35cf31508638bd66c7f7074aa
+1178	2026113782	de	completo	DE-03/xml	iTiDE=1	ERROR SifenException[JBS-F-05] raiz=FieldRuleException
+1179	2026113783	evento	completo	EV-01	ev=Inu	ERROR FieldRuleException
 1180	2026113784	de	libre	DE-08/obj	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1181	2026113785	evento	libre	EV-04	ev=NotRec	OK 7d6faedf3fbc79fadcd69ea359d35da95365a735642c0c1cfeca36851e9f4956
 1182	2026113786	de	completo	DE-05/xml	iTiDE=1	OK 799a57d605fe7aa4824a78ab63f5726fad1eec9aff7630af40f0a2b4defe7df2
@@ -1191,7 +1191,7 @@
 1188	2026113792	de	libre	DE-09/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1189	2026113793	evento	libre	EV-06	ev=Disconf	OK 5983965c5433724b9c591076fa63933f4459cbc5ea4c83ec8edbb7157f838a29
 1190	2026113794	de	completo	DE-06/xml	iTiDE=1	OK f5deab865a544774aa63919128c788df498fbebf6ea217f3e218d4eb001b6a33
-1191	2026113795	evento	completo	EV-04	ev=Nom	OK b8297775e8c8ddbf481f98bf1d22f740ca8d41c643e825ce568843d9eb9adb6f
+1191	2026113795	evento	completo	EV-04	ev=Nom	ERROR FieldRuleException
 1192	2026113796	de	libre	DE-11/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1193	2026113797	evento	libre	EV-01+notRec2	ev=grupo-nulo	ERROR NullPointerException
 1194	2026113798	de	completo	DE-08/xml	iTiDE=1	OK 93f820a30a770eac21c283ad81fa222ece32d577d303076b851510557082cbdf
@@ -1203,7 +1203,7 @@
 1200	2026113804	de	libre	DE-16/obj	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1201	2026113805	evento	libre	EV-01+tr2	ev=Nom	OK aca9e8003004314a4b3729851e6748374c43d0fa2ba64d7134aaab3f4acb6036
 1202	2026113806	de	completo	DE-13/xml	iTiDE=1	OK 21eaecead3f1c0ef7ef1306e1f04b7af96ad117772add08439f4e3bf836e7862
-1203	2026113807	evento	completo	EV-01+tr1	ev=Nom	OK 11624acdeae84f93a4764a6151a3121afb383faae4e84eb0c6a97c25bf29c624
+1203	2026113807	evento	completo	EV-01+tr1	ev=Nom	ERROR FieldRuleException
 1204	2026113808	de	libre	DE-28/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1205	2026113809	evento	libre	EV-01+tr2	ev=Disconf	OK a362268a82eba64718a211ec5364e6d4449f53eaad29152588c52f63c43d2f53
 1206	2026113810	de	completo	DE-29/obj	iTiDE=1	OK 47616f5d5aa4093680678017f557308ecbe8d130b51cd36e105a7d496b04249c
@@ -1215,13 +1215,13 @@
 1212	2026113816	de	libre	DE-05/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1213	2026113817	evento	libre	EV-01	ev=Inu	OK a1dcedd992aae1da09b2ad1400e9fd9d12365f6a30b2d442e3416ef27afbab8b
 1214	2026113818	de	completo	DE-02/xml	iTiDE=1	OK 66ed1f560413cb98fb7a9987258bf8f507d74fcd21d8cffdf2e59998ad6e23b6
-1215	2026113819	evento	completo	EV-01+tr5	ev=Inu	OK 7e1853fe2603e9897e1ef2d474ff85d5452f05f529c9d91366c915f7e7e3cfbb
+1215	2026113819	evento	completo	EV-01+tr5	ev=Inu	ERROR FieldRuleException
 1216	2026113820	de	libre	DE-07/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1217	2026113821	evento	libre	EV-03	ev=Nom	OK 71e2625af6ffc890091e34ad5c12181c97052f91b1cc42ad7e0d1797786e19e5
 1218	2026113822	de	completo	DE-04/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1219	2026113823	evento	completo	EV-02	ev=Disconf	OK a6270f7df5c7ddba0b605d4259642c6518e3a16700d903591f942e6ac582407f
 1220	2026113824	de	libre	DE-27/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1221	2026113825	evento	libre	EV-01+notRec2	ev=NotRec	OK 6d471f207b9534b4a6503a02454c3c7d63212ecf32a48b9c39e4e5272a09df47
+1221	2026113825	evento	libre	EV-01+notRec2	ev=NotRec	ERROR FieldRuleException
 1222	2026113826	de	completo	DE-24/xml	iTiDE=1	OK 5c166eaa39fb4bf300c7d5766ff1e8b5679a34a8737ad94b65147a93f9589a00
 1223	2026113827	evento	completo	EV-01+notRec1	ev=Conf	OK 4573832db2e0262d3997d6475da9ed480724dc7eb4d326b97e00f2bb7abea74e
 1224	2026113828	de	libre	DE-29/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -1236,12 +1236,12 @@
 1233	2026113837	evento	libre	EV-01+tr5	ev=Tr	OK 9e1594da85edaaf3461f2639b34ef86c27626624edd24dc956cbe44a88dead53
 1234	2026113838	de	completo	DE-30/xml	iTiDE=1	OK f1285099d75eb57f5242e62393e40eca9556d8f684f7c8ae469aa2b22965e982
 1235	2026113839	evento	completo	EV-01+tr4	ev=Descon	OK 70b9379b4b45b7c71b0ee38ee520f71bc8c1297adf1f7845db28dca31f57b483
-1236	2026113840	de	libre	DE-18/obj	iTiDE=8	ERROR SifenException[JBS-INT-00] raiz=ArithmeticException
+1236	2026113840	de	libre	DE-18/obj	iTiDE=8	ERROR SifenException[JBS-F-05] raiz=FieldRuleException
 1237	2026113841	evento	libre	EV-01+tr4	ev=Disconf	OK 82bfbc2b89e6adb189f3f7a8e19793ad15aad8c43685e3a2815a0e8c5ed045f8
 1238	2026113842	de	completo	DE-15/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1239	2026113843	evento	completo	EV-01+tr3	ev=Inu	OK ec0f45eb1e2f6fe8d28a0a912df2630d6180c654ac29e80098c8b807d029fa94
 1240	2026113844	de	libre	DE-20/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1241	2026113845	evento	libre	EV-02	ev=Inu	OK 1aef51834b669349c5188c3dd568315eaea06b96867508677d79f3355e48c0a0
+1241	2026113845	evento	libre	EV-02	ev=Inu	ERROR FieldRuleException
 1242	2026113846	de	completo	DE-17/xml	iTiDE=1	OK b5d5b22b2b0acacfed3fd9df10ed41d93b1672e48b692cbf4500a1ca53149876
 1243	2026113847	evento	completo	EV-01+tr5	ev=NotRec	OK bdeef8af216bb78817ceae9f8d656b58136b068a2f822670a68173e6efa08caf
 1244	2026113848	de	libre	DE-22/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -1255,7 +1255,7 @@
 1252	2026113856	de	libre	DE-12/xml	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1253	2026113857	evento	libre	EV-01+tr1	ev=Descon	OK dd2da55dceb959ea3a7ec4003c0566cb09e0f8545fd201ed6dca6c3bbb8de1bc
 1254	2026113858	de	completo	DE-13/obj	iTiDE=1	OK edc0a22b7fa44172bd1b161de610b6a18ddb5b6def9bfa9f6cf53ff4c1b64e89
-1255	2026113859	evento	completo	EV-01+descon2	ev=Inu	OK cf1d35bf7a688f1f8ac4e4b981a6bb68a32598d8ae625d5a068954df6309f3f7
+1255	2026113859	evento	completo	EV-01+descon2	ev=Inu	ERROR FieldRuleException
 1256	2026113860	de	libre	DE-14/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1257	2026113861	evento	libre	EV-01+tr3	ev=NotRec+Conf	OK ba38308628cbc4ef8b68425133b3772d65df4a413b608495a2f9fb222323bb94
 1258	2026113862	de	completo	DE-15/obj	iTiDE=1	OK 47a5e0442ae00ca7d78ba8a6b4c400f2b69bbeed39a033a30551e42135a89035
@@ -1265,7 +1265,7 @@
 1262	2026113866	de	completo	DE-18/obj	iTiDE=1	OK 0d73e24b9965ffa2b928529093e7d0aef6ab67918e614e40d6fa76de3a777278
 1263	2026113867	evento	completo	EV-01+tr4	ev=Descon	OK 69546286f9dcb707e0bb681781b8ed10c6209be7864f8afa500e1117a7bb1d9c
 1264	2026113868	de	libre	DE-19/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1265	2026113869	evento	libre	EV-02	ev=Inu	OK 249a59be14cee9aee39ac0cde84fa53ced574f2b1270d5cca2c350d80fe871bd
+1265	2026113869	evento	libre	EV-02	ev=Inu	ERROR FieldRuleException
 1266	2026113870	de	completo	DE-20/obj	iTiDE=4	OK 55637ead550ae11cf8a5692f5d6d6f17c25b5597a6349eab8b9f18bb01c6eaec
 1267	2026113871	evento	completo	EV-01	ev=Conf	OK 2e719a25eaaabe99356bbf8cbbf8dd7b55975d9d0c97823b5b2ed5922e328f15
 1268	2026113872	de	libre	DE-03/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -1285,12 +1285,12 @@
 1282	2026113886	de	completo	DE-11/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1283	2026113887	evento	completo	EV-01+notRec1	ev=Disconf	OK f1c9b29faca56cb18b215ac1464d97e82e9ac30c683764a994c6a0b018ac80b5
 1284	2026113888	de	libre	DE-30/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1285	2026113889	evento	libre	EV-01+tr3	ev=Tr	OK 2099c8d9f704b448c19c894a41f48262ba79b69b62bdf6d3922810bbd56597a1
+1285	2026113889	evento	libre	EV-01+tr3	ev=Tr	ERROR FieldRuleException
 1286	2026113890	de	completo	DE-31/obj	iTiDE=1	OK 6b2338e258dbb686ab2bfe32925bbba59f26b4902e911f974bf29213345d8176
-1287	2026113891	evento	completo	EV-01+tr2	ev=Inu	OK 8e90c28d169ec237d56862acb8b7808dedf0448142d9ccb782b967f0370e2475
+1287	2026113891	evento	completo	EV-01+tr2	ev=Inu	ERROR FieldRuleException
 1288	2026113892	de	libre	DE-32/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1289	2026113893	evento	libre	EV-01	ev=Disconf	ERROR NullPointerException
-1290	2026113894	de	completo	DE-01/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=ArithmeticException
+1290	2026113894	de	completo	DE-01/xml	iTiDE=1	ERROR SifenException[JBS-F-05] raiz=FieldRuleException
 1291	2026113895	evento	completo	EV-01+tr4	ev=Can	OK aaa234fcf5e0a4c71f00fd42417c87ee188bdc06fe48f4e84c214984d60daa05
 1292	2026113896	de	libre	DE-06/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1293	2026113897	evento	libre	EV-03	ev=ninguno	OK efabe46cbc19522eeeebf2d3573d9315681342f1300c178284171c684f7add20
@@ -1301,11 +1301,11 @@
 1298	2026113902	de	completo	DE-05/xml	iTiDE=1	OK dda02a8b30dd6a1228213d1022e62fac2520163658f05aba8c170d2e6668090f
 1299	2026113903	evento	completo	EV-04	ev=ninguno	OK 8c25bd2b84c29cf5feefc12cf1cb1c5db780c66c1f720ac7a9fe4d21efefe35f
 1300	2026113904	de	libre	DE-21/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1301	2026113905	evento	libre	EV-05	ev=Nom	OK 7724757110cc634224be258eaf84198a600694c545dda4866d4ec44ba9c8bea8
+1301	2026113905	evento	libre	EV-05	ev=Nom	ERROR FieldRuleException
 1302	2026113906	de	completo	DE-22/obj	iTiDE=6	OK f6b2a15e0e152ae0fe8997f7b9555f2589b966398da7d118b79980fcf9c9e199
 1303	2026113907	evento	completo	EV-03	ev=Can	OK 325a1450c92151517980f2efac59083c6b06e4cf6c5da1a22b1174556d307118
 1304	2026113908	de	libre	DE-23/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1305	2026113909	evento	libre	EV-01+notRec1	ev=NotRec	OK 34ca10372b74a4174cba81bfb037aac376656e1634f13060013baebaa8bee409
+1305	2026113909	evento	libre	EV-01+notRec1	ev=NotRec	ERROR FieldRuleException
 1306	2026113910	de	completo	DE-24/obj	iTiDE=1	OK 4d90bdbed7258f7568602debba38f38cd78061640737208d3d72419d171cce48
 1307	2026113911	evento	completo	EV-06	ev=ninguno	OK 03b546893b249f179aae1b3ead1e35d8244ded413c279759d846e09779c6d4e1
 1308	2026113912	de	libre	DE-25/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -1316,7 +1316,7 @@
 1313	2026113917	evento	libre	EV-01+tr1	ev=Can	OK 15d51d1232c37247b20cd34a11d043f8046d66d1897555263163c9a6665967c8
 1314	2026113918	de	completo	DE-29/obj	iTiDE=1	OK ea8141f8d5bae7ef70405ddbc4543701062edec4035682fb880e521bf6bef241
 1315	2026113919	evento	completo	EV-01+descon2	ev=Nom	OK 1bece21f50bc85759d19afdcc1d34da47dc9fc74a6b8e85a5528c0deab4974af
-1316	2026113920	de	libre	DE-27/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+1316	2026113920	de	libre	DE-27/xml	iTiDE=1	ERROR SifenException[D018] raiz=FieldRuleException
 1317	2026113921	evento	libre	EV-01+descon2	ev=Descon+Tr	ERROR NullPointerException
 1318	2026113922	de	completo	DE-28/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1319	2026113923	evento	completo	EV-01+descon1	ev=Tr	OK e93b0ff44b140fc953541c00ef368e32dd2a01477ae1ca8491e0802d62dcc2a8
@@ -1329,7 +1329,7 @@
 1326	2026113930	de	completo	DE-32/obj	iTiDE=1	OK a0a7a3a177afdddbea0bcc56e086499342a1eb102f3b5381a2a98513a8a694dd
 1327	2026113931	evento	completo	EV-01+tr3	ev=NotRec	OK 5723df8237f17c1889eeca3188d7523fc1253e5c2e2205c645d422d4d161ab08
 1328	2026113932	de	libre	DE-05/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1329	2026113933	evento	libre	EV-02	ev=Tr	OK 8c334caf6cde0605feedf8c6fd966e1d63ca2d44a7fb8d57f6c2395301e4b31d
+1329	2026113933	evento	libre	EV-02	ev=Tr	ERROR FieldRuleException
 1330	2026113934	de	completo	DE-02/xml	iTiDE=1	OK 933a3cee190a83c383772485e4127757ccd8af4656e82e381d1298115689e463
 1331	2026113935	evento	completo	EV-01	ev=Can	OK 3202d92a1e67cb106ac3f0f60140dc080639fada6e94efadfb1d850f7dc1cb68
 1332	2026113936	de	libre	DE-18/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -1342,7 +1342,7 @@
 1339	2026113943	evento	completo	EV-02	ev=Descon	OK 2620741ff170d8a9176e3314d8b41c47ad58e2efb1649befd48e962fafed5cf9
 1340	2026113944	de	libre	DE-22/xml	iTiDE=null	ERROR SifenException[JBS-ENT-07]
 1341	2026113945	evento	libre	EV-06	ev=Can+NotRec	OK 407445bbc4b5088dd77ab56bddc8cb5a04261a19b5652f2c2fdb04f019127a75
-1342	2026113946	de	completo	DE-23/obj	iTiDE=7	OK 8d59b5a43a17c05aaeb2173313f205b0563336a7274d4a0791839bfb602f36a1
+1342	2026113946	de	completo	DE-23/obj	iTiDE=7	OK 57716e6ec69c0629691861a6cc9dc7a5350d0e4e8b706b85e10f4459fbbf112a
 1343	2026113947	evento	completo	EV-05	ev=Conf	OK a0779a3364e7359944f8a8d59d8eb11659040babf5b170f741d918b653c99c3e
 1344	2026113948	de	libre	DE-24/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1345	2026113949	evento	libre	EV-01+notRec2	ev=Disconf	OK 3139f4ea7f195a94d99f61dd7d7b5c4b2588cbacc810047e4598f24b65939768
@@ -1354,12 +1354,12 @@
 1351	2026113955	evento	completo	EV-01+tr2	ev=Disconf	OK e53fa94fe047d98af22ac7b67dbc893d5343a5eb8dd6523246e82087555917e5
 1352	2026113956	de	libre	DE-18/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1353	2026113957	evento	libre	EV-01+tr5	ev=Inu+Conf	OK afee7d87d787ade84281082935295a93db30f1bcd7a684266dc317cbffd7b1af
-1354	2026113958	de	completo	DE-15/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=ArithmeticException
+1354	2026113958	de	completo	DE-15/xml	iTiDE=1	ERROR SifenException[JBS-F-05] raiz=FieldRuleException
 1355	2026113959	evento	completo	EV-01+tr4	ev=NotRec	OK 187e46686e35171e2e0b5c110432e3862bfdd0273a17db112455277000fcdda7
 1356	2026113960	de	libre	DE-21/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1357	2026113961	evento	libre	EV-02	ev=Tr	OK 4f20fa166ffd1ee16c59a4fecae9a799b25751e7d85e37cdc6cc09831d1afbb2
 1358	2026113962	de	completo	DE-18/xml	iTiDE=1	OK 88e4366d72bf439f7bc7e128a35fb9a537a752e406deb859df218c65e1fbc24b
-1359	2026113963	evento	completo	EV-01	ev=Nom	OK adf851ff7f6f5b1ce2bd1f4c41dfdbecb487455ce3685606f3ed052db53809a9
+1359	2026113963	evento	completo	EV-01	ev=Nom	ERROR FieldRuleException
 1360	2026113964	de	libre	DE-23/obj	iTiDE=null	ERROR SifenException[JBS-ENT-07]
 1361	2026113965	evento	libre	EV-04	ev=NotRec	OK a88e984a021bb6ee1a73632d7359c6e4d411430acf0d80a3b4ebabd047c0f42d
 1362	2026113966	de	completo	DE-20/xml	iTiDE=4	OK 166ad7f60bfcb39e0cac655382fb5b8f891d68edacac7d2e7d8a111aa7341aec
@@ -1371,7 +1371,7 @@
 1368	2026113972	de	libre	DE-10/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1369	2026113973	evento	libre	EV-06	ev=ninguno	OK 03b546893b249f179aae1b3ead1e35d8244ded413c279759d846e09779c6d4e1
 1370	2026113974	de	completo	DE-07/xml	iTiDE=1	OK e1bfe3070b50c6e0dcd87d7526b4a08e96343e2e432cd60a309296cfbf76a031
-1371	2026113975	evento	completo	EV-05	ev=Nom	OK f76ac0f5e747f96b40d7c3fed75f67076d6556fa94d1e84ee35cded52d63288c
+1371	2026113975	evento	completo	EV-05	ev=Nom	ERROR FieldRuleException
 1372	2026113976	de	libre	DE-12/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1373	2026113977	evento	libre	EV-01+notRec2	ev=Inu+Nom	OK 1c5fbf3c233d748ef5a10e5f51dbc000d5bf5f4cd43d1478fd40956b55d1cf12
 1374	2026113978	de	completo	DE-09/xml	iTiDE=1	OK 9b6e093a8d00d31e8665dfba34c776e0591179e320165388e272c446946823e0
@@ -1381,7 +1381,7 @@
 1378	2026113982	de	completo	DE-11/xml	iTiDE=1	OK d8aca706eb8c04dd9733f81afe7de69562a115aa12b2be9b8a9c0d74bdfc5d5a
 1379	2026113983	evento	completo	EV-01+descon1	ev=Inu	OK d0a5e0cd23b8dd2c5799bff88d33a949f5b9bc112f60d1e7336d2066de133627
 1380	2026113984	de	libre	DE-02/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1381	2026113985	evento	libre	EV-01+tr5	ev=Inu	OK 4061797693d034ed51c8a185c900e21e97b55952b62b41613ddc0a0369f7165e
+1381	2026113985	evento	libre	EV-01+tr5	ev=Inu	ERROR FieldRuleException
 1382	2026113986	de	completo	DE-31/xml	iTiDE=1	OK ff1156c58dade42a6e782181dc8337dc8af385a09f76aa045b73a1da2a66abc5
 1383	2026113987	evento	completo	EV-01+tr4	ev=Disconf	OK ded1f7340108af939d39b8d35dff1eae805b9734ca923d42fede7afa7ee98159
 1384	2026113988	de	libre	DE-04/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -1402,7 +1402,7 @@
 1399	2026114003	evento	completo	EV-05	ev=Nom	OK d2f89a83eaae7e6b65ab5d9c0f21006eaf78cd66343d965eab0340758db16303
 1400	2026114004	de	libre	DE-27/obj	iTiDE=1	OK 9857ba4973009d336da17e3da655d44fcd1c9f608f7be7fb3972c13be0edd31a
 1401	2026114005	evento	libre	EV-01+descon1	ev=Nom	ERROR NullPointerException
-1402	2026114006	de	completo	DE-24/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=ArithmeticException
+1402	2026114006	de	completo	DE-24/xml	iTiDE=1	ERROR SifenException[JBS-F-05] raiz=FieldRuleException
 1403	2026114007	evento	completo	EV-01+notRec2	ev=Inu	OK 9dcf87beb426d6869dbeeb538abe1c85c2f8a6f287a5a93240490a6b7d0b580a
 1404	2026114008	de	libre	DE-29/obj	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1405	2026114009	evento	libre	EV-01+tr1	ev=Tr	OK e0136feedaaed6fb4b1ec3d10630d8c3ecb46965466a84048cd6bfe534af882f
@@ -1418,7 +1418,7 @@
 1415	2026114019	evento	completo	EV-02	ev=Can	OK 838efc8fea67c6d5438b2656c26af069e759c234a8043e42f8e6d5657d5b9d5b
 1416	2026114020	de	libre	DE-22/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1417	2026114021	evento	libre	EV-05	ev=Disconf	OK 28ef122fa205d95e31a773704b5be4286eb1bc6968414441ea6a62c0a8888a05
-1418	2026114022	de	completo	DE-23/obj	iTiDE=7	OK b6853da6d965ceb4b9738ba822bcc3f3a04616c292e115e384e6fc62ab889d4c
+1418	2026114022	de	completo	DE-23/obj	iTiDE=7	OK 630e1fbe7a08088f652ab21465c22e485ec09f2491350f689d4b00de6b48896a
 1419	2026114023	evento	completo	EV-04	ev=Descon	OK 848d81101f028b1b9e523c8f561c1ddf410277dc60efe87c271154e7626c8f7c
 1420	2026114024	de	libre	DE-24/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1421	2026114025	evento	libre	EV-01+notRec1	ev=grupo-nulo	ERROR NullPointerException
@@ -1435,9 +1435,9 @@
 1432	2026114036	de	libre	DE-13/xml	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1433	2026114037	evento	libre	EV-01+tr1	ev=Descon	ERROR SifenException[JBS-FIRMA-03] raiz=ResourceResolverException
 1434	2026114038	de	completo	DE-14/obj	iTiDE=1	OK 9395fef28d12972f7aefaee5ada33ca5e14e23ced8de4926051e4cbafcf25166
-1435	2026114039	evento	completo	EV-01+descon2	ev=Nom	OK c61d5df8404c4c45ecb428ca5d3e1ac9743db9959c513a994115811b20151ce8
+1435	2026114039	evento	completo	EV-01+descon2	ev=Nom	ERROR FieldRuleException
 1436	2026114040	de	libre	DE-15/xml	iTiDE=1	OK d3c3eebafd10b367ba69038e0f314bb2551b86c5bded2d6afe8e08e44363d744
-1437	2026114041	evento	libre	EV-01+tr4	ev=Tr	OK eb40e7e90e0681be9b55b42b1cb0079b8a964774c0ab4a7976e32fbebde62489
+1437	2026114041	evento	libre	EV-01+tr4	ev=Tr	ERROR FieldRuleException
 1438	2026114042	de	completo	DE-16/obj	iTiDE=1	OK 0bd38c864c11c7a0b82ee18aa5356e6e2bc434ae2f39dd84a0607217bfde0653
 1439	2026114043	evento	completo	EV-01+tr2	ev=Conf	OK c390fd5b292e812f4778b863b39d283eb97dfe1cfdc8068e459757ecc87fd909
 1440	2026114044	de	libre	DE-17/xml	iTiDE=3	OK edc682e6cd7406365f1bda604b106ae562955321218989c497f798b5ea917506
@@ -1478,10 +1478,10 @@
 1475	2026114079	evento	completo	EV-05	ev=Descon	OK b9b807d25d1cd0e6b505f0b2290642c21d69ffbe0315945abd76adc229b65698
 1476	2026114080	de	libre	DE-29/obj	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1477	2026114081	evento	libre	EV-01+tr1	ev=Conf+Nom	OK b9c98e2fb72c030c704a9d3bc48e4375d76cb81ef4de0065241de671b19d1f1e
-1478	2026114082	de	completo	DE-26/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=ArithmeticException
+1478	2026114082	de	completo	DE-26/xml	iTiDE=1	ERROR SifenException[JBS-F-05] raiz=FieldRuleException
 1479	2026114083	evento	completo	EV-01+descon1	ev=NotRec	OK 91451a00c4f59b5f488febbd2353dcac415ea4311523ff7992a4e5d09d14a41d
 1480	2026114084	de	libre	DE-31/obj	iTiDE=2	OK 63fe12b2db80d7fad9342fdd8ab2c7da47b2cefbf41b106cdf55a99be6a3b5a6
-1481	2026114085	evento	libre	EV-01+tr3	ev=Nom	OK 4891d623a5bc93a39e80f943f4350ccda7037e391c357095c50522f12b98af7f
+1481	2026114085	evento	libre	EV-01+tr3	ev=Nom	ERROR FieldRuleException
 1482	2026114086	de	completo	DE-28/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1483	2026114087	evento	completo	EV-01+tr2	ev=Tr	OK 3014ac116ad3d0943971c760e916090aa2fb88e0486de180de280097c642b44f
 1484	2026114088	de	libre	DE-01/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -1499,7 +1499,7 @@
 1496	2026114100	de	libre	DE-22/obj	iTiDE=6	OK 4e3213b740d63a4f2d2b2f477162aee56362c9ecf3bee59aeff27c3170f71f2e
 1497	2026114101	evento	libre	EV-04	ev=Conf	OK 89820659b811b53b195e29e9da9e4b84d58f175965a6922182c6b2000a9f1c3d
 1498	2026114102	de	completo	DE-19/xml	iTiDE=1	OK 5d02aecc9f75ccba630b35b0b7016960c61b0f4141552a5339083f54fdaf0f28
-1499	2026114103	evento	completo	EV-03	ev=Nom	OK 456d5f18862b1c0fbad66aaf7cccaa9d47d3cba561a1f9dae0e0fc38a524f6e3
+1499	2026114103	evento	completo	EV-03	ev=Nom	ERROR FieldRuleException
 1500	2026114104	de	libre	DE-25/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1501	2026114105	evento	libre	EV-06	ev=Disconf	OK 0dbdd34e85264d276a6afbe990c49fc39bacedc37c682c13363731f4d6a940a2
 1502	2026114106	de	completo	DE-21/xml	iTiDE=5	OK 09a04e0b785362aeeb00a0dc48aae8d394a7ea807716f7a4d3d065f2d5c76a9c
@@ -1511,13 +1511,13 @@
 1508	2026114112	de	libre	DE-15/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1509	2026114113	evento	libre	EV-01+tr3	ev=Descon	OK 6974deee912c5abb7d3abed92c24a97b2073ce5b5495d7e1167acbb9b5af0ded
 1510	2026114114	de	completo	DE-15/obj	iTiDE=1	OK d6ee51bc1f17ee6b649fe066edd3f7800d6728e9e246446b970828debc049a40
-1511	2026114115	evento	completo	EV-01+tr2	ev=Inu	OK 909e6e8357df8d5c4ce78e33152e58784fe3c321d602f7b88d8bfe50e67d0cc1
+1511	2026114115	evento	completo	EV-01+tr2	ev=Inu	ERROR FieldRuleException
 1512	2026114116	de	libre	DE-17/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1513	2026114117	evento	libre	EV-01+tr5	ev=Conf	OK e5949d76f4964107b07e9c369b7310b53e2b98a4121bc85ba5732b8cec3d2cad
 1514	2026114118	de	completo	DE-18/obj	iTiDE=1	OK 6ffcbea7bb3dd2b1de65cdff1fa8f418daef483de00fb04ded351146e27c8b47
 1515	2026114119	evento	completo	EV-01+tr4	ev=Can	OK a7a78ec7ac95687955952a109bf0ceb535db3340e1f1712a63c3a7db30bf9a70
 1516	2026114120	de	libre	DE-19/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1517	2026114121	evento	libre	EV-03	ev=Inu	OK ebe5bd83d2e8512722b11f9f3ed4d1341f8064bb0e90f70cbe40ca2a0db35172
+1517	2026114121	evento	libre	EV-03	ev=Inu	ERROR FieldRuleException
 1518	2026114122	de	completo	DE-20/obj	iTiDE=4	OK 65a393466710d1d5653d9d322594b293fa473ef98a62ecc557ad28e2f8128095
 1519	2026114123	evento	completo	EV-01	ev=Tr	OK 31d734ffefff6eb9b075b29db97ebd5f4e0381cfc7b4097f67a66e70303e3128
 1520	2026114124	de	libre	DE-21/xml	iTiDE=6	OK c180ff709c32ba478eec4ed9b0532664f97353fcf72025bdb1ab9174cf2b47db
@@ -1535,9 +1535,9 @@
 1532	2026114136	de	libre	DE-10/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1533	2026114137	evento	libre	EV-01+descon1	ev=NotRec+Disconf	OK 5841479004f3760acae8363d2b208a7a82685155df9f6a7fca2bc89aa3e562d6
 1534	2026114138	de	completo	DE-11/obj	iTiDE=1	OK 1ea281df326729157e3e517a0e0f9216f32df0b35b7c4f6ba4b93d45e94d9dbd
-1535	2026114139	evento	completo	EV-01+notRec2	ev=Inu	OK 47e604d87ab0f17283c87f27bdf2165cbc6a7ca9a992ec092b07500b68d39793
-1536	2026114140	de	libre	DE-12/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1537	2026114141	evento	libre	EV-01+tr1	ev=Nom	OK 0588eba793b1baa80c306de4e29299cd42081dd19bd0a450924fb9a96bacf6eb
+1535	2026114139	evento	completo	EV-01+notRec2	ev=Inu	ERROR FieldRuleException
+1536	2026114140	de	libre	DE-12/xml	iTiDE=4	ERROR SifenException[D018] raiz=FieldRuleException
+1537	2026114141	evento	libre	EV-01+tr1	ev=Nom	ERROR FieldRuleException
 1538	2026114142	de	completo	DE-13/obj	iTiDE=1	OK ff6326fa944dff3c22a784a615920d7ca3d5ee55a1981753ed38087f5189fd47
 1539	2026114143	evento	completo	EV-01+descon2	ev=Tr	OK 00966a711cce272058b9a9ca7a8fa5be70d6f9d2e34954319d104e236f3c534c
 1540	2026114144	de	libre	DE-32/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -1556,7 +1556,7 @@
 1553	2026114157	evento	libre	EV-01+notRec1	ev=Disconf	OK 96dba18b2b3b3a5e76d7ca2eb4c65337280fc86e73e9551c48e92c885edd248b
 1554	2026114158	de	completo	DE-08/xml	iTiDE=1	OK 90e216c69977a4f11930ec0617c3b04a1fb10b333c9be80d652d285a2f813010
 1555	2026114159	evento	completo	EV-06	ev=Conf	ERROR NullPointerException
-1556	2026114160	de	libre	DE-23/xml	iTiDE=7	OK 082d6acc50429429c7ed00a4bf07900d3ed31ea0c3d5b01a0dac4ac413d5a4d9
+1556	2026114160	de	libre	DE-23/xml	iTiDE=7	OK d96657203356c9d524fa10d10179255402274e1ece46d1ff04f0b9c03fe8789e
 1557	2026114161	evento	libre	EV-01+notRec1	ev=Conf+Descon	ERROR SifenException[JBS-FIRMA-03] raiz=ResourceResolverException
 1558	2026114162	de	completo	DE-24/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1559	2026114163	evento	completo	EV-06	ev=Descon	OK 9bea81416d61d9b0a647aa3a907b17edf7658acb47c5a872f49448456f78cf23
@@ -1568,8 +1568,8 @@
 1565	2026114169	evento	libre	EV-01+tr1	ev=grupo-nulo	ERROR NullPointerException
 1566	2026114170	de	completo	DE-29/obj	iTiDE=1	OK ab50594e861ac0306c59141d3722e64226afb3da1af035608f4c4ace3d8f1bd0
 1567	2026114171	evento	completo	EV-01+descon2	ev=Nom	OK 420d22f9e832015fa3793603a361d7b7b5be1a388072fb5fc18d6fa12cbbea3f
-1568	2026114172	de	libre	DE-30/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1569	2026114173	evento	libre	EV-01+tr4	ev=Nom	OK d6d85cc768186e12bdf738530b9ffc41679519adbd3cc456e7083b7f0b6395ad
+1568	2026114172	de	libre	DE-30/xml	iTiDE=1	ERROR SifenException[D018] raiz=FieldRuleException
+1569	2026114173	evento	libre	EV-01+tr4	ev=Nom	ERROR FieldRuleException
 1570	2026114174	de	completo	DE-31/obj	iTiDE=1	OK be986cc86ab7fcb4e70f93a53a7a839d4321edfcf8d6967457222302b3f477e5
 1571	2026114175	evento	completo	EV-01+tr2	ev=Disconf	OK af3917518626511d191c39dd942fe8b64a7697513010ed94945feb1be1f93515
 1572	2026114176	de	libre	DE-29/xml	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -1593,8 +1593,8 @@
 1590	2026114194	de	completo	DE-21/obj	iTiDE=5	OK 4ddfcdbede1d9550a0e0392e3163e560dd9c95ad2e4d8525780aef4fdffdc163
 1591	2026114195	evento	completo	EV-03	ev=Can	OK 14580d08ba97013949a6ec361cbd3220fd4f04ff5f449da6a508b09ae3062144
 1592	2026114196	de	libre	DE-22/xml	iTiDE=6	OK bea009ad2458dad91a864201107f6fd9b0e37cc25ad52f7f21fadc39e23eb28a
-1593	2026114197	evento	libre	EV-06	ev=Inu	OK e69cbb16be0468c42c7b73f619216bbe6d3395c6757b9ae2761f6a271b88af55
-1594	2026114198	de	completo	DE-23/obj	iTiDE=7	OK 956bb0b2fa3a7961c8c96d0827a0c7f499e6b2b37766056a0a1b91b7e11964b0
+1593	2026114197	evento	libre	EV-06	ev=Inu	ERROR FieldRuleException
+1594	2026114198	de	completo	DE-23/obj	iTiDE=7	OK a272fa73efcbada934a545714e3733062bb3b1db79cb9a751511a156efb33f98
 1595	2026114199	evento	completo	EV-05	ev=NotRec	OK 9066a520d514e9a13f464c1ac10ebfb12fdece4317433752c050d294d48c420b
 1596	2026114200	de	libre	DE-25/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1597	2026114201	evento	libre	EV-01+notRec2	ev=Nom	OK a1db854b8fe77e930b7e99396720ab44c7298507a41b2d1e8beaa30864a573aa
@@ -1609,7 +1609,7 @@
 1606	2026114210	de	completo	DE-15/xml	iTiDE=1	OK ec3a226f2db51fd4677bcfe58967f90cff31d75f14644232a19cdec039be2e17
 1607	2026114211	evento	completo	EV-01+tr4	ev=Can	OK f8baf215418d45ef524da7b54f66e71c0cac47381bca651459013f91e1c58d37
 1608	2026114212	de	libre	DE-21/obj	iTiDE=5	OK fb4d43a02d354eb84997fae9764b2aa03023a4ac16b0bab1763c4c90c19e9d60
-1609	2026114213	evento	libre	EV-02	ev=Tr	OK 964dc49b5a274a01abd6049c8b9b95398f55b126bedb4af7f211b2feb8796189
+1609	2026114213	evento	libre	EV-02	ev=Tr	ERROR FieldRuleException
 1610	2026114214	de	completo	DE-18/xml	iTiDE=1	OK 7f631c0aede0d65339283e0902a6501acff251c846bf64c8863ab48e03d177d8
 1611	2026114215	evento	completo	EV-01	ev=Inu	OK 5fbdff5a87c424fc64a33d04cab04ef87501d7e6bf2716f056b4612b83d846ed
 1612	2026114216	de	libre	DE-23/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -1622,8 +1622,8 @@
 1619	2026114223	evento	completo	EV-06	ev=NotRec	OK b383b91bbba15d72b5be5d615f928a5d1f7a0031c7d19387681b05e9fc9f67db
 1620	2026114224	de	libre	DE-10/obj	iTiDE=1	OK abcef07c38c88531b8fc6c7a1806048d4828194d5c449d8bc2b965a08cc172fd
 1621	2026114225	evento	libre	EV-06	ev=ninguno	OK 03b546893b249f179aae1b3ead1e35d8244ded413c279759d846e09779c6d4e1
-1622	2026114226	de	completo	DE-07/xml	iTiDE=1	OK 51334613c4c0739a9b0ff4eb3a6f3c2315d67742eeda033efa0905d3294eb82c
-1623	2026114227	evento	completo	EV-05	ev=NotRec	OK 79b5f4b16de053f96ad3ba4aaa146392273c94bd334153dc28d5a1c0981a9e15
+1622	2026114226	de	completo	DE-07/xml	iTiDE=1	ERROR SifenException[E605b] raiz=FieldRuleException
+1623	2026114227	evento	completo	EV-05	ev=NotRec	ERROR FieldRuleException
 1624	2026114228	de	libre	DE-12/obj	iTiDE=1	OK 0d86ce2395e3ac1f137285c033a3b6f7f891e2ead8bdb1ca81c9865fe8b0032d
 1625	2026114229	evento	libre	EV-01+descon1	ev=Descon+Nom	OK 66efa372867124a4e0a5c8dfb6557b4dafbebbf6b09ac9411e2f50b8e7b5b70b
 1626	2026114230	de	completo	DE-09/xml	iTiDE=1	OK 5f502ab425d584ad5d73cf47d3808d88a8351bec8d9e8e71b46b862979de485b
@@ -1645,11 +1645,11 @@
 1642	2026114246	de	completo	DE-07/obj	iTiDE=1	OK 0bf18cc315c8b85e43c147f4c345386e1a98c237c35ac785e21b8262055a7805
 1643	2026114247	evento	completo	EV-04	ev=Descon	OK af649a270acefd135597e8a25130bf784ed18eaba1e2fae023ee53e2ec2fca88
 1644	2026114248	de	libre	DE-09/xml	iTiDE=1	OK 59f64df766f22af33f1b5767fa5e43842d5e73c4a351679b8decff5f1d958bfb
-1645	2026114249	evento	libre	EV-01+notRec1	ev=Nom	OK 7e280221c9207fab246cb5baafcbd494a696e3a3508a8883b111fc508e468fa4
+1645	2026114249	evento	libre	EV-01+notRec1	ev=Nom	ERROR FieldRuleException
 1646	2026114250	de	completo	DE-09/obj	iTiDE=1	OK b18d1df04dc7b576e094e8a6b77b77d211582734bc1c8eba2da2ffcf8f1d983e
 1647	2026114251	evento	completo	EV-06	ev=NotRec	OK 37ede22de423187d94de6de3fe9d53c495bb3fa18210bace86910c8580eb693b
 1648	2026114252	de	libre	DE-11/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1649	2026114253	evento	libre	EV-01+descon1	ev=Nom	OK b60109d636e71687be18dd42ffcd8f1c054d484e91bd4f141e1b11ee96a492a5
+1649	2026114253	evento	libre	EV-01+descon1	ev=Nom	ERROR FieldRuleException
 1650	2026114254	de	completo	DE-12/obj	iTiDE=1	OK a081c821b7c86a95d469fc6cae7e103b9eb24e96b3ac713f51820666fa1ce357
 1651	2026114255	evento	completo	EV-01+notRec2	ev=Can	OK a89268c6457a334d2b984c4266e19ecca137e4832a31ae26cebeecdc0bb4259a
 1652	2026114256	de	libre	DE-27/obj	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -1657,7 +1657,7 @@
 1654	2026114258	de	completo	DE-24/xml	iTiDE=1	OK efc1a94196e0130d5d660acd1ac622019fb78104ea42eaeb68dac0faa883b7cb
 1655	2026114259	evento	completo	EV-01+notRec2	ev=Can	OK 37b8c12c4406e56a67e7c682e830dc030416dbf5cb6ac1571c5c725f810c73ab
 1656	2026114260	de	libre	DE-30/obj	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1657	2026114261	evento	libre	EV-01+tr1	ev=Inu	ERROR SifenException[JBS-FIRMA-03] raiz=ResourceResolverException
+1657	2026114261	evento	libre	EV-01+tr1	ev=Inu	ERROR FieldRuleException
 1658	2026114262	de	completo	DE-26/xml	iTiDE=1	OK cb22b70ecf088d6025613eb26aefc0111e0f90d47e4652ce1909da3ed02b0312
 1659	2026114263	evento	completo	EV-01+descon2	ev=Tr	OK 1a446d3e31106a9dad450777c53b259c8974548dec25f3e5bf2020f17f1bfb9f
 1660	2026114264	de	libre	DE-32/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -1670,7 +1670,7 @@
 1667	2026114271	evento	completo	EV-01+tr4	ev=Conf	OK 037ed5de1d82c6b3fe1fc92c98b646e09371a08ef474dbe3c1dfe25d52ca699a
 1668	2026114272	de	libre	DE-22/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1669	2026114273	evento	libre	EV-05	ev=Disconf	OK 4735275aff39dc435e98c08344d46024362c948feb17168664119ed80955433d
-1670	2026114274	de	completo	DE-23/obj	iTiDE=7	OK f39f40f909fa437fe4bf2449bf982f2b0f2e73e263c56b5c9bf7a677666747f7
+1670	2026114274	de	completo	DE-23/obj	iTiDE=7	OK 4284df74b88d07804af504d52b587e00a80da7bd14bf4b9ecbc74fa285ed5e55
 1671	2026114275	evento	completo	EV-04	ev=Descon	OK 5352fb03fd8e048fc518fa3edebfb47afe693df232125e5336ebaa267c9e042b
 1672	2026114276	de	libre	DE-24/xml	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1673	2026114277	evento	libre	EV-01+notRec2	ev=Inu	OK 683dcf8c1d5551d0bdb6f56417d197254907b91704691a71fb77ffd42b73e254
@@ -1684,7 +1684,7 @@
 1681	2026114285	evento	libre	EV-01+tr2	ev=Disconf	OK 3707da9ed256b54a815ed8c28ce7c24cfbe472f758e89d649f10da4cbcac23c7
 1682	2026114286	de	completo	DE-29/obj	iTiDE=1	OK 5b7f2d83d3e731a6f6da27ddd358b76e35ea16eeb337c9402ce428728b24d726
 1683	2026114287	evento	completo	EV-01+tr1	ev=Tr	OK 7b5c2b8803c9cbd73bb3e297a6632a9aa7ec1e1b639901dbfd39c02c83646bd6
-1684	2026114288	de	libre	DE-13/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+1684	2026114288	de	libre	DE-13/xml	iTiDE=4	ERROR SifenException[D018] raiz=FieldRuleException
 1685	2026114289	evento	libre	EV-01+tr2	ev=Descon	OK 399af1056d9861b74419fbb1b24965040fde556886a02d4f670e4fc5b2570a4b
 1686	2026114290	de	completo	DE-14/obj	iTiDE=1	OK 3d7086b0100ee71892e686c8e5b52bb179f0e6eddc02bd013292905c82a367cb
 1687	2026114291	evento	completo	EV-01+descon2	ev=Nom	OK 955ed6f85706ad4263a4eded3ad69398e594c26d22fa44dc28e4c816e242e111
@@ -1692,7 +1692,7 @@
 1689	2026114293	evento	libre	EV-01+tr4	ev=NotRec	OK c8ffc6384014b5ad414b6da768dc88b9148c66d5e5a7de24bcef0180aa1b66a4
 1690	2026114294	de	completo	DE-16/obj	iTiDE=1	OK 9ddafa9f43ff0544331f37be5494648e4b89d02897677cadf0e3f3a8f74acb9a
 1691	2026114295	evento	completo	EV-01+tr3	ev=Disconf	OK 8069a87ddd01bb903db071c1c6e46d39863cb7d74316168cb745119c62df9080
-1692	2026114296	de	libre	DE-17/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+1692	2026114296	de	libre	DE-17/xml	iTiDE=5	ERROR SifenException[D018] raiz=FieldRuleException
 1693	2026114297	evento	libre	EV-01	ev=Can	OK db5b6f1d0673ca06ba3bded586e8186cc773de80a0164ca262e6c04ae845a427
 1694	2026114298	de	completo	DE-18/obj	iTiDE=1	OK 20eb48eb89a87e773e61e3bd182db9da20b650d85c482a1f45972bee58d4afea
 1695	2026114299	evento	completo	EV-01+tr5	ev=Conf	OK 1d30fa6d100d7cf0c73a6f4b93e7a91b895dfc6d4e3360c2f009797012fd0e95
@@ -1705,7 +1705,7 @@
 1702	2026114306	de	completo	DE-19/obj	iTiDE=1	OK 821545668fba6eb29f441f64ebc308c45c1c642c2c36f64f049d4c10513664be
 1703	2026114307	evento	completo	EV-01	ev=Can	OK b5fe863a5809428fd1db273542d20cbee00dade0676e7bcde57dc15f9e5f0c9e
 1704	2026114308	de	libre	DE-21/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1705	2026114309	evento	libre	EV-04	ev=Nom	OK 267bcc684ef494e7e39bee2c4eab34ef49466e4a322cbecaddfb126e4bbde828
+1705	2026114309	evento	libre	EV-04	ev=Nom	ERROR FieldRuleException
 1706	2026114310	de	completo	DE-22/obj	iTiDE=6	OK 3826c783e10d4e264e0eb1de4ed0e2efe2eafab1770c8a466aef18167cf8c169
 1707	2026114311	evento	completo	EV-03	ev=Tr	OK 744d9fa8e4303c06becc208cac26e60241e4bb0c13aa6178693ae2518a859816
 1708	2026114312	de	libre	DE-23/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -1715,7 +1715,7 @@
 1712	2026114316	de	libre	DE-25/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1713	2026114317	evento	libre	EV-01+descon1	ev=Disconf	OK 89b95367ee9ba1e257556bb5768aa1707d4497f2c07329941fee0d8b7c4195d1
 1714	2026114318	de	completo	DE-26/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1715	2026114319	evento	completo	EV-01+notRec2	ev=Inu	OK 3fe965500021f42125f7e3e7a2134ee600772b4ce6ccbbc46bb0109be98151f7
+1715	2026114319	evento	completo	EV-01+notRec2	ev=Inu	ERROR FieldRuleException
 1716	2026114320	de	libre	DE-10/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1717	2026114321	evento	libre	EV-01+notRec2	ev=Inu	OK a737f5a1f9d7376eb84475e79b95e690757d0d9bbf1c719fc84da134ed0e0f01
 1718	2026114322	de	completo	DE-11/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -1724,7 +1724,7 @@
 1721	2026114325	evento	libre	EV-01+tr1	ev=Inu	OK 249a0f2a2afa4ea8792fc25be50d1063bbe5986518c209d905a95a089186ddf1
 1722	2026114326	de	completo	DE-13/obj	iTiDE=1	OK e91c1aadaad2289295030720d247fbec458027da6fd4cffdbef72a052eda11a3
 1723	2026114327	evento	completo	EV-01+descon1	ev=NotRec	ERROR NullPointerException
-1724	2026114328	de	libre	DE-14/xml	iTiDE=1	OK 4db23174881f8983289e2e6b086560a0235a40aaab8904a3806ed37e04ca0815
+1724	2026114328	de	libre	DE-14/xml	iTiDE=1	ERROR SifenException[H016] raiz=FieldRuleException
 1725	2026114329	evento	libre	EV-01+tr3	ev=Nom	OK 57c60259f7945a0e7c592302f116e2ae9e92e88d0d144a434604e2e6af4a70cf
 1726	2026114330	de	completo	DE-15/obj	iTiDE=1	OK 3f44d52f805996865d28e6def53020f7315055d4b8c74f967dbbe92f155c8066
 1727	2026114331	evento	completo	EV-01+tr2	ev=Conf	OK f2ddc2203688d54819c86071c2a2088bf6a36f77a13722c6664b5de39de798d3
@@ -1749,9 +1749,9 @@
 1746	2026114350	de	completo	DE-12/xml	iTiDE=1	OK 584a53b4a83b16700d78b1b4e4a2eaa6c7ef2a13a1a7d65ab1250cc58f12dd76
 1747	2026114351	evento	completo	EV-01+descon2	ev=Conf	OK 7b7438db8dd9c59f0e79f979d13ad77ee1080c6bb77254a8b6ebf2494993359c
 1748	2026114352	de	libre	DE-27/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1749	2026114353	evento	libre	EV-01+tr1	ev=Inu	OK e1372661dcf2e4783fdbc27dcff27b836c9d630e1e71f09ab3f6701c00ea8c0b
+1749	2026114353	evento	libre	EV-01+tr1	ev=Inu	ERROR FieldRuleException
 1750	2026114354	de	completo	DE-28/obj	iTiDE=1	OK 447aedbe699edc3a70fd58d82e663d9c3672d0a070eb4d7e8d9f59cf3bd11f53
-1751	2026114355	evento	completo	EV-01+descon2	ev=Tr	OK 67239f7ab1745f5d78dbd2bb7ab61cde1e7216f125b39578c6315d5d36c9d3e4
+1751	2026114355	evento	completo	EV-01+descon2	ev=Tr	ERROR FieldRuleException
 1752	2026114356	de	libre	DE-30/xml	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1753	2026114357	evento	libre	EV-01+tr3	ev=Can	ERROR SifenException[JBS-FIRMA-03] raiz=ResourceResolverException
 1754	2026114358	de	completo	DE-30/obj	iTiDE=1	OK e55681bf29228efa3ef330de3b091b05fdb6b7abd0123e233da01444fc7f8486
@@ -1767,8 +1767,8 @@
 1764	2026114368	de	libre	DE-26/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1765	2026114369	evento	libre	EV-01+notRec1	ev=Tr	OK 2267fc25b2ec5d514ce2437dd30fd1cf1eba59c5cc91e765c3895b863ee00663
 1766	2026114370	de	completo	DE-23/xml	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1767	2026114371	evento	completo	EV-06	ev=Nom	OK a775ea00b67bf1359304feb106853629963e24fe164d763bdb286cf6fea66bb1
-1768	2026114372	de	libre	DE-28/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+1767	2026114371	evento	completo	EV-06	ev=Nom	ERROR FieldRuleException
+1768	2026114372	de	libre	DE-28/obj	iTiDE=6	ERROR SifenException[D018] raiz=FieldRuleException
 1769	2026114373	evento	libre	EV-01+descon2	ev=Disconf	OK c50414ff9c7b9821675dd8ce0a11e3a9069dce74cc9dd771d9a66069156f04af
 1770	2026114374	de	completo	DE-25/xml	iTiDE=1	OK 754b6082916e683629a4625fe15ee0615f237fbc9a6f7476d9929f1f319d6398
 1771	2026114375	evento	completo	EV-01+notRec2	ev=Descon	OK 3227320a5f35b0d8ecba34e2d1266254234e2cc543b8ae159021c0c5b2fc69b5
@@ -1807,7 +1807,7 @@
 1804	2026114408	de	libre	DE-16/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1805	2026114409	evento	libre	EV-01+tr4	ev=Nom	OK 00446a0b5d3ccf6e36908be26206edf714f746d59dcc5c3e54a82b8796300b43
 1806	2026114410	de	completo	DE-17/obj	iTiDE=1	OK 5533df818b0c33cde72214dc3387905e5379fcb0fc8265115392effade8b088d
-1807	2026114411	evento	completo	EV-01+tr3	ev=Inu	OK 0e3d848567bc8939784f00b50021184ff000a35b90f53ed4cf35e51dd33dbe44
+1807	2026114411	evento	completo	EV-01+tr3	ev=Inu	ERROR FieldRuleException
 1808	2026114412	de	libre	DE-18/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1809	2026114413	evento	libre	EV-02	ev=Descon	ERROR NullPointerException
 1810	2026114414	de	completo	DE-19/obj	iTiDE=1	OK 7aca1bf6484892bf32c12a105bc7d7551f7bea92527115944d4fb673e508ab9d
@@ -1841,7 +1841,7 @@
 1838	2026114442	de	completo	DE-13/obj	iTiDE=1	OK 9741c471a9027c65a3e64a9b34a1524d34e37f45d7514ab77926edafbe29a428
 1839	2026114443	evento	completo	EV-01+descon2	ev=Nom	OK 67c11f1c8b69d0f348861f00ceed1b022ec43c8ab802d21eed1d406f8c1b04fc
 1840	2026114444	de	libre	DE-15/xml	iTiDE=1	OK 3cc79b67776c8f991763e2bd6580984549e980b5520dc8ee8257fbb8007195dd
-1841	2026114445	evento	libre	EV-01+tr3	ev=NotRec	OK 9dfa5d800ce0a8eb8381b55a596105e70ef46b6d788c61f71e87202f65de9c4b
+1841	2026114445	evento	libre	EV-01+tr3	ev=NotRec	ERROR FieldRuleException
 1842	2026114446	de	completo	DE-16/obj	iTiDE=1	OK 91c904fdd64a0c8edc78c0cc203c242a8969e61097d9b025d0da6143e448bd8f
 1843	2026114447	evento	completo	EV-01+tr2	ev=NotRec+Descon	ERROR NullPointerException
 1844	2026114448	de	libre	DE-31/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
@@ -1858,12 +1858,12 @@
 1855	2026114459	evento	completo	EV-01	ev=Inu	OK 63f42a113f430f2ece11890a216b62bf1c7e91aa6ac4380c3ea6500ac620eff3
 1856	2026114460	de	libre	DE-06/xml	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1857	2026114461	evento	libre	EV-05	ev=Tr	ERROR NullPointerException
-1858	2026114462	de	completo	DE-07/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=ArithmeticException
+1858	2026114462	de	completo	DE-07/obj	iTiDE=1	ERROR SifenException[JBS-F-05] raiz=FieldRuleException
 1859	2026114463	evento	completo	EV-03	ev=Tr	OK 57a859d2543abffa98a8f02a0e775e489387008c9b7c2a75843dbcebcd7e3de5
 1860	2026114464	de	libre	DE-26/xml	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1861	2026114465	evento	libre	EV-01+descon1	ev=Can	OK 5e94142790f8eba3a487a883113b2fe459f61ec28507b6db560ebd242fd33b15
 1862	2026114466	de	completo	DE-27/obj	iTiDE=1	OK 205e3bfac2f5abb7eeed46a1cdf2774bf312d92d33eafbabc2941d599933a05d
-1863	2026114467	evento	completo	EV-01+notRec2	ev=Tr	OK 66be14bada3adc183466a87ab5e242d7b8d03d4a45ea3bd65721d28fa3086122
+1863	2026114467	evento	completo	EV-01+notRec2	ev=Tr	ERROR FieldRuleException
 1864	2026114468	de	libre	DE-28/xml	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1865	2026114469	evento	libre	EV-01+tr2	ev=Conf+Tr	OK 1ae90cbe16a4bac928a0357748750792000a191f3617685047f2b03d82f0bba0
 1866	2026114470	de	completo	DE-29/obj	iTiDE=1	OK 97dd863eda12c9531f4e717512a5d98d43bd548fdddabd8fa3494d5a90a4e24d
@@ -1875,7 +1875,7 @@
 1872	2026114476	de	libre	DE-32/xml	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1873	2026114477	evento	libre	EV-01	ev=NotRec	ERROR NullPointerException
 1874	2026114478	de	completo	DE-01/xml	iTiDE=1	OK f13c6aa794a00eb2accb896568a8b8373fa0d39bf37252a69a83ff7afd3e51a8
-1875	2026114479	evento	completo	EV-01+tr5	ev=Nom	OK c85a36d1e66ee8cc2f415b746e476720c50f517e8216e0b4701275b40f101eac
+1875	2026114479	evento	completo	EV-01+tr5	ev=Nom	ERROR FieldRuleException
 1876	2026114480	de	libre	DE-17/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1877	2026114481	evento	libre	EV-01	ev=NotRec	OK ff8791ba95762c4b08bf0367340ff4b2e5a4f40be80b2ccf2556d0e119737403
 1878	2026114482	de	completo	DE-18/obj	iTiDE=1	OK 89f271e32906be481e9ac64709664e3abddfdd2d9ea5d107b27a616b460ffa66
@@ -1910,8 +1910,8 @@
 1907	2026114511	evento	completo	EV-02	ev=NotRec	OK e269e2352acc1c3ce897e5f825aa495abfa2f09c820442a6d747a2eca2821fb4
 1908	2026114512	de	libre	DE-07/obj	iTiDE=7	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1909	2026114513	evento	libre	EV-03	ev=NotRec+Conf	ERROR NullPointerException
-1910	2026114514	de	completo	DE-03/xml	iTiDE=1	OK b824967749dd12a418d21213227c62d79287809474bc992459905e719a89e3e8
-1911	2026114515	evento	completo	EV-02	ev=Inu	OK 63cc048b65978509a24f222479f274b472ab63b562066fdef7205a5bd931a269
+1910	2026114514	de	completo	DE-03/xml	iTiDE=1	ERROR SifenException[E605b] raiz=FieldRuleException
+1911	2026114515	evento	completo	EV-02	ev=Inu	ERROR FieldRuleException
 1912	2026114516	de	libre	DE-09/obj	iTiDE=3	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1913	2026114517	evento	libre	EV-05	ev=Tr	OK 8db88e922332a419d300a2202a9b9356431fcc18b615cc204b65dd359f2f52e6
 1914	2026114518	de	completo	DE-06/xml	iTiDE=1	OK 8f11dc160febd592d99397f21d68f6762d1cec4763e9e7deeacef29e606c579b
@@ -1933,20 +1933,20 @@
 1930	2026114534	de	completo	DE-32/xml	iTiDE=1	OK 52f9c1a9a9c0b4cffad309988fd82a026b212c7337b45c58c2516bb11145e4e6
 1931	2026114535	evento	completo	EV-01	ev=Descon	OK fa2d02566ce05b1caeb1e3a87de047883ebfc3c834f33c4eadc03edf69803ecc
 1932	2026114536	de	libre	DE-05/xml	iTiDE=1	OK 4f790bb4adeb78a3bff2b581bc5450c6739c75a1358faf1e6164f84f810c9f4c
-1933	2026114537	evento	libre	EV-04	ev=NotRec	OK 45271475fa4a80cd6e166fc766a00690e2971f98e9755a2a932b4bf0bd6c7a82
+1933	2026114537	evento	libre	EV-04	ev=NotRec	ERROR FieldRuleException
 1934	2026114538	de	completo	DE-06/obj	iTiDE=1	OK b0c674d8c3ad8a8151e1041a1a27bf246c6b7c1f08e756036a8f3f7076e65bc9
 1935	2026114539	evento	completo	EV-03	ev=NotRec	OK 610d43a36d40eb2854923bceb21ed49e3a66c48a18e0989957cb3a93c3ebde43
 1936	2026114540	de	libre	DE-08/xml	iTiDE=2	OK cbb022cdbba3f521599a4897f414de29b4b64892e6810314defb3ac07dafd799
 1937	2026114541	evento	libre	EV-06	ev=Descon	ERROR NullPointerException
 1938	2026114542	de	completo	DE-08/obj	iTiDE=1	OK c4ca7ae0e977cfebc4e4c6ce087f4ba4a12362833e24e064c9a5624384077b9f
-1939	2026114543	evento	completo	EV-05	ev=Nom	OK d1ff7afe63eb373a8381e55d8b831d41d3fcca99cf6e25cb66e55e39542de615
+1939	2026114543	evento	completo	EV-05	ev=Nom	ERROR FieldRuleException
 1940	2026114544	de	libre	DE-24/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1941	2026114545	evento	libre	EV-06	ev=Tr	OK cc1f14e9089be81bade1f4fb7d9a1cb91243b170c59135b489074cc332ea5fbd
+1941	2026114545	evento	libre	EV-06	ev=Tr	ERROR FieldRuleException
 1942	2026114546	de	completo	DE-21/xml	iTiDE=5	OK 6d77ab295b5e44c46dee0625c8ca35873cabe9679df4eb10ff50fccce6522e73
 1943	2026114547	evento	completo	EV-05	ev=Descon	OK 938fbdf1a89abf8f582899409ed181a30a564f7ca986648e4cb7625b96dd1437
 1944	2026114548	de	libre	DE-26/obj	iTiDE=5	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
-1945	2026114549	evento	libre	EV-01+notRec2	ev=Inu+Conf	OK fd90d90831e2af14a853d2fb3acc29916f1aa25fc526b542b812decbfad81ed6
-1946	2026114550	de	completo	DE-23/xml	iTiDE=7	OK 3ba0615cdfa3b77722427a2d7294c2af4fc76dfc356fb5c421aca1d3f2a71e21
+1945	2026114549	evento	libre	EV-01+notRec2	ev=Inu+Conf	ERROR FieldRuleException
+1946	2026114550	de	completo	DE-23/xml	iTiDE=7	OK ea101267e8eaa28a8e84aa4f993a7a9ae210e0ce899e859f559ceb61a0ddc6ad
 1947	2026114551	evento	completo	EV-01+notRec1	ev=Disconf	OK 5cb0998584d4f0a5114ff3af12a668dfef3a92f88e39be798bc98ea314cd55e5
 1948	2026114552	de	libre	DE-29/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1949	2026114553	evento	libre	EV-01+descon2	ev=Inu	ERROR NullPointerException
@@ -1959,10 +1959,10 @@
 1956	2026114560	de	libre	DE-21/xml	iTiDE=4	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1957	2026114561	evento	libre	EV-04	ev=Can+NotRec	OK 292609f601b562ab9ab793c6b8d26933856f17b2e422833c409aae7e38d0048d
 1958	2026114562	de	completo	DE-22/obj	iTiDE=6	OK f67b33d5083a6c0041f7ed0732f85a980dedade502e6989a83e57b3732083392
-1959	2026114563	evento	completo	EV-03	ev=Inu+Descon	OK 22702a50a962af57d70c60f3a2ebcd2b9e6867bc8672dd82faa4fed2c99cb1b1
+1959	2026114563	evento	completo	EV-03	ev=Inu+Descon	ERROR FieldRuleException
 1960	2026114564	de	libre	DE-23/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1961	2026114565	evento	libre	EV-01+notRec1	ev=Descon	ERROR NullPointerException
-1962	2026114566	de	completo	DE-24/obj	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=ArithmeticException
+1962	2026114566	de	completo	DE-24/obj	iTiDE=1	ERROR SifenException[JBS-F-05] raiz=FieldRuleException
 1963	2026114567	evento	completo	EV-06	ev=Tr	OK 51dfacc6b2884db42c6e4528cead60ed76b1a1e403695488779670fbd86e21da
 1964	2026114568	de	libre	DE-25/xml	iTiDE=1	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
 1965	2026114569	evento	libre	EV-01+descon1	ev=Conf	ERROR NullPointerException
@@ -1988,7 +1988,7 @@
 1985	2026114589	evento	libre	EV-02	ev=Tr	OK 4fa941569169a7923d8e580517c666de27fab404af68365ddc109128a3c58d07
 1986	2026114590	de	completo	DE-20/obj	iTiDE=4	OK 22feb59927ef5d6de6cd987cf3022228705b151c7fc0c83e8b935c4cd8facf82
 1987	2026114591	evento	completo	EV-01	ev=Conf	ERROR NullPointerException
-1988	2026114592	de	libre	DE-11/obj	iTiDE=6	ERROR SifenException[JBS-INT-00] raiz=NullPointerException
+1988	2026114592	de	libre	DE-11/obj	iTiDE=6	ERROR SifenException[D018] raiz=FieldRuleException
 1989	2026114593	evento	libre	EV-01+notRec1	ev=Descon	ERROR NullPointerException
 1990	2026114594	de	completo	DE-07/xml	iTiDE=1	OK 8c35e81000ec7cf8b79a3934f147a6296667892cabddb8acaadbe1d2b3adb225
 1991	2026114595	evento	completo	EV-06	ev=Tr	OK b00ee97909c923f13c71adab7e33a0191edc66c502c686e1577063df4ba05c58

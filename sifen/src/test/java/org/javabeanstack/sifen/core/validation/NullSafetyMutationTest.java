@@ -453,6 +453,13 @@ public class NullSafetyMutationTest {
                     sujeto.generarSinValidacion(base);
                     return hallazgo(sujeto, punto, ruta, Clase.INFORMATIVO, "opcional; coherencia en otra ruta: " + resumen(nuevos));
                 } catch (Exception e) {
+                    // §7.8 (E3-02): desde la tanda de defectos el armado sin validar da el código de la misma regla que
+                    // reporta la validación (E605b con la entrega inicial anulada): es la misma coherencia, en otra ruta
+                    if (e instanceof org.javabeanstack.sifen.core.exceptions.SifenException se
+                            && nuevos.stream().anyMatch(n -> n.getCode().equals(se.getCode()))) {
+                        return hallazgo(sujeto, punto, ruta, Clase.INFORMATIVO, "coherencia en otra ruta; el armado da la misma regla: "
+                                + resumen(nuevos));
+                    }
                     return hallazgo(sujeto, punto, ruta, Clase.RUTA_DISTINTA, "reportado en otra ruta: " + resumen(nuevos)
                             + " (el fork falla: " + SoporteValidacion.describir(e) + ")");
                 }

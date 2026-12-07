@@ -85,16 +85,16 @@ public final class TrGeVeNomXml {
 
         out.text(out.add(g, ID), rGEveNom.getId());
         out.text(out.add(g, M_OT_EVE), rGEveNom.getmOtEve());
-        out.value(out.add(g, I_NAT_REC), rGEveNom.getiNatRec());
-        out.value(out.add(g, I_TI_OPE), rGEveNom.getiTiOpe());
+        out.requiredNonZero(g, I_NAT_REC, rGEveNom.getiNatRec(), "JBS-EVENTO-31", "rEve.gGroupTiEvt.rGeVeNom.iNatRec"); // E3-04 (§7.8)
+        out.requiredNonZero(g, I_TI_OPE, rGEveNom.getiTiOpe(), "JBS-EVENTO-32", "rEve.gGroupTiEvt.rGeVeNom.iTiOpe"); // E3-04 (§7.8)
         out.text(out.add(g, C_PAIS_REC), rGEveNom.getcPaisRec());
         out.text(out.add(g, D_DES_PAIS_RE), rGEveNom.getdDesPaisRe());
         if (rGEveNom.getiNatRec() == 1) {
-            out.value(out.add(g, I_TI_CONT_REC), rGEveNom.getiTiContRec());
+            out.requiredNonZero(g, I_TI_CONT_REC, rGEveNom.getiTiContRec(), "GENFE007", "rEve.gGroupTiEvt.rGeVeNom.iTiContRec"); // E3-04 (§7.8)
             out.text(out.add(g, D_RUC_REC), rGEveNom.getdRucRec());
             out.value(out.add(g, D_DV_REC), rGEveNom.getdDVRec());
         } else {
-            out.value(out.add(g, I_TIP_ID_REC), rGEveNom.getiTipIDRec());
+            out.requiredNonZero(g, I_TIP_ID_REC, rGEveNom.getiTipIDRec(), "GENFE010", "rEve.gGroupTiEvt.rGeVeNom.iTipIDRec"); // E3-04 (§7.8)
             // I0-12: sin el literal «null» (GENFE011 es obligatorio con GENFE010: lo exige la validación de eventos)
             if (rGEveNom.getdDTipIDRec() != null) {
                 out.text(out.add(g, D_D_TIP_ID_REC), rGEveNom.getdDTipIDRec());

@@ -83,10 +83,10 @@ public final class TgValorItemXml {
                              TTImp iTImp, BigDecimal dCantProSer, CMondT cMoneOpe, XmlOut out) throws SOAPException {
         Objects.requireNonNull(gValorItem); // NPE antes de escribir nada, como la llamada sobre null
         SOAPElement g = out.add(gCamItem, G_VALOR_ITEM);
-        out.value(out.add(g, D_P_UNI_PRO_SER), gValorItem.getdPUniProSer());
+        out.required(g, D_P_UNI_PRO_SER, gValorItem.getdPUniProSer(), "JBS-E-80", "gDtipDE.gCamItem[].gValorItem.dPUniProSer"); // E3-03 (§7.8)
 
         if (dCondTiCam != null && dCondTiCam.getVal() == 2)
-            out.value(out.add(g, D_TI_CAM_IT), gValorItem.getdTiCamIt());
+            out.required(g, D_TI_CAM_IT, gValorItem.getdTiCamIt(), "E725", "gDtipDE.gCamItem[].gValorItem.dTiCamIt"); // E3-03 (§7.8)
 
         // Punto 1: se pide a calc, se entrega por la base y se escribe desde el getter (escala 0 en PYG, 2 en otra
         // moneda; am2811)

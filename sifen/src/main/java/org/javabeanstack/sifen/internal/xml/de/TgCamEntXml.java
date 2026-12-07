@@ -86,7 +86,7 @@ public final class TgCamEntXml {
             out.text(out.add(g, D_DES_DIS_ENT), gCamEnt.getdDesDisEnt());
         }
 
-        out.value(out.add(g, C_CIU_ENT), gCamEnt.getcCiuEnt());
+        out.requiredNonZero(g, C_CIU_ENT, gCamEnt.getcCiuEnt(), "JBS-E-169", "gDtipDE.gTransp.gCamEnt[].cCiuEnt"); // E3-04 (§7.8)
         out.text(out.add(g, D_DES_CIU_ENT), gCamEnt.getdDesCiuEnt());
 
         if (gCamEnt.getdTelEnt() != null)
