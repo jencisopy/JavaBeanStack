@@ -108,8 +108,13 @@ public class ApiSignaturesTest {
     static final List<String> MODELO = List.of(R + "core.beans.DocumentoElectronico", R + "core.beans.EventosDE");
     /** Paquetes enteros del modelo de entrada (D35). */
     static final List<String> PAQUETES_MODELO = List.of(R + "core.fields.request.de", R + "core.fields.request.event");
-    /** Paquete entero con la regla completa: los enums del MT. */
-    static final List<String> PAQUETES_COMPLETOS = List.of(R + "core.types");
+    /**
+     * Paquetes enteros con la regla completa: los enums del MT y la entrada neutra (plan JBSENT, §2.1, D38), cuyos
+     * tipos de primer nivel son todos {@link Provisional} ({@link #todoApiEntradaEsProvisional}).
+     */
+    static final List<String> PAQUETES_COMPLETOS = List.of(R + "core.types", R + "api.entrada");
+    /** La entrada neutra (plan JBSENT): todo provisional (D38). */
+    static final String API_ENTRADA = R + "api.entrada";
 
     // ------------------------------------------------------------------ tests
 
@@ -192,6 +197,25 @@ public class ApiSignaturesTest {
         faltan.removeAll(actual);
         Assertions.assertTrue(sobran.isEmpty() && faltan.isEmpty(), "lo provisional cambió (regenerar la foto y anotarlo):"
                 + "\nnuevas: " + sobran + "\nperdidas: " + faltan);
+    }
+
+    /**
+     * Plan JBSENT, §2.1 (D38): todo tipo público de primer nivel de {@code api.entrada} lleva {@link Provisional}, para
+     * que sus firmas vayan a la foto provisional y ninguna a la estable. Sin este test, un tipo sin anotar haría fallar
+     * {@link #ningunaFirmaNuevaQuedaFueraDeLasFotos} con un mensaje que invita a agregarlo a la foto estable.
+     */
+    @Test
+    public void todoApiEntradaEsProvisional() throws Exception {
+        List<String> sinAnotar = new ArrayList<>();
+        for (String n : clasesDe(API_ENTRADA)) {
+            Class<?> c = Class.forName(n);
+            if (Modifier.isPublic(c.getModifiers()) && !c.isAnnotationPresent(Provisional.class)) {
+                sinAnotar.add(n);
+            }
+        }
+        Assertions.assertFalse(clasesDe(API_ENTRADA).isEmpty(), "el paquete " + API_ENTRADA + " está vacío");
+        Assertions.assertTrue(sinAnotar.isEmpty(), "tipos públicos de " + API_ENTRADA + " sin @Provisional (plan JBSENT, "
+                + "D38: todo lo de la entrada neutra es provisional):\n" + String.join("\n", sinAnotar));
     }
 
     /** M10-06: un método abstracto que no está en las fotos fijadas, en una interfaz del contrato, tiene que ser {@code default}. */
