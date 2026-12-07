@@ -104,7 +104,7 @@ public class BarridoDatosEntradaTest {
     /**
      * Defectos conocidos: valores malos que {@code validate} todavía no informa, con el código de su hallazgo. Clave:
      * {@code Clase.metodo#posición=valor}. Mientras el defecto siga, el caso no da rojo; cuando se corrija, el test pide
-     * sacarlo de acá (como {@code defectoConocidoM3_02}).
+     * sacarlo de acá.
      */
     static final Map<String, String> CONOCIDOS = new LinkedHashMap<>();
     /** Valores que la regla general da por malos y que son válidos para ese dato, con el motivo. */

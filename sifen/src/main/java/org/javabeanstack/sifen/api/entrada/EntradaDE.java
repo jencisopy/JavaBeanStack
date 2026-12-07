@@ -1678,11 +1678,7 @@ public final class EntradaDE {
          * Carga el motivo del traslado de la nota de remisión ({@code iMotEmiNR}; en la remisión, JBS-E-26).
          *
          * <p>Fuera de su tipo de documento (la nota de remisión) se carga igual y lo informa la validación: crea
-         * {@code gCamNRE} y {@code validate} da el error E500a, así que la entrada no es válida (S13, DA14). Con el
-         * motivo 5 (importación) y un transporte en una factura, el armado puede escribir {@code dNuDespImp} en el
-         * {@code gTransp} de la factura (lee el motivo de {@code gCamNRE}); con la validación previa activa ese
-         * documento no llega a firmarse, por E500a; si se firma con la validación apagada, el XML lleva ese
-         * {@code dNuDespImp}. Es comportamiento del armado, no de la entrada.</p>
+         * {@code gCamNRE} y {@code validate} da el error E500a, así que la entrada no es válida (S13, DA14).</p>
          *
          * @param motivo el motivo.
          * @return este <i>builder</i>.
@@ -1696,11 +1692,7 @@ public final class EntradaDE {
          * Carga el motivo del traslado con su código del MT (N2). Un código que no existe es un valor no admitido.
          *
          * <p>Fuera de su tipo de documento (la nota de remisión) se carga igual y lo informa la validación: crea
-         * {@code gCamNRE} y {@code validate} da el error E500a, así que la entrada no es válida (S13, DA14). Con el
-         * motivo 5 (importación) y un transporte en una factura, el armado puede escribir {@code dNuDespImp} en el
-         * {@code gTransp} de la factura (lee el motivo de {@code gCamNRE}); con la validación previa activa ese
-         * documento no llega a firmarse, por E500a; si se firma con la validación apagada, el XML lleva ese
-         * {@code dNuDespImp}. Es comportamiento del armado, no de la entrada.</p>
+         * {@code gCamNRE} y {@code validate} da el error E500a, así que la entrada no es válida (S13, DA14).</p>
          *
          * @param motivo el código.
          * @return este <i>builder</i>.

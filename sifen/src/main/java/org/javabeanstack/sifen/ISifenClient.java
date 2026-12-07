@@ -169,13 +169,6 @@ public interface ISifenClient extends AutoCloseable {
      *       paso; si el documento no se puede calcular (sin ítems, un dato que falta), el pago queda sin monto y lo
      *       informa la validación. Si después se agrega un ítem o la comisión por {@code Tg*}, el monto no se
      *       actualiza.</li>
-     *   <li><b>Importes con exponente</b> (defecto conocido del armado del XML): los importes se escriben con
-     *       {@code BigDecimal.toString()}, así que uno de escala negativa sale en el XML como {@code 1E+3} y uno menor
-     *       que 0,000001 como {@code 1E-8}. SIFEN los rechaza y {@link #validateDE} y {@link #validate(EntradaDE)} no
-     *       lo detectan, hasta que se corrija el armado. Para evitarlo: cargar el importe como texto plano
-     *       ({@code "1000"}) o con un {@code BigDecimal} armado desde texto plano o con {@code setScale}; no usar
-     *       {@code "1E+3"} ni el resultado de {@code stripTrailingZeros()} (1000 da {@code 1E+3}). Un valor menor que
-     *       0,000001 sale con exponente se cargue como se cargue: no hay forma de evitarlo desde la entrada.</li>
      * </ul>
      *
      * @param entrada la entrada neutra.
@@ -199,11 +192,6 @@ public interface ISifenClient extends AutoCloseable {
      * ({@code EntradaDE.pathOf}), y después un error por cada valor no admitido de la entrada, que siempre impide la
      * firma. No corrige nada. Si {@code isValida()}, el documento de {@code getDocumento()} está listo para
      * {@link #sign(DocumentoElectronico)}, que vuelve a validar como siempre.</p>
-     *
-     * <p><b>Lo que no detecta</b> (defecto conocido del armado del XML): un importe de escala negativa ({@code "1E+3"},
-     * o el resultado de {@code stripTrailingZeros()}) o menor que 0,000001 pasa la validación y sale en el XML con
-     * exponente, que SIFEN rechaza. Ver {@link #toDocument(EntradaDE)}: cargar los importes como texto plano o con
-     * {@code setScale}.</p>
      *
      * @param entrada la entrada neutra.
      * @return el resultado; nunca {@code null}.
