@@ -51,7 +51,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@code ISifenClient.validate(EntradaDE)} (plan JBSENT, §3.3, CA3-03; §3.6, cláusula JBS-E-49 de CA2-05; I2-10).
+ * {@code ISifenClient.validate(EntradaDE)} (CA3-03; cláusula JBS-E-49 de CA2-05; I2-10).
  *
  * <p>La base es DE-01 por la entrada con la leyenda del emisor del ambiente de pruebas (D105), que valida sin
  * errores: así cada caso mide solo lo que cambia. Los casos se derivan de los criterios, no del código: los errores de
@@ -181,7 +181,7 @@ public class ValidateEntradaTest {
         Assertions.assertEquals(largo.substring(0, 40), e.getValor());
     }
 
-    /** §3.6 (DA8): cantidadCuotas(5) sobre enCuotas(3, …): 3 cuotas, dCuotas 5 y validate informa JBS-E-49 (aviso). */
+    /** DA8: cantidadCuotas(5) sobre enCuotas(3, …): 3 cuotas, dCuotas 5 y validate informa JBS-E-49 (aviso). */
     @Test
     public void cantidadCuotasDistintaDeLasGeneradasInformaJbsE49() throws Exception {
         Credito credito = Credito.enCuotas(3, 143000, LocalDate.of(2026, 12, 23), Period.ofMonths(1)).cantidadCuotas(5).build();
@@ -201,7 +201,7 @@ public class ValidateEntradaTest {
         Assertions.assertTrue(sinAviso.getAvisos().stream().noneMatch(a -> "JBS-E-49".equals(a.getError().getCode())));
     }
 
-    /** I2-10 (DA2): credito(null) no lanza; gCamCond con iCondOpe 2 sin gPagCred, y validate informa E640. */
+    /** credito(null) no lanza; gCamCond con iCondOpe 2 sin gPagCred, y validate informa E640 (DA2; I2-10). */
     @Test
     public void creditoNuloInformaE640() throws Exception {
         EntradaDE entrada = CasosEntrada.de01SinCondicion().emisor(emisorConLeyenda().build()).credito(null).build();

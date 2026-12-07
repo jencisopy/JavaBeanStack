@@ -39,8 +39,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * CA2-10 del plan JBSENT (RF9; D40, E1-23): los getters devuelven los valores por omisión de la factura y las notas.
- * Un test por fila de «Valores por omisión» del documento de diseño: sin cargar el dato, el getter devuelve el valor;
+ * CA2-10 (RF9; D40, E1-23): los getters devuelven los valores por omisión de la factura y las notas.
+ * Un test por fila de la tabla (diseño, «Valores por omisión»): sin cargar el dato, el getter devuelve el valor;
  * cargándolo, devuelve lo cargado; los objetos que armó el integrador no cambian; y un dato cargado con un valor no
  * admitido no recibe valor por omisión.
  */
@@ -74,7 +74,7 @@ public class ValoresPorOmisionEntradaTest {
     // ------------------------------------------------------------------ DV (dDVEmi, dDVRec, dDVProTar)
 
     /**
-     * V01 (§5.6): la fila de los DV entera, los cinco datos (dDVEmi, dDVRec, dDVTrans, dDVProTar y dDVAg): sin cargar,
+     * V01: la fila de los DV entera, los cinco datos (dDVEmi, dDVRec, dDVTrans, dDVProTar y dDVAg): sin cargar,
      * {@code build()} calcula el DV sobre el RUC y el getter lo devuelve; cargado, pasa tal cual.
      */
     @Test
@@ -369,12 +369,12 @@ public class ValoresPorOmisionEntradaTest {
 
     @Test
     public void laRelevanciaDeLaMercaderiaCargadaLlegaALaFactura() {
-        // Given: un ítem con los tres datos de la relevancia cargados (I2-03, parte de M1-24 que es de la Fase 2)
+        // Given: un ítem con los tres datos de la relevancia cargados (I2-03; M1-24)
         Item conRelevancia = Item.create("A", "B").cantidad(1).relevanciaMercaderia(TcRelMerc.TOLERANCIO_DE_MERMA)
                 .cantidadQuiebraMerma("2.5").porcentajeQuiebraMerma(3).build();
         // When: pasa a una factura con items(...)
         EntradaDE factura = EntradaDE.factura().items(java.util.List.of(conRelevancia)).build();
-        // Then: los getters de la factura los devuelven tal cual (JBS-E-75 lo informa validate, §4.4, DA8)
+        // Then: los getters de la factura los devuelven tal cual (JBS-E-75 lo informa validate, DA8)
         Item i = factura.getItems().get(0);
         Assertions.assertEquals(TcRelMerc.TOLERANCIO_DE_MERMA, i.getRelevanciaMercaderia());
         Assertions.assertEquals(new BigDecimal("2.5"), i.getCantidadQuiebraMerma());

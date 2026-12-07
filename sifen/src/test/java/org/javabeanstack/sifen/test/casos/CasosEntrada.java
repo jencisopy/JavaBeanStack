@@ -61,7 +61,7 @@ import org.javabeanstack.sifen.core.types.TiTiPago;
 import org.javabeanstack.sifen.core.types.TiTipCont;
 
 /**
- * Casos de {@link CasosDePrueba} y {@link CasosFase12} armados por la entrada neutra (plan JBSENT, Fases 3 y 4): los
+ * Casos de {@link CasosDePrueba} y {@link CasosFase12} armados por la entrada neutra: los
  * mismos datos, sin ningún setter {@code Tg*}. Fijan {@code codigoSeguridad} y {@code fechaFirma} como los casos, para que el
  * XML sea el del golden (CA3-06).
  *
@@ -185,7 +185,7 @@ public final class CasosEntrada {
                 .comision(CasosFase12.COMISION);
     }
 
-    // ------------------------------------------------------------------ Fase 4: autofactura, remisión y transporte
+    // ------------------------------------------------------------------ autofactura, remisión y transporte
 
     /** La ubicación de todos los domicilios de los casos. */
     private static Ubicacion asuncion() {
@@ -347,7 +347,7 @@ public final class CasosEntrada {
                 .transporte(transporteTerrestre(marca));
     }
 
-    // ------------------------------------------------------------------ Fase 5: los casos que faltaban (§5.1)
+    // ------------------------------------------------------------------ los demás golden de CasosDePrueba
 
     /**
      * Ítem con los importes en texto, para conservar la escala del caso original (la escala cambia el XML).
@@ -591,7 +591,7 @@ public final class CasosEntrada {
                 .redondeoSedeco(false);
     }
 
-    // ------------------------------------------------------------------ Fase 5: candidatos de CasosFase12 (§5.1)
+    // ------------------------------------------------------------------ candidatos de CasosFase12
 
     /**
      * El receptor del exterior de la exportación ({@code CasosFase12.receptorExterior()}): B2F, Brasil, tipo de

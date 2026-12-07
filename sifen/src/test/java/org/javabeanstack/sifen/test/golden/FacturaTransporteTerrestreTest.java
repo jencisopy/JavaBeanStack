@@ -82,7 +82,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * La factura con transporte terrestre completo (plan JBSENT, §5.3, CA5-04, D24, RF5, O2): sin golden ni candidato, se
+ * La factura con transporte terrestre completo (CA5-04, D24, RF5, O2): sin golden ni candidato, se
  * cubre comparando en la misma corrida la factura armada por la entrada con su gemela armada a mano por {@code Tg*} en
  * este test: XML contra XML (C14N, firma incluida), grafo contra grafo y {@code validateDE} sin errores. La gemela se
  * escribe a mano, no se deriva de {@code toDocument}, para que la comparación no sea tautológica. La otra mitad de

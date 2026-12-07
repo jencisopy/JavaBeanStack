@@ -43,8 +43,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.opentest4j.AssertionFailedError;
 
 /**
- * Los 28 golden y los 7 candidatos armados por la entrada neutra son iguales a su XML de referencia (plan JBSENT, §5.1,
- * CA5-01, CA5-02; antes CA3-06 y CA4-01): {@code toDocument}, el ajuste {@code Tg*} del caso si tiene, y
+ * Los 28 golden y los 7 candidatos armados por la entrada neutra son iguales a su XML de referencia (CA5-01,
+ * CA5-02; antes CA3-06 y CA4-01): {@code toDocument}, el ajuste {@code Tg*} del caso si tiene, y
  * {@code GoldenXmlTest.afirmarGolden} (C14N exclusiva, firma incluida). Los casos no tienen que validar (DE-20 no valida,
  * por D202a; DE-23 tampoco, por E715): se comparan por su XML.
  *
@@ -97,7 +97,7 @@ public class CasosDeEntradaNeutraTest {
     }
 
     /**
-     * El catálogo es el del diseño: 28 golden y 7 candidatos con los ids de «Verificación»; el ajuste {@code Tg*} solo
+     * El catálogo es el previsto: 28 golden y 7 candidatos, con sus ids; el ajuste {@code Tg*} solo
      * en DE-23 y DE-34, con su motivo; DE-57 a DE-60 sin ninguno; la referencia de cada golden es la del armado por
      * objeto ({@code .obj.xml} si existe), como en {@code GoldenXmlTest.documentoPorObjeto}.
      */

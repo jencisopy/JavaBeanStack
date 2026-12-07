@@ -31,9 +31,9 @@ import org.javabeanstack.sifen.core.types.TiTIpoDoc;
 import org.javabeanstack.sifen.core.types.TiTipDocAso;
 
 /**
- * Un documento asociado ({@code gCamDEAsoc}) en la entrada neutra (plan JBSENT): el documento al que se refiere una
+ * Un documento asociado ({@code gCamDEAsoc}) en la entrada neutra: el documento al que se refiere una
  * nota de crédito o de débito, electrónico (por su CDC) o impreso (por su timbrado y numeración), o la constancia de
- * la autofactura (plan JBSENT, Fase 4; D17).
+ * la autofactura (D17).
  *
  * <p>Inmutable y apta para compartir entre hilos; se crea con {@code electronico(...)}, {@code impreso(...)} o
  * {@code constancia(...)}, que fijan {@code iTipDocAso} = 1, 2 o 3. La numeración del impreso se completa con ceros a la izquierda (N1): 3 dígitos

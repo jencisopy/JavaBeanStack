@@ -37,7 +37,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * CA2-03 del plan JBSENT (RF11, RF13; D12, D14, D37): cada normalización de la lista cerrada (N1 a N6) y cada atajo de
+ * CA2-03 (RF11, RF13; D12, D14, D37): cada normalización de la lista cerrada (N1 a N6) y cada atajo de
  * importe hace lo que dice y nada más. Un test por elemento.
  */
 public class NormalizacionesEntradaTest {

@@ -68,8 +68,10 @@ Qué ofrece:
   `toDocument(entrada)` la convierte al `DocumentoElectronico` de siempre, que se firma y se envía como cualquier
   otro; `validate(entrada)` convierte y valida en un paso y devuelve los errores con la ruta de la entrada
   (`items[0].cantidad`). `build()` no valida ni lanza por el contenido: pone los valores por omisión, que se leen en
-  los getters, y un código que no existe o un importe que no es un número quedan como valores no admitidos, que la
-  validación informa. Es la única parte de la librería con los nombres de los datos en español; las acciones van en
+  los getters, y un código que no existe, un número que no cabe, un importe que no es un número, un importe o una
+  cantidad de más de 18 dígitos enteros o más de 18 decimales significativos (también por la firma `BigDecimal`) y una
+  fecha con el año fuera de 1 a 9999 quedan como valores no admitidos, con la clave de su dato, que la validación
+  informa. Es la única parte de la librería con los nombres de los datos en español; las acciones van en
   inglés (`build`, `create`, `toDocument`, `validate`, `get`/`is`, `pathOf`). Los ejemplos de
   `src/test/java/org/javabeanstack/sifen/ejemplos/` corren contra el simulador en cada build. Importes: cargarlos como
   texto plano o con `BigDecimal` sin escala negativa, nunca con `stripTrailingZeros()`; ver «Cambios de comportamiento».

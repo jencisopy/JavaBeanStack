@@ -78,7 +78,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * El conversor de la entrada neutra (plan JBSENT, §3.1; diseño, «Conversor», S1 a S15; CA3-05; I2-10; M2-08).
+ * El conversor de la entrada neutra (diseño, «Conversor»; S1 a S15; CA3-05; I2-10; M2-08).
  *
  * <p>Cada test arma la entrada por su API pública y mira el grafo {@code Tg*} que devuelve la conversión: qué grupo se
  * crea según la regla de estructura, que se copia cada getter que no es {@code null} y nada más, y que un valor no
@@ -197,7 +197,7 @@ public class EntradaDEConverterTest {
         Assertions.assertEquals(List.of(), sinPagos.getgDtipDE().getgCamCond().getgPaConEIniList());
     }
 
-    /** S6 e I2-10 (DA2): credito(null) crea gCamCond con iCondOpe 2, sin gPagCred y sin lanzar. */
+    /** credito(null) crea gCamCond con iCondOpe 2, sin gPagCred y sin lanzar (S6, DA2; I2-10). */
     @Test
     public void creditoNuloSinGPagCred() throws Exception {
         EntradaDE entrada = EntradaDE.factura().credito(null).build();
@@ -384,7 +384,7 @@ public class EntradaDEConverterTest {
         Assertions.assertEquals((short) 0, de.getgDatGralOpe().getgDatRec().getcDisRec());
     }
 
-    /** El código de seguridad es el de la entrada, no el que trae new TgOpeDE() (I8-37 de JBSSIF). */
+    /** El código de seguridad es el de la entrada, no el que trae new TgOpeDE() al azar. */
     @Test
     public void elCodigoDeSeguridadEsElDeLaEntrada() throws Exception {
         EntradaDE entrada = EntradaDE.factura().build();
@@ -392,7 +392,7 @@ public class EntradaDEConverterTest {
     }
 
     /**
-     * M2-08 (S15): el conversor copia el importe tal cual, también en notación científica, sin normalizarlo. Lo que
+     * El conversor copia el importe tal cual, también en notación científica, sin normalizarlo (S15; M2-08). Lo que
      * hace después el armado con ese valor es otro test ({@link #defectoConocidoM3_02_notacionCientificaEnElXml()}).
      */
     @Test
@@ -406,13 +406,13 @@ public class EntradaDEConverterTest {
     }
 
     /**
-     * <b>Defecto conocido M3-02</b> (plan JBSENT, {@code check_0031}, DA10; avisado a {@code JBSSIF}): el armado escribe
+     * <b>Defecto conocido del armado del XML</b> (DA10; M3-02): el armado escribe
      * los decimales con {@code BigDecimal.toString()} ({@code XmlOut}), así que un importe de escala negativa
      * ({@code "1e3"}, o el resultado de {@code stripTrailingZeros()}) sale como {@code 1E+3} y uno menor que 0,000001
      * ({@code 0.00000001}) como {@code 1E-8}. El XSD no lo admite, SIFEN lo rechaza y la validación no lo detecta. Pasa
      * igual por el camino {@code Tg*}: no es de la entrada neutra.
      *
-     * <p>Este test fija lo que pasa <b>hoy</b>; no es el comportamiento deseado. <b>Se invierte cuando {@code JBSSIF}
+     * <p>Este test fija lo que pasa <b>hoy</b>; no es el comportamiento deseado. <b>Se invierte cuando se
      * corrija {@code XmlOut}</b> (escribir con {@code toPlainString()}): entonces el XML tiene que llevar {@code 1000} y
      * {@code 0.00000001}.</p>
      */

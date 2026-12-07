@@ -40,7 +40,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * No hay setters sin destino (plan JBSENT, §5.4, CA5-05, RNF4, O5): cada setter público de los 29 grupos y de la raíz
+ * No hay setters sin destino (CA5-05, RNF4, O5): cada setter público de los 29 grupos y de la raíz
  * lo alimenta el conversor o está en la lista de «Estructura», «Calculado» o «Excluido» de la tabla campo por campo del
  * diseño ({@link TablaCampoPorCampo}).
  *
@@ -82,7 +82,10 @@ public class CoberturaSettersTest {
                 + "campo por campo como «Estructura», «Calculado» o «Excluido»");
     }
 
-    /** La tabla del diseño cuadra con el código: 249 setters = 216 de entrada + 14 + 5 + 14, y ninguna fila sobra. */
+    /**
+     * La tabla cuadra con el código (diseño, «Tabla campo por campo»): 249 setters = 216 de entrada + 14 + 5 + 14, y
+     * ninguna fila sobra.
+     */
     @Test
     public void laCuentaEsLaDelDiseno() {
         Set<String> setters = TablaCampoPorCampo.setters(TablaCampoPorCampo.CLASES).keySet();

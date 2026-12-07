@@ -35,8 +35,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * CA2-09 del plan JBSENT (RF2; D30): las fábricas de factura y notas fijan lo que dice «Valores que fija cada
- * fábrica» del documento de diseño, un test por fila, y los dos caminos al innominado dan objetos iguales.
+ * CA2-09 (RF2; D30): las fábricas de factura y notas fijan los valores de la tabla (diseño, «Valores que fija cada
+ * fábrica»), un test por fila, y los dos caminos al innominado dan objetos iguales.
  */
 public class FabricasEntradaTest {
 

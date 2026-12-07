@@ -36,7 +36,7 @@ import org.javabeanstack.sifen.Provisional;
 import org.javabeanstack.sifen.core.types.CMondT;
 
 /**
- * La operación a crédito ({@code gPagCred}) en la entrada neutra (plan JBSENT): a plazo o en cuotas, con las cuotas
+ * La operación a crédito ({@code gPagCred}) en la entrada neutra: a plazo o en cuotas, con las cuotas
  * cargadas a mano o generadas, la cantidad de cuotas, su moneda y la entrega inicial.
  *
  * <p>Inmutable y apto para compartir entre hilos; se arma con {@code aPlazo(...)} o {@code enCuotas(...)}, que fijan

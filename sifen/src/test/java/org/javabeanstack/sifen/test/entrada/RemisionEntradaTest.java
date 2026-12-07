@@ -53,10 +53,11 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * La remisión y el transporte por la entrada neutra contra la validación (plan JBSENT, Fase 4): CA4-06 (la remisión
+ * La remisión y el transporte por la entrada neutra contra la validación: CA4-06 (la remisión
  * DE-57 armada solo por la entrada valida con el valor por omisión de D42, y sus tres negativos), CA4-02 (la factura con
- * transporte terrestre) y las cláusulas diferidas de §4.4: M1-24 de CA2-10 (DA8), los getters nulos de la remisión
- * (DA1) y la remisión con {@code contadoEfectivo()} de CA3-04 (DA12).
+ * transporte terrestre) y las cláusulas de la remisión en otros criterios: la relevancia leída de una remisión, de
+ * CA2-10 (DA8; M1-24), los getters nulos de la remisión (DA1) y la remisión con {@code contadoEfectivo()} de CA3-04
+ * (DA12).
  *
  * <p>Los casos salen de los criterios de aceptación: lo que se mide es lo que informa {@code validate} con la ruta de la
  * entrada, no cómo lo hace el conversor.</p>
@@ -289,10 +290,10 @@ public class RemisionEntradaTest {
         return xml.substring(desde, hasta);
     }
 
-    // ------------------------------------------------------------------ §4.4
+    // ------------------------------------------------------------------ cláusulas de la remisión en otros criterios
 
     /**
-     * §4.4, M1-24 (cláusula diferida de CA2-10, DA8): los ítems leídos de una remisión llevan el valor por omisión de la
+     * Cláusula de CA2-10 (DA8; M1-24): los ítems leídos de una remisión llevan el valor por omisión de la
      * relevancia; pasados a una factura viajan como cargados y la validación los informa con JBS-E-75.
      */
     @Test
@@ -310,7 +311,7 @@ public class RemisionEntradaTest {
         Assertions.assertFalse(errores.contains("items[0].relevanciaMercaderia JBS-E-75"), errores.toString());
     }
 
-    /** §4.4, DA1: en la remisión, {@code getTipoImpuesto()} y {@code getRedondeoSedeco()} quedan nulos. */
+    /** DA1: en la remisión, {@code getTipoImpuesto()} y {@code getRedondeoSedeco()} quedan nulos. */
     @Test
     public void da1_laRemisionNoTieneTipoDeImpuestoNiRedondeoPorOmision() throws Exception {
         EntradaDE remision = CasosEntrada.de23().build();
@@ -322,7 +323,7 @@ public class RemisionEntradaTest {
         Assertions.assertEquals(Boolean.TRUE, factura.getRedondeoSedeco());
     }
 
-    /** §4.4, DA1 (positivo): cargados en la remisión, se conservan. */
+    /** DA1 (positivo): cargados en la remisión, se conservan. */
     @Test
     public void da1_cargadosEnLaRemisionSeConservan() throws Exception {
         EntradaDE remision = CasosEntrada.de23().tipoImpuesto(1).redondeoSedeco(false).build();
@@ -331,7 +332,7 @@ public class RemisionEntradaTest {
     }
 
     /**
-     * §4.4, DA12 (cláusula de CA3-04): una remisión con {@code contadoEfectivo()} no lanza en {@code toDocument}, el pago
+     * DA12 (cláusula de CA3-04): una remisión con {@code contadoEfectivo()} no lanza en {@code toDocument}, el pago
      * queda sin monto (la remisión no tiene totales) y {@code validate} informa la condición que no corresponde (E600a).
      */
     @Test

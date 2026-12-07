@@ -36,7 +36,7 @@ import org.javabeanstack.sifen.core.types.TiRespFlete;
 import org.javabeanstack.sifen.core.types.TiTTrans;
 
 /**
- * El transporte de la mercadería ({@code gTransp}) en la entrada neutra (plan JBSENT, Fase 4): modalidad, responsable
+ * El transporte de la mercadería ({@code gTransp}) en la entrada neutra: modalidad, responsable
  * del flete, tipo de transporte, fechas del traslado, local de salida, locales de entrega, vehículos y transportista.
  *
  * <p>El mismo tipo sirve a la nota de remisión, donde es obligatorio (E900), y a la factura, donde es opcional (O2,

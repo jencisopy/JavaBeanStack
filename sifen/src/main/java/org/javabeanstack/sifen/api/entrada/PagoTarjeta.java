@@ -29,7 +29,7 @@ import org.javabeanstack.sifen.core.types.TiDenTarj;
 import org.javabeanstack.sifen.core.types.TiForProPa;
 
 /**
- * Datos de la tarjeta de un pago ({@code gPagTarCD}) en la entrada neutra (plan JBSENT): denominación, forma de
+ * Datos de la tarjeta de un pago ({@code gPagTarCD}) en la entrada neutra: denominación, forma de
  * procesamiento, procesadora, código de autorización, titular y últimos dígitos. Va en un {@link Pago} de tipo
  * tarjeta de crédito o de débito ({@code Pago.Builder.tarjeta(...)}, E620).
  *

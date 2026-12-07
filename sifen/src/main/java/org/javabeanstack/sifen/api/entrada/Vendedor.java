@@ -29,8 +29,8 @@ import org.javabeanstack.sifen.Provisional;
 import org.javabeanstack.sifen.core.types.TiTipDoc;
 
 /**
- * El vendedor de la autofactura y el lugar de la transacción ({@code gCamAE}) en la entrada neutra (plan JBSENT,
- * Fase 4). En la autofactura el receptor es el propio emisor y lo carga la aplicación con
+ * El vendedor de la autofactura y el lugar de la transacción ({@code gCamAE}) en la entrada neutra.
+ * En la autofactura el receptor es el propio emisor y lo carga la aplicación con
  * {@code Receptor.contribuyente(...)}; la constancia va con {@code DocumentoAsociado.constancia(...)} (D17).
  *
  * <p>Inmutable y apto para compartir entre hilos; se arma con una fábrica, que fija la naturaleza ({@code iNatVen}: 1 en

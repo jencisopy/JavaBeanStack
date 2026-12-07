@@ -66,13 +66,13 @@ import org.javabeanstack.sifen.core.fields.request.de.TgValorRestaItem;
 import org.javabeanstack.sifen.core.fields.request.de.TgVehTras;
 
 /**
- * La «Tabla campo por campo» del diseño de la entrada neutra, en forma de datos (plan JBSENT, §5.2 y §5.4; diseño
- * {@code Jbs_sifen_entrada_neutra.md}, «Tabla campo por campo»), y el recorrido del grafo {@code Tg*} que usan el test
+ * La tabla campo por campo de la entrada neutra (diseño, «Tabla campo por campo»), en forma de datos, y el recorrido
+ * del grafo {@code Tg*} que usan el test
  * de cobertura de setters y la comparación grafo contra grafo.
  *
  * <p>Cada setter público de los 29 grupos y de la raíz ({@code DocumentoElectronico}) se identifica por su firma
- * ({@code TgCamItem.setdDncpG(String)}). Las listas de «Estructura», «Calculado» y «Excluido» son las del diseño, tal
- * cual; todo setter que no está en ellas es de «Entrada»: lo carga un método de la entrada. Cuenta del diseño:
+ * ({@code TgCamItem.setdDncpG(String)}). Las listas de «Estructura», «Calculado» y «Excluido» son las de la tabla, tal
+ * cual; todo setter que no está en ellas es de «Entrada»: lo carga un método de la entrada. Cuenta de la tabla:
  * <b>249</b> = 216 de entrada + 14 de estructura + 5 calculados + 14 excluidos.</p>
  *
  * <p><b>Alimentado por el conversor</b>: en alguna conversión, el getter del setter devuelve un valor distinto del de
@@ -82,7 +82,7 @@ import org.javabeanstack.sifen.core.fields.request.de.TgVehTras;
  */
 public final class TablaCampoPorCampo {
 
-    /** Los 29 grupos del alcance y la raíz, en el orden de la tabla del diseño. */
+    /** Los 29 grupos del alcance y la raíz, en el orden de la tabla. */
     public static final List<Class<?>> CLASES = List.of(TdDatGralOpe.class, TgActEco.class, TgCamCond.class, TgCamDEAsoc.class,
             TgCamFE.class, TgCamItem.class, TgCamIVA.class, TgCamNCDE.class, TgCuotas.class, TgDatRec.class, TgDtipDE.class,
             TgEmis.class, TgOpeCom.class, TgOpeDE.class, TgPaConEIni.class, TgPagCheq.class, TgPagCred.class, TgPagTarCD.class,
@@ -133,7 +133,7 @@ public final class TablaCampoPorCampo {
 
     /**
      * Setters de «Entrada» que cargan <b>el mismo dato</b> que otro y que el conversor no usa (columna «Cómo se carga»
-     * del diseño): cuentan como alimentados si lo está su par.
+     * de la tabla): cuentan como alimentados si lo está su par.
      * <ul>
      * <li>{@code DocumentoElectronico.setRedondeo(Boolean)}: «el mismo dato que {@code TgTotSub.setRedondeo}»; es un
      * atajo sin getter.</li>
@@ -165,8 +165,8 @@ public final class TablaCampoPorCampo {
     }
 
     /**
-     * Los setters públicos {@code void} que declara cada clase (como el {@code grep -c 'public void set'} del diseño:
-     * también los dos {@code setupDE}; no {@code setupSOAPElements}, que devuelve el mensaje).
+     * Los setters públicos {@code void} que declara cada clase (como el {@code grep -c 'public void set'} con que se
+     * contó la tabla: también los dos {@code setupDE}; no {@code setupSOAPElements}, que devuelve el mensaje).
      *
      * @param clases las clases.
      * @return firma del setter → método, en orden.
@@ -294,7 +294,7 @@ public final class TablaCampoPorCampo {
 
     /**
      * Los setters sin destino: ni alimentados ni declarados en «Estructura», «Calculado» o «Excluido». Es la regla de
-     * §5.4; separada para que su test negativo pueda pasarle otra clase.
+     * {@code CoberturaSettersTest}; separada para que su test negativo pueda pasarle otra clase.
      *
      * @param setters las firmas de los setters que hay.
      * @param declarados las firmas declaradas que no son de entrada.

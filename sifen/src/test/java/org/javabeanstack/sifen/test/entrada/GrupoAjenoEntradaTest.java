@@ -48,7 +48,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * Un dato de otro tipo de documento por la entrada neutra (plan JBSENT, §4.5, E4-01, DA14; D15 y S13): el conversor crea
+ * Un dato de otro tipo de documento por la entrada neutra (E4-01, DA14; D15 y S13): el conversor crea
  * su grupo y {@code validate} lo informa con la ruta de la entrada, igual que {@code validateDE(toDocument)}. Los datos
  * de la remisión fuera de ella dan el error E500a; los de la autofactura, las notas y la factura, los avisos E300a,
  * E400a y E010a, que dejan la entrada válida.
@@ -174,7 +174,7 @@ public class GrupoAjenoEntradaTest {
     /**
      * Factura con transporte, {@code motivoTraslado(5)} y {@code numeroDespacho(...)}: no es válida por E500a, así que
      * {@code sign} no la firma. El armado lee el motivo de {@code gCamNRE} y escribiría {@code dNuDespImp} en el
-     * {@code gTransp} de la factura: comportamiento de {@code JBSSIF} que se advierte en el javadoc, no se corrige acá.
+     * {@code gTransp} de la factura: comportamiento del armado que se advierte en el javadoc, no se corrige acá.
      */
     @Test
     public void facturaConTransporteYMotivoDeImportacionNoEsValida() throws Exception {

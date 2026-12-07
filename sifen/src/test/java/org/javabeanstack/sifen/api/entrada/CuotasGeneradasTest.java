@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * CA2-05 del plan JBSENT (RF17; D22, D34; E1-05, E1-21): las cuotas generadas con el resto en la última, truncadas a
+ * CA2-05 (RF17; D22, D34; E1-05, E1-21): las cuotas generadas con el resto en la última, truncadas a
  * los decimales de la moneda de las cuotas, con vencimientos contados desde el primero, una sola regla para
  * {@code dCuotas} y el tope de 999 cuotas.
  */
@@ -155,7 +155,7 @@ public class CuotasGeneradasTest {
         // Given: cantidadCuotas(5) sobre enCuotas(3, …)
         Credito resuelto = factura(CMondT.PYG, Credito.enCuotas(3, 300, ENERO_31, MENSUAL).cantidadCuotas(5).build())
                 .getCredito();
-        // Then: 3 cuotas y dCuotas 5 (JBS-E-49 lo informa validate, en la Fase 3)
+        // Then: 3 cuotas y dCuotas 5 (JBS-E-49 lo informa validate)
         Assertions.assertEquals(3, resuelto.getCuotas().size());
         Assertions.assertEquals(Integer.valueOf(5), resuelto.getCantidadCuotas());
     }
@@ -320,7 +320,7 @@ public class CuotasGeneradasTest {
 
     @Test
     public void elCreditoResueltoEsIgualAUnoSueltoConLosMismosDatos() {
-        // Given: el ejemplo de check_0030
+        // Given: un crédito a 30 días en PYG, armado suelto
         Credito suelto = Credito.aPlazo("30").monedaCuotas(CMondT.PYG).build();
         // When: el mismo crédito sin moneda pasa por una entrada en PYG
         Credito resuelto = factura(CMondT.PYG, Credito.aPlazo("30").build()).getCredito();

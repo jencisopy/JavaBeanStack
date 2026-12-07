@@ -31,8 +31,8 @@ import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TiTiPago;
 
 /**
- * Una forma de pago del contado o de la entrega inicial de un crédito ({@code gPaConEIni}) en la entrada neutra
- * (plan JBSENT): tipo, monto, moneda, tipo de cambio y, según el tipo, los datos de la tarjeta o del cheque.
+ * Una forma de pago del contado o de la entrega inicial de un crédito ({@code gPaConEIni}) en la entrada neutra:
+ * tipo, monto, moneda, tipo de cambio y, según el tipo, los datos de la tarjeta o del cheque.
  *
  * <p>Inmutable y apta para compartir entre hilos; se arma con {@code create(tipo)} y su {@link Builder} (D31: el tipo
  * y el monto van en métodos distintos). Sin moneda propia, la del pago es la de la operación: la pone

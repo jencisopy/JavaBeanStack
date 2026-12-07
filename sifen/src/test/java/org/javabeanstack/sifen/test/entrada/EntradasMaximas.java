@@ -71,7 +71,8 @@ import org.javabeanstack.sifen.test.casos.CasosDePrueba;
 
 /**
  * Entradas que cargan <b>todos</b> los métodos de la entrada, con valores distintos del de una instancia nueva de
- * {@code Tg*}, para el test de cobertura de setters (plan JBSENT, §5.4) y para el barrido de datos de D43 (§5.8). No
+ * {@code Tg*}, para el test de cobertura de setters ({@code CoberturaSettersTest}) y para el barrido de datos de D43
+ * ({@code BarridoDatosEntradaTest}). No
  * tienen que validar: un dato de otro tipo de documento se carga igual (S13, DA14).
  *
  * <p>Las alternativas que no caben en un mismo objeto (receptor contribuyente y no contribuyente, transportista

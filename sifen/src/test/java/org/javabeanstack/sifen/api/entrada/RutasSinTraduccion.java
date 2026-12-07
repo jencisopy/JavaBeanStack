@@ -25,10 +25,10 @@ package org.javabeanstack.sifen.api.entrada;
 import java.util.List;
 
 /**
- * La lista cerrada «sin traducción» de {@code EntradaDE.pathOf} (plan JBSENT, §5.5; diseño
- * {@code Jbs_sifen_entrada_neutra.md}, «Tabla de rutas de {@code pathOf}»): las <b>78</b> rutas de reglas del catálogo
+ * La lista cerrada «sin traducción» de {@code EntradaDE.pathOf} (diseño, «Tabla de rutas de {@code pathOf}»): las
+ * <b>78</b> rutas de reglas del catálogo
  * que {@code pathOf} devuelve igual y los <b>7</b> prefijos de grupos excluidos. La usan {@code PathOfTest} y
- * {@code RutasDelCatalogoTest}; se copia tal cual del diseño.
+ * {@code RutasDelCatalogoTest}; se copia tal cual de esa tabla.
  */
 public final class RutasSinTraduccion {
 

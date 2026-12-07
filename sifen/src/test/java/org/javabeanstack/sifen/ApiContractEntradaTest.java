@@ -35,8 +35,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * El contrato de {@link ApiContractTest} para los dos métodos {@code default} de la entrada neutra (plan JBSENT, §3.2,
- * §3.3): contra un cliente del simulador, sin red; nunca devuelven {@code null}, nunca lanzan otra cosa que
+ * El contrato de {@link ApiContractTest} para los dos métodos {@code default} de la entrada neutra:
+ * contra un cliente del simulador, sin red; nunca devuelven {@code null}, nunca lanzan otra cosa que
  * {@link SifenException} y el resultado no tiene getters nulos donde el javadoc no los admite.
  */
 public class ApiContractEntradaTest {

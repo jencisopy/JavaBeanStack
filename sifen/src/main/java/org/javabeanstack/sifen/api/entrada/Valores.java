@@ -33,7 +33,7 @@ import java.util.Map;
 import org.javabeanstack.sifen.internal.util.SifenUtil;
 
 /**
- * Funciones comunes de la entrada neutra (plan JBSENT, Fase 2): textos (N4), ceros a la izquierda (N1), DV
+ * Funciones comunes de la entrada neutra: textos (N4), ceros a la izquierda (N1), DV
  * calculado, código de seguridad al azar y copias inmodificables. No es parte del contrato (package-private) y no
  * lanza: toda operación que puede fallar está protegida (D43).
  */
@@ -130,7 +130,7 @@ final class Valores {
     /**
      * Genera un código de seguridad al azar (D40): de 1 a 999.999.999, con ceros a la izquierda hasta 9 dígitos. Usa un
      * {@link SecureRandom} nuevo en cada llamada, como {@code SifenUtil.generateRandomNumber()}: sin estado estático en
-     * el camino de {@code SifenClient} ({@code MultiCompanyClientTest}; plan JBSENT, Fase 3).
+     * el camino de {@code SifenClient} ({@code MultiCompanyClientTest}).
      *
      * @return el código, de nueve caracteres.
      */

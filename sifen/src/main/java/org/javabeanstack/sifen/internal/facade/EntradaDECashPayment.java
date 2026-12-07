@@ -30,7 +30,7 @@ import org.javabeanstack.sifen.internal.calc.DEAmounts;
 import org.javabeanstack.sifen.internal.calc.DECalculator;
 
 /**
- * Completa el monto del pago de {@code contadoEfectivo()} (plan JBSENT, §3.4; diseño, «Contado en efectivo», D21,
+ * Completa el monto del pago de {@code contadoEfectivo()} (diseño, «Contado en efectivo»; D21,
  * D36): el total general de la operación, comisión incluida, calculado con {@link DECalculator#compute}, que no
  * modifica el documento y usa los calculadores del armado. Es el único paso de la entrada neutra que calcula: el
  * conversor no lo hace (D9, CA3-05).

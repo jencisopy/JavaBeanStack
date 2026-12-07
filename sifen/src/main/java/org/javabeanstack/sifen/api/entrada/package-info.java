@@ -21,7 +21,7 @@
 * MA 02110-1301  USA
  */
 /**
- * <b>Entrada neutra</b> de {@code jbs-sifen} (plan JBSENT, PROVISIONAL): tipos inmutables, en español y con
+ * <b>Entrada neutra</b> de {@code jbs-sifen} (PROVISIONAL): tipos inmutables, en español y con
  * <i>builder</i> para armar una factura, una autofactura, una nota de crédito, una nota de débito o una nota de
  * remisión (con su transporte, que también admite la factura) sin tocar el grafo {@code Tg*}.
  * La entrada no reemplaza al modelo: se convierte al {@code DocumentoElectronico} de siempre, que sigue por el
@@ -48,11 +48,11 @@
  *   <li>Importes y cantidades con {@code BigDecimal} y los atajos {@code String} ({@code "2.5"}) y {@code long};
  *       sin {@code double}. {@code "100.000"} es cien: sin separador de miles. Un importe con más de 18 dígitos enteros
  *       o más de 18 decimales no se carga: queda como valor no admitido (DA9).</li>
- *   <li><b>Importes con exponente</b> (defecto conocido M3-02, DA10): el armado de la librería escribe los importes con
- *       {@code BigDecimal.toString()}; uno de escala negativa sale en el XML como {@code 1E+3} y uno menor que 0,000001
- *       como {@code 1E-8}, que SIFEN rechaza y la validación no detecta, hasta que se corrija el armado. Cargue los
- *       importes como texto plano ({@code "1000"}) o con un {@code BigDecimal} armado desde texto plano o con
- *       {@code setScale}; no use {@code "1E+3"} ni el resultado de {@code stripTrailingZeros()}. Un valor menor que
+ *   <li><b>Importes con exponente</b> (defecto conocido del armado del XML): el armado de la librería escribe los
+ *       importes con {@code BigDecimal.toString()}; uno de escala negativa sale en el XML como {@code 1E+3} y uno menor
+ *       que 0,000001 como {@code 1E-8}, que SIFEN rechaza y la validación no detecta, hasta que se corrija el armado.
+ *       Cargue los importes como texto plano ({@code "1000"}) o con un {@code BigDecimal} armado desde texto plano o
+ *       con {@code setScale}; no use {@code "1E+3"} ni el resultado de {@code stripTrailingZeros()}. Un valor menor que
  *       0,000001 sale con exponente se cargue como se cargue.</li>
  *   <li>Solo lanzan los errores de uso de la lista cerrada (un argumento nulo sin el cual el método no puede hacer
  *       nada), con {@code IllegalArgumentException} y un mensaje que dice el método, el parámetro, la causa y la

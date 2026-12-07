@@ -32,7 +32,7 @@ import org.javabeanstack.sifen.core.types.TTipReg;
 import org.javabeanstack.sifen.core.types.TiTipCont;
 
 /**
- * El emisor del documento ({@code gEmis}) en la entrada neutra (plan JBSENT): RUC, DV, tipo de contribuyente,
+ * El emisor del documento ({@code gEmis}) en la entrada neutra: RUC, DV, tipo de contribuyente,
  * régimen, nombres, dirección, ubicación, contacto, sucursal y actividades económicas.
  *
  * <p>Se arma <b>una vez por empresa</b> con {@link #create()} y su {@link Builder}, y se comparte entre documentos e

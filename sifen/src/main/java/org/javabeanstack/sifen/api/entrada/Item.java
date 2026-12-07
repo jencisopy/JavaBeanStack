@@ -32,7 +32,7 @@ import org.javabeanstack.sifen.core.types.TcUniMed;
 import org.javabeanstack.sifen.core.types.TiAfecIVA;
 
 /**
- * Un ítem del documento en la entrada neutra (plan JBSENT): cuatro grupos del MT en uno ({@code gCamItem},
+ * Un ítem del documento en la entrada neutra: cuatro grupos del MT en uno ({@code gCamItem},
  * {@code gValorItem}, {@code gValorRestaItem} y {@code gCamIVA}).
  *
  * <p>Inmutable y apto para compartir entre hilos; se arma con {@link #create(String, String)} y su

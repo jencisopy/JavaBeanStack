@@ -27,7 +27,7 @@ import org.javabeanstack.sifen.Provisional;
 import org.javabeanstack.sifen.core.validation.ValidationError;
 
 /**
- * Un error o un aviso de la validación de una entrada neutra, con la ruta de la entrada (plan JBSENT, D35). Lo arma
+ * Un error o un aviso de la validación de una entrada neutra, con la ruta de la entrada (D35). Lo arma
  * {@link EntradaValidada}; no tiene fábrica pública.
  *
  * <p>Hay dos clases: el que viene de una regla del catálogo ({@link #getError()} con el {@code ValidationError} de

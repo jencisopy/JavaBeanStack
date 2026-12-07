@@ -83,8 +83,8 @@ import org.javabeanstack.sifen.core.types.TiTiPago;
 import org.javabeanstack.sifen.core.types.TiTipDocAso;
 
 /**
- * Conversor de la entrada neutra al grafo {@code Tg*} (plan JBSENT, §3.1; diseño {@code Jbs_sifen_entrada_neutra.md},
- * «Conversor» y «Tabla campo por campo»): arma el mismo {@code DocumentoElectronico} que la aplicación armaría a mano.
+ * Conversor de la entrada neutra al grafo {@code Tg*} (diseño, «Conversor» y «Tabla campo por campo»): arma el mismo
+ * {@code DocumentoElectronico} que la aplicación armaría a mano.
  *
  * <p>Lee la entrada <b>solo por sus getters públicos</b> y copia cada valor que no es {@code null} a su setter
  * (S15): no calcula, no valida y no pone valores por omisión, que ya vienen en los getters (D9, D40). Un valor no
@@ -92,8 +92,8 @@ import org.javabeanstack.sifen.core.types.TiTipDocAso;
  * ({@code Integer} a {@code short} o {@code int}) ya caben en el tipo de destino: el rango lo controla
  * {@code build()} (D27), y acá solo se cambia el tipo.</p>
  *
- * <p>Reglas de estructura (S1 a S15) para los cinco tipos de documento: la factura y las notas (Fase 3, §3.1) y la
- * remisión, la autofactura y el transporte (Fase 4, §4.2), con el mismo código de transporte en la factura y en la
+ * <p>Reglas de estructura (S1 a S15) para los cinco tipos de documento (la factura, las dos notas, la remisión y la
+ * autofactura) y para el transporte, con el mismo código de transporte en la factura y en la
  * remisión (S9). Un dato que no corresponde al tipo de documento se carga igual y lo informa
  * la validación (S13, DA14): su grupo se crea si algún getter suyo no es {@code null} (el armado escribe solo el grupo
  * del {@code iTiDE}, salvo la lectura de {@code gCamNRE.iMotEmiNR} para el {@code gTransp}). Con
@@ -155,7 +155,7 @@ final class EntradaDEConverter {
         if (entrada.getTipoEmision() != null) {
             ope.setiTipEmi(entrada.getTipoEmision());
         }
-        // new TgOpeDE() trae uno al azar (I8-37 de JBSSIF): se reemplaza siempre por el de la entrada
+        // new TgOpeDE() trae un código de seguridad al azar: se reemplaza siempre por el de la entrada
         ope.setdCodSeg(entrada.getCodigoSeguridad());
         if (entrada.getInfoEmisor() != null) {
             ope.setdInfoEmi(entrada.getInfoEmisor());
@@ -746,7 +746,7 @@ final class EntradaDEConverter {
             }
         } else {
             cond.setiCondOpe(TiCondOpe.CREDITO);
-            // S6 e I2-10 (DA2): credito(null) deja la condición sin gPagCred; lo informa la validación (E640)
+            // credito(null) deja la condición sin gPagCred; lo informa la validación (E640; S6, DA2, I2-10)
             if (entrada.getCredito() != null) {
                 cond.setgPagCred(credito(entrada.getCredito()));
             }

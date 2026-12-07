@@ -74,8 +74,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * El conversor de la entrada neutra en la remisión, el transporte y la autofactura (plan JBSENT, §4.2; diseño,
- * «Conversor», S2, S3, S4, S9, S10, S11 y S15; CA4-03 y CA4-05).
+ * El conversor de la entrada neutra en la remisión, el transporte y la autofactura (diseño, «Conversor»;
+ * S2, S3, S4, S9, S10, S11 y S15; CA4-03 y CA4-05).
  *
  * <p>Cada test arma la entrada por su API pública y mira el grafo {@code Tg*}: qué grupo se crea según la regla de
  * estructura, que cada getter que no es {@code null} llega a su setter y que lo que fija cada fábrica («Valores que fija
@@ -337,8 +337,8 @@ public class EntradaDEConverterRemisionTest {
     /**
      * S13 y DA14 (E4-01): un dato de otro tipo de documento crea su grupo, que lo lleva, en cualquier tipo: el vendedor en
      * una factura o una remisión crea gCamAE; los datos de la remisión en una factura crean gCamNRE; el motivo de la nota
-     * en una factura crea gCamNCDE (Fase 3) y los datos de gCamFE en una nota crean gCamFE (Fase 3). El grupo propio sigue
-     * ahí (S2). Reemplaza al test que fijaba la duda 1, rechazada.
+     * en una factura crea gCamNCDE y los datos de gCamFE en una nota crean gCamFE. El grupo propio sigue
+     * ahí (S2).
      */
     @Test
     @CasoDeLista("S13")

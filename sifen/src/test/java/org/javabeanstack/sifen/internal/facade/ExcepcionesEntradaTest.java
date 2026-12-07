@@ -43,7 +43,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * La tabla «Excepciones» del diseño, fila por fila (plan JBSENT, §5.8, CA5-09, RF7, RNF2; D43): lo único que la entrada
+ * La tabla de excepciones (diseño, «Excepciones»), fila por fila (CA5-09, RF7, RNF2; D43): lo único que la entrada
  * puede lanzar, con el tipo y un mensaje que nombra el método, el parámetro y la corrección. Reúne los tests que antes
  * estaban en {@code NotaDesdeFacturaTest}, {@code ValidateEntradaTest} y {@code EntradaDEFacadeTest}. Que ningún dato
  * del documento lanza lo prueba {@code BarridoDatosEntradaTest}.
@@ -137,7 +137,7 @@ public class ExcepcionesEntradaTest {
 
     /**
      * Fila 5: una falla interna no prevista del conversor sale como {@code JBS-INT-00}, con la causa original y el id de
-     * correlación (DA15: tipo, código y el texto exacto del diseño).
+     * correlación (DA15: tipo, código y el texto exacto de la tabla).
      */
     @Test
     public void fila5_unaFallaInternaSaleComoJbsInt00() {

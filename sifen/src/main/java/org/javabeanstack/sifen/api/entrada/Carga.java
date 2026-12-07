@@ -33,7 +33,7 @@ import java.util.Map;
 import java.util.function.ToIntFunction;
 
 /**
- * Estado de carga de un <i>builder</i> de la entrada neutra (plan JBSENT, Fase 2): convierte lo que recibe cada
+ * Estado de carga de un <i>builder</i> de la entrada neutra: convierte lo que recibe cada
  * método (normalizaciones N2, N3, N5 y N6; rango de D27) y lleva los <b>valores no admitidos</b> (D26), con el
  * nombre del dato como clave y el valor original como texto, en orden de carga.
  *

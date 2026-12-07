@@ -77,7 +77,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * Ningún dato del documento lanza (plan JBSENT, §5.8, CA5-09, D43, RF7): para cada método público de carga de cada
+ * Ningún dato del documento lanza (CA5-09, D43, RF7): para cada método público de carga de cada
  * <i>builder</i> y cada fábrica de {@code api.entrada}, con valores nulos, vacíos, textos que no son números, códigos
  * inexistentes y números y fechas extremos, ni el método, ni {@code build()}, ni {@code toDocument}, ni {@code validate}
  * lanzan, y nada se cuelga (cada método corre con un tope de tiempo: el modo de falla conocido, DA9, era colgarse).
@@ -88,9 +88,9 @@ import org.junit.jupiter.api.Test;
  * da la misma entrada con el valor válido. Y un valor tipado que puede ser válido (una constante de un enum, un 9999 que
  * no es código, un importe negativo) no se pierde: queda como no admitido o llega al documento, en un dato que cambió
  * respecto de la corrida con el valor válido. Las únicas
- * excepciones son las de la tabla «Excepciones» del diseño (los argumentos nulos de {@code notaCredito(factura, …)},
- * {@code notaDebito(factura, …)} e {@code Item.create(base)}), que prueba {@code ExcepcionesEntradaTest}, y los
- * defectos conocidos de {@link #CONOCIDOS}, cada uno con su hallazgo.</p>
+ * excepciones son las de la tabla de excepciones (diseño, «Excepciones»): los argumentos nulos de
+ * {@code notaCredito(factura, …)}, {@code notaDebito(factura, …)} e {@code Item.create(base)}, que prueba
+ * {@code ExcepcionesEntradaTest}, y los defectos conocidos de {@link #CONOCIDOS}, cada uno con su hallazgo.</p>
  */
 public class BarridoDatosEntradaTest {
     private static final Duration TOPE = Duration.ofSeconds(30);
@@ -383,7 +383,7 @@ public class BarridoDatosEntradaTest {
 
         EXTREMOS_VALIDOS.put("PagoTarjeta.codigoAutorizacion#0=2147483647",
                 "Integer.MAX_VALUE tiene 10 dígitos: es un código de autorización válido (dCodAuOpe N 6-10, D27)");
-        // M5-03 (las fechas con el año fuera de 1 a 9999) dejó de ser defecto conocido: lo corrige DA16 en la entrada, y
+        // Las fechas con el año fuera de 1 a 9999 no son defecto conocido: la entrada no las carga (DA16; M5-03), y
         // esos valores quedan como no admitidos e informados. CONOCIDOS queda vacío; el mecanismo sigue para el próximo.
 
         BASE.put(EntradaDE.Builder.class, BarridoDatosEntradaTest::valida);
@@ -668,7 +668,7 @@ public class BarridoDatosEntradaTest {
         Resultado moneda = correr(EntradaDE.Builder.class.getMethod("moneda", String.class), new Object[] {"XYZ"});
         Assertions.assertTrue(quedoComoNoAdmitido(moneda.entrada(), "XYZ"));
         Assertions.assertTrue(moneda.noAdmitidoInformado());
-        // M5-08: una clave con dos valores (DA4) se compara valor por valor, no por contenido
+        // una clave con dos valores (DA4) se compara valor por valor, no por contenido (M5-08)
         EntradaDE dos = valida().credito(Credito.enCuotas(1000, 143000, LocalDate.of(2026, 12, 23), Period.ofMonths(1))
                 .cantidadCuotas(40000).build()).build();
         Assertions.assertEquals("1000; 40000", dos.getValoresNoAdmitidos().get("credito.cantidadCuotas"));
@@ -679,10 +679,10 @@ public class BarridoDatosEntradaTest {
     }
 
     /**
-     * Defecto conocido I5-01 (JBSSIF): N1 pasa un {@code Integer} negativo como texto con su signo y el getter devuelve
-     * {@code "-1"}, pero el setter de {@code Tg*} lo completa con ceros y el XML lleva {@code "0-1"}: el getter no es lo
-     * que va al XML (D40). La validación lo informa. Cuando {@code JBSSIF} lo corrija, este test falla y se cierra el
-     * hallazgo.
+     * Defecto conocido del modelo {@code Tg*} (I5-01): N1 pasa un {@code Integer} negativo como texto con su signo y el
+     * getter devuelve {@code "-1"}, pero el setter de {@code Tg*} lo completa con ceros y el XML lleva {@code "0-1"}:
+     * el getter no es lo que va al XML (D40). La validación lo informa. Cuando se corrija el setter, este test falla y
+     * hay que invertirlo.
      */
     @Test
     public void defectoConocidoI5_01_unNegativoLlegaAlXmlCompletadoConCeros() throws Exception {

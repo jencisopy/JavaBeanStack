@@ -38,17 +38,18 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 
 /**
- * Cada valor por omisión, regla de estructura y normalización tiene su caso (plan JBSENT, §5.6, CA5-07, RF9, RF11):
- * la cuenta de casos es igual a la de elementos de las tres listas cerradas del diseño.
+ * Cada valor por omisión, regla de estructura y normalización tiene su caso (CA5-07, RF9, RF11): la cuenta de casos es
+ * igual a la de elementos de las tres listas cerradas (diseño, «Valores por omisión», «Conversor» y
+ * «Normalizaciones en {@code build()}»).
  *
- * <p>Los casos son tests que ya existían o que se escribieron en esta fase, marcados con {@link CasoDeLista}; este test
+ * <p>Los casos son tests marcados con {@link CasoDeLista}; este test
  * recorre las clases de test compiladas y exige <b>exactamente uno</b> por elemento. Cuenta calculada:
  * {@value #VALORES_POR_OMISION} filas de «Valores por omisión» + {@value #REGLAS_DE_ESTRUCTURA} reglas S +
  * {@value #NORMALIZACIONES} normalizaciones N = <b>36</b> casos. La unidad de «Valores por omisión» es la fila de la
- * tabla del diseño (la de los DV cubre los cinco DV en un caso).</p>
+ * tabla (la de los DV cubre los cinco DV en un caso).</p>
  */
 public class ListasCerradasEntradaTest {
-    /** Filas de la tabla «Valores por omisión» del diseño. */
+    /** Filas de la tabla «Valores por omisión». */
     public static final int VALORES_POR_OMISION = 15;
     /** Reglas de estructura del conversor (S1 a S15). */
     public static final int REGLAS_DE_ESTRUCTURA = 15;

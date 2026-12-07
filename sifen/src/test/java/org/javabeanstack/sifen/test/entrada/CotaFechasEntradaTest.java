@@ -48,7 +48,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * La cota de fechas de DA16 (plan JBSENT, §5.9; M5-03, I5-05): una fecha con año fuera de 1 a 9999 (formato AAAA del
+ * La cota de fechas de DA16 (M5-03, I5-05): una fecha con año fuera de 1 a 9999 (formato AAAA del
  * MT) no se carga; queda como valor no admitido con la clave de su dato y el {@code toString()} de lo que se pasó, antes
  * de N3, y {@code validate} la informa. Se mira después de N3: llevarla a la hora de Asunción puede cambiar el año.
  */

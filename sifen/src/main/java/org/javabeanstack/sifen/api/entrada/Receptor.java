@@ -32,7 +32,7 @@ import org.javabeanstack.sifen.core.types.TiTipCont;
 import org.javabeanstack.sifen.core.types.TiTipDocRec;
 
 /**
- * El receptor del documento ({@code gDatRec}) en la entrada neutra (plan JBSENT): contribuyente, no contribuyente o
+ * El receptor del documento ({@code gDatRec}) en la entrada neutra: contribuyente, no contribuyente o
  * innominado, con su tipo de operación, país, dirección, ubicación y contacto.
  *
  * <p>Inmutable y apta para compartir entre hilos; se arma con una fábrica, que fija la naturaleza y lo que se deriva

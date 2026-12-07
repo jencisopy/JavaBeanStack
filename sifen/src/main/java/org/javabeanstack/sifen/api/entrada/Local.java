@@ -28,7 +28,7 @@ import java.util.Objects;
 import org.javabeanstack.sifen.Provisional;
 
 /**
- * Un local del transporte en la entrada neutra (plan JBSENT, Fase 4): el de salida de la mercadería ({@code gCamSal})
+ * Un local del transporte en la entrada neutra: el de salida de la mercadería ({@code gCamSal})
  * o uno de entrega ({@code gCamEnt}). El mismo tipo sirve para los dos: va a un grupo o al otro según entre por
  * {@code Transporte.Builder.salida(...)} o por {@code Transporte.Builder.entrega(...)} (S9).
  *

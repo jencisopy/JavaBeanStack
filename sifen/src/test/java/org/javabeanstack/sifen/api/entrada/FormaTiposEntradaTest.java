@@ -43,11 +43,11 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * CA2-02 del plan JBSENT (RF1): los tipos de la entrada neutra son finales e inmutables, se comparan por valor (la
+ * CA2-02 (RF1): los tipos de la entrada neutra son finales e inmutables, se comparan por valor (la
  * escala de un {@code BigDecimal} cuenta) y su {@code toString} no muestra datos de personas.
  */
 public class FormaTiposEntradaTest {
-    /** Los doce tipos de la Fase 2. */
+    /** Los doce tipos de la factura y las notas. */
     static final List<Class<?>> TIPOS = List.of(EntradaDE.class, Emisor.class, ActividadEconomica.class,
             Receptor.class, Ubicacion.class, Item.class, Pago.class, PagoTarjeta.class, PagoCheque.class, Credito.class,
             Cuota.class, DocumentoAsociado.class);

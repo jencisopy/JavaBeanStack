@@ -50,12 +50,12 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * Los tipos de la remisión, el transporte y la autofactura de la entrada neutra (plan JBSENT, §4.1): {@code Transporte},
- * {@code Local}, {@code Vehiculo}, {@code Transportista} y {@code Vendedor}, los campos de la remisión en
- * {@code EntradaDE} y la constancia de {@code DocumentoAsociado}, con las reglas de las Fases 2 y 3: forma (RF1),
- * normalizaciones (D12), códigos primitivos (D13), números con rango (D27), valores no admitidos (D26), valores por
- * omisión en {@code build()} (D29, D40, D42), D43, {@code equals}/{@code hashCode} por valor y {@code toString} sin datos
- * de personas. Los casos salen de las tablas del diseño, no del código.
+ * Los tipos de la remisión, el transporte y la autofactura de la entrada neutra: {@code Transporte}, {@code Local},
+ * {@code Vehiculo}, {@code Transportista} y {@code Vendedor}, los campos de la remisión en {@code EntradaDE} y la
+ * constancia de {@code DocumentoAsociado}, con las reglas de los tipos de la factura: forma (RF1), normalizaciones
+ * (D12), códigos primitivos (D13), números con rango (D27), valores no admitidos (D26), valores por omisión en
+ * {@code build()} (D29, D40, D42), D43, {@code equals}/{@code hashCode} por valor y {@code toString} sin datos de
+ * personas. Los casos salen de las tablas (diseño, «Interfaz completa» y «Valores por omisión»), no del código.
  */
 public class TiposRemisionEntradaTest {
     /**
@@ -64,7 +64,7 @@ public class TiposRemisionEntradaTest {
      */
     private static final String RUC_AGENTE = "80654321";
 
-    /** Los cinco tipos nuevos de la Fase 4. */
+    /** Los cinco tipos de la remisión, el transporte y la autofactura. */
     static final List<Class<?>> TIPOS = List.of(Transporte.class, Local.class, Vehiculo.class, Transportista.class,
             Vendedor.class);
 

@@ -53,10 +53,10 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * CA2-04 del plan JBSENT (RF12; D13, D26, D27): las firmas con enum siguen, las sobrecargas con el código del MT dan
+ * CA2-04 (RF12; D13, D26, D27): las firmas con enum siguen, las sobrecargas con el código del MT dan
  * lo mismo, un {@code Integer} nulo es «no cargado», y un código desconocido o un número fuera del rango del modelo
  * dejan el getter en {@code null} y el valor original en {@code getValoresNoAdmitidos()}, con su ruta en
- * {@code EntradaDE}. Un caso por sobrecarga de la Fase 2.
+ * {@code EntradaDE}. Un caso por sobrecarga de los doce tipos de la factura y las notas.
  */
 public class CodigosPrimitivosEntradaTest {
     private static final LocalDate FECHA = LocalDate.of(2026, 1, 1);

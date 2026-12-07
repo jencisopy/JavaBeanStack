@@ -43,8 +43,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * Reglas de estructura del conversor que no tenían un caso propio que las cubriera enteras (plan JBSENT, §5.6, CA5-07;
- * diseño, «Conversor», S2, S5, S6 y S14). Las demás reglas tienen su caso en {@code EntradaDEConverterTest} y
+ * Reglas de estructura del conversor que no tenían un caso propio que las cubriera enteras (diseño, «Conversor»;
+ * S2, S5, S6 y S14; CA5-07). Las demás reglas tienen su caso en {@code EntradaDEConverterTest} y
  * {@code EntradaDEConverterRemisionTest}, marcado con {@link CasoDeLista}.
  */
 public class EstructuraConversorTest {

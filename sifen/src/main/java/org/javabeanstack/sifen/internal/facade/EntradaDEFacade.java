@@ -33,7 +33,7 @@ import org.javabeanstack.sifen.core.validation.DEValidator;
 import org.javabeanstack.sifen.internal.util.Traces;
 
 /**
- * Punto de entrada de {@code ISifenClient.toDocument(EntradaDE)} (plan JBSENT, §3.2; diseño, «{@code toDocument} y
+ * Punto de entrada de {@code ISifenClient.toDocument(EntradaDE)} (diseño, «{@code toDocument} y
  * {@code validate}»): convierte la entrada neutra con {@link EntradaDEConverter} y, con {@code contadoEfectivo()},
  * completa el pago con {@link EntradaDECashPayment}.
  *

@@ -47,7 +47,7 @@ import org.javabeanstack.sifen.core.types.TiMotivTras;
 import org.javabeanstack.sifen.core.types.TiRespEmiNR;
 
 /**
- * Un documento electrónico en la entrada neutra de {@code jbs-sifen} (plan JBSENT): timbrado, numeración, fechas,
+ * Un documento electrónico en la entrada neutra de {@code jbs-sifen}: timbrado, numeración, fechas,
  * moneda, emisor, receptor, ítems, condición de pago, datos propios del tipo de documento y documentos asociados.
  * La aplicación lo arma sin tocar el grafo {@code Tg*} y el cliente lo convierte al {@code DocumentoElectronico} de
  * siempre.
@@ -326,8 +326,8 @@ public final class EntradaDE {
     }
 
     /**
-     * Traduce una ruta del MT (la de {@code ValidationError.getPath()}) a la de la entrada (plan JBSENT, §3.2; diseño,
-     * «Tabla de rutas de {@code pathOf}»): {@code gDtipDE.gCamItem[2].dCantProSer} es {@code items[2].cantidad}.
+     * Traduce una ruta del MT (la de {@code ValidationError.getPath()}) a la de la entrada (diseño, «Tabla de rutas de
+     * {@code pathOf}»): {@code gDtipDE.gCamItem[2].dCantProSer} es {@code items[2].cantidad}.
      *
      * <ul>
      *   <li>Los índices se conservan; {@code []} sin índice se conserva en medio de la ruta

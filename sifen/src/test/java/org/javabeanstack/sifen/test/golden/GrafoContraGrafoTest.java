@@ -45,7 +45,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * Grafo contra grafo, de diagnóstico (plan JBSENT, §5.2, CA5-03; diseño, «Verificación»): el documento que devuelve
+ * Grafo contra grafo, de diagnóstico (CA5-03): el documento que devuelve
  * {@code toDocument} para cada uno de los 35 casos, <b>antes</b> del ajuste {@code Tg*} del caso, contra el de su caso
  * {@code Tg*} (el constructor por objeto; para DE-01, que no tiene, {@code Caso.leer(xml)}), getter por getter en los
  * setters que alimenta el conversor («Entrada» y «Estructura» de la tabla campo por campo).

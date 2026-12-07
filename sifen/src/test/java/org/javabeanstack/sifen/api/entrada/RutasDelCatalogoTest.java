@@ -32,13 +32,16 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * No hay rutas sin traducción ni declaración (plan JBSENT, §5.5, CA5-06, RF8, RNF4): cada ruta de una regla del catálogo
+ * No hay rutas sin traducción ni declaración (CA5-06, RF8, RNF4): cada ruta de una regla del catálogo
  * de los grupos del documento (A a H, {@code ValidationRule.getPath()}) tiene traducción en {@code EntradaDE.pathOf} o
- * está en la lista cerrada del diseño ({@link RutasSinTraduccion}: 78 rutas y 7 prefijos).
+ * está en la lista cerrada de la tabla de rutas ({@link RutasSinTraduccion}: 78 rutas y 7 prefijos).
  *
- * <p>Cotejo con el diseño: las 211 rutas con traducción y las 78 de la lista son las del diseño; bajo los 7 prefijos el
- * catálogo de la base tiene hoy más rutas que las 71 del cotejo del 2026-12-07 (reglas de grupos excluidos que
- * agregó {@code JBSSIF}), y por eso esa cuenta no se fija: lo que entra bajo un prefijo excluido no toca la entrada.</p>
+ * <p>Cotejo con la tabla de rutas (diseño, «Tabla de rutas de {@code pathOf}»): las 211 rutas con traducción y las 78
+ * de la lista son las de la tabla. Bajo los 7 prefijos el catálogo tiene 74 rutas y no las 71 del cotejo: son 363 en
+ * total y no 360. La diferencia son las tres rutas de {@code gDtipDE.gCamItem[].gRasMerc} ({@code dNomImp},
+ * {@code dDirImp} y {@code dNumFir}) que solo usan las reglas JBS-E-99 a JBS-E-101, que siguen en el catálogo pero
+ * están de baja desde la NT 010 ({@code until(NT 010)}; diseño, «Cuenta final»). Por eso esa cuenta no se fija: lo que
+ * entra bajo un prefijo excluido no toca la entrada.</p>
  */
 public class RutasDelCatalogoTest {
 
@@ -73,7 +76,10 @@ public class RutasDelCatalogoTest {
         Assertions.assertEquals(List.of(), sinDestino, "rutas del catálogo sin traducción en pathOf y fuera de la lista cerrada");
     }
 
-    /** La cuenta del diseño: 211 con traducción y 78 en la lista; la lista y los prefijos no tienen filas muertas. */
+    /**
+     * La cuenta de la tabla de rutas: 211 con traducción y 78 en la lista; la lista y los prefijos no tienen filas
+     * muertas.
+     */
     @Test
     public void laCuentaEsLaDelDisenoYLaListaNoTieneFilasMuertas() {
         Set<String> rutas = rutas();

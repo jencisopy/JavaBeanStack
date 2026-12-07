@@ -38,7 +38,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * La cota de los importes y las cantidades (plan JBSENT, §3.7, DA9; I3-01, M3-04): un importe con más de 18 dígitos
+ * La cota de los importes y las cantidades (DA9; I3-01, M3-04): un importe con más de 18 dígitos
  * enteros o más de 18 decimales no se carga y queda como valor no admitido con la clave de su dato, en las tres firmas.
  * Así un exponente enorme no deja sin terminar a {@code validate}, a {@code sign} ni al cálculo de
  * {@code contadoEfectivo()}.
@@ -57,7 +57,7 @@ public class CotaImportesTest {
         cliente.close();
     }
 
-    /** I3-01: el precio enorme, por texto y por BigDecimal: getter nulo, su clave, y validate termina con el error. */
+    /** El precio enorme, por texto y por BigDecimal: getter nulo, su clave, y validate termina con el error (I3-01). */
     @Test
     public void unPrecioEnormeEsValorNoAdmitidoYValidateTermina() {
         for (Item item : List.of(Item.create("A", "A").cantidad(1).precioUnitario(ENORME).iva10().build(),
@@ -75,7 +75,7 @@ public class CotaImportesTest {
         }
     }
 
-    /** I3-01: contadoEfectivo() con ese precio también termina (el pago queda sin monto: el ítem no tiene precio). */
+    /** contadoEfectivo() con ese precio también termina: el pago queda sin monto, el ítem no tiene precio (I3-01). */
     @Test
     public void contadoEfectivoConUnPrecioEnormeTermina() {
         EntradaDE entrada = EntradaDE.factura().moneda("PYG")

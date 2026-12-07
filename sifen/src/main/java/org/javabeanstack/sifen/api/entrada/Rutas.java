@@ -28,18 +28,18 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Tabla de rutas de {@link EntradaDE#pathOf(String)} (plan JBSENT, §3.2; diseño, «Tabla de rutas de {@code pathOf}»):
+ * Tabla de rutas de {@link EntradaDE#pathOf(String)} (diseño, «Tabla de rutas de {@code pathOf}»):
  * traduce la ruta del MT de un {@code ValidationError} a la de la entrada.
  *
  * <p>Es un árbol con un nodo por segmento del MT. Cada nodo dice qué aporta a la ruta de la entrada (puede ser nada,
  * como {@code gTimb}, o dos segmentos, como {@code cDepEmi}, que es {@code ubicacion.departamento}), si es una lista
  * (conserva el índice) y si una ruta que termina en él tiene traducción. Una ruta con un segmento que no está en el
- * árbol, o que termina en un nodo sin traducción, se devuelve igual: es la lista cerrada «sin traducción» del diseño
- * (envoltorios, descripciones, importes calculados y grupos excluidos).</p>
+ * árbol, o que termina en un nodo sin traducción, se devuelve igual: es la lista cerrada «sin traducción»
+ * de esa tabla (envoltorios, descripciones, importes calculados y grupos excluidos).</p>
  *
- * <p>Cubre los 22 grupos de la factura y las notas (Fase 3) y los 7 de la remisión ({@code gCamNRE}), el transporte
+ * <p>Cubre los 22 grupos de la factura y las notas y los 7 de la remisión ({@code gCamNRE}), el transporte
  * ({@code gTransp}, {@code gCamSal}, {@code gCamEnt}, {@code gVehTras}, {@code gCamTrans}) y la autofactura
- * ({@code gCamAE}) (Fase 4, §4.2). Nunca lanza.</p>
+ * ({@code gCamAE}). Nunca lanza.</p>
  */
 final class Rutas {
     /** Los segmentos de primer nivel del MT; el árbol es inmutable y se comparte entre hilos. */

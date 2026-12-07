@@ -52,7 +52,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@code contadoEfectivo()} (plan JBSENT, §3.4, CA3-04, D36; M2-08): el pago es el total general del XML, también con
+ * {@code contadoEfectivo()} (CA3-04, D36; M2-08): el pago es el total general del XML, también con
  * comisión, y {@code toDocument} no lanza ni se cuelga cuando el total no se puede calcular.
  */
 public class EntradaDECashPaymentTest {
@@ -160,7 +160,7 @@ public class EntradaDECashPaymentTest {
     /**
      * CA3-04 (parte de la remisión, por {@code Tg*}): sin totales, el pago queda sin monto y la validación informa E600a
      * (aviso). Acá se prueba el paso sobre la remisión DE-23 armada por {@code Tg*}; la remisión armada por la entrada
-     * ({@code notaRemision()...contadoEfectivo()}, §4.4, DA12) está en {@code RemisionEntradaTest}.
+     * ({@code notaRemision()...contadoEfectivo()}, DA12) está en {@code RemisionEntradaTest}.
      */
     @Test
     public void remisionSinTotalesDejaElPagoSinMonto() throws Exception {
@@ -186,7 +186,7 @@ public class EntradaDECashPaymentTest {
     }
 
     /**
-     * M2-08 e I3-01: un exponente enorme en un importe con contadoEfectivo() no cuelga nada. Desde DA9 la entrada no lo
+     * Un exponente enorme en un importe con contadoEfectivo() no cuelga nada (M2-08, I3-01). Por DA9 la entrada no lo
      * carga (valor no admitido), así que no llega al calculador; la cota se prueba en {@code CotaImportesTest}.
      */
     @Test

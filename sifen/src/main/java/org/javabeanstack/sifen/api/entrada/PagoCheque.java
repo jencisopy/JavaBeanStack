@@ -26,7 +26,7 @@ import java.util.Objects;
 import org.javabeanstack.sifen.Provisional;
 
 /**
- * Datos del cheque de un pago ({@code gPagCheq}) en la entrada neutra (plan JBSENT): número y banco emisor. Va en
+ * Datos del cheque de un pago ({@code gPagCheq}) en la entrada neutra: número y banco emisor. Va en
  * un {@link Pago} de tipo cheque ({@code Pago.Builder.cheque(...)}, E630).
  *
  * <p>Inmutable y apta para compartir entre hilos; se crea con {@link #create(String, String)}. El número se completa

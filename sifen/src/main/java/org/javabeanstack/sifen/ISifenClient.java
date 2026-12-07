@@ -146,11 +146,11 @@ public interface ISifenClient extends AutoCloseable {
     @Provisional
     ValidationResult validateEvents(EventosDE events);
 
-    // ------------------------------------------------------------------ entrada neutra (PROVISIONAL, plan JBSENT)
+    // ------------------------------------------------------------------ entrada neutra (PROVISIONAL)
 
     /**
      * Convierte la entrada neutra ({@code api.entrada}) en el {@code DocumentoElectronico} de siempre, sin validar ni
-     * firmar: la conversión literal (plan JBSENT, D9, D19). PROVISIONAL.
+     * firmar: la conversión literal (D9, D19). PROVISIONAL.
      *
      * <p>Devuelve un documento nuevo en cada llamada, que se puede completar con los setters {@code Tg*} (lo que la
      * entrada no cubre) antes de {@link #sign(DocumentoElectronico)}. Copia lo que dicen los getters de la entrada,
@@ -169,7 +169,7 @@ public interface ISifenClient extends AutoCloseable {
      *       paso; si el documento no se puede calcular (sin ítems, un dato que falta), el pago queda sin monto y lo
      *       informa la validación. Si después se agrega un ítem o la comisión por {@code Tg*}, el monto no se
      *       actualiza.</li>
-     *   <li><b>Importes con exponente</b> (defecto conocido M3-02, DA10): el armado escribe los importes con
+     *   <li><b>Importes con exponente</b> (defecto conocido del armado del XML): los importes se escriben con
      *       {@code BigDecimal.toString()}, así que uno de escala negativa sale en el XML como {@code 1E+3} y uno menor
      *       que 0,000001 como {@code 1E-8}. SIFEN los rechaza y {@link #validateDE} y {@link #validate(EntradaDE)} no
      *       lo detectan, hasta que se corrija el armado. Para evitarlo: cargar el importe como texto plano
@@ -191,8 +191,8 @@ public interface ISifenClient extends AutoCloseable {
     }
 
     /**
-     * Convierte la entrada neutra y la valida con las reglas del catálogo, sin firmar ni contactar a SIFEN (plan
-     * JBSENT, D19, D35). PROVISIONAL.
+     * Convierte la entrada neutra y la valida con las reglas del catálogo, sin firmar ni contactar a SIFEN (D19,
+     * D35). PROVISIONAL.
      *
      * <p>Es exactamente {@code EntradaValidada.create(entrada, toDocument(entrada), validateDE(documento))}: los
      * errores y los avisos de {@link #validateDE}, con la ruta traducida a la de la entrada
@@ -200,9 +200,9 @@ public interface ISifenClient extends AutoCloseable {
      * firma. No corrige nada. Si {@code isValida()}, el documento de {@code getDocumento()} está listo para
      * {@link #sign(DocumentoElectronico)}, que vuelve a validar como siempre.</p>
      *
-     * <p><b>Lo que no detecta</b> (defecto conocido M3-02, DA10): un importe de escala negativa ({@code "1E+3"}, o el
-     * resultado de {@code stripTrailingZeros()}) o menor que 0,000001 pasa la validación y sale en el XML con exponente,
-     * que SIFEN rechaza. Ver {@link #toDocument(EntradaDE)}: cargar los importes como texto plano o con
+     * <p><b>Lo que no detecta</b> (defecto conocido del armado del XML): un importe de escala negativa ({@code "1E+3"},
+     * o el resultado de {@code stripTrailingZeros()}) o menor que 0,000001 pasa la validación y sale en el XML con
+     * exponente, que SIFEN rechaza. Ver {@link #toDocument(EntradaDE)}: cargar los importes como texto plano o con
      * {@code setScale}.</p>
      *
      * @param entrada la entrada neutra.

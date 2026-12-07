@@ -30,8 +30,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * M2-11 (plan JBSENT, diferido de la Fase 2 a §3.1): el residuo de la cota del total de las cuotas generadas (DA3). Un
- * cero con más de 18 decimales no genera cuotas y, ahora, queda como valor no admitido en {@code credito.cuotas}, igual
+ * El residuo de la cota del total de las cuotas generadas (DA3; M2-11). Un
+ * cero con más de 18 decimales no genera cuotas y queda como valor no admitido en {@code credito.cuotas}, igual
  * que los demás totales fuera de la cota.
  */
 public class CotaTotalCuotasTest {

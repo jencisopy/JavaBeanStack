@@ -29,7 +29,7 @@ import java.util.Objects;
 import org.javabeanstack.sifen.Provisional;
 
 /**
- * Una cuota de una operación a crédito ({@code gCuotas}) en la entrada neutra (plan JBSENT): monto y vencimiento.
+ * Una cuota de una operación a crédito ({@code gCuotas}) en la entrada neutra: monto y vencimiento.
  * La moneda es una sola por crédito ({@code Credito.Builder.monedaCuotas(...)}, D31, D39).
  *
  * <p>Inmutable y apta para compartir entre hilos; se crea con {@code create(...)}, con el monto como

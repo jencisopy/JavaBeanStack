@@ -109,11 +109,11 @@ public class ApiSignaturesTest {
     /** Paquetes enteros del modelo de entrada (D35). */
     static final List<String> PAQUETES_MODELO = List.of(R + "core.fields.request.de", R + "core.fields.request.event");
     /**
-     * Paquetes enteros con la regla completa: los enums del MT y la entrada neutra (plan JBSENT, §2.1, D38), cuyos
+     * Paquetes enteros con la regla completa: los enums del MT y la entrada neutra (D38), cuyos
      * tipos de primer nivel son todos {@link Provisional} ({@link #todoApiEntradaEsProvisional}).
      */
     static final List<String> PAQUETES_COMPLETOS = List.of(R + "core.types", R + "api.entrada");
-    /** La entrada neutra (plan JBSENT): todo provisional (D38). */
+    /** La entrada neutra: todo provisional (D38). */
     static final String API_ENTRADA = R + "api.entrada";
 
     // ------------------------------------------------------------------ tests
@@ -200,7 +200,7 @@ public class ApiSignaturesTest {
     }
 
     /**
-     * Plan JBSENT, §2.1 (D38): todo tipo público de primer nivel de {@code api.entrada} lleva {@link Provisional}, para
+     * Todo tipo público de primer nivel de {@code api.entrada} lleva {@link Provisional} (D38), para
      * que sus firmas vayan a la foto provisional y ninguna a la estable. Sin este test, un tipo sin anotar haría fallar
      * {@link #ningunaFirmaNuevaQuedaFueraDeLasFotos} con un mensaje que invita a agregarlo a la foto estable.
      */
@@ -214,7 +214,7 @@ public class ApiSignaturesTest {
             }
         }
         Assertions.assertFalse(clasesDe(API_ENTRADA).isEmpty(), "el paquete " + API_ENTRADA + " está vacío");
-        Assertions.assertTrue(sinAnotar.isEmpty(), "tipos públicos de " + API_ENTRADA + " sin @Provisional (plan JBSENT, "
+        Assertions.assertTrue(sinAnotar.isEmpty(), "tipos públicos de " + API_ENTRADA + " sin @Provisional ("
                 + "D38: todo lo de la entrada neutra es provisional):\n" + String.join("\n", sinAnotar));
     }
 

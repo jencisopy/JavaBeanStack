@@ -32,7 +32,7 @@ import org.javabeanstack.sifen.core.validation.ValidationError;
 import org.javabeanstack.sifen.core.validation.ValidationResult;
 
 /**
- * El resultado de {@code ISifenClient.validate(EntradaDE)} (plan JBSENT, D19, D35): el documento convertido, los
+ * El resultado de {@code ISifenClient.validate(EntradaDE)} (D19, D35): el documento convertido, los
  * errores y los avisos con la ruta de la entrada, el resultado de {@code DEValidator} tal cual y si la entrada es
  * válida.
  *

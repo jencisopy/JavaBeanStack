@@ -28,7 +28,7 @@ import org.javabeanstack.sifen.Provisional;
 import org.javabeanstack.sifen.core.types.TDepartamento;
 
 /**
- * Departamento, distrito y ciudad de un domicilio de la entrada neutra (plan JBSENT): del emisor, del receptor, de los
+ * Departamento, distrito y ciudad de un domicilio de la entrada neutra: del emisor, del receptor, de los
  * locales del transporte y del vendedor y el lugar de la transacción de la autofactura. Las descripciones del distrito y de la ciudad las da la aplicación (la
  * librería no tiene la tabla de la DNIT); la del departamento la deriva la librería del código al convertir.
  *

@@ -27,7 +27,7 @@ import java.util.Objects;
 import org.javabeanstack.sifen.Provisional;
 
 /**
- * Un vehículo del transporte ({@code gVehTras}) en la entrada neutra (plan JBSENT, Fase 4): tipo, marca, matrícula o
+ * Un vehículo del transporte ({@code gVehTras}) en la entrada neutra: tipo, marca, matrícula o
  * número de identificación (chasis), datos adicionales y, en el transporte aéreo, el número de vuelo.
  *
  * <p>Inmutable y apto para compartir entre hilos; se arma con {@link #create(String, String)} y su {@link Builder}.

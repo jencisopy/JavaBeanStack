@@ -36,8 +36,8 @@ import org.javabeanstack.sifen.core.types.TcUniMed;
 import org.javabeanstack.sifen.test.casos.CasosEntrada;
 
 /**
- * Los casos de verificación de la entrada neutra (plan JBSENT, §5.1, D24, D25; diseño {@code Jbs_sifen_entrada_neutra.md},
- * «Verificación»): los <b>28 golden</b> (DE-01, DE-05 a DE-14 y DE-16 a DE-32) y los <b>7 candidatos obligatorios</b>
+ * Los casos de verificación de la entrada neutra (D24, D25): los <b>28 golden</b> (DE-01, DE-05 a DE-14 y DE-16 a
+ * DE-32) y los <b>7 candidatos obligatorios</b>
  * (DE-34, DE-42, DE-43 y DE-57 a DE-60), armados por la entrada con los mismos datos que su caso {@code Tg*}.
  *
  * <p>Cada caso fija {@code codigoSeguridad}, {@code fechaEmision} y {@code fechaFirma} como el original y carga los
@@ -56,11 +56,11 @@ import org.javabeanstack.sifen.test.casos.CasosEntrada;
  */
 public final class CasosDeEntradaNeutra {
 
-    /** Los 28 golden del diseño, en orden. */
+    /** Los 28 golden, en orden. */
     public static final List<String> GOLDEN = List.of("DE-01", "DE-05", "DE-06", "DE-07", "DE-08", "DE-09", "DE-10", "DE-11",
             "DE-12", "DE-13", "DE-14", "DE-16", "DE-17", "DE-18", "DE-19", "DE-20", "DE-21", "DE-22", "DE-23", "DE-24", "DE-25",
             "DE-26", "DE-27", "DE-28", "DE-29", "DE-30", "DE-31", "DE-32");
-    /** Los 7 candidatos obligatorios del diseño, en orden. */
+    /** Los 7 candidatos obligatorios, en orden. */
     public static final List<String> CANDIDATOS = List.of("DE-34", "DE-42", "DE-43", "DE-57", "DE-58", "DE-59", "DE-60");
 
     private CasosDeEntradaNeutra() {

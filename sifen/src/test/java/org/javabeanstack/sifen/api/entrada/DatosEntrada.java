@@ -33,7 +33,7 @@ import org.javabeanstack.sifen.core.types.TiTiPago;
 import org.javabeanstack.sifen.core.types.TiTipCont;
 
 /**
- * Datos ficticios de los tests de la entrada neutra (plan JBSENT, Fase 2): RUC de siete dígitos que no son de nadie
+ * Datos ficticios de los tests de la entrada neutra: RUC de siete dígitos que no son de nadie
  * (nunca el del emisor de prueba de SIFEN-test, RNF7), nombres inventados y una factura completa con código de
  * seguridad fijo para comparar entradas.
  */

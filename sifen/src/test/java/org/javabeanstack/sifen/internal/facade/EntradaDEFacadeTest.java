@@ -34,7 +34,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@code ISifenClient.toDocument(EntradaDE)} y su fachada (plan JBSENT, §3.2, CA3-01, CA3-02; D43).
+ * {@code ISifenClient.toDocument(EntradaDE)} y su fachada (CA3-01, CA3-02; D43).
  */
 public class EntradaDEFacadeTest {
     private static ISifenClient cliente;

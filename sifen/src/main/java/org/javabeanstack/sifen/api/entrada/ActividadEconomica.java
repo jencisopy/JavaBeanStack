@@ -26,7 +26,7 @@ import java.util.Objects;
 import org.javabeanstack.sifen.Provisional;
 
 /**
- * Actividad económica del emisor ({@code gActEco}) en la entrada neutra (plan JBSENT): código y descripción. El
+ * Actividad económica del emisor ({@code gActEco}) en la entrada neutra: código y descripción. El
  * emisor lleva de 1 a 9 (JBS-D-31).
  *
  * <p>Inmutable y apta para compartir entre hilos; se crea con {@link #create(String, String)}. Los textos se

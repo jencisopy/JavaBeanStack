@@ -27,9 +27,10 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@link EntradaDE#pathOf(String)} (plan JBSENT, §3.2; diseño, «Tabla de rutas de {@code pathOf}»): las filas de las
- * tablas de listas, raíz y objetos de los 22 grupos de la factura y las notas y de los 7 de la remisión, el transporte y
- * la autofactura (Fase 4), la lista cerrada «sin traducción», los siete prefijos excluidos y los bordes. El test de rutas completo, contra todas las reglas del catálogo, es de §5.5.
+ * {@link EntradaDE#pathOf(String)} (diseño, «Tabla de rutas de {@code pathOf}»): las filas de las tablas de listas,
+ * raíz y objetos de los 22 grupos de la factura y las notas y de los 7 de la remisión, el transporte y la autofactura,
+ * la lista cerrada «sin traducción», los siete prefijos excluidos y los bordes. El test de rutas completo, contra todas
+ * las reglas del catálogo, es {@code RutasDelCatalogoTest}.
  */
 public class PathOfTest {
 
@@ -116,7 +117,7 @@ public class PathOfTest {
         traduce("gCamDEAsoc[1].dNumControl", "documentosAsociados[1].numeroControl");
     }
 
-    /** La lista cerrada «sin traducción» del diseño (78 rutas) se devuelve igual. */
+    /** La lista cerrada «sin traducción» de la tabla (78 rutas) se devuelve igual. */
     @Test
     public void sinTraduccion() {
         List<String> lista = RutasSinTraduccion.LISTA;
@@ -140,8 +141,8 @@ public class PathOfTest {
     }
 
     /**
-     * Fase 4 (§4.2, E4, E6 y E10 del MT): la remisión, el transporte y la autofactura, fila por fila de las tablas del
-     * diseño. Reemplaza al test de la Fase 3 que fijaba que estas rutas se devolvían igual.
+     * La remisión, el transporte y la autofactura (E4, E6 y E10 del MT), fila por fila de las tablas de rutas
+     * (diseño, «Tabla de rutas de {@code pathOf}»).
      */
     @Test
     public void remisionTransporteYAutofactura() {
@@ -220,7 +221,7 @@ public class PathOfTest {
         traduce("gCamDEAsoc[0].dNumCons", "documentosAsociados[0].numeroConstancia");
     }
 
-    /** Fase 4, negativos: lo que no tiene equivalente en estos grupos se devuelve igual. */
+    /** Remisión, transporte y autofactura, negativos: lo que no tiene equivalente en estos grupos se devuelve igual. */
     @Test
     public void remisionTransporteYAutofacturaSinTraduccion() {
         for (String ruta : List.of("gDtipDE.gCamNRE", "gDtipDE.gCamNRE.dDesRespEmiNR", "gDtipDE.gTransp.dDesTipTrans",

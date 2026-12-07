@@ -29,7 +29,7 @@ import org.javabeanstack.sifen.core.types.PaisType;
 import org.javabeanstack.sifen.core.types.TiTipDoc;
 
 /**
- * El transportista ({@code gCamTrans}) en la entrada neutra (plan JBSENT, Fase 4): contribuyente o no contribuyente,
+ * El transportista ({@code gCamTrans}) en la entrada neutra: contribuyente o no contribuyente,
  * con su domicilio fiscal, el chofer y, si lo hay, el agente.
  *
  * <p>Inmutable y apto para compartir entre hilos; se arma con una fábrica, que fija la naturaleza ({@code iNatTrans}:

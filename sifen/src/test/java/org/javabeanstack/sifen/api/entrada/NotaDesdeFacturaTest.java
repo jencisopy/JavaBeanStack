@@ -33,8 +33,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
- * CA2-06 del plan JBSENT (RF15; D20, D32, D33, D43): la nota de crédito o de débito desde la factura copia solo lo que
- * dice la tabla «Nota desde la factura» del documento de diseño, fila por fila, y una factura nula es un error de uso
+ * CA2-06 (RF15; D20, D32, D33, D43): la nota de crédito o de débito desde la factura copia solo lo que dice la tabla
+ * (diseño, «Nota desde la factura»), fila por fila, y una factura nula es un error de uso
  * con el mensaje de la tabla «Excepciones».
  */
 public class NotaDesdeFacturaTest {
@@ -158,7 +158,7 @@ public class NotaDesdeFacturaTest {
     }
 
     /**
-     * M4-04 (fila «Comisión, redondeo, transporte y documentos asociados de la factura» de CA2-06): una factura con
+     * Fila «Comisión, redondeo, transporte y documentos asociados de la factura» de CA2-06 (M4-04): una factura con
      * transporte, vendedor y los datos de la remisión da una nota sin ninguno de ellos (D33).
      */
     @Test
