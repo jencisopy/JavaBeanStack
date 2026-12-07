@@ -58,7 +58,8 @@ public class TgTimb extends SifenObjectBase {
     }
 
     public void setdEst(String dEst) {
-        this.dEst = internalRawOr(String.class, SifenUtil.leftPad(String.valueOf(dEst), '0', 3));
+        // E3-06 (§7.8): null queda null, como en setdDncpG (la línea base dejaba «null» acolchado)
+        this.dEst = internalRawOr(String.class, dEst == null ? null : SifenUtil.leftPad(dEst, '0', 3));
     }
 
     public String getdPunExp() {
@@ -66,7 +67,8 @@ public class TgTimb extends SifenObjectBase {
     }
 
     public void setdPunExp(String dPunExp) {
-        this.dPunExp = internalRawOr(String.class, SifenUtil.leftPad(String.valueOf(dPunExp), '0', 3));
+        // E3-06 (§7.8): null queda null, como en setdDncpG (la línea base dejaba «null» acolchado)
+        this.dPunExp = internalRawOr(String.class, dPunExp == null ? null : SifenUtil.leftPad(dPunExp, '0', 3));
     }
 
     public String getdNumDoc() {
@@ -74,7 +76,8 @@ public class TgTimb extends SifenObjectBase {
     }
 
     public void setdNumDoc(String dNumDoc) {
-        this.dNumDoc = internalRawOr(String.class, SifenUtil.leftPad(String.valueOf(dNumDoc), '0', 7));
+        // E3-06 (§7.8): null queda null, como en setdDncpG (la línea base dejaba «null» acolchado)
+        this.dNumDoc = internalRawOr(String.class, dNumDoc == null ? null : SifenUtil.leftPad(dNumDoc, '0', 7));
     }
 
     public String getdSerieNum() {

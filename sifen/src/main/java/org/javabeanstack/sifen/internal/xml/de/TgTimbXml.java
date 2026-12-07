@@ -67,7 +67,7 @@ public final class TgTimbXml {
         SOAPElement g = out.add(de, G_TIMB);
         out.value(out.add(g, I_TI_DE), gTimb.getiTiDE().getVal());
         out.text(out.add(g, D_DES_TI_DE), gTimb.getiTiDE().getDescripcion());
-        out.value(out.add(g, D_NUM_TIM), gTimb.getdNumTim());
+        out.requiredNonZero(g, D_NUM_TIM, gTimb.getdNumTim(), "JBS-C-04", "gTimb.dNumTim"); // E3-04 (§7.8)
         out.text(out.add(g, D_EST), gTimb.getdEst());
         out.text(out.add(g, D_PUN_EXP), gTimb.getdPunExp());
         out.text(out.add(g, D_NUM_DOC), gTimb.getdNumDoc());

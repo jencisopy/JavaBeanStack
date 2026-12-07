@@ -223,6 +223,7 @@ public class TgDatRec extends SifenObjectBase {
     }
 
     public void setdCodCliente(String dCodCliente) {
-        this.dCodCliente = internalRawOr(String.class, SifenUtil.leftPad(dCodCliente, '0', 3));
+        // I7-73 (§7.8): null queda null, como en setdDncpG (la línea base dejaba «null» acolchado)
+        this.dCodCliente = internalRawOr(String.class, dCodCliente == null ? null : SifenUtil.leftPad(dCodCliente, '0', 3));
     }
 }

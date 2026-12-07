@@ -69,22 +69,23 @@ public class SeededDocumentsSnapshotLotBTest {
     /**
      * Mínimo de documentos {@code OK} que traen escrito cada grupo: los tres de M7-28 y los nueve de M7-27. Son los
      * valores que da la foto (2026-11-26): como es determinista, el mínimo es lo medido; si §7.3 la regenera, se
-     * vuelve a medir.
+     * vuelve a medir. Se volvieron a medir en §7.8 (tanda de defectos, 2026-12-06): los documentos con un dato
+     * obligatorio sin cargar dejaron de armar su XML (salían con {@code null} o con 0).
      */
     static final Map<String, Integer> MINIMOS = new LinkedHashMap<>();
 
     static {
-        MINIMOS.put("gCamNRE", 18);
-        MINIMOS.put("gCamAE", 30);
-        MINIMOS.put("gCompPub", 28);
-        MINIMOS.put("gPagTarCD", 150);
-        MINIMOS.put("gPagCheq", 103);
-        MINIMOS.put("gCuotas", 115);
-        MINIMOS.put("gGrupEner", 383);
-        MINIMOS.put("gGrupSeg", 373);
-        MINIMOS.put("gGrupPolSeg", 330);
-        MINIMOS.put("gGrupSup", 391);
-        MINIMOS.put("gGrupAdi", 367);
+        MINIMOS.put("gCamNRE", 4); // §7.8: 18 antes de la tanda de defectos
+        MINIMOS.put("gCamAE", 11); // §7.8: 30 antes de la tanda de defectos
+        MINIMOS.put("gCompPub", 4); // §7.8: 28 antes de la tanda de defectos
+        MINIMOS.put("gPagTarCD", 43); // §7.8: 150 antes de la tanda de defectos
+        MINIMOS.put("gPagCheq", 32); // §7.8: 103 antes de la tanda de defectos
+        MINIMOS.put("gCuotas", 27); // §7.8: 115 antes de la tanda de defectos
+        MINIMOS.put("gGrupEner", 176); // §7.8: 383 antes de la tanda de defectos
+        MINIMOS.put("gGrupSeg", 154); // §7.8: 373 antes de la tanda de defectos
+        MINIMOS.put("gGrupPolSeg", 137); // §7.8: 330 antes de la tanda de defectos
+        MINIMOS.put("gGrupSup", 175); // §7.8: 391 antes de la tanda de defectos
+        MINIMOS.put("gGrupAdi", 164); // §7.8: 367 antes de la tanda de defectos
     }
 
     private static SifenConfig cfg;

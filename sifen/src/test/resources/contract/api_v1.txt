@@ -1118,6 +1118,7 @@ org.javabeanstack.sifen.core.fields.request.de.TgPagTarCD public org.javabeansta
 org.javabeanstack.sifen.core.fields.request.de.TgPagTarCD public short getdDVProTar()
 org.javabeanstack.sifen.core.fields.request.de.TgPagTarCD public short getdNumTarj()
 org.javabeanstack.sifen.core.fields.request.de.TgPagTarCD public void setdCodAuOpe(int)
+org.javabeanstack.sifen.core.fields.request.de.TgPagTarCD public void setdCodAuOpe(long)
 org.javabeanstack.sifen.core.fields.request.de.TgPagTarCD public void setdDVProTar(short)
 org.javabeanstack.sifen.core.fields.request.de.TgPagTarCD public void setdDesDenTarj(java.lang.String)
 org.javabeanstack.sifen.core.fields.request.de.TgPagTarCD public void setdNomTit(java.lang.String)

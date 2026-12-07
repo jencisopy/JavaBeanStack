@@ -111,7 +111,7 @@ public final class TgCamDEAsocXml {
             out.text(out.add(g, D_DES_TIP_CONS), gCamDEAsoc.getiTipCons().getDescripcion());
 
             if (gCamDEAsoc.getiTipCons().getVal() == 2) {
-                out.value(out.add(g, D_NUM_CONS), gCamDEAsoc.getdNumCons());
+                out.required(g, D_NUM_CONS, gCamDEAsoc.getdNumCons(), "H016", "gCamDEAsoc[].dNumCons"); // E3-03 (§7.8)
                 out.text(out.add(g, D_NUM_CONTROL), gCamDEAsoc.getdNumControl());
             }
         }

@@ -196,12 +196,17 @@ public class CdcCalculatorTest {
         Assertions.assertTrue(PreviousCode.faltantesDelCDC(de).isEmpty());
         Assertions.assertThrows(NumberFormatException.class, () -> PreviousCode.generateDv(PreviousCode.cdcSinDv(de)));
         Assertions.assertThrows(NumberFormatException.class, () -> CdcCalculator.compute(de));
-        // el setter de dEst guarda «null» rellenado: no es un faltante, y el DV lanza igual que antes
+        // un dEst con el texto «null» no es un faltante, y el DV lanza igual que antes; hasta §7.8 era lo que dejaba
+        // setdEst(null) (E3-06), que ahora deja null: un faltante, que da JBS-ENT-07 (lo cubre faltantes())
         DocumentoElectronico de2 = conConstructor().construir();
-        de2.getgTimb().setdEst(null);
+        de2.getgTimb().setdEst("null");
         Assertions.assertEquals("null", de2.getgTimb().getdEst());
         Assertions.assertTrue(PreviousCode.faltantesDelCDC(de2).isEmpty());
         Assertions.assertThrows(NumberFormatException.class, () -> PreviousCode.generateDv(PreviousCode.cdcSinDv(de2)));
         Assertions.assertThrows(NumberFormatException.class, () -> CdcCalculator.compute(de2));
+        DocumentoElectronico de3 = conConstructor().construir();
+        de3.getgTimb().setdEst(null);
+        Assertions.assertNull(de3.getgTimb().getdEst());
+        Assertions.assertFalse(PreviousCode.faltantesDelCDC(de3).isEmpty());
     }
 }

@@ -107,7 +107,8 @@ public final class TrGeVeTrXml {
         }
 
         if ((rGeVeTr.getcCiuEnt() != 0 && rGeVeTr.getdDesCiuEnt() != null) || rGeVeTr.getdMotEv().getVal() == 1) {
-            out.value(out.add(g, C_CIU_ENT), rGeVeTr.getcCiuEnt());
+            // E3-04 (§7.8): con cambio del local de entrega la ciudad es obligatoria (GET008); sin cargar valía 0
+            out.requiredNonZero(g, C_CIU_ENT, rGeVeTr.getcCiuEnt(), "GET008", "rEve.gGroupTiEvt.rGeVeTr.cCiuEnt");
             out.text(out.add(g, D_DES_CIU_ENT), rGeVeTr.getdDesCiuEnt());
         }
 

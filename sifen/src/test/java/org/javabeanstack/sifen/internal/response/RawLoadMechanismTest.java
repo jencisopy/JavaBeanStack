@@ -109,33 +109,33 @@ public class RawLoadMechanismTest {
 
     private static final List<Dato> DATOS = List.of(
             texto("TgTimb", "gTimb", "dEst", 3, TgTimb::new, (g, v) -> ((TgTimb) g).setdEst(v), g -> ((TgTimb) g).getdEst(),
-                    (g, h) -> TgTimbXml.readChild((TgTimb) g, h), "null"),
+                    (g, h) -> TgTimbXml.readChild((TgTimb) g, h), null),
             texto("TgTimb", "gTimb", "dPunExp", 3, TgTimb::new, (g, v) -> ((TgTimb) g).setdPunExp(v), g -> ((TgTimb) g).getdPunExp(),
-                    (g, h) -> TgTimbXml.readChild((TgTimb) g, h), "null"),
+                    (g, h) -> TgTimbXml.readChild((TgTimb) g, h), null),
             texto("TgTimb", "gTimb", "dNumDoc", 7, TgTimb::new, (g, v) -> ((TgTimb) g).setdNumDoc(v), g -> ((TgTimb) g).getdNumDoc(),
-                    (g, h) -> TgTimbXml.readChild((TgTimb) g, h), "000null"),
+                    (g, h) -> TgTimbXml.readChild((TgTimb) g, h), null),
             texto("TgDatRec", "gDatRec", "dCodCliente", 3, TgDatRec::new, (g, v) -> ((TgDatRec) g).setdCodCliente(v),
-                    g -> ((TgDatRec) g).getdCodCliente(), (g, h) -> TgDatRecXml.readChild((TgDatRec) g, h), "null"),
+                    g -> ((TgDatRec) g).getdCodCliente(), (g, h) -> TgDatRecXml.readChild((TgDatRec) g, h), null),
             texto("TgCamItem", "gCamItem", "dDncpG", 8, TgCamItem::new, (g, v) -> ((TgCamItem) g).setdDncpG(v), g -> ((TgCamItem) g).getdDncpG(),
                     (g, h) -> TgCamItemXml.readChild((TgCamItem) g, h), null),
             texto("TgCamDEAsoc", "gCamDEAsoc", "dEstDocAso", 3, TgCamDEAsoc::new, (g, v) -> ((TgCamDEAsoc) g).setdEstDocAso(v),
-                    g -> ((TgCamDEAsoc) g).getdEstDocAso(), (g, h) -> TgCamDEAsocXml.readChild((TgCamDEAsoc) g, h), "null"),
+                    g -> ((TgCamDEAsoc) g).getdEstDocAso(), (g, h) -> TgCamDEAsocXml.readChild((TgCamDEAsoc) g, h), null),
             texto("TgCamDEAsoc", "gCamDEAsoc", "dPExpDocAso", 3, TgCamDEAsoc::new, (g, v) -> ((TgCamDEAsoc) g).setdPExpDocAso(v),
-                    g -> ((TgCamDEAsoc) g).getdPExpDocAso(), (g, h) -> TgCamDEAsocXml.readChild((TgCamDEAsoc) g, h), "null"),
+                    g -> ((TgCamDEAsoc) g).getdPExpDocAso(), (g, h) -> TgCamDEAsocXml.readChild((TgCamDEAsoc) g, h), null),
             texto("TgCamDEAsoc", "gCamDEAsoc", "dNumDocAso", 7, TgCamDEAsoc::new, (g, v) -> ((TgCamDEAsoc) g).setdNumDocAso(v),
-                    g -> ((TgCamDEAsoc) g).getdNumDocAso(), (g, h) -> TgCamDEAsocXml.readChild((TgCamDEAsoc) g, h), "000null"),
+                    g -> ((TgCamDEAsoc) g).getdNumDocAso(), (g, h) -> TgCamDEAsocXml.readChild((TgCamDEAsoc) g, h), null),
             texto("TgPagCheq", "gPagCheq", "dNumCheq", 8, TgPagCheq::new, (g, v) -> ((TgPagCheq) g).setdNumCheq(v),
-                    g -> ((TgPagCheq) g).getdNumCheq(), (g, h) -> TgPagCheqXml.readChild((TgPagCheq) g, h), "0000null"),
+                    g -> ((TgPagCheq) g).getdNumCheq(), (g, h) -> TgPagCheqXml.readChild((TgPagCheq) g, h), null),
             new Dato("TgPagTarCD", "gPagTarCD", "dCodAuOpe", 0, TgPagTarCD::new, (g, v) -> ((TgPagTarCD) g).setdCodAuOpe(Integer.parseInt(v)),
                     g -> ((TgPagTarCD) g).getdCodAuOpe(), (g, h) -> TgPagTarCDXml.readChild((TgPagTarCD) g, h), 5L, null, null),
             texto("TrGeVeInu", "rGeVeInu", "dEst", 3, TrGeVeInu::new, (g, v) -> ((TrGeVeInu) g).setdEst(v), g -> ((TrGeVeInu) g).getdEst(),
-                    (g, h) -> TrGeVeInuXml.readChild((TrGeVeInu) g, h), "null"),
+                    (g, h) -> TrGeVeInuXml.readChild((TrGeVeInu) g, h), null),
             texto("TrGeVeInu", "rGeVeInu", "dPunExp", 3, TrGeVeInu::new, (g, v) -> ((TrGeVeInu) g).setdPunExp(v),
-                    g -> ((TrGeVeInu) g).getdPunExp(), (g, h) -> TrGeVeInuXml.readChild((TrGeVeInu) g, h), "null"),
+                    g -> ((TrGeVeInu) g).getdPunExp(), (g, h) -> TrGeVeInuXml.readChild((TrGeVeInu) g, h), null),
             texto("TrGeVeInu", "rGeVeInu", "dNumIn", 7, TrGeVeInu::new, (g, v) -> ((TrGeVeInu) g).setdNumIn(v), g -> ((TrGeVeInu) g).getdNumIn(),
-                    (g, h) -> TrGeVeInuXml.readChild((TrGeVeInu) g, h), "000null"),
+                    (g, h) -> TrGeVeInuXml.readChild((TrGeVeInu) g, h), null),
             texto("TrGeVeInu", "rGeVeInu", "dNumFin", 7, TrGeVeInu::new, (g, v) -> ((TrGeVeInu) g).setdNumFin(v),
-                    g -> ((TrGeVeInu) g).getdNumFin(), (g, h) -> TrGeVeInuXml.readChild((TrGeVeInu) g, h), "000null"));
+                    g -> ((TrGeVeInu) g).getdNumFin(), (g, h) -> TrGeVeInuXml.readChild((TrGeVeInu) g, h), null));
 
     /** Los literales de la línea base del setter a mano: «5» y «1 2» rellenados a su ancho; {@code nulo} con {@code null}. */
     private static Dato texto(String clase, String grupo, String campo, int ancho, Supplier<SifenObjectBase> crear,
@@ -161,7 +161,10 @@ public class RawLoadMechanismTest {
         return l;
     }
 
-    /** El setter a mano normaliza como en la línea base: «5», {@code null} y «1 2» (en {@code dCodAuOpe}, 5). */
+    /**
+     * El setter a mano normaliza como en la línea base: «5», {@code null} y «1 2» (en {@code dCodAuOpe}, 5). Desde §7.8
+     * (E3-06, I7-73) {@code null} queda {@code null} en los 13 textos; antes, {@code "null"} rellenado a su ancho.
+     */
     private static void normaliza(Dato d, String cuando) {
         SifenObjectBase g = d.crear().get();
         normaliza(d, g, cuando);
@@ -217,7 +220,7 @@ public class RawLoadMechanismTest {
         // las dos líneas que nombra el ADR
         TgPagCheq c = new TgPagCheq();
         c.setdNumCheq(null);
-        Assertions.assertEquals("0000null", c.getdNumCheq());
+        Assertions.assertNull(c.getdNumCheq(), "§7.8 (I7-73): antes, «0000null»");
         TgCamItem i = new TgCamItem();
         i.setdDncpG(null);
         Assertions.assertNull(i.getdDncpG());
@@ -243,10 +246,11 @@ public class RawLoadMechanismTest {
         TrGeVeInu e = new TrGeVeInu();
         e.internalRaw(null, () -> {
             e.setdNumIn(null);
-            e.setdNumFin(null);
+            e.setdNumFin("5");
         });
         Assertions.assertNull(e.getdNumIn(), "un nulo pendiente se entrega como null");
-        Assertions.assertEquals("000null", e.getdNumFin(), "y una sola vez");
+        // §7.8 (E3-06): el setter con null ya deja null; con «5» se ve que el segundo se normaliza (antes, null y «000null»)
+        Assertions.assertEquals("0000005", e.getdNumFin(), "y una sola vez");
     }
 
     // ================================================================== 4: excepción antes y después del setter

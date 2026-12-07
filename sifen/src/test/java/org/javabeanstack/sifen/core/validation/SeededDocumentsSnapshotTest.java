@@ -65,11 +65,12 @@ public class SeededDocumentsSnapshotTest {
     /**
      * Mínimo de documentos {@code OK} con {@code gOblAfe} escrito. Es lo que da la foto (2026-11-26): de los 246 que
      * arman su XML, 196 traen {@code gOblAfe} y 232 {@code gRespDE}. Como la foto es determinista, el mínimo es el valor
-     * medido; si §7.3 la regenera, se vuelve a medir.
+     * medido; si §7.3 la regenera, se vuelve a medir. Se volvió a medir en §7.8 (tanda de defectos, 2026-12-06): 245
+     * arman su XML, 196 con {@code gOblAfe} y 231 con {@code gRespDE}.
      */
     static final int MINIMO_CON_GOBLAFE = 196;
     /** Mínimo de documentos {@code OK} con {@code gRespDE} escrito (ver {@link #MINIMO_CON_GOBLAFE}). */
-    static final int MINIMO_CON_GRESPDE = 232;
+    static final int MINIMO_CON_GRESPDE = 231; // §7.8: 232 antes de la tanda de defectos
     private static final Pattern G_OBL_AFE = Pattern.compile("<(\\w+:)?gOblAfe[\\s>]");
     private static final Pattern G_RESP_DE = Pattern.compile("<(\\w+:)?gRespDE[\\s>]");
 

@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.TreeMap;
 import org.javabeanstack.sifen.core.fields.request.de.TgCamItem;
+import org.javabeanstack.sifen.core.fields.request.de.TgValorRestaItem;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TTImp;
 import org.javabeanstack.sifen.core.types.TTiDE;
@@ -41,9 +42,13 @@ import org.junit.jupiter.api.Test;
 
 /**
  * {@link TotalsCalculator} (plan JBSSIF, §7.2.2, encargo 6): los 24 totales contra el recorrido de antes de
- * {@code TgTotSub} ({@link PreviousCode#totals}), la lectura de a un ítem dentro del recorrido, E7-01 fijado tal cual
- * (un {@code dBasExe} de 3 decimales da {@code ArithmeticException} antes que el ítem siguiente sin
- * {@code gValorItem}) y el redondeo con {@code redondeo} nulo.
+ * {@code TgTotSub} ({@link PreviousCode#totals}), la lectura de a un ítem dentro del recorrido, E7-01 (un
+ * {@code dBasExe} de 3 decimales lanza antes que el ítem siguiente sin {@code gValorItem}) y el redondeo con
+ * {@code redondeo} nulo.
+ *
+ * <p>Desde §7.8 (tanda de defectos) el oráculo de la grilla es {@code PreviousCode.totals} con el descuento nulo como 0
+ * (E2-03), y donde el código anterior lanzaba {@code ArithmeticException} (E7-01, E7-02) el actual lanza
+ * {@link FieldRuleException}. {@code PreviousCode} no se edita.</p>
  */
 public class TotalsCalculatorTest {
 
@@ -84,7 +89,7 @@ public class TotalsCalculatorTest {
             return sinValor;
         }
         TgCamItem item = CalcFixtures.item(new BigDecimal("1000"), r.nextInt(150) == 0 ? null : pick(r, CANTIDADES), null,
-                // el descuento nulo da NPE en el producto (E2-03): que aparezca poco
+                // el descuento nulo valía NPE en el producto (E2-03; desde §7.8 vale 0): que aparezca poco
                 r.nextInt(150) == 0 ? null : pick(r, MONTOS_NO_NULOS), r.nextInt(150) == 0 ? null : pick(r, MONTOS_NO_NULOS),
                 pick(r, MONTOS), pick(r, MONTOS), null, r.nextInt(150) == 0 ? null : pick(r, TOTALES_ITEM),
                 r.nextInt(150) == 0 ? null : pick(r, TOTALES_ITEM));
@@ -113,17 +118,40 @@ public class TotalsCalculatorTest {
             BigDecimal cambio = pick(r, CAMBIOS);
             Boolean redondeo = pick(r, REDONDEOS);
             BigDecimal comi = pick(r, COMISIONES);
-            Outcome previous = Outcome.of(() -> PreviousCode.totals(tipo, imp, moneda, cond, cambio, redondeo, comi, items));
             Outcome calc = Outcome.of(() -> TotalsCalculator.compute(tipo, imp, moneda, cond, cambio, redondeo, comi, items,
                     TotalsCalculator.Line::of));
+            // §7.8: el oráculo, con el descuento nulo como 0 (E2-03) y FieldRuleException por ArithmeticException (E7-01/02)
+            descuentosNulosACero(items);
+            Outcome previous = esperado(Outcome.of(() -> PreviousCode.totals(tipo, imp, moneda, cond, cambio, redondeo, comi, items)));
             Assertions.assertEquals(previous, calc, "caso " + i + ": " + tipo + " " + imp + " " + moneda + " " + cond
                     + " redondeo=" + redondeo + " comi=" + comi + " ítems=" + n);
             salidas.merge(calc.ok() ? "OK" : calc.error().getSimpleName(), 1, Integer::sum);
         }
         System.out.println("TotalsCalculatorTest: 30000 casos iguales al TgTotSub anterior; " + salidas);
         Assertions.assertTrue(salidas.getOrDefault("OK", 0) > 5000, salidas.toString());
-        Assertions.assertTrue(salidas.containsKey("ArithmeticException"), "la grilla toca E7-01: " + salidas);
+        Assertions.assertTrue(salidas.containsKey("FieldRuleException"), "la grilla toca E7-01: " + salidas);
         Assertions.assertTrue(salidas.containsKey("NullPointerException"), salidas.toString());
+    }
+
+    /** El descuento nulo como 0 en el modelo (E2-03, §7.8): lo que el código actual hace por su cuenta. */
+    private static void descuentosNulosACero(List<TgCamItem> items) {
+        for (TgCamItem it : items) {
+            if (it.getgValorItem() == null || it.getgValorItem().getgValorRestaItem() == null) {
+                continue;
+            }
+            TgValorRestaItem r = it.getgValorItem().getgValorRestaItem();
+            if (r.getdDescItem() == null) {
+                r.setdDescItem(BigDecimal.ZERO);
+            }
+            if (r.getdDescGloItem() == null) {
+                r.setdDescGloItem(BigDecimal.ZERO);
+            }
+        }
+    }
+
+    /** Lo esperado del código actual: donde el anterior lanzaba {@code ArithmeticException}, {@code FieldRuleException}. */
+    private static Outcome esperado(Outcome previous) {
+        return previous.error() == ArithmeticException.class ? new Outcome(null, FieldRuleException.class) : previous;
     }
 
     private static TgCamItem gravado10(String totOpeItem, String basExe) {
@@ -146,23 +174,30 @@ public class TotalsCalculatorTest {
     }
 
     /**
-     * E7-01 queda fijado así (§7.2 mueve, §7.3 corrige): el ítem 1 con {@code dBasExe} de 3 decimales lanza
-     * {@code ArithmeticException} en el {@code setScale(2)} sin redondeo, antes de leer el ítem 2, que no tiene
-     * {@code gValorItem}: el error no es la {@code NullPointerException} del ítem 2. Igual que el código anterior.
+     * E7-01 (§7.2 lo fijó con {@code ArithmeticException}; §7.8 lo corrige): el ítem 1 con {@code dBasExe} de 3
+     * decimales lanza {@link FieldRuleException} en el {@code setScale(2)} sin redondeo —con la causa
+     * {@code ArithmeticException}—, antes de leer el ítem 2, que no tiene {@code gValorItem}: el error no es la
+     * {@code NullPointerException} del ítem 2. En la autofactura la regla es {@code E730a}; en los demás tipos,
+     * {@code JBS-D-03} (el armado recalcula el IVA salvo con ISC). El código anterior lanzaba {@code ArithmeticException}.
      */
     @Test
     public void e7_01_threeDecimalExemptBaseThrowsArithmeticExceptionBeforeTheNextItem() {
         List<TgCamItem> items = List.of(gravado10("1000", "0.125"), sinValorItem());
-        Assertions.assertThrows(ArithmeticException.class, () -> compute(TTiDE.FACTURA_ELECTRONICA, items));
+        FieldRuleException fe = Assertions.assertThrows(FieldRuleException.class, () -> compute(TTiDE.FACTURA_ELECTRONICA, items));
+        Assertions.assertEquals("JBS-D-03", fe.getRule());
+        Assertions.assertEquals("gDatGralOpe.gOpeCom.iTImp", fe.getPath());
+        Assertions.assertInstanceOf(ArithmeticException.class, fe.getCause());
         Assertions.assertThrows(ArithmeticException.class, () -> PreviousCode.totals(TTiDE.FACTURA_ELECTRONICA,
                 TTImp.IVA, CMondT.PYG, null, null, Boolean.TRUE, BigDecimal.ZERO, items));
         // también en la autofactura, donde el IVA del ítem no se recalcula y el dBasExe es el que cargó el consumidor
-        Assertions.assertThrows(ArithmeticException.class, () -> compute(TTiDE.AUTOFACTURA_ELECTRONICA, items));
+        FieldRuleException af = Assertions.assertThrows(FieldRuleException.class, () -> compute(TTiDE.AUTOFACTURA_ELECTRONICA, items));
+        Assertions.assertEquals("E730a", af.getRule());
+        Assertions.assertEquals("gDtipDE.gCamItem[].gCamIVA", af.getPath());
         // con 3 decimales que caben en 2 (0.120) no lanza en el ítem 1, y entonces sale la NPE del ítem 2
         List<TgCamItem> caben = List.of(gravado10("1000", "0.120"), sinValorItem());
         Assertions.assertThrows(NullPointerException.class, () -> compute(TTiDE.FACTURA_ELECTRONICA, caben));
-        // solo el ítem 1: ArithmeticException; con 0.120, el subtotal exento queda 0.12
-        Assertions.assertThrows(ArithmeticException.class, () -> compute(TTiDE.FACTURA_ELECTRONICA, List.of(gravado10("1000", "0.125"))));
+        // solo el ítem 1: FieldRuleException; con 0.120, el subtotal exento queda 0.12
+        Assertions.assertThrows(FieldRuleException.class, () -> compute(TTiDE.FACTURA_ELECTRONICA, List.of(gravado10("1000", "0.125"))));
         DETotals t = compute(TTiDE.FACTURA_ELECTRONICA, List.of(gravado10("1000", "0.120")));
         Assertions.assertEquals(new BigDecimal("0.12"), t.dSubExe());
         Assertions.assertEquals(new BigDecimal("999.88"), t.dSub10());
@@ -195,7 +230,7 @@ public class TotalsCalculatorTest {
 
         List<Integer> leidos3 = new ArrayList<>();
         List<TgCamItem> conE701 = List.of(gravado10("1000", "0.125"), gravado10("2000", "0"));
-        Assertions.assertThrows(ArithmeticException.class, () -> TotalsCalculator.compute(TTiDE.FACTURA_ELECTRONICA,
+        Assertions.assertThrows(FieldRuleException.class, () -> TotalsCalculator.compute(TTiDE.FACTURA_ELECTRONICA,
                 TTImp.IVA, CMondT.PYG, null, null, Boolean.TRUE, BigDecimal.ZERO, conE701, it -> {
                     leidos3.add(conE701.indexOf(it));
                     return TotalsCalculator.Line.of(it);

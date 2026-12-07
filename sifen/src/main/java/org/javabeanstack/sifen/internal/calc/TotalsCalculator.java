@@ -40,9 +40,13 @@ import org.javabeanstack.sifen.internal.util.SifenUtil;
  * {@code TgTotSub.setupSOAPElements}, sin cambios.
  *
  * <p>Conserva lo que el ADR deja para §7.3: las escalas mezcladas (M4-01), el {@code setScale(2)} sin redondeo de
- * los subtotales (un {@code dBasExe} con más de 2 decimales da {@code ArithmeticException}), el {@code coalesce}
- * que envuelve el producto del descuento (un descuento nulo da {@code NullPointerException}) y la comisión con
- * {@code iTImp} 3 o 4 (I3-20).</p>
+ * los subtotales y la comisión con {@code iTImp} 3 o 4 (I3-20).</p>
+ *
+ * <p>Desde §7.8 (tanda de defectos): un descuento nulo vale 0 en {@code dTotDesc} y {@code dTotDescGlotem}, como en el
+ * total del ítem (E2-03; antes daba {@code NullPointerException}); un subtotal que no cabe en 2 decimales —un
+ * {@code dBasExe} de más decimales que el armado no recalcula— da {@link FieldRuleException} con la regla que explica
+ * por qué no se recalcula ({@code E730a} en la autofactura, {@code JBS-D-03} con ISC; E7-01); y {@code dPorcDescTotal}
+ * con un total más descuentos que suma 0 da {@code JBS-F-05} (E7-02). Las dos antes daban {@code ArithmeticException}.</p>
  *
  * <p>Las líneas de los ítems se leen de a una, dentro del recorrido, como antes: un dato que falta en el ítem 2
  * lanza después de lo que lanzaría el ítem 1.</p>
@@ -155,8 +159,8 @@ public final class TotalsCalculator {
      * @param lineOf     lectura de cada ítem; se llama una vez por ítem, en el recorrido.
      * @return los totales.
      * @throws NullPointerException     donde el armado de hoy lo lanza.
-     * @throws ArithmeticException      con un {@code dBasExe} de más de 2 decimales o un descuento global sobre un
-     *                                  total con descuentos que suma 0, como hoy.
+     * @throws FieldRuleException       con un {@code dBasExe} de más de 2 decimales (E7-01) o un descuento global sobre
+     *                                  un total con descuentos que suma 0 (E7-02).
      */
     public static <T> DETotals compute(TTiDE iTiDE, TTImp iTImp, CMondT cMoneOpe, TdCondTiCam dCondTiCam,
                                        BigDecimal dTiCam, Boolean redondeo, BigDecimal dComi, Iterable<T> items,
@@ -201,14 +205,14 @@ public final class TotalsCalculator {
                 if (line.iAfecIVA().getVal() == 1 || line.iAfecIVA().getVal() == 4) {
                     // §4.5 (E0-17): por valor; con equals, una tasa 10.00 no sumaba a ningún subtotal
                     if (line.dTasaIVA().compareTo(BigDecimal.valueOf(10)) == 0) {
-                        dSubExe = dSubExe.add(dBasExe).setScale(scale);
-                        dSub10 = dSub10.add(dTotOpeItem.subtract(dBasExe)).setScale(scale);
+                        dSubExe = subtotal(dSubExe.add(dBasExe), scale, iTiDE);
+                        dSub10 = subtotal(dSub10.add(dTotOpeItem.subtract(dBasExe)), scale, iTiDE);
                         dIVA10 = dIVA10.add(dLiqIVAItem);
                         dBaseGrav10 = dBaseGrav10.add(dBasGravIVA);
                         dLiqTotIVA10 = BigDecimal.ZERO;
                     } else if (line.dTasaIVA().compareTo(BigDecimal.valueOf(5)) == 0) {
-                        dSubExe = dSubExe.add(dBasExe).setScale(scale);
-                        dSub5 = dSub5.add(dTotOpeItem.subtract(dBasExe)).setScale(scale);
+                        dSubExe = subtotal(dSubExe.add(dBasExe), scale, iTiDE);
+                        dSub5 = subtotal(dSub5.add(dTotOpeItem.subtract(dBasExe)), scale, iTiDE);
                         dIVA5 = dIVA5.add(dLiqIVAItem);
                         dBaseGrav5 = dBaseGrav5.add(dBasGravIVA);
                         dLiqTotIVA5 = BigDecimal.ZERO;
@@ -223,8 +227,10 @@ public final class TotalsCalculator {
             if (iTiDE.getVal() == 4)
                 dTotOpe = dTotOpe.add(dTotOpeItem);
 
-            dTotDesc = dTotDesc.add(SifenUtil.coalesce(line.dDescItem().multiply(line.dCantProSer()), BigDecimal.ZERO));
-            dTotDescGlotem = dTotDescGlotem.add(SifenUtil.coalesce(line.dDescGloItem().multiply(line.dCantProSer()), BigDecimal.ZERO));
+            // E2-03 (§7.8): el descuento nulo vale 0, como en ItemCalculator (el coalesce envolvía el producto y no
+            // evitaba la NPE); con 0 da lo mismo que con «indique 0»
+            dTotDesc = dTotDesc.add(SifenUtil.coalesce(line.dDescItem(), BigDecimal.ZERO).multiply(line.dCantProSer()));
+            dTotDescGlotem = dTotDescGlotem.add(SifenUtil.coalesce(line.dDescGloItem(), BigDecimal.ZERO).multiply(line.dCantProSer()));
             // E3-25 (I0-13, NT 001, F034/F035): cada anticipo por la cantidad del ítem (EA006 × E711 y
             // EA007 × E711); la línea base sumaba el unitario. Un anticipo 0 no se multiplica, para no
             // cambiar la escala del total en los DE sin anticipo (golden intactos).
@@ -241,6 +247,10 @@ public final class TotalsCalculator {
         }
         dDescTotal = dTotDesc.add(dTotDescGlotem);
         if (dTotDescGlotem.compareTo(BigDecimal.ZERO) != 0) {
+            // E7-02 (§7.8): sin base no hay porcentaje (precios en 0 con descuento global); antes, división por cero
+            if (dTotOpe.add(dDescTotal).signum() == 0) {
+                throw new FieldRuleException("JBS-F-05", "gTotSub.dPorcDescTotal");
+            }
             dPorcDescTotal = dTotDescGlotem.multiply(BigDecimal.valueOf(100)).divide(dTotOpe.add(dDescTotal), Scales.porcDescTotal(), RoundingMode.HALF_UP);
         }
         dAnticipo = dTotAntItem.add(dTotAnt);
@@ -272,6 +282,28 @@ public final class TotalsCalculator {
         return new DETotals(dSubExe, dSubExo, dSub5, dSub10, dTotOpe, dTotDesc, dTotDescGlotem, dTotAntItem,
                 dTotAnt, dPorcDescTotal, dDescTotal, dAnticipo, dRedon, dTotGralOpe, dIVA5, dIVA10, dLiqTotIVA5,
                 dLiqTotIVA10, dIVAComi, dTotIVA, dBaseGrav5, dBaseGrav10, dTBasGraIVA, dTotalGs);
+    }
+
+    /**
+     * Un subtotal a la escala de los subtotales, sin redondeo, como siempre (E7-01, §7.8). Solo puede no caber cuando la
+     * base exenta del ítem es la que cargó el consumidor y el armado no la recalcula: en la autofactura, que no lleva
+     * detalle de IVA ({@code E730a}), o con ISC, que la librería no soporta ({@code JBS-D-03}); el armado recalcula el
+     * IVA en los demás casos, con 2 decimales.
+     *
+     * @param value el subtotal.
+     * @param scale la escala de los subtotales.
+     * @param iTiDE el tipo de documento.
+     * @return el subtotal con la escala.
+     * @throws FieldRuleException si no cabe sin redondear (antes, {@code ArithmeticException}).
+     */
+    private static BigDecimal subtotal(BigDecimal value, int scale, TTiDE iTiDE) {
+        try {
+            return value.setScale(scale);
+        } catch (ArithmeticException e) {
+            throw iTiDE.getVal() == 4
+                    ? new FieldRuleException("E730a", "gDtipDE.gCamItem[].gCamIVA", e)
+                    : new FieldRuleException("JBS-D-03", "gDatGralOpe.gOpeCom.iTImp", e);
+        }
     }
 
     /** E3-25: anticipo unitario × cantidad; nulo o cero, cero sin escala. */

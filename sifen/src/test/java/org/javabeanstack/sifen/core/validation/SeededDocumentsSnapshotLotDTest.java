@@ -63,26 +63,30 @@ import org.junit.jupiter.api.Test;
 public class SeededDocumentsSnapshotLotDTest {
     private static final String LIBRERIA = "org.javabeanstack.sifen";
     static final String FOTO = "caracterizacion/lote_d_generados.tsv";
-    /** Mínimos, medidos sobre la foto al guardarla (2026-11-26, {@code lote_d.md}): como es determinista, lo medido. */
+    /**
+     * Mínimos, medidos sobre la foto al guardarla (2026-11-26, {@code lote_d.md}): como es determinista, lo medido. Se
+     * volvieron a medir en §7.8 (tanda de defectos, 2026-12-06): los documentos y eventos con un dato obligatorio sin
+     * cargar dejaron de armar su XML.
+     */
     static final Map<String, Integer> MINIMOS = new LinkedHashMap<>();
 
     static {
         MINIMOS.put("evento que escribe Can", 116);
-        MINIMOS.put("evento que escribe Inu", 121);
-        MINIMOS.put("evento que escribe NotRec", 91);
+        MINIMOS.put("evento que escribe Inu", 81); // §7.8: 121 antes de la tanda de defectos
+        MINIMOS.put("evento que escribe NotRec", 82); // §7.8: 91 antes de la tanda de defectos
         MINIMOS.put("evento que escribe Conf", 102);
         MINIMOS.put("evento que escribe Disconf", 107);
         MINIMOS.put("evento que escribe Descon", 92);
-        MINIMOS.put("evento que escribe Tr", 103);
-        MINIMOS.put("evento que escribe Nom", 102);
-        MINIMOS.put("evento con dos cargados", 84);
+        MINIMOS.put("evento que escribe Tr", 90); // §7.8: 103 antes de la tanda de defectos
+        MINIMOS.put("evento que escribe Nom", 57); // §7.8: 102 antes de la tanda de defectos
+        MINIMOS.put("evento con dos cargados", 77); // §7.8: 84 antes de la tanda de defectos
         MINIMOS.put("evento sin ninguno cargado", 32);
-        MINIMOS.put("DE con dTotalGs, dCondTiCam 1", 163);
-        MINIMOS.put("DE con dTotalGs, dCondTiCam 2", 107);
-        MINIMOS.put("DE con gTotSub", 477);
-        MINIMOS.put("DE con gCamGen", 315);
-        MINIMOS.put("DE con gCamCarg", 164);
-        MINIMOS.put("DE con gCamDEAsoc", 315);
+        MINIMOS.put("DE con dTotalGs, dCondTiCam 1", 159); // §7.8: 163 antes de la tanda de defectos
+        MINIMOS.put("DE con dTotalGs, dCondTiCam 2", 106); // §7.8: 107 antes de la tanda de defectos
+        MINIMOS.put("DE con gTotSub", 471); // §7.8: 477 antes de la tanda de defectos
+        MINIMOS.put("DE con gCamGen", 311); // §7.8: 315 antes de la tanda de defectos
+        MINIMOS.put("DE con gCamCarg", 160); // §7.8: 164 antes de la tanda de defectos
+        MINIMOS.put("DE con gCamDEAsoc", 309); // §7.8: 315 antes de la tanda de defectos
     }
 
     private static SifenConfig cfg;

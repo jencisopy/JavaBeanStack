@@ -54,8 +54,8 @@ public final class TgGrupPolSegXml {
     }
 
     /**
-     * Escribe {@code gGrupPolSeg} dentro de {@code gGrupSeg}. Una vigencia nula sale como el texto {@code null}, como
-     * hoy; las fechas y el código interno, si no son nulos.
+     * Escribe {@code gGrupPolSeg} dentro de {@code gGrupSeg}. Sin vigencia lanza {@code FieldRuleException}
+     * ({@code JBS-E-131}; antes salía el texto {@code null}, E3-03 de §7.8); las fechas y el código interno, si no son nulos.
      *
      * @param gGrupPolSeg el grupo.
      * @param gGrupSeg    elemento padre.
@@ -67,7 +67,7 @@ public final class TgGrupPolSegXml {
         SOAPElement g = out.add(gGrupSeg, G_GRUP_POL_SEG);
         out.text(out.add(g, D_POLIZA), gGrupPolSeg.getdPoliza());
         out.text(out.add(g, D_UNID_VIG), gGrupPolSeg.getdUnidVig());
-        out.value(out.add(g, D_VIGENCIA), gGrupPolSeg.getdVigencia());
+        out.required(g, D_VIGENCIA, gGrupPolSeg.getdVigencia(), "JBS-E-131", "gDtipDE.gCamEsp.gGrupSeg.gGrupPolSeg[].dVigencia"); // E3-03 (§7.8)
         out.text(out.add(g, D_NUM_POLIZA), gGrupPolSeg.getdNumPoliza());
 
         if (gGrupPolSeg.getdFecIniVig() != null)

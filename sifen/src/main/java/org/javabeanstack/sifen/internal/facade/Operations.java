@@ -32,6 +32,8 @@ import org.javabeanstack.sifen.core.exceptions.ErrorCategory;
 import org.javabeanstack.sifen.core.exceptions.ErrorCode;
 import org.javabeanstack.sifen.core.exceptions.Operation;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
+import org.javabeanstack.sifen.core.validation.ValidationMessages;
+import org.javabeanstack.sifen.internal.calc.FieldRuleException;
 import org.javabeanstack.sifen.internal.response.UnconvertibleFieldException;
 import org.javabeanstack.sifen.internal.util.Traces;
 
@@ -154,11 +156,20 @@ public final class Operations {
     /**
      * Convierte una excepción imprevista en {@link SifenException} con el código del traductor.
      *
+     * <p>Un dato que no permite armar el documento ({@code internal.calc.FieldRuleException}, plan JBSSIF, §7.8) sale
+     * con el código de su regla y el mensaje {@code <ruta>: <mensaje de la regla>}, la forma de un incumplimiento de la
+     * validación previa; la categoría es la de la regla.</p>
+     *
      * @param e  excepción.
      * @param op operación (elige la etapa: la lectura de XML tiene sus filas).
      * @return la excepción con código; {@code JBS-INT-00} si el traductor no la reconoce.
      */
     public static SifenException translate(Throwable e, Operation op) {
+        FieldRuleException dato = dato(e);
+        if (dato != null) {
+            return SifenException.ofRule(dato.getRule(), dato.getPath() + ": " + ValidationMessages.message(dato.getRule()),
+                    detail(e), e);
+        }
         ExceptionTranslator.Stage etapa = op == Operation.READ_XML ? ExceptionTranslator.Stage.XML_READ
                 : ExceptionTranslator.Stage.OPERATION;
         ErrorCode codigo = ExceptionTranslator.translate(e, etapa).orElse(ErrorCode.JBS_INT_00);
@@ -187,6 +198,17 @@ public final class Operations {
             }
         }
         return sb.toString();
+    }
+
+    /** El dato que no permite armar el documento, si está en la cadena de causas (§7.8). */
+    private static FieldRuleException dato(Throwable e) {
+        int n = 0;
+        for (Throwable c = e; c != null && n < 10; c = c.getCause() == c ? null : c.getCause(), n++) {
+            if (c instanceof FieldRuleException f) {
+                return f;
+            }
+        }
+        return null;
     }
 
     /** Ruta del campo que no se pudo convertir, si la excepción viene de la lectura de un nodo. */

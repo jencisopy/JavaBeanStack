@@ -63,8 +63,8 @@ public final class TgCompPubXml {
         Objects.requireNonNull(gCompPub); // NPE antes de escribir nada, como la llamada sobre null
         SOAPElement g = out.add(gCamFE, G_COMP_PUB);
         out.text(out.add(g, D_MOD_CONT), gCompPub.getdModCont());
-        out.value(out.add(g, D_ENT_CONT), gCompPub.getdEntCont());
-        out.value(out.add(g, D_ANO_CONT), gCompPub.getdAnoCont());
+        out.requiredNonZero(g, D_ENT_CONT, gCompPub.getdEntCont(), "JBS-E-06", "gDtipDE.gCamFE.gCompPub.dEntCont"); // E3-04 (§7.8)
+        out.requiredNonZero(g, D_ANO_CONT, gCompPub.getdAnoCont(), "JBS-E-07", "gDtipDE.gCamFE.gCompPub.dAnoCont"); // E3-04 (§7.8)
         out.value(out.add(g, D_SEC_CONT), gCompPub.getdSecCont());
         out.date(out.add(g, D_FE_COD_CONT), gCompPub.getdFeCodCont());
     }

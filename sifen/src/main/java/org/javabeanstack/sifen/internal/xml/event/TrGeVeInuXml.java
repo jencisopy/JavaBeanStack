@@ -65,7 +65,7 @@ public final class TrGeVeInuXml {
         Objects.requireNonNull(rGeVeInu); // NPE antes de escribir nada, como la llamada sobre null
         SOAPElement g = out.add(gGroupTiEvt, R_GE_VE_INU);
 
-        out.value(out.add(g, D_NUM_TIM), rGeVeInu.getdNumTim());
+        out.requiredNonZero(g, D_NUM_TIM, rGeVeInu.getdNumTim(), "JBS-EVENTO-05", "rEve.gGroupTiEvt.rGeVeInu.dNumTim"); // E3-04 (§7.8)
         out.text(out.add(g, D_EST), rGeVeInu.getdEst());
         out.text(out.add(g, D_PUN_EXP), rGeVeInu.getdPunExp());
         out.text(out.add(g, D_NUM_IN), rGeVeInu.getdNumIn());

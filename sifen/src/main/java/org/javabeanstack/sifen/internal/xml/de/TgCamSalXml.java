@@ -86,7 +86,7 @@ public final class TgCamSalXml {
             out.text(out.add(g, D_DES_DIS_SAL), gCamSal.getdDesDisSal());
         }
 
-        out.value(out.add(g, C_CIU_SAL), gCamSal.getcCiuSal());
+        out.requiredNonZero(g, C_CIU_SAL, gCamSal.getcCiuSal(), "JBS-E-159", "gDtipDE.gTransp.gCamSal.cCiuSal"); // E3-04 (§7.8)
         out.text(out.add(g, D_DES_CIU_SAL), gCamSal.getdDesCiuSal());
 
         if (gCamSal.getdTelSal() != null)

@@ -89,8 +89,25 @@ public class TgPagTarCD extends SifenObjectBase {
         return dCodAuOpe;
     }
 
+    /**
+     * Carga el código de autorización con un {@code int}: no admite los códigos de 10 dígitos que pide el MT (N 6-10)
+     * por encima de {@code 2147483647}; para esos está {@link #setdCodAuOpe(long)}, en la que delega.
+     *
+     * @param dCodAuOpe el código de autorización; 0 lo deja sin cargar.
+     */
     public void setdCodAuOpe(int dCodAuOpe) {
-        this.dCodAuOpe = internalRawOr(Long.class, (long) dCodAuOpe);
+        setdCodAuOpe((long) dCodAuOpe);
+    }
+
+    /**
+     * Carga el código de autorización de la operación (MT: N 6-10), también los de 10 dígitos que no entran en un
+     * {@code int} (plan JBSSIF, §7.8, ESC-90; D71, I12-02). Guarda el valor sin normalizar: 0 lo deja sin cargar (no se
+     * escribe en el XML) y el largo lo controla la validación previa ({@code JBS-E-41}, de 6 a 10 dígitos).
+     *
+     * @param dCodAuOpe el código de autorización; 0 lo deja sin cargar.
+     */
+    public void setdCodAuOpe(long dCodAuOpe) {
+        this.dCodAuOpe = internalRawOr(Long.class, dCodAuOpe);
     }
 
     public String getdNomTit() {

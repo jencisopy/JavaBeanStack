@@ -98,7 +98,7 @@ public final class TgCamAEXml {
             out.text(out.add(g, D_DES_DIS_VEN), gCamAE.getdDesDisVen());
         }
 
-        out.value(out.add(g, C_CIU_VEN), gCamAE.getcCiuVen());
+        out.requiredNonZero(g, C_CIU_VEN, gCamAE.getcCiuVen(), "JBS-E-20", "gDtipDE.gCamAE.cCiuVen"); // E3-04 (§7.8)
         out.text(out.add(g, D_DES_CIU_VEN), gCamAE.getdDesCiuVen());
         out.text(out.add(g, D_DIR_PROV), gCamAE.getdDirProv());
         out.value(out.add(g, C_DEP_PROV), gCamAE.getcDepProv().getVal());
@@ -109,7 +109,7 @@ public final class TgCamAEXml {
             out.text(out.add(g, D_DES_DIS_PROV), gCamAE.getdDesDisProv());
         }
 
-        out.value(out.add(g, C_CIU_PROV), gCamAE.getcCiuProv());
+        out.requiredNonZero(g, C_CIU_PROV, gCamAE.getcCiuProv(), "JBS-E-24", "gDtipDE.gCamAE.cCiuProv"); // E3-04 (§7.8)
         out.text(out.add(g, D_DES_CIU_PROV), gCamAE.getdDesCiuProv());
     }
 
