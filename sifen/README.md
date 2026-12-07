@@ -17,7 +17,8 @@ repositorio; el módulo se publica bajo la LGPL v3, como el resto de JavaBeanSta
   compara en cada build.
 - **Compatibilidad**: dentro de `2.x` la API solo **agrega**; no se quita ni se cambia una firma. Lo
   marcado `@Provisional` (hoy `sendEvents`, `validateEvents`, el detalle de `ConnectionDiagnosis`, el
-  registro de envíos `ISendRegistry` y la conciliación `SifenReconciler`; ver
+  registro de envíos `ISendRegistry`, la conciliación `SifenReconciler` y la entrada neutra
+  `org.javabeanstack.sifen.api.entrada` con `toDocument` y `validate`; ver
   [`api_v1_provisional.txt`](src/test/resources/contract/api_v1_provisional.txt)) sigue provisional en
   la `2.2.0` y **puede cambiar** dentro de `2.x`, con aviso en las notas de la versión: conviene usarlo
   aislado detrás de una clase propia. Se promueve a estable en una versión posterior.
@@ -61,6 +62,19 @@ Qué ofrece:
   resolverlos como ausentes arriesga un duplicado o el bloqueo del RUC. **Fijar siempre el tope**
   (`maxQueries`; por omisión `0`, sin tope): contra un SIFEN que no contesta, cada consulta espera el
   tiempo de lectura (60 s) y la pasada no corta sola tras varias fallas.
+- **Entrada neutra** (provisional): el paquete `org.javabeanstack.sifen.api.entrada` arma una factura, una
+  autofactura, una nota de crédito o de débito o una nota de remisión con su transporte sin tocar el grafo `Tg*`,
+  con tipos inmutables y *builders* (`EntradaDE.factura()`, `Emisor.create()`, `Item.create(codigo, descripcion)`…).
+  `toDocument(entrada)` la convierte al `DocumentoElectronico` de siempre, que se firma y se envía como cualquier
+  otro; `validate(entrada)` convierte y valida en un paso y devuelve los errores con la ruta de la entrada
+  (`items[0].cantidad`). `build()` no valida ni lanza por el contenido: pone los valores por omisión, que se leen en
+  los getters, y un código que no existe, un número que no cabe, un importe que no es un número, un importe o una
+  cantidad de más de 18 dígitos enteros o más de 18 decimales significativos (también por la firma `BigDecimal`) y una
+  fecha con el año fuera de 1 a 9999 quedan como valores no admitidos, con la clave de su dato, que la validación
+  informa. Es la única parte de la librería con los nombres de los datos en español; las acciones van en
+  inglés (`build`, `create`, `toDocument`, `validate`, `get`/`is`, `pathOf`). Los ejemplos de
+  `src/test/java/org/javabeanstack/sifen/ejemplos/` corren contra el simulador en cada build. Importes: cargarlos como
+  texto plano o con `BigDecimal` sin escala negativa, nunca con `stripTrailingZeros()`; ver «Cambios de comportamiento».
 - **Diagnóstico**: `validateConfig()`, `getCertificateInfo()` (titular, RUC, vigencia) y
   `checkConnection()` (proxy, DNS, TCP, TLS, HTTP), sin enviar documentos.
 - **Validación previa** del DE con mensajes en español (ver abajo).
@@ -263,4 +277,5 @@ Respecto de `rshk-jsifenlib`:
 | 2.2.0 | Armado con la validación previa apagada: un ítem sin `dDescItem` o sin `dDescGloItem` suma 0 a `dTotDesc` y `dTotDescGlotem`, como con «0» (el MT admite el descuento ausente). La validación previa los sigue pidiendo (`JBS-E-83`, `JBS-E-85`) | Quien genera sin validar y deja el descuento sin cargar: antes `JBS-INT-00`, ahora el XML |
 | 2.2.0 | Los setters que completan con ceros (`dEst`, `dPunExp` y `dNumDoc` del timbrado y de la inutilización, `dNumIn`, `dNumFin`, `dCodCliente`, `dEstDocAso`, `dPExpDocAso`, `dNumDocAso` y `dNumCheq`) dejan `null` con `null`; antes guardaban `"null"` completado (`"000null"`, `"0000null"`) | Quien lee el getter después de cargar `null`. La validación previa informa que el dato falta (`JBS-C-06`…) en lugar de un formato inválido |
 | 2.2.0 | Validación previa: el departamento y la ciudad del receptor dejan de ser obligatorios cuando hay dirección (la NT 003 lo borró; el XSD vigente los tiene opcionales). `JBS-D-49` pasa a aviso y `JBS-D-53` controla solo el largo de la ciudad. El XML no lleva `cDepRec` ni `dDesDepRec` sin departamento, ni `cCiuRec` ni `dDesCiuRec` con la ciudad en 0; antes el armado daba `JBS-INT-00` sin departamento y escribía la ciudad 0 | Quien emite a un receptor con dirección y sin departamento o ciudad: el DE sale, con el aviso |
+| 2.2.0 | Nuevo y provisional: la entrada neutra `org.javabeanstack.sifen.api.entrada` y los métodos `default` `ISifenClient.toDocument` y `validate`. Es un agregado: no cambia el armado con `Tg*` ni el XML de un `DocumentoElectronico`. Defecto conocido del armado, que comparten los dos caminos: los importes se escriben con `BigDecimal.toString()`, así que uno de escala negativa (`stripTrailingZeros()` sobre 1000, o `1E+3`) y todo valor distinto de cero menor que 0,000001 salen con exponente, que SIFEN rechaza y la validación previa no detecta | Nadie que no la use. Quien la use: puede cambiar dentro de `2.x`, con aviso en esta tabla. Carga los importes como texto plano o con `setScale`, nunca con `stripTrailingZeros()`; un valor menor que 0,000001 no tiene forma de evitarse hasta que se corrija el armado. Un dato cargado en un tipo de documento que no le corresponde puede salir solo como aviso: hay que revisar `getAvisos()` |
 | 2.2.0 | Nota de remisión con relevancia de mercadería (`cRelMerc`): se escribe solo la cantidad o el porcentaje de quiebra que se cargó (basta uno, `E717`); antes se escribían los dos y el que faltaba salía con el texto `null`, que el XSD rechaza | Quien informa solo uno de los dos: el XML pasa a validar contra el XSD |

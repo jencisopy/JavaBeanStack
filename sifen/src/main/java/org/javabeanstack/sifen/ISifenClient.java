@@ -34,11 +34,14 @@ import org.javabeanstack.sifen.api.RucQueryResult;
 import org.javabeanstack.sifen.api.SendResult;
 import org.javabeanstack.sifen.api.SignatureVerification;
 import org.javabeanstack.sifen.api.SignedDocument;
+import org.javabeanstack.sifen.api.entrada.EntradaDE;
+import org.javabeanstack.sifen.api.entrada.EntradaValidada;
 import org.javabeanstack.sifen.core.SifenConfig;
 import org.javabeanstack.sifen.core.beans.DocumentoElectronico;
 import org.javabeanstack.sifen.core.beans.EventosDE;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.validation.ValidationResult;
+import org.javabeanstack.sifen.internal.facade.EntradaDEFacade;
 
 /**
  * Cliente de SIFEN de <b>una</b> empresa: la fachada pública del contrato de API v1 (plan JBSSIF,
@@ -142,6 +145,77 @@ public interface ISifenClient extends AutoCloseable {
      */
     @Provisional
     ValidationResult validateEvents(EventosDE events);
+
+    // ------------------------------------------------------------------ entrada neutra (PROVISIONAL)
+
+    /**
+     * Convierte la entrada neutra ({@code api.entrada}) en el {@code DocumentoElectronico} de siempre, sin validar ni
+     * firmar: la conversión literal (D9, D19). PROVISIONAL.
+     *
+     * <p>Devuelve un documento nuevo en cada llamada, que se puede completar con los setters {@code Tg*} (lo que la
+     * entrada no cubre) antes de {@link #sign(DocumentoElectronico)}. Copia lo que dicen los getters de la entrada,
+     * con sus valores por omisión; los cálculos (totales, IVA, CDC, QR, descripciones) los hace {@code sign}.</p>
+     *
+     * <ul>
+     *   <li><b>Código de seguridad</b>: el {@code dCodSeg} es el de la entrada ({@code getCodigoSeguridad()}), así que
+     *       convertir dos veces la misma entrada da el mismo CDC. Cada {@code build()} sin
+     *       {@code codigoSeguridad(...)} genera otro, y con él otro CDC: para repetirlo, se guarda la entrada o se
+     *       fija el código.</li>
+     *   <li><b>Valores no admitidos</b> (un código desconocido, un número fuera de rango, un importe que no es un
+     *       número): no se cargan y no lanzan. Quien use {@code toDocument} con {@link #validateDE} o {@code sign} en
+     *       lugar de {@link #validate(EntradaDE)} tiene que mirar antes {@code entrada.getValoresNoAdmitidos()}: un
+     *       valor no admitido en un dato opcional sale sin ese dato.</li>
+     *   <li><b>{@code contadoEfectivo()}</b>: el monto del pago es el total general que calcula la librería en este
+     *       paso; si el documento no se puede calcular (sin ítems, un dato que falta), el pago queda sin monto y lo
+     *       informa la validación. Si después se agrega un ítem o la comisión por {@code Tg*}, el monto no se
+     *       actualiza.</li>
+     *   <li><b>Importes con exponente</b> (defecto conocido del armado del XML): los importes se escriben con
+     *       {@code BigDecimal.toString()}, así que uno de escala negativa sale en el XML como {@code 1E+3} y uno menor
+     *       que 0,000001 como {@code 1E-8}. SIFEN los rechaza y {@link #validateDE} y {@link #validate(EntradaDE)} no
+     *       lo detectan, hasta que se corrija el armado. Para evitarlo: cargar el importe como texto plano
+     *       ({@code "1000"}) o con un {@code BigDecimal} armado desde texto plano o con {@code setScale}; no usar
+     *       {@code "1E+3"} ni el resultado de {@code stripTrailingZeros()} (1000 da {@code 1E+3}). Un valor menor que
+     *       0,000001 sale con exponente se cargue como se cargue: no hay forma de evitarlo desde la entrada.</li>
+     * </ul>
+     *
+     * @param entrada la entrada neutra.
+     * @return el documento; nunca {@code null}.
+     * @throws SifenException {@code JBS-VAL-01} si {@code entrada} es {@code null} (como {@code sign(null)});
+     *                        {@code JBS-INT-00} ante una falla interna no prevista, con la causa original y el id de
+     *                        correlación. Los dos salen con el mensaje de su código del catálogo, no con uno propio
+     *                        (DA15). Nunca por el contenido.
+     */
+    @Provisional
+    default DocumentoElectronico toDocument(EntradaDE entrada) throws SifenException {
+        return EntradaDEFacade.toDocument(entrada);
+    }
+
+    /**
+     * Convierte la entrada neutra y la valida con las reglas del catálogo, sin firmar ni contactar a SIFEN (D19,
+     * D35). PROVISIONAL.
+     *
+     * <p>Es exactamente {@code EntradaValidada.create(entrada, toDocument(entrada), validateDE(documento))}: los
+     * errores y los avisos de {@link #validateDE}, con la ruta traducida a la de la entrada
+     * ({@code EntradaDE.pathOf}), y después un error por cada valor no admitido de la entrada, que siempre impide la
+     * firma. No corrige nada. Si {@code isValida()}, el documento de {@code getDocumento()} está listo para
+     * {@link #sign(DocumentoElectronico)}, que vuelve a validar como siempre.</p>
+     *
+     * <p><b>Lo que no detecta</b> (defecto conocido del armado del XML): un importe de escala negativa ({@code "1E+3"},
+     * o el resultado de {@code stripTrailingZeros()}) o menor que 0,000001 pasa la validación y sale en el XML con
+     * exponente, que SIFEN rechaza. Ver {@link #toDocument(EntradaDE)}: cargar los importes como texto plano o con
+     * {@code setScale}.</p>
+     *
+     * @param entrada la entrada neutra.
+     * @return el resultado; nunca {@code null}.
+     * @throws SifenException como {@link #toDocument(EntradaDE)}: {@code JBS-VAL-01} con {@code entrada} nula y
+     *                        {@code JBS-INT-00} ante una falla interna no prevista, los dos con el mensaje de su código
+     *                        del catálogo, no con uno propio (DA15).
+     */
+    @Provisional
+    default EntradaValidada validate(EntradaDE entrada) throws SifenException {
+        DocumentoElectronico documento = toDocument(entrada);
+        return EntradaValidada.create(entrada, documento, validateDE(documento));
+    }
 
     // ------------------------------------------------------------------ emisión en dos pasos
 
