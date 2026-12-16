@@ -950,6 +950,19 @@ public abstract class AbstractDataController<T extends IDataRow> extends Abstrac
     }
 
     /**
+     * Devuelve el patrón de fecha (por ejemplo {@code "dd/MM/yyyy"},
+     * {@code "MM/dd/yyyy"} o {@code "yyyy-MM-dd"}) usado por
+     * {@link LazyDataRows} para interpretar los filtros textuales de columnas
+     * de fecha. Por defecto devuelve {@code null}, conservando el parseo
+     * estándar del framework ({@code dd/MM/yyyy} / ISO).
+     *
+     * @return patrón de fecha de la vista/sesión, o {@code null} si no se define.
+     */
+    public String getDateFilterPattern() {
+        return null;
+    }
+
+    /**
      * Copia los datos del registro actual de la vista al objeto tabla
      *
      * @param <T>
