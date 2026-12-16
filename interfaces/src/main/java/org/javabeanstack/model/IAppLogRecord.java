@@ -55,6 +55,17 @@ public interface IAppLogRecord extends IDataRow{
      * planillas de los informes.
      */
     public static final String EVENT_EXCEL_EXPORT = "EXCELEXPORT";
+    /**
+     * Evento: importación desde una planilla Excel. Simétrico a
+     * {@link #EVENT_EXCEL_EXPORT}; se emite uno por corrida de importación.
+     */
+    public static final String EVENT_EXCEL_IMPORT = "EXCELIMPORT";
+    /**
+     * Evento: purga manual de registros de una bitácora (importaciones o visor
+     * de eventos). Deja constancia de quién purgó, cuándo, el rango y la
+     * cantidad borrada, y nunca se purga a sí mismo.
+     */
+    public static final String EVENT_LOG_PURGE = "LOGPURGE";
 
     /** Nivel: error. */
     public static final String LEVEL_ERROR = "E";
