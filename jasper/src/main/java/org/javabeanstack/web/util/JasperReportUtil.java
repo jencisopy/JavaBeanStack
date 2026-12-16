@@ -457,6 +457,16 @@ public class JasperReportUtil {
      * para descarga (p. ej. un {@code StreamedContent} de PrimeFaces) queda a
      * cargo de la capa JSF del consumidor, para que este módulo no dependa de
      * PrimeFaces.
+     *
+     * @param reportName nombre del reporte.
+     * @param parameters parámetros del reporte.
+     * @param data datos a volcar.
+     * @param classRef clase de referencia para localizar el recurso del
+     * reporte dentro del artefacto desplegado.
+     * @return bytes del documento PDF generado.
+     * @throws JRException si el reporte no existe o la generación falla.
+     * @throws IOException si falla la escritura o lectura de flujos.
+     * @throws NamingException si falla la localización de recursos.
      */
     public byte[] getReportPdf(String reportName, Map<String, Object> parameters,
             List<IDataQueryModel> data,
