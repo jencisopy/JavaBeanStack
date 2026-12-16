@@ -398,16 +398,130 @@ public class ExcelRowProcessorTest {
     }
 
     @Test
-    public void testCheckMetaDataNotAssignableValue() throws Exception {
-        try (Workbook wb = buildAppUserWorkbook()) {
-            Sheet sheet = wb.getSheetAt(0);
-            // poner un texto no numérico en la columna idcompany (Long): no es convertible
-            sheet.getRow(1).getCell(3).setCellValue("no-numerico");
-            Row data = sheet.getRow(1);
-            AppUserRowProcessor p = new AppUserRowProcessor(data, null, null);
-            String msg = p.checkMetaData();
-            assertTrue(msg.contains("no es convertible"), msg);
-            assertTrue(msg.contains("idcompany"), msg);
+    @SuppressWarnings("unchecked")
+    public void testCheckMetaDataNoRechazaTipoPrimeraFilaYApplyColumnsMarcaError() throws Exception {
+        //XLSLOG §1.7.7 (Q31) y §1.7.6 (Q28/Q33): checkMetaData() solo controla estructura;
+        //texto en columna Long/Integer/BigDecimal en la primera fila de datos NO aborta la
+        //hoja sino que marca solo esa fila con error 50000 + EXCEL_READ_ERROR_FIELDS,
+        //mientras las demás filas válidas pasan normalmente.
+        try (Workbook wb = new XSSFWorkbook()) {
+            Sheet sheet = wb.createSheet("data");
+            Row header = sheet.createRow(0);
+            header.createCell(0).setCellValue("code");
+            header.createCell(1).setCellValue("Empresa");
+            header.createCell(2).setCellValue("Intentos");
+            header.createCell(3).setCellValue("Monto");
+
+            // Primera fila de datos: texto inválido en Long, Integer y BigDecimal
+            Row r1 = sheet.createRow(1);
+            r1.createCell(0).setCellValue("u1");
+            r1.createCell(1).setCellValue("no-es-long");
+            r1.createCell(2).setCellValue("no-es-int");
+            r1.createCell(3).setCellValue("no-es-decimal");
+
+            // Segunda fila de datos: válida
+            Row r2 = sheet.createRow(2);
+            r2.createCell(0).setCellValue("u2");
+            r2.createCell(1).setCellValue(7d);
+            r2.createCell(2).setCellValue(3d);
+            r2.createCell(3).setCellValue(125.50d);
+
+            ExcelColumns columns = new ExcelColumns();
+            columns.add("code", "code").require(ColumnRequirement.VALUE);
+            columns.add("Empresa", "idcompany");
+            columns.add("Intentos", "loginFailCount");
+            columns.add("Monto", "prbNumerico");
+
+            SpecProcessor p = new SpecProcessor(r1, columns, null);
+            assertEquals("", p.checkMetaData(),
+                    "checkMetaData() no debe abortar por tipo de celda en la primera fila");
+
+            List<AppUser> rows = ExcelUtil.fromExcelToDataRow(sheet, p, 1, 0);
+            assertEquals(2, rows.size());
+
+            AppUser primera = rows.get(0);
+            assertEquals("u1", primera.getCode());
+            assertNotNull(primera.getErrors());
+            assertEquals(Integer.valueOf(50000), primera.getErrors().get("idcompany").getErrorNumber());
+            assertTrue(primera.getErrors().get("idcompany").getMessage().contains("«Empresa»"),
+                    primera.getErrors().get("idcompany").getMessage());
+            assertEquals(Integer.valueOf(50000), primera.getErrors().get("loginfailcount").getErrorNumber());
+            assertTrue(primera.getErrors().get("loginfailcount").getMessage().contains("«Intentos»"),
+                    primera.getErrors().get("loginfailcount").getMessage());
+            assertEquals(Integer.valueOf(50000), primera.getErrors().get("prbnumerico").getErrorNumber());
+            assertTrue(primera.getErrors().get("prbnumerico").getMessage().contains("«Monto»"),
+                    primera.getErrors().get("prbnumerico").getMessage());
+
+            java.util.Set<String> readErrors = (java.util.Set<String>) primera.getProperties()
+                    .get(ExcelRowProcessor.READ_ERROR_FIELDS);
+            assertNotNull(readErrors);
+            assertEquals(new java.util.LinkedHashSet<>(Arrays.asList("Empresa", "Intentos", "Monto")), readErrors);
+
+            AppUser segunda = rows.get(1);
+            assertEquals("u2", segunda.getCode());
+            assertEquals(Long.valueOf(7L), segunda.getIdcompany());
+            assertEquals(Integer.valueOf(3), segunda.getLoginFailCount());
+            assertEquals(0, new BigDecimal("125.5").compareTo((BigDecimal) segunda.getValue("prbNumerico")));
+            assertTrue(segunda.getErrors() == null || segunda.getErrors().isEmpty());
+            assertNull(segunda.getProperties().get(ExcelRowProcessor.READ_ERROR_FIELDS));
+        }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void testConversionFallidaEnFilaIntermediaNoAbortaHoja() throws Exception {
+        //XLSLOG §1.7.6 (Q28/Q33): texto en columna numérica en fila intermedia marca solo esa fila.
+        try (Workbook wb = new XSSFWorkbook()) {
+            Sheet sheet = wb.createSheet("data");
+            Row header = sheet.createRow(0);
+            header.createCell(0).setCellValue("code");
+            header.createCell(1).setCellValue("Empresa");
+            header.createCell(2).setCellValue("Intentos");
+            header.createCell(3).setCellValue("Monto");
+
+            Row r1 = sheet.createRow(1);
+            r1.createCell(0).setCellValue("u1");
+            r1.createCell(1).setCellValue(1d);
+            r1.createCell(2).setCellValue(0d);
+            r1.createCell(3).setCellValue(10.25d);
+
+            Row r2 = sheet.createRow(2);
+            r2.createCell(0).setCellValue("u2");
+            r2.createCell(1).setCellValue("abc");
+            r2.createCell(2).setCellValue("xyz");
+            r2.createCell(3).setCellValue("monto_invalido");
+
+            Row r3 = sheet.createRow(3);
+            r3.createCell(0).setCellValue("u3");
+            r3.createCell(1).setCellValue(2d);
+            r3.createCell(2).setCellValue(5d);
+            r3.createCell(3).setCellValue(99.99d);
+
+            ExcelColumns columns = new ExcelColumns();
+            columns.add("code", "code");
+            columns.add("Empresa", "idcompany");
+            columns.add("Intentos", "loginFailCount");
+            columns.add("Monto", "prbNumerico");
+
+            SpecProcessor p = new SpecProcessor(r1, columns, null);
+            assertEquals("", p.checkMetaData());
+
+            List<AppUser> rows = ExcelUtil.fromExcelToDataRow(sheet, p, 1, 0);
+            assertEquals(3, rows.size());
+
+            assertTrue(rows.get(0).getErrors() == null || rows.get(0).getErrors().isEmpty());
+            assertEquals(Long.valueOf(1L), rows.get(0).getIdcompany());
+
+            AppUser intermedia = rows.get(1);
+            assertNotNull(intermedia.getErrors());
+            assertEquals(3, intermedia.getErrors().size());
+            java.util.Set<String> readErrors = (java.util.Set<String>) intermedia.getProperties()
+                    .get(ExcelRowProcessor.READ_ERROR_FIELDS);
+            assertEquals(new java.util.LinkedHashSet<>(Arrays.asList("Empresa", "Intentos", "Monto")), readErrors);
+
+            assertTrue(rows.get(2).getErrors() == null || rows.get(2).getErrors().isEmpty());
+            assertEquals(Long.valueOf(2L), rows.get(2).getIdcompany());
+            assertEquals(Integer.valueOf(5), rows.get(2).getLoginFailCount());
         }
     }
 
@@ -701,6 +815,24 @@ public class ExcelRowProcessorTest {
             assertEquals(Integer.valueOf(50000), error.getErrorNumber());
             assertTrue(error.getMessage().contains("«code»"), error.getMessage());
             assertTrue(error.getMessage().contains("código inválido"), error.getMessage());
+            assertEquals(java.util.Set.of("code"),
+                    user.getProperties().get(ExcelRowProcessor.READ_ERROR_FIELDS));
+        }
+    }
+
+    @Test
+    public void testBooleanoNumericoInvalidoRegistraReadErrorFields() throws Exception {
+        try (Workbook wb = buildWorkbook(new String[]{"code", "Deshabilitado"}, new Object[]{"u1", 5d})) {
+            ExcelColumns columns = new ExcelColumns();
+            columns.add("code", "code");
+            columns.add("Deshabilitado", "disabled");
+            AppUser user = new SpecProcessor(wb.getSheetAt(0).getRow(1), columns, null).process();
+
+            IErrorInfo error = user.getErrors().get("disabled");
+            assertNotNull(error, String.valueOf(user.getErrors()));
+            assertEquals(Integer.valueOf(50000), error.getErrorNumber());
+            assertEquals(java.util.Set.of("Deshabilitado"),
+                    user.getProperties().get(ExcelRowProcessor.READ_ERROR_FIELDS));
         }
     }
 

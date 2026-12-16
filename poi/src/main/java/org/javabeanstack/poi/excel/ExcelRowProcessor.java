@@ -24,6 +24,7 @@ package org.javabeanstack.poi.excel;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -71,10 +72,11 @@ import org.javabeanstack.util.Fn;
  * <p>
  * Las subclases solo necesitan implementar {@link #process()}, leyendo los
  * valores con {@link #valueOfField(String)} o {@link #valueOfColumn(String)}, y
- * pueden validar la compatibilidad de tipos vía {@link #checkMetaData()} (que
- * delega en {@link ExcelUtil#getAssignableTypeError(Cell, Class, String)}) antes
- * de asignarlos a la instancia que ellas mismas creen a partir de
- * {@link #targetType}.
+ * pueden validar la estructura de la planilla vía {@link #checkMetaData()}
+ * (cabeceras, columnas obligatorias, valores por defecto fijos y correspondencia
+ * de atributos). Los errores de conversión de tipo por celda se informan por
+ * fila en {@link #applyColumns(IDataRow)} y se marcan en
+ * {@link #READ_ERROR_FIELDS}.
  *
  * @param <T> tipo del objeto destino
  */
@@ -106,6 +108,17 @@ public abstract class ExcelRowProcessor<T extends IDataRow> implements IExcelRow
      * graba solo en las altas).
      */
     public static final String NO_OVERWRITE_FIELDS = "EXCEL_NO_OVERWRITE_FIELDS";
+
+    /**
+     * Clave de {@link IDataRow#getProperties()} de la fila procesada bajo la
+     * que se guarda el conjunto ({@code Set<String>}) de <b>cabeceras</b> de
+     * columna que fallaron al convertirse durante la lectura
+     * ({@link #applyColumns(IDataRow)}). Distingue un rechazo de conversión de
+     * tipo al leer de un rechazo de reglas de negocio, y permite informar qué
+     * columnas fallaron sin exponer el valor de la celda (plan {@code XLSLOG},
+     * {@code Q28}/{@code Q33}).
+     */
+    public static final String READ_ERROR_FIELDS = "EXCEL_READ_ERROR_FIELDS";
 
     /**
      * La fila de Excel que se está procesando. Puede reasignarse con
@@ -450,7 +463,13 @@ public abstract class ExcelRowProcessor<T extends IDataRow> implements IExcelRow
                             fieldName, 50000);
                     continue;
                 }
-                target.setValue(fieldName, ExcelUtil.convertValue(value, fieldType));
+                try {
+                    target.setValue(fieldName, ExcelUtil.convertValue(value, fieldType));
+                } catch (Exception exp) {
+                    target.setErrors("Error al convertir la columna «" + header + "»: "
+                            + Fn.nvl(exp.getMessage(), exp.getClass().getSimpleName()), fieldName, 50000);
+                    registerField(target, READ_ERROR_FIELDS, header);
+                }
                 continue;
             }
             if (spec.getConverter() != null) {
@@ -459,6 +478,7 @@ public abstract class ExcelRowProcessor<T extends IDataRow> implements IExcelRow
                 } catch (Exception exp) {
                     target.setErrors("Error al convertir la columna «" + header + "»: "
                             + Fn.nvl(exp.getMessage(), exp.getClass().getSimpleName()), fieldName, 50000);
+                    registerField(target, READ_ERROR_FIELDS, header);
                     continue;
                 }
             }
@@ -468,33 +488,43 @@ public abstract class ExcelRowProcessor<T extends IDataRow> implements IExcelRow
                 Object logical;
                 try {
                     logical = ExcelUtil.convertValue(value, fieldType);
-                } catch (IllegalArgumentException exp) {
-                    target.setErrors("La columna «" + header + "» no es válida: " + exp.getMessage(),
-                            fieldName, 50000);
+                } catch (Exception exp) {
+                    target.setErrors("La columna «" + header + "» no es válida: "
+                            + Fn.nvl(exp.getMessage(), exp.getClass().getSimpleName()), fieldName, 50000);
+                    registerField(target, READ_ERROR_FIELDS, header);
                     continue;
                 }
                 target.setValue(fieldName, logical);
                 continue;
             }
-            target.setValue(fieldName, ExcelUtil.convertValue(value, fieldType));
+            //XLSLOG Q28/Q33: una conversión fallida marca solo la fila (error 50000 nombrando
+            //la cabecera) y anota la cabecera en READ_ERROR_FIELDS, sin abortar la hoja entera.
+            try {
+                target.setValue(fieldName, ExcelUtil.convertValue(value, fieldType));
+            } catch (Exception exp) {
+                target.setErrors("Error al convertir la columna «" + header + "»: "
+                        + Fn.nvl(exp.getMessage(), exp.getClass().getSimpleName()), fieldName, 50000);
+                registerField(target, READ_ERROR_FIELDS, header);
+            }
         }
     }
 
     /**
-     * Anota {@code fieldName} en el conjunto de atributos guardado en las
-     * propiedades de la fila bajo {@code key} ({@link #DEFAULTED_FIELDS} o
-     * {@link #NO_OVERWRITE_FIELDS}), creándolo si no existe.
+     * Anota {@code fieldName} en el conjunto guardado en las propiedades de la
+     * fila bajo {@code key} ({@link #DEFAULTED_FIELDS},
+     * {@link #NO_OVERWRITE_FIELDS} o {@link #READ_ERROR_FIELDS}), creándolo si
+     * no existe.
      *
      * @param target fila procesada.
      * @param key clave del conjunto en las propiedades de la fila.
-     * @param fieldName atributo a anotar.
+     * @param fieldName atributo o cabecera a anotar.
      */
     @SuppressWarnings("unchecked")
     private void registerField(T target, String key, String fieldName) {
         Map<String, Object> properties = target.getProperties();
         Set<String> fields = (Set<String>) properties.get(key);
         if (fields == null) {
-            fields = new HashSet<>();
+            fields = new LinkedHashSet<>();
             properties.put(key, fields);
         }
         fields.add(fieldName);
@@ -705,33 +735,23 @@ public abstract class ExcelRowProcessor<T extends IDataRow> implements IExcelRow
                         .append("\n");
             }
         }
-        Row firstRow = row.getSheet().getRow(headerRowIndex + 1);
-        for (ExcelColumnSpec spec : columns) {
-            String header = spec.getHeader();
-            String fieldName = spec.getField();
-            if (fieldName != null && fieldName.isEmpty()) {
-                continue;
-            }
-            //Si se definio que la columna de la planilla debe tener si o si un
-            //equivalente en la clase destino
-            if (!Fn.nvl((Boolean) getProperties().get("allowFieldNotExist"), true)) {
+        //XLSLOG Q31: solo se validan los 4 controles de estructura (cabeceras texto y
+        //sin repetir, columnas obligatorias, valores por defecto fijos y columnas sin
+        //campo). Los tipos de celda de cada fila —incluida la primera— se validan por
+        //fila al convertir en applyColumns().
+        if (!Fn.nvl((Boolean) getProperties().get("allowFieldNotExist"), true)) {
+            for (ExcelColumnSpec spec : columns) {
+                String header = spec.getHeader();
+                String fieldName = spec.getField();
+                if (fieldName != null && fieldName.isEmpty()) {
+                    continue;
+                }
+                //Si se definio que la columna de la planilla debe tener si o si un
+                //equivalente en la clase destino
                 if (!DataInfo.isFieldExist(targetType, fieldName)) {
                     mensaje.append("El nombre de la columna ")
                             .append(header)
                             .append(" es incorrecta\n");
-                    continue;
-                }
-            }
-            //Si existe la equivalencia verificar si los tipos de datos de origen son convertibles a los tipos destinos
-            if (DataInfo.isFieldExist(targetType, fieldName)) {
-                Integer index = headToIndex.get(header);
-                Cell cell = (index == null) ? null : firstRow.getCell(index);
-                if (cell != null) {
-                    Class<?> fieldType = DataInfo.getFieldType(targetType, fieldName);
-                    String error = ExcelUtil.getAssignableTypeError(cell, fieldType, fieldName);
-                    if (error != null) {
-                        mensaje.append(error).append("\n");
-                    }
                 }
             }
         }
