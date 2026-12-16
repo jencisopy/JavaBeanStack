@@ -23,6 +23,7 @@ package org.javabeanstack.util;
 
 import java.sql.Timestamp;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.HashMap;
@@ -293,6 +294,32 @@ public class Fn {
             result = df.format(value);
         }
         return result;
+    }
+
+    /**
+     * Convierte un número a texto utilizando la máscara, los símbolos numéricos
+     * y la agrupación de miles indicados, sin depender del locale por omisión de
+     * la JVM ni compartir estado entre hilos.
+     *
+     * @param valor valor numérico; si es nulo devuelve cadena vacía.
+     * @param mask máscara de {@link DecimalFormat}; si es nula o vacía usa
+     * {@code "###"}.
+     * @param simbolos símbolos numéricos a aplicar; si es nulo usa los por
+     * omisión de la JVM.
+     * @param agrupa {@code true} para respetar la agrupación de la máscara;
+     * {@code false} para desactivar la agrupación de miles.
+     * @return valor convertido a texto.
+     */
+    public static String numberToString(Object valor, String mask, DecimalFormatSymbols simbolos, boolean agrupa) {
+        if (valor == null) {
+            return "";
+        }
+        String patron = !Fn.nvl(mask, "").isEmpty() ? mask : "###";
+        DecimalFormat df = (simbolos != null) ? new DecimalFormat(patron, simbolos) : new DecimalFormat(patron);
+        if (!agrupa) {
+            df.setGroupingUsed(false);
+        }
+        return df.format(valor);
     }
 
     /**
