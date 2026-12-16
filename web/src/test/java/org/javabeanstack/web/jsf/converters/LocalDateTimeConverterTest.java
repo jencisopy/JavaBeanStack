@@ -327,6 +327,29 @@ public class LocalDateTimeConverterTest {
     }
 
     @Test
+    @DisplayName("M1-01: en locales españoles 12h acepta espacio ASCII (U+0020), U+00A0 y U+202F en a. m. / p. m.")
+    void testAmPmEspanolConEspacioAsciiYNoBreak() {
+        LocalDateTime tarde = LocalDateTime.of(2026, 12, 25, 14, 35, 9);
+        LocalDateTime maniana = LocalDateTime.of(2026, 12, 25, 9, 5, 3);
+        LocalDateTime sinSeg = LocalDateTime.of(2026, 12, 25, 14, 35, 0);
+
+        for (Locale loc : new Locale[]{Locale.of("es"), Locale.forLanguageTag("es-PY"), Locale.forLanguageTag("es-ES")}) {
+            DatePicker dpFull = datePicker("dd/MM/yyyy hh:mm:ss a", loc);
+            // Espacio ASCII U+0020 (tecleado manualmente por el usuario)
+            assertEquals(tarde, converter.getAsObject(ctx, dpFull, "25/12/2026 02:35:09 p. m."), "ASCII pm en " + loc);
+            assertEquals(maniana, converter.getAsObject(ctx, dpFull, "25/12/2026 09:05:03 a. m."), "ASCII am en " + loc);
+            assertEquals(tarde, converter.getAsObject(ctx, dpFull, "25/12/2026 02:35:09 P. M."), "ASCII PM en " + loc);
+            // Espacio duro U+00A0 (CLDR JDK 25) y fino U+202F
+            assertEquals(tarde, converter.getAsObject(ctx, dpFull, "25/12/2026 02:35:09 p.\u00A0m."), "NBSP en " + loc);
+            assertEquals(maniana, converter.getAsObject(ctx, dpFull, "25/12/2026 09:05:03 a.\u202Fm."), "NNBSP en " + loc);
+
+            // Sin segundos
+            DatePicker dpMin = datePicker("dd/MM/yyyy hh:mm a", loc);
+            assertEquals(sinSeg, converter.getAsObject(ctx, dpMin, "25/12/2026 02:35 p. m."), "Sin seg ASCII en " + loc);
+        }
+    }
+
+    @Test
     @DisplayName("CA1-03: getAsString soporta LocalDate, java.sql.Date, Timestamp y java.util.Date")
     void testGetAsStringTodosLosTiposTemporales() {
         LocalDate ld = LocalDate.of(2026, 12, 25);

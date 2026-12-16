@@ -21,14 +21,23 @@
  */
 package org.javabeanstack.web.jsf.controller;
 
+import jakarta.faces.context.FacesContext;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+import java.time.temporal.ChronoField;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -91,6 +100,7 @@ import org.primefaces.model.FilterMeta;
 public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
 
     private static final Logger LOGGER = LogManager.getLogger(LazyDataRows.class);
+    private static final Pattern ESPACIO_AMPM_ES = Pattern.compile("(?i)\\b([ap])\\.[\\u0020\\u202F]+m\\.");
     public AbstractDataController context;
     private boolean noCount = false;
     private int timesLoaded = 0;
@@ -589,10 +599,24 @@ public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
                 } else if (value instanceof Date) {
                     params.put(key, LocalDates.toDateTime((Date) value));
                 } else {
-                    params.put(key, LocalDates.toDateTime(value.toString()));
+                    params.put(key, parseFilterDateTime(value.toString()));
+                }
+            } else if (LocalDate.class.isAssignableFrom(clase)) {
+                if (value instanceof LocalDateTime) {
+                    params.put(key, ((LocalDateTime) value).toLocalDate());
+                } else if (value instanceof Date) {
+                    params.put(key, LocalDates.toDateTime((Date) value).toLocalDate());
+                } else {
+                    params.put(key, parseFilterDateTime(value.toString()).toLocalDate());
                 }
             } else if (Date.class.isAssignableFrom(clase)) {
-                params.put(key, Dates.toDate(value.toString()));
+                if (value instanceof LocalDate) {
+                    params.put(key, Date.from(((LocalDate) value).atStartOfDay(ZoneId.systemDefault()).toInstant()));
+                } else if (value instanceof LocalDateTime) {
+                    params.put(key, Date.from(((LocalDateTime) value).atZone(ZoneId.systemDefault()).toInstant()));
+                } else {
+                    params.put(key, parseFilterDate(value.toString()));
+                }
             } else if (Boolean.class.isAssignableFrom(clase)) {
                 params.put(key, Boolean.valueOf(value.toString()));
             } else {
@@ -600,6 +624,137 @@ public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
             }
         }
         return params;
+    }
+
+    /**
+     * Interpreta un texto de filtro de fecha como {@link LocalDateTime}: si el
+     * controller declara un patrón mediante
+     * {@link AbstractDataController#getDateFilterPattern()}, intenta parsear
+     * primero con ese patrón (soportando fecha sola o fecha con hora), luego
+     * formato ISO ({@code yyyy-MM-dd} / {@code yyyy-MM-dd'T'HH:mm[:ss]}) y por
+     * último el comportamiento estándar previo ({@link LocalDates#toDateTime(String)}).
+     *
+     * @param raw texto ingresado en el filtro de la grilla.
+     * @return fecha y hora interpretada.
+     */
+    private LocalDateTime parseFilterDateTime(String raw) {
+        String text = raw == null ? "" : raw.trim();
+        String pattern = (context != null) ? context.getDateFilterPattern() : null;
+        if (!Strings.isNullorEmpty(pattern)) {
+            LocalDateTime parsed = tryParseWithPattern(text, pattern.trim());
+            if (parsed != null) {
+                return parsed;
+            }
+        }
+        LocalDateTime iso = tryParseIso(text);
+        if (iso != null) {
+            return iso;
+        }
+        return LocalDates.toDateTime(text);
+    }
+
+    /**
+     * Interpreta un texto de filtro de fecha como {@link Date}, aplicando el
+     * mismo orden de resolución que {@link #parseFilterDateTime(String)} y
+     * cayendo finalmente a {@link Dates#toDate(String)}.
+     *
+     * @param raw texto ingresado en el filtro de la grilla.
+     * @return fecha interpretada, o {@code null} si ningún formato coincide.
+     */
+    private Date parseFilterDate(String raw) {
+        String text = raw == null ? "" : raw.trim();
+        String pattern = (context != null) ? context.getDateFilterPattern() : null;
+        if (!Strings.isNullorEmpty(pattern)) {
+            LocalDateTime parsed = tryParseWithPattern(text, pattern.trim());
+            if (parsed != null) {
+                return Date.from(parsed.atZone(ZoneId.systemDefault()).toInstant());
+            }
+        }
+        LocalDateTime iso = tryParseIso(text);
+        if (iso != null) {
+            return Date.from(iso.atZone(ZoneId.systemDefault()).toInstant());
+        }
+        return Dates.toDate(text);
+    }
+
+    private LocalDateTime tryParseWithPattern(String text, String pattern) {
+        if (text.isEmpty() || pattern.isEmpty()) {
+            return null;
+        }
+        Locale locale = resolveFilterLocale();
+        String normalized = ("es".equalsIgnoreCase(locale.getLanguage()) && hasAmPmToken(pattern))
+                ? ESPACIO_AMPM_ES.matcher(text).replaceAll("$1.\u00A0m.")
+                : text;
+        try {
+            DateTimeFormatter formatter = new DateTimeFormatterBuilder()
+                    .parseCaseInsensitive()
+                    .appendPattern(pattern)
+                    .parseDefaulting(ChronoField.SECOND_OF_MINUTE, 0)
+                    .parseDefaulting(ChronoField.ERA, 1)
+                    .toFormatter(locale)
+                    .withResolverStyle(ResolverStyle.SMART);
+            if (hasTimeToken(pattern)) {
+                return LocalDateTime.parse(normalized, formatter);
+            }
+            return LocalDate.parse(normalized, formatter).atStartOfDay();
+        } catch (DateTimeParseException | IllegalArgumentException ex) {
+            return null;
+        }
+    }
+
+    private static LocalDateTime tryParseIso(String text) {
+        if (text.isEmpty()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(text).atStartOfDay();
+        } catch (DateTimeParseException ignored) {
+            // Intentar con hora ISO
+        }
+        try {
+            return LocalDateTime.parse(text);
+        } catch (DateTimeParseException ignored) {
+            return null;
+        }
+    }
+
+    private Locale resolveFilterLocale() {
+        try {
+            FacesContext fc = FacesContext.getCurrentInstance();
+            if (fc != null && fc.getViewRoot() != null && fc.getViewRoot().getLocale() != null) {
+                return fc.getViewRoot().getLocale();
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+            // Fuera de petición JSF o sin implementación JSF en classpath de pruebas
+        }
+        return Locale.getDefault();
+    }
+
+    private static boolean hasTimeToken(String pattern) {
+        boolean inLiteral = false;
+        for (int i = 0; i < pattern.length(); i++) {
+            char c = pattern.charAt(i);
+            if (c == '\'') {
+                inLiteral = !inLiteral;
+            } else if (!inLiteral
+                    && (c == 'H' || c == 'h' || c == 'K' || c == 'k' || c == 'm' || c == 's' || c == 'a')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasAmPmToken(String pattern) {
+        boolean inLiteral = false;
+        for (int i = 0; i < pattern.length(); i++) {
+            char c = pattern.charAt(i);
+            if (c == '\'') {
+                inLiteral = !inLiteral;
+            } else if (!inLiteral && c == 'a') {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

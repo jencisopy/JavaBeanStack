@@ -40,6 +40,7 @@ import java.time.temporal.ChronoField;
 import java.time.temporal.TemporalAccessor;
 import java.util.Date;
 import java.util.Locale;
+import java.util.regex.Pattern;
 import org.primefaces.component.api.UICalendar;
 
 /**
@@ -58,6 +59,13 @@ import org.primefaces.component.api.UICalendar;
 public class LocalDateTimeConverter implements Converter<Object> {
 
     private static final String PATRON_DEFAULT = "dd/MM/yyyy";
+    /**
+     * Normaliza espacios ASCII ({@code U+0020}) o finos ({@code U+202F}) en los
+     * marcadores españoles {@code "a. m."} / {@code "p. m."} hacia {@code U+00A0},
+     * que es el espacio que emite CLDR en JDK 25 para locales {@code es*}
+     * (hallazgo {@code M1-01}).
+     */
+    private static final Pattern ESPACIO_AMPM_ES = Pattern.compile("(?i)\\b([ap])\\.[\\u0020\\u202F]+m\\.");
 
     /**
      * Convierte de un valor string a objeto {@link LocalDateTime}.
@@ -74,7 +82,7 @@ public class LocalDateTimeConverter implements Converter<Object> {
         }
         String patron = resolvePattern(component);
         Locale locale = resolveLocale(context, component);
-        String texto = value.trim();
+        String texto = normalizarTextoFecha(value.trim(), patron, locale);
         try {
             DateTimeFormatter formatter = buildFormatter(patron, locale);
             if (tieneHora(patron)) {
@@ -207,5 +215,28 @@ public class LocalDateTimeConverter implements Converter<Object> {
             }
         }
         return false;
+    }
+
+    private static boolean tieneAmPm(String patron) {
+        if (patron == null) {
+            return false;
+        }
+        boolean enLiteral = false;
+        for (int i = 0; i < patron.length(); i++) {
+            char c = patron.charAt(i);
+            if (c == '\'') {
+                enLiteral = !enLiteral;
+            } else if (!enLiteral && c == 'a') {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String normalizarTextoFecha(String texto, String patron, Locale locale) {
+        if (texto == null || locale == null || !"es".equalsIgnoreCase(locale.getLanguage()) || !tieneAmPm(patron)) {
+            return texto;
+        }
+        return ESPACIO_AMPM_ES.matcher(texto).replaceAll("$1.\u00A0m.");
     }
 }
