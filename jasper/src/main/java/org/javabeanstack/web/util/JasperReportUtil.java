@@ -26,6 +26,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -76,6 +77,7 @@ public class JasperReportUtil {
     private IUserSession userSession;
     private final String urlInDatabase = "file:///reports/";
     private String fileSystemPath = null;
+    private Map<String, Object> defaultParameters = Collections.emptyMap();
 
     /**
      * Crea la utilidad de reportes para la sesión indicada.
@@ -123,6 +125,32 @@ public class JasperReportUtil {
     }
 
     /**
+     * Devuelve los parámetros por omisión configurados para el llenado de
+     * informes (mapa inmutable; vacío si no se configuraron).
+     *
+     * @return mapa inmutable con los parámetros por omisión.
+     */
+    public Map<String, Object> getDefaultParameters() {
+        return defaultParameters;
+    }
+
+    /**
+     * Asigna los parámetros por omisión que se aplicarán con
+     * {@code putIfAbsent} en todos los caminos de llenado de informes. Todo
+     * parámetro pasado explícitamente por quien llama tiene precedencia.
+     *
+     * @param defaultParameters parámetros por omisión; {@code null} o vacío
+     * limpia la configuración previa.
+     */
+    public void setDefaultParameters(Map<String, Object> defaultParameters) {
+        if (defaultParameters == null || defaultParameters.isEmpty()) {
+            this.defaultParameters = Collections.emptyMap();
+        } else {
+            this.defaultParameters = Collections.unmodifiableMap(new HashMap<>(defaultParameters));
+        }
+    }
+
+    /**
      * Muestra el informe según parametros recibidos.
      *
      * @param report reporte en formato InputStream.
@@ -135,13 +163,12 @@ public class JasperReportUtil {
     public void showReport(InputStream report, Map<String, Object> parameters,
             List<IDataQueryModel> data) throws JRException, IOException, NamingException, Exception {
 
-        Map[] dataRows = convertTo(data);
-        String reporte = parameters.get("reportname").toString();
+        Map<String, Object> effectiveParams = mergeParameters(parameters);
+        Object reportNameParam = effectiveParams.get("reportname");
+        String reporte = reportNameParam != null ? reportNameParam.toString() : "";
 
-        JasperPrint jasperPrint = JasperFillManager.fillReport(report,
-                parameters,
-                new JRMapArrayDataSource(dataRows));
-        print(reporte, parameters, jasperPrint);
+        JasperPrint jasperPrint = fill(null, report, effectiveParams, data);
+        print(reporte, effectiveParams, jasperPrint);
     }
 
     /**
@@ -159,19 +186,15 @@ public class JasperReportUtil {
             List<IDataQueryModel> data,
             Class classRef) throws JRException, IOException, NamingException, Exception {
 
-        Map[] dataRows = convertTo(data);
         if (reportName == null) {
             throw new Exception("El nombre del reporte es nulo o no existe");
         }
         if (!reportName.endsWith(".jasper")) {
             reportName += ".jasper";
         }
-
-        JasperReport jasper = getJasperReportFrom(reportName, classRef);
-
-        JasperPrint jasperPrint = JasperFillManager.fillReport(jasper,
-                parameters, new JRMapArrayDataSource(dataRows));
-        print(reportName, parameters, jasperPrint);
+        Map<String, Object> effectiveParams = mergeParameters(parameters);
+        JasperPrint jasperPrint = fill(reportName, effectiveParams, data, classRef);
+        print(reportName, effectiveParams, jasperPrint);
     }
 
     /**
@@ -438,12 +461,7 @@ public class JasperReportUtil {
     public byte[] getReportPdf(String reportName, Map<String, Object> parameters,
             List<IDataQueryModel> data,
             Class classRef) throws JRException, IOException, NamingException {
-        Map[] dataRows = convertTo(data);
-        if (!reportName.endsWith(".jasper")) {
-            reportName += ".jasper";
-        }
-        JasperReport jasper = getJasperReportFrom(reportName, classRef);
-        JasperPrint jasperPrint = JasperFillManager.fillReport(jasper, parameters, new JRMapArrayDataSource(dataRows));
+        JasperPrint jasperPrint = fill(reportName, parameters, data, classRef);
         return JasperExportManager.exportReportToPdf(jasperPrint);
     }
 
@@ -534,7 +552,8 @@ public class JasperReportUtil {
     }
 
     /**
-     * Localiza el reporte y lo llena con los datos y parámetros indicados.
+     * Localiza el reporte y lo llena con los datos y parámetros indicados,
+     * aplicando los parámetros por omisión con {@code putIfAbsent}.
      *
      * @param reportName nombre del reporte (la extensión .jasper se completa
      * si falta).
@@ -553,9 +572,44 @@ public class JasperReportUtil {
         if (!reportName.endsWith(".jasper")) {
             reportName += ".jasper";
         }
-        Map[] dataRows = convertTo(data);
         JasperReport jasper = getJasperReportFrom(reportName, classRef);
-        return JasperFillManager.fillReport(jasper, parameters, new JRMapArrayDataSource(dataRows));
+        return fill(jasper, null, parameters, data);
+    }
+
+    /**
+     * Punto único de llenado de reportes (compartido por {@code showReport},
+     * {@code getReportPdf}, {@code getReportAs} y {@code printDirect}). Combina
+     * los parámetros de la llamada con los parámetros por omisión mediante
+     * {@link #mergeParameters(Map)}.
+     */
+    private JasperPrint fill(JasperReport jasper, InputStream reportStream,
+            Map<String, Object> parameters, List<IDataQueryModel> data) throws JRException {
+        Map[] dataRows = convertTo(data);
+        Map<String, Object> effectiveParams = mergeParameters(parameters);
+        if (jasper != null) {
+            return JasperFillManager.fillReport(jasper, effectiveParams, new JRMapArrayDataSource(dataRows));
+        }
+        return JasperFillManager.fillReport(reportStream, effectiveParams, new JRMapArrayDataSource(dataRows));
+    }
+
+    /**
+     * Construye una copia mutable de los parámetros recibidos y agrega los
+     * parámetros por omisión con {@code putIfAbsent}, respetando todo valor
+     * explícito del llamador y sin mutar el mapa original (soporta {@code null}
+     * o mapas inmutables).
+     *
+     * @param parameters parámetros del llamador (puede ser {@code null}).
+     * @return nuevo mapa mutable listo para el llenado.
+     */
+    protected Map<String, Object> mergeParameters(Map<String, Object> parameters) {
+        Map<String, Object> merged = new HashMap<>();
+        if (parameters != null) {
+            merged.putAll(parameters);
+        }
+        if (defaultParameters != null && !defaultParameters.isEmpty()) {
+            defaultParameters.forEach(merged::putIfAbsent);
+        }
+        return merged;
     }
 }
 
