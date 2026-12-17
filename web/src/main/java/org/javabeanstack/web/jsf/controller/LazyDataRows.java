@@ -26,18 +26,13 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
-import java.time.temporal.ChronoField;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.regex.Pattern;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -51,6 +46,7 @@ import org.javabeanstack.util.Strings;
 import org.javabeanstack.error.ErrorManager;
 import org.javabeanstack.util.Dates;
 import org.javabeanstack.util.Fn;
+import org.javabeanstack.util.IRegionalFormat;
 import org.javabeanstack.util.LocalDates;
 import org.javabeanstack.web.model.IColumnModel;
 import org.primefaces.model.FilterMeta;
@@ -100,7 +96,6 @@ import org.primefaces.model.FilterMeta;
 public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
 
     private static final Logger LOGGER = LogManager.getLogger(LazyDataRows.class);
-    private static final Pattern ESPACIO_AMPM_ES = Pattern.compile("(?i)\\b([ap])\\.[\\u0020\\u202F]+m\\.");
     public AbstractDataController context;
     private boolean noCount = false;
     private int timesLoaded = 0;
@@ -681,25 +676,7 @@ public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
         if (text.isEmpty() || pattern.isEmpty()) {
             return null;
         }
-        Locale locale = resolveFilterLocale();
-        String normalized = ("es".equalsIgnoreCase(locale.getLanguage()) && hasAmPmToken(pattern))
-                ? ESPACIO_AMPM_ES.matcher(text).replaceAll("$1.\u00A0m.")
-                : text;
-        try {
-            DateTimeFormatter formatter = new DateTimeFormatterBuilder()
-                    .parseCaseInsensitive()
-                    .appendPattern(pattern)
-                    .parseDefaulting(ChronoField.SECOND_OF_MINUTE, 0)
-                    .parseDefaulting(ChronoField.ERA, 1)
-                    .toFormatter(locale)
-                    .withResolverStyle(ResolverStyle.SMART);
-            if (hasTimeToken(pattern)) {
-                return LocalDateTime.parse(normalized, formatter);
-            }
-            return LocalDate.parse(normalized, formatter).atStartOfDay();
-        } catch (DateTimeParseException | IllegalArgumentException ex) {
-            return null;
-        }
+        return LocalDates.tryParseFlexible(text, pattern, resolveFilterLocale());
     }
 
     private static LocalDateTime tryParseIso(String text) {
@@ -719,6 +696,12 @@ public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
     }
 
     private Locale resolveFilterLocale() {
+        if (context != null) {
+            IRegionalFormat rf = context.getRegionalFormat();
+            if (rf != null && rf.getLocale() != null) {
+                return rf.getLocale();
+            }
+        }
         try {
             FacesContext fc = FacesContext.getCurrentInstance();
             if (fc != null && fc.getViewRoot() != null && fc.getViewRoot().getLocale() != null) {
@@ -728,33 +711,6 @@ public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
             // Fuera de petición JSF o sin implementación JSF en classpath de pruebas
         }
         return Locale.getDefault();
-    }
-
-    private static boolean hasTimeToken(String pattern) {
-        boolean inLiteral = false;
-        for (int i = 0; i < pattern.length(); i++) {
-            char c = pattern.charAt(i);
-            if (c == '\'') {
-                inLiteral = !inLiteral;
-            } else if (!inLiteral
-                    && (c == 'H' || c == 'h' || c == 'K' || c == 'k' || c == 'm' || c == 's' || c == 'a')) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean hasAmPmToken(String pattern) {
-        boolean inLiteral = false;
-        for (int i = 0; i < pattern.length(); i++) {
-            char c = pattern.charAt(i);
-            if (c == '\'') {
-                inLiteral = !inLiteral;
-            } else if (!inLiteral && c == 'a') {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**

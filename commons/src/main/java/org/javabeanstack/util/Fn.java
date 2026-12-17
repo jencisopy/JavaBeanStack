@@ -314,12 +314,106 @@ public class Fn {
         if (valor == null) {
             return "";
         }
-        String patron = !Fn.nvl(mask, "").isEmpty() ? mask : "###";
+        String patron = (mask != null && !mask.isBlank()) ? mask : "###";
         DecimalFormat df = (simbolos != null) ? new DecimalFormat(patron, simbolos) : new DecimalFormat(patron);
         if (!agrupa) {
             df.setGroupingUsed(false);
         }
         return df.format(valor);
+    }
+
+    /**
+     * Formatea un tamaño en bytes en una unidad legible ({@code B}, {@code KB}
+     * o {@code MB}) con 1 decimal en {@code KB} y {@code mbDecimals} decimales
+     * en {@code MB}. Si {@code simbolos} es nulo, usa coma decimal y punto de
+     * miles como respaldo determinista.
+     *
+     * @param bytes tamaño en bytes; nulo o negativo devuelve cadena vacía.
+     * @param symbols símbolos numéricos regionales, o nulo.
+     * @param mbDecimals cantidad de decimales para {@code MB} (por ejemplo 1 o 2).
+     * @return tamaño formateado (p. ej. {@code "512 B"}, {@code "1,5 KB"}, {@code "2,50 MB"}) o vacío.
+     */
+    public static String formatByteSize(Long bytes, DecimalFormatSymbols symbols, int mbDecimals) {
+        return formatByteSize(bytes, symbols, true, 1, mbDecimals);
+    }
+
+    /**
+     * Formatea un tamaño en bytes en una unidad legible ({@code B}, {@code KB}
+     * o {@code MB}) respetando los símbolos numéricos, la agrupación de miles y
+     * la cantidad de decimales indicada para {@code KB} y {@code MB}. Cuando
+     * {@code kbDecimals <= 0}, redondea los {@code KB} al entero más cercano
+     * (mínimo {@code 1 KB}).
+     *
+     * @param bytes tamaño en bytes; nulo o negativo devuelve cadena vacía.
+     * @param symbols símbolos numéricos regionales, o nulo (respaldo {@code ,} / {@code .}).
+     * @param groupingUsed {@code true} para agrupar miles.
+     * @param kbDecimals decimales para {@code KB} ({@code 0} = entero redondeado, mínimo 1).
+     * @param mbDecimals decimales para {@code MB}.
+     * @return tamaño formateado o cadena vacía.
+     */
+    public static String formatByteSize(Long bytes, DecimalFormatSymbols symbols,
+            boolean groupingUsed, int kbDecimals, int mbDecimals) {
+        if (bytes == null || bytes < 0L) {
+            return "";
+        }
+        if (bytes < 1024L) {
+            return bytes + " B";
+        }
+        DecimalFormatSymbols syms = (symbols != null) ? symbols : defaultByteSizeSymbols();
+        if (bytes < 1024L * 1024L) {
+            if (kbDecimals <= 0) {
+                long kb = Math.max(1L, Math.round(bytes / 1024.0));
+                return numberToString(kb, "#,##0", syms, groupingUsed) + " KB";
+            }
+            return numberToString(bytes / 1024.0, decimalPattern(kbDecimals), syms, groupingUsed) + " KB";
+        }
+        return numberToString(bytes / (1024.0 * 1024.0), decimalPattern(mbDecimals), syms, groupingUsed) + " MB";
+    }
+
+    private static String decimalPattern(int decimals) {
+        if (decimals <= 0) {
+            return "#,##0";
+        }
+        return "#,##0." + "0".repeat(decimals);
+    }
+
+    private static DecimalFormatSymbols defaultByteSizeSymbols() {
+        DecimalFormatSymbols syms = new DecimalFormatSymbols();
+        syms.setDecimalSeparator(',');
+        syms.setGroupingSeparator('.');
+        return syms;
+    }
+
+    /**
+     * Aplica una máscara de separadores ({@code "-,. (){}:"}) sobre una cadena
+     * alfanumérica carácter por carácter.
+     *
+     * @param value texto crudo.
+     * @param mask máscara de formato.
+     * @return texto con los separadores insertados, o cadena vacía si {@code value} es nulo o vacío.
+     */
+    public static String formatStringMask(String value, String mask) {
+        if (Strings.isNullorEmpty(value)) {
+            return "";
+        }
+        if (Strings.isNullorEmpty(mask)) {
+            return value;
+        }
+        StringBuilder sb = new StringBuilder(mask.length());
+        int c = 0;
+        for (int i = 0; i < mask.length(); i++) {
+            if (c >= value.length()) {
+                break;
+            }
+            char m = mask.charAt(i);
+            if ("-,. (){}:".indexOf(m) >= 0) {
+                sb.append(m);
+            } else {
+                sb.append(value.charAt(c));
+                c++;
+            }
+        }
+        return sb.toString();
     }
 
     /**
@@ -366,19 +460,7 @@ public class Fn {
             } else if (value instanceof String
                     && !Strings.isNullorEmpty(format)
                     && !Strings.isNullorEmpty((String) value)) {
-                //Formatear valor alfanumerico según mascara
-                int c = 0;
-                for (int i = 0; i < format.length(); i++) {
-                    if (c >= ((String) value).length()) {
-                        break;
-                    }
-                    if ("-,. (){}:".contains(Strings.substr(format, i, 1))) {
-                        result += Strings.substr(format, i, 1);
-                    } else {
-                        result += Strings.substr((String) value, c, 1);
-                        c++;
-                    }
-                }
+                result = formatStringMask((String) value, format);
             } else {
                 result = value.toString();
             }

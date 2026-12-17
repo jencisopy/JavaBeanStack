@@ -28,19 +28,10 @@ import jakarta.faces.context.FacesContext;
 import jakarta.faces.convert.Converter;
 import jakarta.faces.convert.ConverterException;
 import jakarta.faces.convert.FacesConverter;
-import java.sql.Timestamp;
-import java.time.Instant;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeFormatterBuilder;
-import java.time.format.ResolverStyle;
-import java.time.temporal.ChronoField;
-import java.time.temporal.TemporalAccessor;
-import java.util.Date;
 import java.util.Locale;
-import java.util.regex.Pattern;
+import org.javabeanstack.util.LocalDates;
 import org.primefaces.component.api.UICalendar;
 
 /**
@@ -59,13 +50,6 @@ import org.primefaces.component.api.UICalendar;
 public class LocalDateTimeConverter implements Converter<Object> {
 
     private static final String PATRON_DEFAULT = "dd/MM/yyyy";
-    /**
-     * Normaliza espacios ASCII ({@code U+0020}) o finos ({@code U+202F}) en los
-     * marcadores españoles {@code "a. m."} / {@code "p. m."} hacia {@code U+00A0},
-     * que es el espacio que emite CLDR en JDK 25 para locales {@code es*}
-     * (hallazgo {@code M1-01}).
-     */
-    private static final Pattern ESPACIO_AMPM_ES = Pattern.compile("(?i)\\b([ap])\\.[\\u0020\\u202F]+m\\.");
 
     /**
      * Convierte de un valor string a objeto {@link LocalDateTime}.
@@ -82,13 +66,8 @@ public class LocalDateTimeConverter implements Converter<Object> {
         }
         String patron = resolvePattern(component);
         Locale locale = resolveLocale(context, component);
-        String texto = normalizarTextoFecha(value.trim(), patron, locale);
         try {
-            DateTimeFormatter formatter = buildFormatter(patron, locale);
-            if (tieneHora(patron)) {
-                return LocalDateTime.parse(texto, formatter);
-            }
-            return LocalDate.parse(texto, formatter).atStartOfDay();
+            return LocalDates.parseFlexible(value, patron, locale);
         } catch (Exception e) {
             throw new ConverterException(
                 new FacesMessage(FacesMessage.SEVERITY_ERROR,
@@ -99,8 +78,8 @@ public class LocalDateTimeConverter implements Converter<Object> {
     }
 
     /**
-     * Convierte un valor temporal ({@link LocalDateTime}, {@link LocalDate},
-     * {@link java.sql.Date}, {@link Timestamp} o {@link Date}) a texto según el
+     * Convierte un valor temporal ({@link LocalDateTime}, {@link java.time.LocalDate},
+     * {@link java.sql.Date}, {@link java.sql.Timestamp} o {@link java.util.Date}) a texto según el
      * patrón y el {@link Locale} del componente/vista.
      *
      * @param context contexto JSF.
@@ -119,36 +98,10 @@ public class LocalDateTimeConverter implements Converter<Object> {
         String patron = resolvePattern(component);
         Locale locale = resolveLocale(context, component);
         try {
-            DateTimeFormatter formatter = buildFormatter(patron, locale);
-            boolean conHora = tieneHora(patron);
-            if (value instanceof LocalDateTime ldt) {
-                return formatter.format(ldt);
-            }
-            if (value instanceof LocalDate ld) {
-                return conHora ? formatter.format(ld.atStartOfDay()) : formatter.format(ld);
-            }
-            if (value instanceof java.sql.Date sqlDate) {
-                LocalDate ld = sqlDate.toLocalDate();
-                return conHora ? formatter.format(ld.atStartOfDay()) : formatter.format(ld);
-            }
-            if (value instanceof Timestamp ts) {
-                return formatter.format(ts.toLocalDateTime());
-            }
-            if (value instanceof Date utilDate) {
-                LocalDateTime ldt = Instant.ofEpochMilli(utilDate.getTime())
-                        .atZone(ZoneId.systemDefault())
-                        .toLocalDateTime();
-                return formatter.format(ldt);
-            }
-            if (value instanceof TemporalAccessor ta) {
-                return formatter.format(ta);
-            }
-            throw new ConverterException(
-                new FacesMessage(FacesMessage.SEVERITY_ERROR,
-                        "Fecha inválida",
-                        "Tipo no soportado para conversión de fecha: " + value.getClass().getName()));
-        } catch (ConverterException ce) {
-            throw ce;
+            DateTimeFormatter formatter = LocalDates.flexibleParser(patron, locale);
+            boolean conHora = LocalDates.hasTimeToken(patron);
+            boolean soloHora = conHora && !LocalDates.hasDateToken(patron);
+            return LocalDates.format(value, formatter, conHora, soloHora);
         } catch (Exception e) {
             throw new ConverterException(
                 new FacesMessage(FacesMessage.SEVERITY_ERROR,
@@ -190,53 +143,7 @@ public class LocalDateTimeConverter implements Converter<Object> {
         return Locale.getDefault();
     }
 
-    private static DateTimeFormatter buildFormatter(String patron, Locale locale) {
-        return new DateTimeFormatterBuilder()
-                .parseCaseInsensitive()
-                .appendPattern(patron)
-                .parseDefaulting(ChronoField.SECOND_OF_MINUTE, 0)
-                .parseDefaulting(ChronoField.ERA, 1)
-                .toFormatter(locale)
-                .withResolverStyle(ResolverStyle.SMART);
-    }
-
     static boolean tieneHora(String patron) {
-        if (patron == null) {
-            return false;
-        }
-        boolean enLiteral = false;
-        for (int i = 0; i < patron.length(); i++) {
-            char c = patron.charAt(i);
-            if (c == '\'') {
-                enLiteral = !enLiteral;
-            } else if (!enLiteral
-                    && (c == 'H' || c == 'h' || c == 'K' || c == 'k' || c == 'm' || c == 's' || c == 'a')) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean tieneAmPm(String patron) {
-        if (patron == null) {
-            return false;
-        }
-        boolean enLiteral = false;
-        for (int i = 0; i < patron.length(); i++) {
-            char c = patron.charAt(i);
-            if (c == '\'') {
-                enLiteral = !enLiteral;
-            } else if (!enLiteral && c == 'a') {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static String normalizarTextoFecha(String texto, String patron, Locale locale) {
-        if (texto == null || locale == null || !"es".equalsIgnoreCase(locale.getLanguage()) || !tieneAmPm(patron)) {
-            return texto;
-        }
-        return ESPACIO_AMPM_ES.matcher(texto).replaceAll("$1.\u00A0m.");
+        return LocalDates.hasTimeToken(patron);
     }
 }

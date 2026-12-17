@@ -25,8 +25,10 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.temporal.TemporalAccessor;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Locale;
 import org.apache.logging.log4j.LogManager;
 /**
  * Funciones wrapper que facilitan el manejo de variables Date
@@ -110,39 +112,84 @@ public class Dates {
 
     /**
      * Convierte una fecha a variable de cadena, según formato deseado.
+     * Devuelve {@code ""} si {@code date} o {@code formater} es nulo.
      *
-     * @param date
-     * @param formater
-     * @return string con el formato deseado.
+     * @param date fecha a formatear, o nula.
+     * @param formater formateador.
+     * @return string con el formato deseado, o cadena vacía.
      */
     public static String toString(Date date, SimpleDateFormat formater) {
+        if (date == null || formater == null) {
+            return "";
+        }
         return formater.format(date);
     }
 
     /**
      * Convierte una fecha a variable de cadena, según formato deseado.
+     * Devuelve {@code ""} si {@code date} o {@code format} es nulo o vacío.
      *
-     * @param date
-     * @param format ejemplo dd/MM/yyyy
-     * @return string con el formato deseado.
+     * @param date fecha a formatear, o nula.
+     * @param format ejemplo dd/MM/yyyy.
+     * @return string con el formato deseado, o cadena vacía.
      */
     public static String toString(Date date, String format) {
-        SimpleDateFormat formater = new SimpleDateFormat(format);
+        return toString(date, format, null);
+    }
+
+    /**
+     * Convierte una fecha a variable de cadena con el patrón y {@link Locale}
+     * indicados. Devuelve {@code ""} si {@code date} o {@code format} es nulo o vacío.
+     *
+     * @param date fecha a formatear, o nula.
+     * @param format patrón de formato.
+     * @param locale locale efectivo, o {@code null} para el predeterminado.
+     * @return string con el formato deseado, o cadena vacía.
+     */
+    public static String toString(Date date, String format, Locale locale) {
+        if (date == null || format == null || format.isBlank()) {
+            return "";
+        }
+        SimpleDateFormat formater = (locale != null)
+                ? new SimpleDateFormat(format, locale)
+                : new SimpleDateFormat(format);
         return formater.format(date);
     }
 
     /**
-     * Formatea una fecha según el patrón indicado.
+     * Formatea una fecha u objeto temporal según el patrón indicado.
+     * Devuelve {@code ""} si {@code date} o {@code format} es nulo o vacío.
      *
-     * @param date fecha a formatear.
+     * @param date fecha a formatear, o nula.
      * @param format patrón de formato.
-     * @return fecha formateada.
+     * @return fecha formateada, o cadena vacía.
      */
     public static String toString(Object date, String format) {
-        if (date instanceof LocalDateTime){
-            return LocalDates.toString((LocalDateTime)date, format);
+        return toString(date, format, null);
+    }
+
+    /**
+     * Formatea una fecha u objeto temporal según el patrón y {@link Locale}
+     * indicados. Devuelve {@code ""} si {@code date} o {@code format} es nulo o vacío.
+     *
+     * @param date objeto temporal o {@link Date}, o nulo.
+     * @param format patrón de formato.
+     * @param locale locale efectivo, o {@code null} para el predeterminado.
+     * @return fecha formateada, o cadena vacía.
+     */
+    public static String toString(Object date, String format, Locale locale) {
+        if (date == null || format == null || format.isBlank()) {
+            return "";
         }
-        SimpleDateFormat formater = new SimpleDateFormat(format);
+        if (date instanceof TemporalAccessor) {
+            return LocalDates.format(date, format, locale);
+        }
+        if (date instanceof Date d) {
+            return toString(d, format, locale);
+        }
+        SimpleDateFormat formater = (locale != null)
+                ? new SimpleDateFormat(format, locale)
+                : new SimpleDateFormat(format);
         return formater.format(date);
     }
     

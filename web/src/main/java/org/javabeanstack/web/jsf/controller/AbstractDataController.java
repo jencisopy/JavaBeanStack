@@ -48,6 +48,7 @@ import org.javabeanstack.datactrl.IDataObject;
 import org.javabeanstack.datactrl.uicomponents.IDatatable;
 import org.javabeanstack.security.model.IUserSession;
 import org.javabeanstack.util.Fn;
+import org.javabeanstack.util.IRegionalFormat;
 import org.javabeanstack.error.IErrorInfo;
 import org.javabeanstack.events.IAppSystemEvents;
 import org.javabeanstack.util.Strings;
@@ -950,16 +951,28 @@ public abstract class AbstractDataController<T extends IDataRow> extends Abstrac
     }
 
     /**
+     * Devuelve el formato regional efectivo de la vista/sesión para formatear
+     * e interpretar valores en grillas y filtros, o {@code null} si la
+     * aplicación no define uno.
+     *
+     * @return formato regional efectivo, o {@code null}.
+     */
+    public IRegionalFormat getRegionalFormat() {
+        return null;
+    }
+
+    /**
      * Devuelve el patrón de fecha (por ejemplo {@code "dd/MM/yyyy"},
      * {@code "MM/dd/yyyy"} o {@code "yyyy-MM-dd"}) usado por
      * {@link LazyDataRows} para interpretar los filtros textuales de columnas
-     * de fecha. Por defecto devuelve {@code null}, conservando el parseo
-     * estándar del framework ({@code dd/MM/yyyy} / ISO).
+     * de fecha. Por defecto delega en {@link #getRegionalFormat()} o devuelve
+     * {@code null}, conservando el parseo estándar del framework.
      *
      * @return patrón de fecha de la vista/sesión, o {@code null} si no se define.
      */
     public String getDateFilterPattern() {
-        return null;
+        IRegionalFormat rf = getRegionalFormat();
+        return rf != null ? rf.getDatePattern() : null;
     }
 
     /**

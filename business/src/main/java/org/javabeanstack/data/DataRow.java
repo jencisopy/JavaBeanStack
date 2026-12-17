@@ -41,6 +41,7 @@ import org.javabeanstack.error.ErrorInfo;
 import org.javabeanstack.error.ErrorManager;
 import org.javabeanstack.exceptions.FieldException;
 import org.javabeanstack.util.Fn;
+import org.javabeanstack.util.IRegionalFormat;
 
 /**
  * Es la clase base de todos los modelos ejb mapeados a las tablas o vistas.
@@ -531,6 +532,22 @@ public class DataRow implements IDataRow, Cloneable {
     @Override
     public Object getValue(String fieldname) {
         return DataInfo.getFieldValue(this, fieldname);
+    }
+
+    /**
+     * Devuelve el valor de un campo o propiedad calculada, invocando por
+     * convención la sobrecarga {@code get<Propiedad>(IRegionalFormat)} cuando
+     * exista y {@code format} no sea nulo.
+     *
+     * @param fieldname nombre del campo o propiedad.
+     * @param format formato regional efectivo, o {@code null}.
+     * @return valor del campo o propiedad.
+     */
+    public Object getValue(String fieldname, IRegionalFormat format) {
+        if (format == null) {
+            return getValue(fieldname);
+        }
+        return DataInfo.getFieldValue(this, fieldname, format);
     }
 
     /**

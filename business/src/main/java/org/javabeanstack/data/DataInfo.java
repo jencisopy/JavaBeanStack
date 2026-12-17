@@ -27,6 +27,7 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import jakarta.persistence.Column;
 import jakarta.persistence.FetchType;
@@ -40,6 +41,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import org.javabeanstack.error.ErrorManager;
+import org.javabeanstack.util.IRegionalFormat;
 import org.javabeanstack.util.Strings;
 
 /**
@@ -65,6 +67,25 @@ public class DataInfo {
      * columnas no se pudo traducir ({@code ConcurrentHashMap} no admite nulos).
      */
     private static final String[] SIN_CLAVE_UNICA = new String[0];
+
+    /**
+     * Tope por clase para la caché de getters sobrecargados con
+     * {@link IRegionalFormat}.
+     */
+    private static final int MAX_REGIONAL_GETTER_CACHE = 256;
+
+    /**
+     * Caché por clase de getters sobrecargados {@code get<Propiedad>(IRegionalFormat)}.
+     * {@link ClassValue} liga la vida útil del mapa al {@code ClassLoader} de
+     * la clase (sin fugas al redesplegar) y evita reflexión repetida en grillas.
+     */
+    private static final ClassValue<ConcurrentHashMap<String, Optional<Method>>> REGIONAL_GETTERS
+            = new ClassValue<>() {
+        @Override
+        protected ConcurrentHashMap<String, Optional<Method>> computeValue(Class<?> type) {
+            return new ConcurrentHashMap<>();
+        }
+    };
 
     private DataInfo() {
     }
@@ -995,31 +1016,55 @@ public class DataInfo {
      * @return valor del campo solicitado.
      */
     public static Object getFieldValue(Object ejb, String fieldname) {
+        return getFieldValue(ejb, fieldname, null);
+    }
+
+    /**
+     * Devuelve el valor de un campo o propiedad calculada, invocando por
+     * convención la sobrecarga {@code get<Propiedad>(IRegionalFormat)} cuando
+     * exista en el objeto destino y {@code format} no sea nulo. Si dicha
+     * sobrecarga no existe o {@code format} es {@code null}, resuelve el
+     * atributo o el getter sin argumentos estándar.
+     *
+     * @param ejb objeto DataRow o bean origen.
+     * @param fieldname nombre del campo o ruta anidada separada por puntos.
+     * @param format formato regional efectivo, o {@code null}.
+     * @return valor del campo o propiedad calculada, o {@code null}.
+     */
+    public static Object getFieldValue(Object ejb, String fieldname, IRegionalFormat format) {
         Object value = null;
         try {
-            if (ejb == null) {
+            if (ejb == null || fieldname == null) {
                 return null;
             }
             // Si contiene un punto significa que el campo esta en uno de sus miembros
             if (fieldname.contains(".")) {
-                String memberName = fieldname.substring(0, Strings.findString(".", fieldname));
-                fieldname = fieldname.substring(Strings.findString(".", fieldname) + 1);
+                int dot = Strings.findString(".", fieldname);
+                String memberName = fieldname.substring(0, dot);
+                fieldname = fieldname.substring(dot + 1);
 
                 Field field = getDeclaredField(ejb.getClass(), memberName);
                 if (field != null) {
                     field.setAccessible(true);
                     Object parentValue = field.get(ejb);
-                    value = getFieldValue(parentValue, fieldname);
+                    value = getFieldValue(parentValue, fieldname, format);
                 } else {
                     // Si no hay atributos con el nombre solicitado buscar como metodo
-                    Method method = getMethod(ejb.getClass(), "get" + Strings.capitalize(memberName));
+                    Method method = findZeroArgGetter(ejb.getClass(), memberName);
                     if (method != null) {
-                        method.setAccessible(true);
+                        makeAccessibleIfNeeded(ejb.getClass(), method);
                         Object parentValue = method.invoke(ejb);
-                        value = getFieldValue(parentValue, fieldname);
+                        value = getFieldValue(parentValue, fieldname, format);
                     }
                 }
             } else {
+                if (format != null) {
+                    Method regionalGetter = findRegionalGetter(ejb.getClass(), fieldname);
+                    if (regionalGetter != null) {
+                        makeAccessibleIfNeeded(ejb.getClass(), regionalGetter);
+                        return regionalGetter.invoke(ejb, format);
+                    }
+                }
                 // Buscar entre los atributos si coincide el nombre
                 Field field = getDeclaredField(ejb.getClass(), fieldname);
                 if (field != null) {
@@ -1027,9 +1072,9 @@ public class DataInfo {
                     value = field.get(ejb);
                 } else {
                     // Si no hay atributos con el nombre solicitado buscar como metodo
-                    Method method = getMethod(ejb.getClass(), "get" + Strings.capitalize(fieldname));
+                    Method method = findZeroArgGetter(ejb.getClass(), fieldname);
                     if (method != null) {
-                        method.setAccessible(true);
+                        makeAccessibleIfNeeded(ejb.getClass(), method);
                         value = method.invoke(ejb);
                     }
                 }
@@ -1038,6 +1083,59 @@ public class DataInfo {
             return null;
         }
         return value;
+    }
+
+    private static Method findRegionalGetter(Class<?> classType, String fieldname) {
+        if (classType == null || fieldname == null || fieldname.isEmpty()) {
+            return null;
+        }
+        ConcurrentHashMap<String, Optional<Method>> cache = REGIONAL_GETTERS.get(classType);
+        Optional<Method> cached = cache.get(fieldname);
+        if (cached != null) {
+            return cached.orElse(null);
+        }
+        String targetName = "get" + Strings.capitalize(fieldname);
+        Method found = null;
+        try {
+            found = classType.getMethod(targetName, IRegionalFormat.class);
+        } catch (NoSuchMethodException ex) {
+            for (Method m : classType.getMethods()) {
+                if (m.getParameterCount() == 1
+                        && m.getName().equalsIgnoreCase(targetName)
+                        && m.getParameterTypes()[0].isAssignableFrom(IRegionalFormat.class)) {
+                    found = m;
+                    break;
+                }
+            }
+        }
+        if (cache.size() < MAX_REGIONAL_GETTER_CACHE) {
+            cache.putIfAbsent(fieldname, Optional.ofNullable(found));
+        }
+        return found;
+    }
+
+    private static Method findZeroArgGetter(Class<?> classType, String fieldname) {
+        if (classType == null || fieldname == null || fieldname.isEmpty()) {
+            return null;
+        }
+        String targetName = "get" + Strings.capitalize(fieldname);
+        try {
+            return classType.getMethod(targetName);
+        } catch (NoSuchMethodException ex) {
+            for (Method m : classType.getMethods()) {
+                if (m.getParameterCount() == 0 && m.getName().equalsIgnoreCase(targetName)) {
+                    return m;
+                }
+            }
+            return null;
+        }
+    }
+
+    private static void makeAccessibleIfNeeded(Class<?> targetClass, Method method) {
+        if (!Modifier.isPublic(targetClass.getModifiers())
+                || !Modifier.isPublic(method.getDeclaringClass().getModifiers())) {
+            method.setAccessible(true);
+        }
     }
 
     /**
