@@ -208,4 +208,39 @@ public class DataUtil {
         }
         return "DATETIME";
     }
+
+    /**
+     * Devuelve la expresión SQL nativa portable para convertir una columna
+     * {@code TEXT}/{@code CLOB} a texto comparable según el motor de base de
+     * datos ({@code cast(col as varchar(max))} en SQL Server,
+     * {@code cast(col as text)} en PostgreSQL y
+     * {@code dbms_lob.substr(col, 4000, 1)} en Oracle).
+     *
+     * @param engine nombre del motor devuelto por {@code getDataEngine}.
+     * @param columnExpression expresión o referencia calificada de la columna.
+     * @return expresión SQL portable de conversión a texto.
+     */
+    public static String lobToTextSql(String engine, String columnExpression) {
+        String motor = nvl(engine, "").toUpperCase();
+        if (motor.contains("ORACLE")) {
+            return "dbms_lob.substr(" + columnExpression + ", 4000, 1)";
+        }
+        if (motor.contains("POSTGRES")) {
+            return "cast(" + columnExpression + " as text)";
+        }
+        return "cast(" + columnExpression + " as varchar(max))";
+    }
+
+    /**
+     * Devuelve la expresión SQL nativa portable para comparar una columna
+     * {@code TEXT}/{@code CLOB} en minúsculas y sin truncamiento a 500
+     * caracteres ({@code lower(coalesce(..., ''))}).
+     *
+     * @param engine nombre del motor devuelto por {@code getDataEngine}.
+     * @param columnExpression expresión o referencia calificada de la columna.
+     * @return expresión SQL {@code lower(coalesce(..., ''))} acorde al motor.
+     */
+    public static String lobToLowerTextSql(String engine, String columnExpression) {
+        return "lower(coalesce(" + lobToTextSql(engine, columnExpression) + ", ''))";
+    }
 }

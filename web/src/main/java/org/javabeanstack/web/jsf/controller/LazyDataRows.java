@@ -23,11 +23,13 @@ package org.javabeanstack.web.jsf.controller;
 
 import jakarta.faces.context.FacesContext;
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -44,11 +46,11 @@ import org.javabeanstack.data.DataInfo;
 import org.javabeanstack.data.IDataRow;
 import org.javabeanstack.util.Strings;
 import org.javabeanstack.error.ErrorManager;
-import org.javabeanstack.util.Dates;
 import org.javabeanstack.util.Fn;
 import org.javabeanstack.util.IRegionalFormat;
 import org.javabeanstack.util.LocalDates;
 import org.javabeanstack.web.model.IColumnModel;
+import org.javabeanstack.web.util.DataTableFilterUtil;
 import org.primefaces.model.FilterMeta;
 
 /**
@@ -429,11 +431,9 @@ public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
             if (filters == null) {
                 filters = new HashMap<>();
             }
-            String extraFilter = "";
-            Map<String, Object> params = getParams(filters);
-            if (!filters.isEmpty()) {
-                extraFilter = getFilterExpression(filters);
-            }
+            FilterBuildResult filterResult = buildFilter(filters);
+            String extraFilter = filterResult.expression();
+            Map<String, Object> params = filterResult.params();
             context.setFirstRow(first);
             context.setMaxRows(pageSize);
 
@@ -520,30 +520,136 @@ public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
         return first + pageSize + 1;
     }
 
+    private static final Object INVALID_FILTER_VALUE = new Object();
+
+    /**
+     * Resultado cohesivo del armado de filtros de columnas de la grilla lazy:
+     * expresión {@code WHERE} y parámetros tipados generados en un único
+     * recorrido.
+     *
+     * @param expression sentencia JPQL para la cláusula {@code WHERE}.
+     * @param params parámetros nombrados correspondientes.
+     */
+    record FilterBuildResult(String expression, Map<String, Object> params) {
+    }
+
     /**
      * Determina si un filtro del dataTable debe procesarse. Se ignoran los
-     * filtros sin valor y el filtro global (no mapea a una columna).
+     * filtros sin valor, con texto en blanco, colecciones vacías y el filtro
+     * global (no mapea a una columna).
      *
      * @param e entrada del map de filtros.
      * @return verdadero si el filtro se traduce a la consulta.
      */
     private boolean isFilterable(Map.Entry<String, FilterMeta> e) {
-        return e.getValue() != null
-                && e.getValue().getFilterValue() != null
-                && !FilterMeta.GLOBAL_FILTER_KEY.equals(e.getKey());
+        if (e.getValue() == null || e.getValue().getFilterValue() == null
+                || FilterMeta.GLOBAL_FILTER_KEY.equals(e.getKey())) {
+            return false;
+        }
+        Object filterValue = e.getValue().getFilterValue();
+        if (filterValue instanceof Collection<?> col && col.isEmpty()) {
+            return false;
+        }
+        return !filterValue.toString().trim().isEmpty();
     }
 
     /**
-     * Utilizado por el metodo load, devuelve un map con el nombre del campo
-     * como clave (sin puntos) y el valor del filtro convertido al tipo de dato
-     * de la columna. En los campos alfanuméricos aplica la máscara de búsqueda
-     * y los comodines según el filterMode de la columna.
+     * Construye en un único recorrido tanto la sentencia {@code WHERE} como el
+     * mapa de parámetros tipados para los filtros de columnas activos.
      *
      * @param filters filtros activos del dataTable (campo, FilterMeta).
-     * @return map de parámetros para la consulta.
+     * @return expresión JPQL y mapa de parámetros.
      */
-    private Map<String, Object> getParams(Map<String, FilterMeta> filters) {
+    FilterBuildResult buildFilter(Map<String, FilterMeta> filters) {
         Map<String, Object> params = new HashMap<>();
+        if (context == null || filters == null || filters.isEmpty()) {
+            return new FilterBuildResult("", params);
+        }
+        String customWhere = Fn.nvl(context.onGetFilterString(filters), "");
+        if (!customWhere.isEmpty()) {
+            return new FilterBuildResult(customWhere, buildLegacyParams(filters));
+        }
+        Class<T> entityClass = getEntityClass();
+        StringBuilder queryWhere = new StringBuilder();
+        String separador = "";
+        for (Map.Entry<String, FilterMeta> e : filters.entrySet()) {
+            if (!isFilterable(e)) {
+                continue;
+            }
+            String fieldName = e.getKey();
+            Object value = e.getValue().getFilterValue();
+            String customCol = context.onGetColumnFilter(fieldName, value, params);
+            if (customCol != null) {
+                String trimmedCustom = customCol.trim();
+                if (!trimmedCustom.isEmpty()) {
+                    queryWhere.append(separador).append(" (").append(trimmedCustom).append(")");
+                    separador = " and ";
+                }
+                continue;
+            }
+            Class<?> clase = DataInfo.getFieldType(entityClass, fieldName);
+            if (entityClass == null || clase == null || DataInfo.isTransientField(entityClass, fieldName)) {
+                continue;
+            }
+            String key = fieldName.replace(".", "");
+            if (String.class.isAssignableFrom(clase)) {
+                String filterMode = getFilterMode(fieldName).toLowerCase();
+                params.put(key, buildStringParamValue(value.toString(), fieldName, filterMode));
+                String operand = DataInfo.isLobField(entityClass, fieldName)
+                        ? "cast(o." + fieldName + " as String)"
+                        : "o." + fieldName;
+                appendStringFilterClause(queryWhere, separador, operand, key, filterMode);
+            } else {
+                Object converted = tryConvertFilterValue(clase, value);
+                if (converted == INVALID_FILTER_VALUE) {
+                    queryWhere.append(separador).append(" 1 = 0");
+                } else {
+                    params.put(key, converted);
+                    queryWhere.append(separador).append(" o.").append(fieldName).append(" = :").append(key);
+                }
+            }
+            separador = " and ";
+        }
+        return new FilterBuildResult(queryWhere.toString(), params);
+    }
+
+    private String buildStringParamValue(String rawValue, String fieldName, String filterMode) {
+        String texto = getValueWithFilterMask(rawValue, fieldName);
+        return switch (filterMode) {
+            case "exact", "exact_trim", "exact_ltrim" -> texto;
+            case "contain_ltrim" -> texto + "%";
+            case "contain_rtrim" -> "%" + texto;
+            default -> "%" + texto + "%";
+        };
+    }
+
+    private static void appendStringFilterClause(StringBuilder queryWhere, String separador,
+            String operand, String key, String filterMode) {
+        switch (filterMode) {
+            case "exact":
+                queryWhere.append(separador).append(" ").append(operand).append(" = :").append(key);
+                break;
+            case "exact_trim":
+                queryWhere.append(separador).append(" trim(").append(operand).append(") = :").append(key);
+                break;
+            case "exact_ltrim":
+                queryWhere.append(separador).append(" ltrim(").append(operand).append(") = :").append(key);
+                break;
+            case "contain_ltrim":
+                queryWhere.append(separador).append(" ltrim(upper(").append(operand).append(")) like upper(:").append(key).append(")");
+                break;
+            case "contain_rtrim":
+                queryWhere.append(separador).append(" rtrim(upper(").append(operand).append(")) like upper(:").append(key).append(")");
+                break;
+            default:
+                queryWhere.append(separador).append(" upper(").append(operand).append(") like upper(:").append(key).append(")");
+                break;
+        }
+    }
+
+    private Map<String, Object> buildLegacyParams(Map<String, FilterMeta> filters) {
+        Map<String, Object> params = new HashMap<>();
+        Class<T> entityClass = getEntityClass();
         for (Map.Entry<String, FilterMeta> e : filters.entrySet()) {
             if (!isFilterable(e)) {
                 continue;
@@ -551,89 +657,190 @@ public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
             String fieldName = e.getKey();
             String key = fieldName.replace(".", "");
             Object value = e.getValue().getFilterValue();
-            Class clase = DataInfo.getFieldType(getEntityClass(), fieldName);
+            Class<?> clase = DataInfo.getFieldType(entityClass, fieldName);
             if (clase == null) {
-                //Campo no encontrado en la entidad, pasar el valor sin convertir
                 params.put(key, value);
             } else if (String.class.isAssignableFrom(clase)) {
-                //Si es alfanumerico, ver si tiene mascara de busqueda
-                String texto = getValueWithFilterMask(value.toString(), fieldName);
-                switch (getFilterMode(fieldName).toLowerCase()) {
-                    case "exact":
-                    case "exact_trim":
-                    case "exact_ltrim":
-                        params.put(key, texto);
-                        break;
-                    case "contain_ltrim":
-                        //Busqueda contenida en la porción izquierda
-                        params.put(key, texto + "%");
-                        break;
-                    case "contain_rtrim":
-                        //Busqueda contenida en la porción derecha
-                        params.put(key, "%" + texto);
-                        break;
-                    default:
-                        //Busqueda contenida dentro del campo
-                        params.put(key, "%" + texto + "%");
-                        break;
-                }
-            } else if (clase.isInstance(value)) {
-                //El componente ya convirtió el valor al tipo de la columna
-                params.put(key, value);
-            } else if (Long.class.isAssignableFrom(clase)) {
-                params.put(key, Long.valueOf(value.toString().trim()));
-            } else if (Integer.class.isAssignableFrom(clase)) {
-                params.put(key, Integer.valueOf(value.toString().trim()));
-            } else if (Short.class.isAssignableFrom(clase)) {
-                params.put(key, Short.valueOf(value.toString().trim()));
-            } else if (BigDecimal.class.isAssignableFrom(clase)) {
-                params.put(key, new BigDecimal(value.toString().trim()));
-            } else if (LocalDateTime.class.isAssignableFrom(clase)) {
-                if (value instanceof LocalDate) {
-                    params.put(key, ((LocalDate) value).atStartOfDay());
-                } else if (value instanceof Date) {
-                    params.put(key, LocalDates.toDateTime((Date) value));
-                } else {
-                    params.put(key, parseFilterDateTime(value.toString()));
-                }
-            } else if (LocalDate.class.isAssignableFrom(clase)) {
-                if (value instanceof LocalDateTime) {
-                    params.put(key, ((LocalDateTime) value).toLocalDate());
-                } else if (value instanceof Date) {
-                    params.put(key, LocalDates.toDateTime((Date) value).toLocalDate());
-                } else {
-                    params.put(key, parseFilterDateTime(value.toString()).toLocalDate());
-                }
-            } else if (Date.class.isAssignableFrom(clase)) {
-                if (value instanceof LocalDate) {
-                    params.put(key, Date.from(((LocalDate) value).atStartOfDay(ZoneId.systemDefault()).toInstant()));
-                } else if (value instanceof LocalDateTime) {
-                    params.put(key, Date.from(((LocalDateTime) value).atZone(ZoneId.systemDefault()).toInstant()));
-                } else {
-                    params.put(key, parseFilterDate(value.toString()));
-                }
-            } else if (Boolean.class.isAssignableFrom(clase)) {
-                params.put(key, Boolean.valueOf(value.toString()));
+                String filterMode = getFilterMode(fieldName).toLowerCase();
+                params.put(key, buildStringParamValue(value.toString(), fieldName, filterMode));
             } else {
-                params.put(key, value);
+                Object converted = tryConvertFilterValue(clase, value);
+                if (converted != INVALID_FILTER_VALUE) {
+                    params.put(key, converted);
+                }
             }
         }
         return params;
     }
 
+    private Object tryConvertFilterValue(Class<?> clase, Object value) {
+        if (clase.isInstance(value)) {
+            if (value instanceof Double d && !Double.isFinite(d)) {
+                return INVALID_FILTER_VALUE;
+            }
+            if (value instanceof Float f && !Float.isFinite(f)) {
+                return INVALID_FILTER_VALUE;
+            }
+            return value;
+        }
+        if (Long.class.isAssignableFrom(clase) || long.class.equals(clase)) {
+            String norm = normalizeNumericFilterText(value.toString(), true);
+            if (norm == null) {
+                return INVALID_FILTER_VALUE;
+            }
+            try {
+                return Long.valueOf(norm);
+            } catch (NumberFormatException ignored) {
+                return INVALID_FILTER_VALUE;
+            }
+        }
+        if (Integer.class.isAssignableFrom(clase) || int.class.equals(clase)) {
+            String norm = normalizeNumericFilterText(value.toString(), true);
+            if (norm == null) {
+                return INVALID_FILTER_VALUE;
+            }
+            try {
+                return Integer.valueOf(norm);
+            } catch (NumberFormatException ignored) {
+                return INVALID_FILTER_VALUE;
+            }
+        }
+        if (Short.class.isAssignableFrom(clase) || short.class.equals(clase)) {
+            String norm = normalizeNumericFilterText(value.toString(), true);
+            if (norm == null) {
+                return INVALID_FILTER_VALUE;
+            }
+            try {
+                return Short.valueOf(norm);
+            } catch (NumberFormatException ignored) {
+                return INVALID_FILTER_VALUE;
+            }
+        }
+        if (Byte.class.isAssignableFrom(clase) || byte.class.equals(clase)) {
+            String norm = normalizeNumericFilterText(value.toString(), true);
+            if (norm == null) {
+                return INVALID_FILTER_VALUE;
+            }
+            try {
+                return Byte.valueOf(norm);
+            } catch (NumberFormatException ignored) {
+                return INVALID_FILTER_VALUE;
+            }
+        }
+        if (BigInteger.class.isAssignableFrom(clase)) {
+            String norm = normalizeNumericFilterText(value.toString(), true);
+            if (norm == null) {
+                return INVALID_FILTER_VALUE;
+            }
+            try {
+                return new BigInteger(norm);
+            } catch (NumberFormatException ignored) {
+                return INVALID_FILTER_VALUE;
+            }
+        }
+        if (BigDecimal.class.isAssignableFrom(clase)) {
+            String norm = normalizeNumericFilterText(value.toString(), false);
+            if (norm == null) {
+                return INVALID_FILTER_VALUE;
+            }
+            try {
+                return new BigDecimal(norm);
+            } catch (NumberFormatException ignored) {
+                return INVALID_FILTER_VALUE;
+            }
+        }
+        if (Double.class.isAssignableFrom(clase) || double.class.equals(clase)) {
+            String norm = normalizeNumericFilterText(value.toString(), false);
+            if (norm == null) {
+                return INVALID_FILTER_VALUE;
+            }
+            try {
+                Double parsed = Double.valueOf(norm);
+                return Double.isFinite(parsed) ? parsed : INVALID_FILTER_VALUE;
+            } catch (NumberFormatException ignored) {
+                return INVALID_FILTER_VALUE;
+            }
+        }
+        if (Float.class.isAssignableFrom(clase) || float.class.equals(clase)) {
+            String norm = normalizeNumericFilterText(value.toString(), false);
+            if (norm == null) {
+                return INVALID_FILTER_VALUE;
+            }
+            try {
+                Float parsed = Float.valueOf(norm);
+                return Float.isFinite(parsed) ? parsed : INVALID_FILTER_VALUE;
+            } catch (NumberFormatException ignored) {
+                return INVALID_FILTER_VALUE;
+            }
+        }
+        if (LocalDateTime.class.isAssignableFrom(clase)) {
+            if (value instanceof LocalDate ld) {
+                return ld.atStartOfDay();
+            }
+            if (value instanceof Date d) {
+                return LocalDates.toDateTime(d);
+            }
+            LocalDateTime parsed = parseFilterDateTime(value.toString());
+            return parsed != null ? parsed : INVALID_FILTER_VALUE;
+        }
+        if (LocalDate.class.isAssignableFrom(clase)) {
+            if (value instanceof LocalDateTime ldt) {
+                return ldt.toLocalDate();
+            }
+            if (value instanceof Date d) {
+                return LocalDates.toDateTime(d).toLocalDate();
+            }
+            LocalDateTime parsed = parseFilterDateTime(value.toString());
+            return parsed != null ? parsed.toLocalDate() : INVALID_FILTER_VALUE;
+        }
+        if (Date.class.isAssignableFrom(clase)) {
+            if (value instanceof LocalDate ld) {
+                return Date.from(ld.atStartOfDay(ZoneId.systemDefault()).toInstant());
+            }
+            if (value instanceof LocalDateTime ldt) {
+                return Date.from(ldt.atZone(ZoneId.systemDefault()).toInstant());
+            }
+            Date parsed = parseFilterDate(value.toString());
+            return parsed != null ? parsed : INVALID_FILTER_VALUE;
+        }
+        if (Boolean.class.isAssignableFrom(clase) || boolean.class.equals(clase)) {
+            return Boolean.valueOf(value.toString().trim());
+        }
+        return value;
+    }
+
+    private String normalizeNumericFilterText(String raw, boolean integerOnly) {
+        IRegionalFormat rf = (context != null) ? context.getRegionalFormat() : null;
+        return DataTableFilterUtil.normalizeNumericText(raw, rf, integerOnly);
+    }
+
     /**
-     * Interpreta un texto de filtro de fecha como {@link LocalDateTime}: si el
-     * controller declara un patrón mediante
-     * {@link AbstractDataController#getDateFilterPattern()}, intenta parsear
-     * primero con ese patrón (soportando fecha sola o fecha con hora), luego
-     * formato ISO ({@code yyyy-MM-dd} / {@code yyyy-MM-dd'T'HH:mm[:ss]}) y por
-     * último el comportamiento estándar previo ({@link LocalDates#toDateTime(String)}).
+     * Devuelve el mapa de parámetros tipados para los filtros indicados
+     * delegando en {@link #buildFilter(Map)}.
+     *
+     * @param filters filtros activos del dataTable (campo, FilterMeta).
+     * @return map de parámetros para la consulta.
+     */
+    private Map<String, Object> getParams(Map<String, FilterMeta> filters) {
+        return buildFilter(filters).params();
+    }
+
+    /**
+     * Interpreta un texto de filtro de fecha como {@link LocalDateTime} de
+     * forma tolerante: intenta primero con
+     * {@link AbstractDataController#getDateFilterPattern()}, luego formato ISO
+     * ({@code yyyy-MM-dd} / {@code yyyy-MM-dd'T'HH:mm[:ss]}) y finalmente el
+     * formato estándar {@code dd/MM/yyyy[ HH:mm:ss]}. Si el texto es parcial o
+     * inválido devuelve {@code null} sin lanzar excepción ni registrar errores.
      *
      * @param raw texto ingresado en el filtro de la grilla.
-     * @return fecha y hora interpretada.
+     * @return fecha y hora interpretada, o {@code null} si no es válida.
      */
     private LocalDateTime parseFilterDateTime(String raw) {
         String text = raw == null ? "" : raw.trim();
+        if (text.isEmpty()) {
+            return null;
+        }
         String pattern = (context != null) ? context.getDateFilterPattern() : null;
         if (!Strings.isNullorEmpty(pattern)) {
             LocalDateTime parsed = tryParseWithPattern(text, pattern.trim());
@@ -645,31 +852,27 @@ public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
         if (iso != null) {
             return iso;
         }
-        return LocalDates.toDateTime(text);
+        try {
+            return LocalDates.toDateTime(text);
+        } catch (DateTimeParseException | IllegalArgumentException ignored) {
+            return null;
+        }
     }
 
     /**
-     * Interpreta un texto de filtro de fecha como {@link Date}, aplicando el
-     * mismo orden de resolución que {@link #parseFilterDateTime(String)} y
-     * cayendo finalmente a {@link Dates#toDate(String)}.
+     * Interpreta un texto de filtro de fecha como {@link Date} de forma
+     * tolerante y sin emitir trazas de error en el log cuando la entrada es
+     * parcial o inválida.
      *
      * @param raw texto ingresado en el filtro de la grilla.
      * @return fecha interpretada, o {@code null} si ningún formato coincide.
      */
     private Date parseFilterDate(String raw) {
-        String text = raw == null ? "" : raw.trim();
-        String pattern = (context != null) ? context.getDateFilterPattern() : null;
-        if (!Strings.isNullorEmpty(pattern)) {
-            LocalDateTime parsed = tryParseWithPattern(text, pattern.trim());
-            if (parsed != null) {
-                return Date.from(parsed.atZone(ZoneId.systemDefault()).toInstant());
-            }
+        LocalDateTime parsed = parseFilterDateTime(raw);
+        if (parsed == null) {
+            return null;
         }
-        LocalDateTime iso = tryParseIso(text);
-        if (iso != null) {
-            return Date.from(iso.atZone(ZoneId.systemDefault()).toInstant());
-        }
-        return Dates.toDate(text);
+        return Date.from(parsed.atZone(ZoneId.systemDefault()).toInstant());
     }
 
     private LocalDateTime tryParseWithPattern(String text, String pattern) {
@@ -714,64 +917,14 @@ public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
     }
 
     /**
-     * Utilizado en el metodo load, devuelve la sentencia WHERE que filtra los
-     * datos de la lista. Si el controller implementa
-     * {@code onGetFilterString} se usa esa expresión; caso contrario se genera
-     * una condición por columna coherente con los parámetros de
-     * {@link #getParams}.
+     * Devuelve la sentencia {@code WHERE} generada para los filtros indicados
+     * delegando en {@link #buildFilter(Map)}.
      *
      * @param filters filtros activos del dataTable (campo, FilterMeta).
      * @return expresión WHERE a agregar a la consulta.
      */
     private String getFilterExpression(Map<String, FilterMeta> filters) {
-        if (context == null) {
-            return "";
-        }
-        String queryWhere;
-        // Si en el controller se define los filtros
-        queryWhere = context.onGetFilterString(filters);
-        if (!queryWhere.isEmpty()) {
-            return queryWhere;
-        }
-        String filter;
-        String separador = "";
-        for (Map.Entry<String, FilterMeta> e : filters.entrySet()) {
-            if (!isFilterable(e)) {
-                continue;
-            }
-            String fieldName = e.getKey();
-            String key = fieldName.replace(".", "");
-            Class clase = DataInfo.getFieldType(getEntityClass(), fieldName);
-            if (clase != null && String.class.isAssignableFrom(clase)) {
-                switch (getFilterMode(fieldName).toLowerCase()) {
-                    case "exact":
-                        // Si el tipo de busqueda es exacta
-                        filter = separador + " o." + fieldName + " = :" + key;
-                        break;
-                    case "exact_trim":
-                        filter = separador + " trim(o." + fieldName + ") = :" + key;
-                        break;
-                    case "exact_ltrim":
-                        filter = separador + " ltrim(o." + fieldName + ") = :" + key;
-                        break;
-                    case "contain_ltrim":
-                        filter = separador + " ltrim(upper(o." + fieldName + ")) like upper(:" + key + ")";
-                        break;
-                    case "contain_rtrim":
-                        filter = separador + " rtrim(upper(o." + fieldName + ")) like upper(:" + key + ")";
-                        break;
-                    default:
-                        // Si el campo es string buscar un valor contenido en el campo
-                        filter = separador + " upper(o." + fieldName + ") like upper(:" + key + ")";
-                        break;
-                }
-            } else {
-                filter = separador + " o." + fieldName + " = :" + key;
-            }
-            queryWhere += filter;
-            separador = " and ";
-        }
-        return queryWhere;
+        return buildFilter(filters).expression();
     }
 
     /**

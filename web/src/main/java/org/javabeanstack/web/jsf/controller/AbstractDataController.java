@@ -951,6 +951,28 @@ public abstract class AbstractDataController<T extends IDataRow> extends Abstrac
     }
 
     /**
+     * Permite personalizar en el controlador la condición JPQL de filtrado de
+     * una columna individual de la grilla lazy (por ejemplo columnas
+     * calculadas o {@code @Transient}), componiéndose con el filtrado estándar
+     * de las demás columnas.
+     *
+     * <p>Si devuelve {@code null}, {@link LazyDataRows} aplica el filtrado
+     * estándar de la columna; si devuelve una cadena vacía o en blanco, la
+     * columna se omite; si devuelve una expresión no vacía, se agrega entre
+     * paréntesis al {@code WHERE} y el controlador registra sus parámetros en
+     * {@code params}.</p>
+     *
+     * @param fieldName nombre del campo o propiedad de la columna filtrada.
+     * @param filterValue valor ingresado en el filtro de la columna.
+     * @param params mapa mutable de parámetros que se aplicará a la consulta.
+     * @return condición JPQL para la columna, cadena vacía para omitirla, o
+     * {@code null} para aplicar el filtrado estándar.
+     */
+    public String onGetColumnFilter(String fieldName, Object filterValue, Map<String, Object> params) {
+        return null;
+    }
+
+    /**
      * Devuelve el formato regional efectivo de la vista/sesión para formatear
      * e interpretar valores en grillas y filtros, o {@code null} si la
      * aplicación no define uno.

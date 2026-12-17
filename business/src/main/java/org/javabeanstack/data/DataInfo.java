@@ -34,6 +34,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinColumns;
+import jakarta.persistence.Lob;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
@@ -252,6 +253,150 @@ public class DataInfo {
         } catch (Exception ex) {
             return false;
         }
+    }
+
+    /**
+     * Determina si el campo hoja indicado (o su método lector) está anotado con
+     * {@link Lob}, admitiendo tanto nombres simples ({@code "nombredetallado"})
+     * como rutas anidadas separadas por puntos
+     * ({@code "itemactivofijonro.nombredetallado"}), sin distinguir mayúsculas
+     * de minúsculas.
+     *
+     * @param classType clase de la entidad {@link IDataRow}.
+     * @param fieldname nombre del campo o ruta anidada.
+     * @return {@code true} si el campo hoja o su getter posee {@code @Lob} y
+     * ningún tramo del camino es transitorio; {@code false} en caso contrario.
+     */
+    public static boolean isLobField(Class<? extends IDataRow> classType, String fieldname) {
+        if (classType == null || fieldname == null || fieldname.trim().isEmpty()) {
+            return false;
+        }
+        String[] segments = fieldname.trim().split("\\.", -1);
+        Class<?> current = classType;
+        for (int i = 0; i < segments.length; i++) {
+            String seg = segments[i].trim();
+            if (seg.isEmpty() || current == null
+                    || DataRow.class.equals(current) || Object.class.equals(current)) {
+                return false;
+            }
+            Field field = findEntityField(current, seg);
+            Method getter = findEntityGetter(current, seg);
+            if (i == segments.length - 1) {
+                if (field != null && (Modifier.isTransient(field.getModifiers())
+                        || field.isAnnotationPresent(Transient.class))) {
+                    return false;
+                }
+                if (getter != null && getter.isAnnotationPresent(Transient.class)) {
+                    return false;
+                }
+                return (field != null && field.isAnnotationPresent(Lob.class))
+                        || (getter != null && getter.isAnnotationPresent(Lob.class));
+            }
+            if (field != null) {
+                if (Modifier.isTransient(field.getModifiers())
+                        || field.isAnnotationPresent(Transient.class)
+                        || (getter != null && getter.isAnnotationPresent(Transient.class))) {
+                    return false;
+                }
+                current = field.getType();
+            } else if (getter != null && !getter.isAnnotationPresent(Transient.class)) {
+                current = getter.getReturnType();
+            } else {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Determina si un campo o ruta anidada ({@code "campo"} o
+     * {@code "relacion.campo"}, sin distinguir mayúsculas de minúsculas) es
+     * transitorio o no persistente en la jerarquía de la entidad.
+     *
+     * <p>Devuelve {@code true} cuando en algún tramo del camino el atributo no
+     * existe en la clase {@link IDataRow} (excluyendo los campos internos de
+     * {@link DataRow}), posee el modificador {@code transient} de Java o está
+     * anotado con {@link Transient} en el atributo o en su método lector.</p>
+     *
+     * @param classType clase de la entidad {@link IDataRow}.
+     * @param fieldname nombre del campo o ruta anidada.
+     * @return {@code true} si el campo no existe o es transitorio; {@code false}
+     * si todos los tramos del camino son atributos persistentes.
+     */
+    public static boolean isTransientField(Class<? extends IDataRow> classType, String fieldname) {
+        if (classType == null || fieldname == null || fieldname.trim().isEmpty()) {
+            return true;
+        }
+        String[] segments = fieldname.trim().split("\\.", -1);
+        Class<?> current = classType;
+        for (String rawSeg : segments) {
+            String seg = rawSeg.trim();
+            if (seg.isEmpty() || current == null
+                    || DataRow.class.equals(current) || Object.class.equals(current)) {
+                return true;
+            }
+            Field field = findEntityField(current, seg);
+            if (field == null
+                    || Modifier.isTransient(field.getModifiers())
+                    || field.isAnnotationPresent(Transient.class)) {
+                return true;
+            }
+            Method getter = findEntityGetter(current, seg);
+            if (getter != null && getter.isAnnotationPresent(Transient.class)) {
+                return true;
+            }
+            current = field.getType();
+        }
+        return false;
+    }
+
+    private static Field findEntityField(Class<?> classType, String segment) {
+        Field found = null;
+        Class<?> current = classType;
+        while (current != null && !DataRow.class.equals(current) && !Object.class.equals(current)) {
+            for (Field field : getDeclaredFields(current)) {
+                if (Modifier.isStatic(field.getModifiers())) {
+                    continue;
+                }
+                if (field.getName().equals(segment)) {
+                    return field;
+                }
+                if (found == null && field.getName().equalsIgnoreCase(segment)) {
+                    found = field;
+                }
+            }
+            current = current.getSuperclass();
+        }
+        return found;
+    }
+
+    private static Method findEntityGetter(Class<?> classType, String segment) {
+        String getExact = "get" + Strings.capitalize(segment);
+        String isExact = "is" + Strings.capitalize(segment);
+        Method found = null;
+        Class<?> current = classType;
+        while (current != null && !DataRow.class.equals(current) && !Object.class.equals(current)) {
+            Method[] methods;
+            try {
+                methods = current.getDeclaredMethods();
+            } catch (SecurityException ex) {
+                methods = new Method[0];
+            }
+            for (Method method : methods) {
+                if (Modifier.isStatic(method.getModifiers()) || method.getParameterCount() != 0) {
+                    continue;
+                }
+                String name = method.getName();
+                if (name.equals(getExact) || name.equals(isExact)) {
+                    return method;
+                }
+                if (found == null && (name.equalsIgnoreCase(getExact) || name.equalsIgnoreCase(isExact))) {
+                    found = method;
+                }
+            }
+            current = current.getSuperclass();
+        }
+        return found;
     }
 
     /**
@@ -942,13 +1087,21 @@ public class DataInfo {
         try {
             if (fieldname.contains(".")) {
                 String className = fieldname.substring(0, Strings.findString(".", fieldname));
-                Class classMember = classType.getDeclaredField(className).getType();
+                Field memberField = findEntityField(classType, className);
+                if (memberField == null) {
+                    memberField = getDeclaredField(classType, className);
+                }
+                Class classMember = memberField.getType();
                 fieldname = fieldname.substring(Strings.findString(".", fieldname) + 1);
                 cls = getFieldType(classMember, fieldname);
             } else {
-                cls = getDeclaredField(classType, fieldname).getType();
+                Field leafField = findEntityField(classType, fieldname);
+                if (leafField == null) {
+                    leafField = getDeclaredField(classType, fieldname);
+                }
+                cls = leafField.getType();
             }
-        } catch (NoSuchFieldException | NullPointerException ex) {
+        } catch (NullPointerException ex) {
             cls = null;
         } catch (SecurityException ex) {
             ErrorManager.showError(ex, LOGGER);

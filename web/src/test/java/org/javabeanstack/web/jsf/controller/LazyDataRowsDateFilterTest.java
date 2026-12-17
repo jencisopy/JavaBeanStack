@@ -224,19 +224,22 @@ public class LazyDataRowsDateFilterTest {
     }
 
     @Test
-    @DisplayName("CA3-03: maneja nulos sin fallar y valores inválidos según contrato previo")
+    @DisplayName("CA3-03 / CA9-01: maneja nulos, blancos y fechas parciales o inválidas sin lanzar excepción (1 = 0)")
     void testNulosEInvalidos() throws Exception {
         LazyDataRows<MovimientoTest> lazyUs = new LazyDataRows<>(new ControllerConPatron("MM/dd/yyyy"));
 
-        // Nulo: ignorado
+        // Nulo y blanco: ignorados
         assertTrue(invokeGetParams(lazyUs, filtro("fechahora", null)).isEmpty());
+        assertEquals("", invokeGetFilterExpression(lazyUs, filtro("fechahora", "   ")));
 
-        // Inválido en LocalDateTime: propaga DateTimeParseException (como LocalDates.toDateTime)
-        InvocationTargetException ex = assertThrows(InvocationTargetException.class,
-                () -> invokeGetParams(lazyUs, filtro("fechahora", "no-es-fecha")));
-        assertInstanceOf(DateTimeParseException.class, ex.getCause());
+        // Texto parcial o inválido en LocalDateTime, LocalDate y Date: sin excepción, sin parámetro y WHERE 1 = 0
+        assertTrue(invokeGetParams(lazyUs, filtro("fechahora", "no-es-fecha")).isEmpty());
+        assertEquals(" 1 = 0", invokeGetFilterExpression(lazyUs, filtro("fechahora", "no-es-fecha")));
 
-        // Inválido en Date: devuelve null (como Dates.toDate)
-        assertNull(invokeGetParams(lazyUs, filtro("fechautil", "no-es-fecha")).get("fechautil"));
+        assertTrue(invokeGetParams(lazyUs, filtro("fechalocal", "2026")).isEmpty());
+        assertEquals(" 1 = 0", invokeGetFilterExpression(lazyUs, filtro("fechalocal", "2026")));
+
+        assertTrue(invokeGetParams(lazyUs, filtro("fechautil", "12/")).isEmpty());
+        assertEquals(" 1 = 0", invokeGetFilterExpression(lazyUs, filtro("fechautil", "12/")));
     }
 }

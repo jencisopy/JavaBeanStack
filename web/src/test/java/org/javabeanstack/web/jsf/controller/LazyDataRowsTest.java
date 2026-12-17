@@ -342,15 +342,27 @@ public class LazyDataRowsTest {
     }
 
     /**
-     * Test of getParams: un campo que no existe en la entidad pasa el valor
-     * sin convertir.
+     * Test of getParams: un campo que no existe en la entidad ni tiene hook
+     * personalizado se omite silenciosamente (ACTFIJ §9.1.2) evitando
+     * UnknownPathException; si el controller define onGetFilterString se
+     * conserva en params por compatibilidad.
      */
     @Test
     public void testGetParamsCampoInexistente() throws Exception {
         System.out.println("lazyDataRows getParamsCampoInexistente");
         LazyDataRows<ArticuloTest> lazyRows = createLazyRows();
         Map<String, Object> params = invokeGetParams(lazyRows, filters("noexiste", "abc"));
-        assertEquals("abc", params.get("noexiste"));
+        assertTrue(params.isEmpty());
+        assertEquals("", invokeGetFilterExpression(lazyRows, filters("noexiste", "abc")));
+
+        ControllerStub conFiltroManual = new ControllerStub() {
+            @Override
+            public String onGetFilterString(Map<String, Object> f) {
+                return "o.nombre = :noexiste";
+            }
+        };
+        LazyDataRows<ArticuloTest> lazyManual = new LazyDataRows<>(conFiltroManual);
+        assertEquals("abc", invokeGetParams(lazyManual, filters("noexiste", "abc")).get("noexiste"));
     }
 
     /**
