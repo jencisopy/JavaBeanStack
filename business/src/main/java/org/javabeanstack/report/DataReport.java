@@ -21,9 +21,22 @@
  */
 package org.javabeanstack.report;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -122,7 +135,13 @@ public class DataReport {
      */
     private String sqlSentence;
 
+    /**
+     * Primer conjunto de preferencias del reporte.
+     */
     protected Map<String, Object> preference1 = new HashMap();
+    /**
+     * Segundo conjunto de preferencias del reporte.
+     */
     protected Map<String, Object> preference2 = new HashMap();
     
     private int dateGroup = 0; // 0 && Ninguno, 1 año, 2 año y mes
@@ -284,7 +303,7 @@ public class DataReport {
     /**
      * Asigna la lista de columnas
      *
-     * @param columns
+     * @param columns lista de columnas.
      */
     public final void setColumns(String columns) {
         this.columns = columns;
@@ -304,7 +323,7 @@ public class DataReport {
      * Asigna la lista de entidades (tablas, vistas) que se utilizarán en la
      * sentencia
      *
-     * @param entitiesToJoin
+     * @param entitiesToJoin lista de entidades a relacionar.
      */
     public final void setEntitiesToJoin(String entitiesToJoin) {
         this.entitiesToJoin = entitiesToJoin;
@@ -323,7 +342,7 @@ public class DataReport {
     /**
      * Asigna la entidad raiz de la sentencia sql.
      *
-     * @param entityRoot
+     * @param entityRoot entidad raíz.
      */
     public final void setEntityRoot(String entityRoot) {
         this.entityRoot = entityRoot;
@@ -343,7 +362,7 @@ public class DataReport {
      * Asigna la lista de entidades <br>
      * ej. item a, vendedor b
      *
-     * @param entitiesAlias (
+     * @param entitiesAlias lista de entidades con sus alias.
      */
     public final void setEntitiesAlias(String entitiesAlias) {
         this.entitiesAlias = entitiesAlias;
@@ -379,7 +398,7 @@ public class DataReport {
     /**
      * Setea la condición where de la sentencia sql.
      *
-     * @param whereFilter
+     * @param whereFilter condición where.
      */
     public void setWhereFilter(IDataExpression whereFilter) {
         this.whereFilter = whereFilter;
@@ -397,7 +416,7 @@ public class DataReport {
     /**
      * Asigna la expresión group by para la sentencia sql.
      *
-     * @param groupBy
+     * @param groupBy expresión group by.
      */
     public final void setGroupBy(String groupBy) {
         this.groupBy = groupBy;
@@ -415,7 +434,7 @@ public class DataReport {
     /**
      * Asigna la expresión order by
      *
-     * @param orderBy
+     * @param orderBy expresión order by.
      */
     public final void setOrderBy(String orderBy) {
         this.orderBy = orderBy;
@@ -444,7 +463,7 @@ public class DataReport {
     /**
      * Asigna la propiedad sqlSentence
      *
-     * @param sqlSentence
+     * @param sqlSentence sentencia sql.
      */
     protected void setSqlSentence(String sqlSentence) {
         this.sqlSentence = sqlSentence;
@@ -585,7 +604,7 @@ public class DataReport {
      * createSqlSentence.
      *
      * @return el resultado de la ejecución de la sentencia sql.
-     * @throws Exception
+     * @throws Exception si falla la ejecución de la consulta.
      */
     public List<IDataQueryModel> executeSqlSentence() throws Exception {
         beforeExecuteSqlSentence(); 
@@ -789,5 +808,445 @@ public class DataReport {
         }
         return fieldsGroupBy;
     }
-    
+
+    /**
+     * Busca el valor de una preferencia por su clave de forma insensible a
+     * mayúsculas y minúsculas, consultando primero {@code preference1} y, si no
+     * figura o su valor es {@code null}, {@code preference2}.
+     *
+     * @param key clave de la preferencia a buscar.
+     * @return valor asociado a la clave, o {@code null} si la clave es nula o
+     * vacía, los mapas son nulos o no existe un valor no nulo.
+     */
+    public Object getPreference(String key) {
+        if (key == null) {
+            return null;
+        }
+        String lookupKey = key.trim();
+        if (lookupKey.isEmpty()) {
+            return null;
+        }
+        Object value = findInPreferenceMap(preference1, lookupKey);
+        if (value != null) {
+            return value;
+        }
+        return findInPreferenceMap(preference2, lookupKey);
+    }
+
+    /**
+     * Devuelve el valor de una preferencia convertido a {@link String}.
+     *
+     * @param key clave de la preferencia (insensible a mayúsculas/minúsculas).
+     * @param defaultValue valor por omisión cuando la preferencia no existe o es {@code null}.
+     * @return representación textual del valor o {@code defaultValue} si es {@code null}.
+     */
+    public String getStringPreference(String key, String defaultValue) {
+        Object value = getPreference(key);
+        return value != null ? value.toString() : defaultValue;
+    }
+
+    /**
+     * Devuelve el valor de una preferencia interpretado como {@code boolean}.
+     * <p>
+     * Convierte instancias de {@link Boolean}, {@link Number} (distinto de cero
+     * como {@code true}, cero como {@code false}) y representaciones textuales
+     * insensibles a mayúsculas/minúsculas ({@code "true"}, {@code "1"},
+     * {@code "s"}, {@code "si"}, {@code "sí"}, {@code "t"}, {@code "y"},
+     * {@code "yes"} como {@code true}; {@code "false"}, {@code "0"},
+     * {@code "n"}, {@code "no"}, {@code "f"} como {@code false}).
+     * </p>
+     *
+     * @param key clave de la preferencia (insensible a mayúsculas/minúsculas).
+     * @param defaultValue valor por omisión si es nulo, vacío o no reconocido.
+     * @return valor booleano resultante o {@code defaultValue}.
+     */
+    public boolean getBooleanPreference(String key, boolean defaultValue) {
+        Object value = getPreference(key);
+        if (value == null) {
+            return defaultValue;
+        }
+        if (value instanceof Boolean boolValue) {
+            return boolValue;
+        }
+        if (value instanceof BigDecimal decimalValue) {
+            return decimalValue.compareTo(BigDecimal.ZERO) != 0;
+        }
+        if (value instanceof BigInteger bigIntValue) {
+            return !bigIntValue.equals(BigInteger.ZERO);
+        }
+        if (value instanceof Byte || value instanceof Short
+                || value instanceof Integer || value instanceof Long) {
+            return ((Number) value).longValue() != 0L;
+        }
+        if (value instanceof Number numberValue) {
+            double dbl = numberValue.doubleValue();
+            return Double.isNaN(dbl) ? defaultValue : dbl != 0.0d;
+        }
+        String text = value.toString().trim().toLowerCase(Locale.ROOT);
+        if (text.isEmpty()) {
+            return defaultValue;
+        }
+        return switch (text) {
+            case "true", "1", "s", "si", "sí", "t", "y", "yes" -> true;
+            case "false", "0", "n", "no", "f" -> false;
+            default -> defaultValue;
+        };
+    }
+
+    /**
+     * Devuelve el valor de una preferencia convertido a {@code int}.
+     * <p>
+     * Acepta instancias de {@link Number} enteras dentro del rango de
+     * {@code int} y cadenas numéricas enteras (o decimales con parte
+     * fraccionaria cero). Si el valor es nulo, vacío, fuera de rango o no
+     * parseable, devuelve {@code defaultValue}.
+     * </p>
+     *
+     * @param key clave de la preferencia (insensible a mayúsculas/minúsculas).
+     * @param defaultValue valor por omisión cuando no es convertible.
+     * @return entero resultante o {@code defaultValue}.
+     */
+    public int getIntPreference(String key, int defaultValue) {
+        Object value = getPreference(key);
+        if (value == null) {
+            return defaultValue;
+        }
+        if (value instanceof Integer intValue) {
+            return intValue;
+        }
+        if (value instanceof Short || value instanceof Byte) {
+            return ((Number) value).intValue();
+        }
+        if (value instanceof Long longValue) {
+            return (longValue >= Integer.MIN_VALUE && longValue <= Integer.MAX_VALUE)
+                    ? longValue.intValue()
+                    : defaultValue;
+        }
+        if (value instanceof BigInteger bigIntValue) {
+            try {
+                return bigIntValue.intValueExact();
+            } catch (ArithmeticException ex) {
+                return defaultValue;
+            }
+        }
+        if (value instanceof BigDecimal decimalValue) {
+            try {
+                return decimalValue.intValueExact();
+            } catch (ArithmeticException ex) {
+                return defaultValue;
+            }
+        }
+        if (value instanceof Number numberValue) {
+            try {
+                return new BigDecimal(numberValue.toString()).intValueExact();
+            } catch (NumberFormatException | ArithmeticException ex) {
+                return defaultValue;
+            }
+        }
+        String text = value.toString().trim();
+        if (text.isEmpty()) {
+            return defaultValue;
+        }
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException ex) {
+            try {
+                return new BigDecimal(text).intValueExact();
+            } catch (NumberFormatException | ArithmeticException ex2) {
+                return defaultValue;
+            }
+        }
+    }
+
+    /**
+     * Devuelve el valor de una preferencia convertido a {@code long}.
+     * <p>
+     * Acepta instancias de {@link Number} enteras dentro del rango de
+     * {@code long} y cadenas numéricas enteras (o decimales con parte
+     * fraccionaria cero). Si el valor es nulo, vacío, fuera de rango o no
+     * parseable, devuelve {@code defaultValue}.
+     * </p>
+     *
+     * @param key clave de la preferencia (insensible a mayúsculas/minúsculas).
+     * @param defaultValue valor por omisión cuando no es convertible.
+     * @return entero largo resultante o {@code defaultValue}.
+     */
+    public long getLongPreference(String key, long defaultValue) {
+        Object value = getPreference(key);
+        if (value == null) {
+            return defaultValue;
+        }
+        if (value instanceof Long longValue) {
+            return longValue;
+        }
+        if (value instanceof Integer || value instanceof Short || value instanceof Byte) {
+            return ((Number) value).longValue();
+        }
+        if (value instanceof BigInteger bigIntValue) {
+            try {
+                return bigIntValue.longValueExact();
+            } catch (ArithmeticException ex) {
+                return defaultValue;
+            }
+        }
+        if (value instanceof BigDecimal decimalValue) {
+            try {
+                return decimalValue.longValueExact();
+            } catch (ArithmeticException ex) {
+                return defaultValue;
+            }
+        }
+        if (value instanceof Number numberValue) {
+            try {
+                return new BigDecimal(numberValue.toString()).longValueExact();
+            } catch (NumberFormatException | ArithmeticException ex) {
+                return defaultValue;
+            }
+        }
+        String text = value.toString().trim();
+        if (text.isEmpty()) {
+            return defaultValue;
+        }
+        try {
+            return Long.parseLong(text);
+        } catch (NumberFormatException ex) {
+            try {
+                return new BigDecimal(text).longValueExact();
+            } catch (NumberFormatException | ArithmeticException ex2) {
+                return defaultValue;
+            }
+        }
+    }
+
+    /**
+     * Devuelve el valor de una preferencia convertido a {@link BigDecimal}.
+     * <p>
+     * Convierte {@link BigDecimal}, {@link BigInteger}, tipos enteros y demás
+     * {@link Number} a través de su representación textual para evitar
+     * artefactos binarios de punto flotante, así como cadenas numéricas con
+     * recorte de espacios. Si el valor es nulo, vacío o inválido, devuelve
+     * {@code defaultValue}.
+     * </p>
+     *
+     * @param key clave de la preferencia (insensible a mayúsculas/minúsculas).
+     * @param defaultValue valor por omisión cuando no es convertible.
+     * @return decimal resultante o {@code defaultValue}.
+     */
+    public BigDecimal getDecimalPreference(String key, BigDecimal defaultValue) {
+        Object value = getPreference(key);
+        if (value == null) {
+            return defaultValue;
+        }
+        if (value instanceof BigDecimal decimalValue) {
+            return decimalValue;
+        }
+        if (value instanceof BigInteger bigIntValue) {
+            return new BigDecimal(bigIntValue);
+        }
+        if (value instanceof Long || value instanceof Integer
+                || value instanceof Short || value instanceof Byte) {
+            return BigDecimal.valueOf(((Number) value).longValue());
+        }
+        String text = value.toString().trim();
+        if (text.isEmpty()) {
+            return defaultValue;
+        }
+        try {
+            return new BigDecimal(text);
+        } catch (NumberFormatException ex) {
+            return defaultValue;
+        }
+    }
+
+    /**
+     * Devuelve el valor de una preferencia convertido a {@link LocalDateTime}.
+     * <p>
+     * Soporta {@link LocalDateTime}, {@link LocalDate} (al inicio del día),
+     * {@link Timestamp}, {@link java.sql.Date} (al inicio del día),
+     * {@link OffsetDateTime}, {@link ZonedDateTime}, {@link Instant},
+     * {@link Date} (en la zona horaria del sistema) y cadenas en formato
+     * ISO-8601 ({@code yyyy-MM-dd} o {@code yyyy-MM-ddTHH:mm:ss}). Si el valor
+     * es nulo, vacío o inválido, devuelve {@code defaultValue}.
+     * </p>
+     *
+     * @param key clave de la preferencia (insensible a mayúsculas/minúsculas).
+     * @param defaultValue valor por omisión si es nulo, vacío o inválido.
+     * @return fecha y hora convertida o {@code defaultValue}.
+     */
+    public LocalDateTime getDateTimePreference(String key, LocalDateTime defaultValue) {
+        Object value = getPreference(key);
+        if (value == null) {
+            return defaultValue;
+        }
+        if (value instanceof LocalDateTime dateTime) {
+            return dateTime;
+        }
+        if (value instanceof LocalDate localDate) {
+            return localDate.atStartOfDay();
+        }
+        if (value instanceof Timestamp timestamp) {
+            return timestamp.toLocalDateTime();
+        }
+        if (value instanceof java.sql.Date sqlDate) {
+            return sqlDate.toLocalDate().atStartOfDay();
+        }
+        if (value instanceof OffsetDateTime offsetDateTime) {
+            return offsetDateTime.toLocalDateTime();
+        }
+        if (value instanceof ZonedDateTime zonedDateTime) {
+            return zonedDateTime.toLocalDateTime();
+        }
+        if (value instanceof Instant instant) {
+            return instant.atZone(ZoneId.systemDefault()).toLocalDateTime();
+        }
+        if (value instanceof Date utilDate) {
+            return Instant.ofEpochMilli(utilDate.getTime())
+                    .atZone(ZoneId.systemDefault())
+                    .toLocalDateTime();
+        }
+        if (value instanceof CharSequence charSeq) {
+            String text = charSeq.toString().trim();
+            if (text.isEmpty()) {
+                return defaultValue;
+            }
+            return parseIsoDateTime(text, defaultValue);
+        }
+        return defaultValue;
+    }
+
+    /**
+     * Normaliza una expresión {@code ORDER BY} eliminando espacios sobrantes y
+     * comas iniciales, finales o repetidas a nivel superior, devolviendo
+     * {@code defaultOrderBy} cuando el resultado queda nulo o vacío.
+     *
+     * @param rawOrderBy expresión cruda de ordenamiento (puede ser {@code null}).
+     * @param defaultOrderBy expresión por omisión cuando {@code rawOrderBy} no
+     * contiene ningún segmento válido.
+     * @return expresión {@code ORDER BY} normalizada o {@code defaultOrderBy}.
+     */
+    public static String normalizeOrderBy(String rawOrderBy, String defaultOrderBy) {
+        if (rawOrderBy == null) {
+            return defaultOrderBy;
+        }
+        String trimmed = rawOrderBy.trim();
+        if (trimmed.isEmpty()) {
+            return defaultOrderBy;
+        }
+        List<String> segments = new ArrayList<>();
+        int depth = 0;
+        boolean inSingleQuote = false;
+        int start = 0;
+        for (int i = 0; i < trimmed.length(); i++) {
+            char ch = trimmed.charAt(i);
+            if (ch == '\'') {
+                inSingleQuote = !inSingleQuote;
+            } else if (!inSingleQuote) {
+                if (ch == '(') {
+                    depth++;
+                } else if (ch == ')' && depth > 0) {
+                    depth--;
+                } else if (ch == ',' && depth == 0) {
+                    String segment = trimmed.substring(start, i).trim();
+                    if (!segment.isEmpty()) {
+                        segments.add(segment);
+                    }
+                    start = i + 1;
+                }
+            }
+        }
+        String lastSegment = trimmed.substring(start).trim();
+        if (!lastSegment.isEmpty()) {
+            segments.add(lastSegment);
+        }
+        if (segments.isEmpty()) {
+            return defaultOrderBy;
+        }
+        return String.join(", ", segments);
+    }
+
+    /**
+     * Construye una fila {@link IDataQueryModel} ({@link DataQueryModel}) con
+     * copias defensivas de los nombres de columna y de los valores posicionales,
+     * permitiendo acceso y modificación tanto por nombre (insensible a
+     * mayúsculas/minúsculas) como por índice.
+     * <p>
+     * Si se pasa {@code (Object[]) null} como {@code values}, se rechaza con
+     * {@link IllegalArgumentException}; para una fila de una única columna cuyo
+     * valor es nulo debe pasarse {@code (Object) null}.
+     * </p>
+     *
+     * @param columnNames arreglo no nulo de nombres de columna (ningún nombre
+     * puede ser nulo ni vacío).
+     * @param values arreglo no nulo de valores alineados por posición con
+     * {@code columnNames}.
+     * @return nueva instancia de {@link IDataQueryModel} lista para consulta o
+     * edición.
+     * @throws IllegalArgumentException si {@code columnNames} o {@code values}
+     * es nulo, si algún nombre de columna es nulo o vacío, o si las longitudes
+     * de {@code columnNames} y {@code values} no coinciden.
+     */
+    public static IDataQueryModel newQueryModelRow(String[] columnNames, Object... values) {
+        if (columnNames == null) {
+            throw new IllegalArgumentException("columnNames no puede ser nulo");
+        }
+        if (values == null) {
+            throw new IllegalArgumentException(
+                    "values no puede ser nulo; para una columna única con valor nulo use (Object) null");
+        }
+        if (columnNames.length != values.length) {
+            throw new IllegalArgumentException(
+                    "La cantidad de columnas (" + columnNames.length
+                    + ") no coincide con la cantidad de valores (" + values.length + ")");
+        }
+        String[] columnsCopy = new String[columnNames.length];
+        for (int i = 0; i < columnNames.length; i++) {
+            String col = columnNames[i];
+            if (col == null || col.trim().isEmpty()) {
+                throw new IllegalArgumentException(
+                        "El nombre de columna en la posición " + i + " no puede ser nulo ni vacío");
+            }
+            columnsCopy[i] = col.trim();
+        }
+        Object[] rowCopy = Arrays.copyOf(values, values.length, Object[].class);
+        DataQueryModel model = new DataQueryModel();
+        model.setColumnList(columnsCopy);
+        model.setRow(rowCopy);
+        return model;
+    }
+
+    private static Object findInPreferenceMap(Map<String, Object> map, String key) {
+        if (map == null || map.isEmpty()) {
+            return null;
+        }
+        Object direct = map.get(key);
+        if (direct != null) {
+            return direct;
+        }
+        for (Map.Entry<String, Object> entry : map.entrySet()) {
+            String entryKey = entry.getKey();
+            if (entryKey != null && entryKey.equalsIgnoreCase(key) && entry.getValue() != null) {
+                return entry.getValue();
+            }
+        }
+        return null;
+    }
+
+    private static LocalDateTime parseIsoDateTime(String text, LocalDateTime defaultValue) {
+        try {
+            if (text.length() == 10) {
+                return LocalDate.parse(text).atStartOfDay();
+            }
+            String candidate = (text.length() > 10 && text.charAt(10) == ' ')
+                    ? text.substring(0, 10) + 'T' + text.substring(11)
+                    : text;
+            try {
+                return LocalDateTime.parse(candidate);
+            } catch (DateTimeParseException ex) {
+                return OffsetDateTime.parse(candidate).toLocalDateTime();
+            }
+        } catch (DateTimeParseException ex) {
+            return defaultValue;
+        }
+    }
+
 }
