@@ -22,12 +22,15 @@
  */
 package org.javabeanstack.datactrl.uicomponents;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import org.javabeanstack.data.IDataRow;
 import org.javabeanstack.datactrl.IDataObject;
 import org.javabeanstack.web.jsf.controller.LazyDataRows;
 import org.javabeanstack.web.model.IColumnModel;
+import org.javabeanstack.web.model.IKpiCardModel;
+import org.javabeanstack.web.model.IToolbarButtonModel;
 import org.primefaces.event.SelectEvent;
 import org.primefaces.model.menu.MenuModel;
 
@@ -38,8 +41,8 @@ import org.primefaces.model.menu.MenuModel;
  * a un objeto de datos ({@link org.javabeanstack.datactrl.IDataObject}).
  *
  * @author Jorge Enciso
- * @param <O>
- * @param <T>
+ * @param <O> tipo del objeto de datos (contexto) asociado al datatable.
+ * @param <T> tipo de la fila de datos administrada por el datatable.
  */
 public interface IDatatable <O extends IDataObject,T extends IDataRow>{
     /**
@@ -654,5 +657,195 @@ public interface IDatatable <O extends IDataObject,T extends IDataRow>{
      * Reinicia el estado del datatable.
      */
     void reset();
+
+    /**
+     * Devuelve la lista de botones propios activos ({@code CUSTOMBUTTONS}) para el
+     * conjunto XML indicado, ya filtrados por visibilidad y permisos en servidor.
+     *
+     * @param xmlSet conjunto XML del datatable (por ejemplo {@code "DEFAULT"}).
+     * @return lista inmutable de botones activos; vacía por omisión.
+     */
+    default List<IToolbarButtonModel> getCustomButtons(String xmlSet) {
+        return Collections.emptyList();
+    }
+
+    /**
+     * Devuelve el modelo del botón propio asignado al slot estático directo
+     * {@code slotIndex} ({@code 0..2}) del conjunto XML indicado, o {@code null}
+     * si no existe un botón activo en dicha posición.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @param slotIndex índice del slot directo ({@code 0}, {@code 1} o {@code 2}).
+     * @return modelo del botón en el slot, o {@code null}.
+     */
+    default IToolbarButtonModel getCustomButtonSlot(String xmlSet, int slotIndex) {
+        List<IToolbarButtonModel> active = getCustomButtons(xmlSet);
+        return (active != null && slotIndex >= 0 && slotIndex < 3 && slotIndex < active.size())
+                ? active.get(slotIndex) : null;
+    }
+
+    /**
+     * Indica si el slot estático directo {@code slotIndex} ({@code 0..2}) debe
+     * renderizarse en la barra de botones del conjunto XML indicado.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @param slotIndex índice del slot directo ({@code 0}, {@code 1} o {@code 2}).
+     * @return {@code true} si hay un botón activo asignado al slot; {@code false} en caso contrario.
+     */
+    default boolean isCustomButtonSlotRendered(String xmlSet, int slotIndex) {
+        return getCustomButtonSlot(xmlSet, slotIndex) != null;
+    }
+
+    /**
+     * Indica si el botón ubicado en el slot estático {@code slotIndex} ({@code 0..2})
+     * debe mostrarse deshabilitado (por ejemplo cuando {@code requireRow} es {@code true}
+     * y no hay fila seleccionada).
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @param slotIndex índice del slot directo ({@code 0}, {@code 1} o {@code 2}).
+     * @return {@code true} si el botón está deshabilitado; {@code false} por omisión.
+     */
+    default boolean isCustomButtonSlotDisabled(String xmlSet, int slotIndex) {
+        return false;
+    }
+
+    /**
+     * Devuelve la etiqueta visible del botón ubicado en el slot {@code slotIndex}.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @param slotIndex índice del slot directo ({@code 0..2}).
+     * @return etiqueta del botón o cadena vacía.
+     */
+    default String getCustomButtonLabel(String xmlSet, int slotIndex) {
+        IToolbarButtonModel btn = getCustomButtonSlot(xmlSet, slotIndex);
+        return btn != null && btn.getLabel() != null ? btn.getLabel() : "";
+    }
+
+    /**
+     * Devuelve el texto descriptivo (tooltip) del botón ubicado en el slot {@code slotIndex}.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @param slotIndex índice del slot directo ({@code 0..2}).
+     * @return descripción emergente o cadena vacía.
+     */
+    default String getCustomButtonTitle(String xmlSet, int slotIndex) {
+        IToolbarButtonModel btn = getCustomButtonSlot(xmlSet, slotIndex);
+        return btn != null && btn.getTitle() != null ? btn.getTitle() : "";
+    }
+
+    /**
+     * Devuelve la clase CSS del ícono del botón ubicado en el slot {@code slotIndex}.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @param slotIndex índice del slot directo ({@code 0..2}).
+     * @return clase de ícono (por ejemplo {@code "pi pi-sync"}) o cadena vacía.
+     */
+    default String getCustomButtonIcon(String xmlSet, int slotIndex) {
+        IToolbarButtonModel btn = getCustomButtonSlot(xmlSet, slotIndex);
+        return btn != null && btn.getIcon() != null ? btn.getIcon() : "";
+    }
+
+    /**
+     * Devuelve las clases CSS adicionales del botón ubicado en el slot {@code slotIndex}.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @param slotIndex índice del slot directo ({@code 0..2}).
+     * @return clases CSS del botón o cadena vacía.
+     */
+    default String getCustomButtonStyleClass(String xmlSet, int slotIndex) {
+        IToolbarButtonModel btn = getCustomButtonSlot(xmlSet, slotIndex);
+        return btn != null && btn.getStyleClass() != null ? btn.getStyleClass() : "";
+    }
+
+    /**
+     * Devuelve la expresión JSF {@code process} del botón ubicado en el slot {@code slotIndex}.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @param slotIndex índice del slot directo ({@code 0..2}).
+     * @return expresión {@code process} (por omisión {@code "@this"}).
+     */
+    default String getCustomButtonProcess(String xmlSet, int slotIndex) {
+        IToolbarButtonModel btn = getCustomButtonSlot(xmlSet, slotIndex);
+        return btn != null && btn.getProcess() != null ? btn.getProcess() : "@this";
+    }
+
+    /**
+     * Devuelve la expresión JSF {@code update} del botón ubicado en el slot {@code slotIndex}.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @param slotIndex índice del slot directo ({@code 0..2}).
+     * @return expresión {@code update} (por omisión {@code ":f_message:g_message"}).
+     */
+    default String getCustomButtonUpdate(String xmlSet, int slotIndex) {
+        IToolbarButtonModel btn = getCustomButtonSlot(xmlSet, slotIndex);
+        return btn != null && btn.getUpdate() != null ? btn.getUpdate() : ":f_message:g_message";
+    }
+
+    /**
+     * Ejecuta en servidor la acción asociada al botón ubicado en el slot {@code slotIndex},
+     * revalidando visibilidad, permisos y estado habilitado.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @param slotIndex índice del slot directo ({@code 0..2}).
+     */
+    default void executeCustomButtonSlot(String xmlSet, int slotIndex) {
+        // no-op por defecto
+    }
+
+    /**
+     * Indica si debe renderizarse el botón desplegable de desborde ({@code > 3} botones
+     * propios activos) en la barra de herramientas del conjunto XML indicado.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @return {@code true} cuando existen 4 o más botones activos; {@code false} en caso contrario.
+     */
+    default boolean isCustomButtonsOverflowRendered(String xmlSet) {
+        List<IToolbarButtonModel> active = getCustomButtons(xmlSet);
+        return active != null && active.size() > 3;
+    }
+
+    /**
+     * Devuelve el {@link MenuModel} de PrimeFaces con las acciones de desborde
+     * (posiciones {@code 3..N-1}) cuando hay más de 3 botones propios activos.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @return modelo del menú desplegable o {@code null} si no hay desborde.
+     */
+    default MenuModel getCustomButtonsOverflowModel(String xmlSet) {
+        return null;
+    }
+
+    /**
+     * Devuelve la lista de tarjetas de indicadores clave ({@code KPICARDS}) asociadas
+     * al conjunto XML indicado.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @return lista de tarjetas KPI; vacía por omisión.
+     */
+    default List<IKpiCardModel> getKpiCards(String xmlSet) {
+        return Collections.emptyList();
+    }
+
+    /**
+     * Indica si el bloque de tarjetas KPI debe renderizarse para el conjunto XML indicado.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @return {@code true} si existen tarjetas KPI configuradas; {@code false} en caso contrario.
+     */
+    default boolean isKpiCardsVisible(String xmlSet) {
+        List<IKpiCardModel> cards = getKpiCards(xmlSet);
+        return cards != null && !cards.isEmpty();
+    }
+
+    /**
+     * Procesa el clic del usuario sobre la tarjeta KPI identificada por {@code cardId}
+     * en el conjunto XML indicado.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @param cardId identificador de la tarjeta KPI pulsada.
+     */
+    default void onKpiCardClick(String xmlSet, String cardId) {
+        // no-op por defecto
+    }
 }
 
