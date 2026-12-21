@@ -190,4 +190,57 @@ public interface IKpiCardModel extends Serializable {
      * @param clickable {@code true} para habilitar clic; {@code false} para deshabilitarlo.
      */
     void setClickable(boolean clickable);
+
+    /**
+     * Devuelve la condición que la tarjeta suma al filtro vigente de la grilla
+     * cuando se la elige (tarjeta que refina).
+     *
+     * <p>{@code null} significa que la tarjeta no refina (se comporta según
+     * {@link #getFilter()} o {@link #getAction()}). La cadena vacía declara la
+     * tarjeta que suelta la que esté elegida (por ejemplo «Todos»). Quién
+     * traduce la condición a la sentencia de la consulta lo decide el
+     * controlador de la grilla.</p>
+     *
+     * @return condición de refinamiento, cadena vacía o {@code null}.
+     */
+    default String getRefine() {
+        return null;
+    }
+
+    /**
+     * Establece la condición que la tarjeta suma al filtro vigente de la grilla.
+     *
+     * <p>Las implementaciones que guardan el valor lo redefinen; por omisión no
+     * se admite.</p>
+     *
+     * @param refine condición, cadena vacía (suelta la elegida) o {@code null}.
+     * @throws UnsupportedOperationException si la implementación no lo admite.
+     */
+    default void setRefine(String refine) {
+        throw new UnsupportedOperationException("setRefine");
+    }
+
+    /**
+     * Indica si la tarjeta es opcional: se muestra solo cuando todas las
+     * tarjetas de la fila entran en una línea. Lo decide la hoja de estilos
+     * con el ancho real de la fila; una tarjeta opcional elegida no se oculta.
+     *
+     * @return {@code false} por omisión.
+     */
+    default boolean isOptional() {
+        return false;
+    }
+
+    /**
+     * Establece si la tarjeta es opcional.
+     *
+     * <p>Las implementaciones que guardan el valor lo redefinen; por omisión no
+     * se admite.</p>
+     *
+     * @param optional {@code true} para una tarjeta opcional.
+     * @throws UnsupportedOperationException si la implementación no lo admite.
+     */
+    default void setOptional(boolean optional) {
+        throw new UnsupportedOperationException("setOptional");
+    }
 }

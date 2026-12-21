@@ -47,6 +47,8 @@ public class KpiCardModel implements IKpiCardModel {
     private String action;
     private boolean active = false;
     private Boolean clickable;
+    private String refine;
+    private boolean optional = false;
 
     /**
      * Constructor por omisión.
@@ -195,19 +197,48 @@ public class KpiCardModel implements IKpiCardModel {
      *
      * <p>Si se fijó un valor explícito mediante {@link #setClickable(boolean)},
      * prevalece dicho valor; de lo contrario, la tarjeta es clicable cuando tiene
-     * un {@code filter} o un {@code action} no vacío.</p>
+     * un {@code filter} o un {@code action} no vacío, o cuando declara
+     * {@code refine} (también vacío: es la tarjeta que suelta la elegida).</p>
      */
     @Override
     public boolean isClickable() {
         if (clickable != null) {
             return clickable;
         }
-        return (filter != null && !filter.isBlank()) || (action != null && !action.isBlank());
+        return (filter != null && !filter.isBlank()) || (action != null && !action.isBlank())
+                || refine != null;
     }
 
     /** {@inheritDoc} */
     @Override
     public void setClickable(boolean clickable) {
         this.clickable = clickable;
+    }
+    /** {@inheritDoc} */
+    @Override
+    public String getRefine() {
+        return refine;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Se guarda sin espacios a los lados; {@code null} quita el refinamiento.</p>
+     */
+    @Override
+    public void setRefine(String refine) {
+        this.refine = refine == null ? null : refine.trim();
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public boolean isOptional() {
+        return optional;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void setOptional(boolean optional) {
+        this.optional = optional;
     }
 }

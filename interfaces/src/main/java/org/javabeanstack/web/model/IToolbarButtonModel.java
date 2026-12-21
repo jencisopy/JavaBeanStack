@@ -189,4 +189,106 @@ public interface IToolbarButtonModel extends Serializable {
      * @param update expresión {@code update} de JSF.
      */
     void setUpdate(String update);
+
+    /** Selección {@code none}: el botón no depende de las filas elegidas. */
+    String SELECTION_NONE = "none";
+    /** Selección {@code one}: el botón pide exactamente una fila elegida. */
+    String SELECTION_ONE = "one";
+    /** Selección {@code many}: el botón pide una o más filas elegidas. */
+    String SELECTION_MANY = "many";
+
+    /**
+     * Devuelve cuántas filas elegidas pide el botón para habilitarse:
+     * {@link #SELECTION_NONE}, {@link #SELECTION_ONE} o {@link #SELECTION_MANY}.
+     *
+     * <p>Por omisión se deriva de {@link #isRequireRow()}: {@code requireRow = true}
+     * equivale a {@code one} y {@code false} a {@code none}.</p>
+     *
+     * @return {@code "none"}, {@code "one"} o {@code "many"}.
+     */
+    default String getSelection() {
+        return isRequireRow() ? SELECTION_ONE : SELECTION_NONE;
+    }
+
+    /**
+     * Establece cuántas filas elegidas pide el botón para habilitarse.
+     *
+     * <p>Las implementaciones que guardan el valor lo redefinen; por omisión no
+     * se admite.</p>
+     *
+     * @param selection {@code "none"}, {@code "one"} o {@code "many"}.
+     * @throws UnsupportedOperationException si la implementación no lo admite.
+     */
+    default void setSelection(String selection) {
+        throw new UnsupportedOperationException("setSelection");
+    }
+
+    /**
+     * Indica si la acción del botón se envía por AJAX. Un botón que descarga un
+     * archivo necesita un envío completo del formulario ({@code false}).
+     *
+     * @return {@code true} por omisión.
+     */
+    default boolean isAjax() {
+        return true;
+    }
+
+    /**
+     * Establece si la acción del botón se envía por AJAX.
+     *
+     * <p>Las implementaciones que guardan el valor lo redefinen; por omisión no
+     * se admite.</p>
+     *
+     * @param ajax {@code false} para un envío completo (descargas).
+     * @throws UnsupportedOperationException si la implementación no lo admite.
+     */
+    default void setAjax(boolean ajax) {
+        throw new UnsupportedOperationException("setAjax");
+    }
+
+    /**
+     * Devuelve el identificador del grupo ({@code CUSTOMBUTTONS/GROUP}) al que
+     * pertenece el botón, o {@code null} si es un botón directo de la barra.
+     *
+     * @return identificador del grupo o {@code null}.
+     */
+    default String getGroup() {
+        return null;
+    }
+
+    /**
+     * Establece el identificador del grupo al que pertenece el botón.
+     *
+     * <p>Las implementaciones que guardan el valor lo redefinen; por omisión no
+     * se admite.</p>
+     *
+     * @param group identificador del grupo, o {@code null} para un botón directo.
+     * @throws UnsupportedOperationException si la implementación no lo admite.
+     */
+    default void setGroup(String group) {
+        throw new UnsupportedOperationException("setGroup");
+    }
+
+    /**
+     * Indica si el elemento es un separador entre ítems de un grupo y no un
+     * botón ejecutable.
+     *
+     * @return {@code false} por omisión.
+     */
+    default boolean isSeparator() {
+        return false;
+    }
+
+    /**
+     * Establece si el elemento es un separador dentro de un grupo.
+     *
+     * <p>Las implementaciones que guardan el valor lo redefinen; por omisión no
+     * se admite.</p>
+     *
+     * @param separator {@code true} para un separador.
+     * @throws UnsupportedOperationException si la implementación no lo admite.
+     */
+    default void setSeparator(boolean separator) {
+        throw new UnsupportedOperationException("setSeparator");
+    }
 }

@@ -30,6 +30,7 @@ import org.javabeanstack.datactrl.IDataObject;
 import org.javabeanstack.web.jsf.controller.LazyDataRows;
 import org.javabeanstack.web.model.IColumnModel;
 import org.javabeanstack.web.model.IKpiCardModel;
+import org.javabeanstack.web.model.IToolbarButtonGroupModel;
 import org.javabeanstack.web.model.IToolbarButtonModel;
 import org.primefaces.event.SelectEvent;
 import org.primefaces.model.menu.MenuModel;
@@ -846,6 +847,149 @@ public interface IDatatable <O extends IDataObject,T extends IDataRow>{
      */
     default void onKpiCardClick(String xmlSet, String cardId) {
         // no-op por defecto
+    }
+
+    /** Cantidad de grupos de botones propios ({@code CUSTOMBUTTONS/GROUP}) que admite la barra. */
+    int MAX_CUSTOM_BUTTON_GROUPS = 2;
+
+    /**
+     * Devuelve los grupos de botones propios ({@code CUSTOMBUTTONS/GROUP}) que la
+     * barra dibuja para el conjunto XML indicado, en el orden declarado y como
+     * máximo {@link #MAX_CUSTOM_BUTTON_GROUPS}. Un grupo sin ningún ítem a la
+     * vista (por permisos o disponibilidad, resueltos en servidor) no se incluye.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @return lista inmutable de grupos a la vista; vacía por omisión.
+     */
+    default List<IToolbarButtonGroupModel> getCustomButtonGroups(String xmlSet) {
+        return Collections.emptyList();
+    }
+
+    /**
+     * Devuelve el grupo de botones propios asignado al hueco fijo {@code slotIndex}
+     * ({@code 0} o {@code 1}) de la barra, o {@code null} si no hay grupo en esa
+     * posición.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @param slotIndex índice del hueco ({@code 0} o {@code 1}).
+     * @return grupo en el hueco o {@code null}.
+     */
+    default IToolbarButtonGroupModel getCustomButtonGroupSlot(String xmlSet, int slotIndex) {
+        List<IToolbarButtonGroupModel> groups = getCustomButtonGroups(xmlSet);
+        return (groups != null && slotIndex >= 0 && slotIndex < MAX_CUSTOM_BUTTON_GROUPS
+                && slotIndex < groups.size()) ? groups.get(slotIndex) : null;
+    }
+
+    /**
+     * Indica si el hueco fijo {@code slotIndex} ({@code 0} o {@code 1}) de grupos
+     * de botones propios debe dibujarse en la barra.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @param slotIndex índice del hueco ({@code 0} o {@code 1}).
+     * @return {@code true} si hay un grupo a la vista en esa posición.
+     */
+    default boolean isCustomButtonGroupSlotRendered(String xmlSet, int slotIndex) {
+        return getCustomButtonGroupSlot(xmlSet, slotIndex) != null;
+    }
+
+    /**
+     * Devuelve el {@link MenuModel} de PrimeFaces del grupo de botones propios
+     * indicado. La instancia se conserva entre pedidos mientras no cambie la
+     * declaración, y en cada acceso se actualiza qué ítems se ven y cuáles están
+     * deshabilitados.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @param groupId identificador del grupo.
+     * @return modelo del menú, o {@code null} si el grupo no existe.
+     */
+    default MenuModel getCustomButtonGroupModel(String xmlSet, String groupId) {
+        return null;
+    }
+
+    /**
+     * Devuelve el motivo por el que el botón propio indicado está deshabilitado
+     * (por ejemplo, porque pide una sola fila elegida y hay varias), o cadena
+     * vacía si está habilitado o no hay motivo que mostrar.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @param buttonId identificador del botón propio.
+     * @return motivo del deshabilitado o cadena vacía.
+     */
+    default String getCustomButtonDisabledReason(String xmlSet, String buttonId) {
+        return "";
+    }
+
+    /**
+     * Devuelve, en una línea, los ítems deshabilitados del grupo indicado con su
+     * motivo, para mostrarla fuera del menú (un ítem deshabilitado no recibe el
+     * ratón y su {@code title} no se ve). Cadena vacía si no hay ninguno.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @param groupId identificador del grupo.
+     * @return resumen de los ítems deshabilitados o cadena vacía.
+     */
+    default String getCustomButtonGroupDisabledSummary(String xmlSet, String groupId) {
+        return "";
+    }
+
+    /**
+     * Indica si la acción del botón propio ubicado en el slot {@code slotIndex}
+     * ({@code 0..2}) se envía por AJAX; {@code false} para un botón que descarga un
+     * archivo ({@code ajax="false"}).
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @param slotIndex índice del slot directo ({@code 0..2}).
+     * @return {@code true} por omisión o si no hay botón en el slot.
+     */
+    default boolean isCustomButtonSlotAjax(String xmlSet, int slotIndex) {
+        IToolbarButtonModel btn = getCustomButtonSlot(xmlSet, slotIndex);
+        return btn == null || btn.isAjax();
+    }
+
+    /**
+     * Devuelve el identificador de la tarjeta que refina ({@code refine}) elegida
+     * en el conjunto XML indicado, o {@code null} si no hay ninguna elegida.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @return identificador de la tarjeta elegida o {@code null}.
+     */
+    default String getActiveKpiRefine(String xmlSet) {
+        return null;
+    }
+
+    /**
+     * Alterna la tarjeta que refina indicada: si no estaba elegida, la elige y
+     * suma su condición al filtro vigente; si ya lo estaba, o si es la tarjeta
+     * que suelta ({@code refine} vacío), deja la grilla sin tarjeta elegida.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @param cardId identificador de la tarjeta.
+     */
+    default void toggleKpiRefine(String xmlSet, String cardId) {
+        // no-op por defecto
+    }
+
+    /**
+     * Suelta la tarjeta que refina elegida en el conjunto XML indicado, si la hay,
+     * y quita su condición del filtro.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     */
+    default void clearKpiRefine(String xmlSet) {
+        // no-op por defecto
+    }
+
+    /**
+     * Devuelve las clases CSS adicionales de la fila de tarjetas KPI del conjunto
+     * XML indicado: cuando la fila tiene alguna tarjeta opcional, una clase que
+     * indica cuántas tarjetas tiene la fila (su nombre lo decide la aplicación);
+     * si no, cadena vacía.
+     *
+     * @param xmlSet conjunto XML del datatable.
+     * @return clases CSS de la fila o cadena vacía.
+     */
+    default String getKpiCardsStyleClass(String xmlSet) {
+        return "";
     }
 }
 
