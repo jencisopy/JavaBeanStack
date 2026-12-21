@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 
 import jakarta.faces.component.UIComponent;
@@ -89,6 +90,12 @@ public abstract class AbstractDataController<T extends IDataRow> extends Abstrac
      * interpreta a su manera.
      */
     private static final char LIKE_ESCAPE = '!';
+
+    /**
+     * Aviso de operación no autorizada, al empezarla ({@link #doAction(String)})
+     * o al grabarla ({@link #isUpdateAuthorized()}).
+     */
+    private static final String NOT_AUTHORIZED_MESSAGE = "No esta autorizado para realizar esta operación";
     
     /**
      * Lista de registros de la selección de datos en un proceso que trae los
@@ -122,6 +129,13 @@ public abstract class AbstractDataController<T extends IDataRow> extends Abstrac
      * Operación a ejecutar, (agregar, modificar, borrar, consultar etc)
      */
     private String action = "";
+    /**
+     * Operación cuyo permiso autorizó {@link #doAction(String)} para la acción
+     * en curso, y la acción para la que vale
+     * ({@link #setAuthorizedOperation(String)}).
+     */
+    private String authorizedOperation;
+    private String authorizedOperationAction;
 
     private ICtrlEvents ctrlEvents = new CtrlEventLocal(this);
 
@@ -604,10 +618,11 @@ public abstract class AbstractDataController<T extends IDataRow> extends Abstrac
     public boolean doAction(String operation) {
         boolean result = true;
         //Verificar permiso 
-        Integer authorization = checkAuthorization(operation);
+        Integer authorization = checkOperationAuthorization(operation);
         if (authorization.equals(IAppObjectAuth.DENIED)) {
-            facesCtx.showWarn("No esta autorizado para realizar esta operación");
+            facesCtx.showWarn(NOT_AUTHORIZED_MESSAGE);
             action = "";
+            clearAuthorizedOperation();
             return false;
         }
         action = operation;
@@ -670,6 +685,13 @@ public abstract class AbstractDataController<T extends IDataRow> extends Abstrac
             action = "";
         }
         initAction(operation, result);
+        // Lo que se autorizó se vuelve a controlar al grabar (isUpdateAuthorized)
+        String authorized = toWriteOperation(operation);
+        if (result && authorized != null) {
+            setAuthorizedOperation(authorized);
+        } else {
+            clearAuthorizedOperation();
+        }
         facesCtx.addCallbackParam("result", result);
         if (result) {
             String refreshUI = Fn.nvl((String) getProperty("AFTERACTION_REFRESH_UICOMPONENT"), "");
@@ -791,9 +813,15 @@ public abstract class AbstractDataController<T extends IDataRow> extends Abstrac
     /**
      * Actualiza la base de datos.
      *
+     * <p>Antes de grabar vuelve a controlar el permiso de la operación
+     * ({@link #isUpdateAuthorized()}); sin el permiso no graba.</p>
+     *
      * @return verdadero si tuvo exito o falso si no.
      */
     public boolean update() {
+        if (!isUpdateAuthorized()) {
+            return false;
+        }
         boolean success = super.update(false);
         afterAction(success);
         // Devolver resultado de la grabación        
@@ -803,15 +831,170 @@ public abstract class AbstractDataController<T extends IDataRow> extends Abstrac
     /**
      * Actualiza la base de datos.
      *
+     * <p>Antes de grabar vuelve a controlar el permiso de la operación
+     * ({@link #isUpdateAuthorized()}); sin el permiso no graba.</p>
+     *
      * @param dataSet
      * @return verdadero si tuvo exito o falso si no.
      */
     @Override
     public boolean update(IDataSet dataSet) {
+        if (!isUpdateAuthorized()) {
+            return false;
+        }
         boolean success = super.update(dataSet);
         afterAction(success);
         // Devolver resultado de la grabación                
         return success;
+    }
+
+    /**
+     * Controla, al grabar, el permiso de la operación que se graba
+     * ({@link #getUpdateOperation()}). {@link #doAction(String)} lo controla
+     * al empezar la operación, pero una vista abierta con el permiso puede
+     * pedir grabar después de que el administrador se lo quitó: por eso
+     * {@link #update()} y {@link #update(IDataSet)} vuelven a preguntarlo en
+     * cada grabación, con el mismo método que usó {@code doAction}
+     * ({@link #checkOperationAuthorization(String)}).
+     *
+     * <p>Si se niega, muestra el mismo aviso que {@link #doAction(String)},
+     * devuelve {@code result} falso a la vista y no graba. Una clase hija
+     * puede sumar condiciones (por ejemplo, el permiso de abrir la opción)
+     * sobrescribiéndolo y llamando a este.</p>
+     *
+     * @return verdadero si el usuario puede grabar la operación o si no hay
+     * nada que grabar.
+     */
+    protected boolean isUpdateAuthorized() {
+        String operation = getUpdateOperation();
+        if (operation == null
+                || !Objects.equals(checkOperationAuthorization(operation), IAppObjectAuth.DENIED)) {
+            return true;
+        }
+        getFacesCtx().showWarn(NOT_AUTHORIZED_MESSAGE);
+        getFacesCtx().addCallbackParam("result", false);
+        return false;
+    }
+
+    /**
+     * Operación que se va a grabar, para controlar su permiso: la que
+     * autorizó {@link #doAction(String)} para la acción en curso
+     * ({@link #setAuthorizedOperation(String)}); si no registró ninguna, la
+     * de la acción en curso ({@link #toWriteOperation(String)}); y si la
+     * acción está vacía o no escribe (consulta, reversión, impresión), la del
+     * estado del registro actual: agregado, modificado o borrado. Solo cuenta
+     * el registro del controlador: las filas hijas que viajan en el mismo set
+     * se graban con el permiso de la pantalla.
+     *
+     * @return {@code insert}, {@code update}, {@code delete}, la operación
+     * registrada, o nulo si no hay nada que grabar.
+     */
+    protected String getUpdateOperation() {
+        if (authorizedOperation != null && Objects.equals(authorizedOperationAction, action)) {
+            return authorizedOperation;
+        }
+        String operation = toWriteOperation(action);
+        if (operation != null) {
+            return operation;
+        }
+        T current = getRow();
+        if (current == null) {
+            return null;
+        }
+        switch (current.getAction()) {
+            case IDataRow.INSERT:
+                return "insert";
+            case IDataRow.UPDATE:
+                return "update";
+            case IDataRow.DELETE:
+                return "delete";
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * Permiso de una operación de {@link #doAction(String)}: lo pide al
+     * empezarla y, con la operación registrada, al grabarla
+     * ({@link #isUpdateAuthorized()}), así que las dos veces se controla
+     * contra el mismo objeto. Por omisión, {@link #checkAuthorization(String)}
+     * (la pantalla actual); un controlador que autoriza alguna operación
+     * contra otro objeto (por ejemplo, la pantalla principal de un formulario
+     * que se incluye en varias) lo sobrescribe para esa operación.
+     *
+     * @param operation operación o permiso a controlar.
+     * @return permitido o negado.
+     */
+    protected Integer checkOperationAuthorization(String operation) {
+        return checkAuthorization(operation);
+    }
+
+    /**
+     * Registra la operación cuyo permiso autorizó {@link #doAction(String)},
+     * para volver a controlarla al grabar. Vale mientras la acción en curso
+     * ({@link #getAction()}) sea la de este momento; una grabación con éxito,
+     * una reversión o un {@code doAction} nuevo la descartan.
+     *
+     * <p>{@code doAction} la registra para altas, modificaciones, bajas,
+     * {@code confirm}, {@code anular} y {@code cerrar}. Una acción propia
+     * (que no termina en el {@code doAction} de esta clase) la registra ella,
+     * con el permiso que pidió, o con el de abrir la pantalla (por ejemplo
+     * {@code execute}) si no pide otro: si no, al grabar se controla el
+     * permiso que sale del estado del registro, que puede no ser el que la
+     * acción exige.</p>
+     *
+     * @param operation operación o permiso autorizado.
+     */
+    protected void setAuthorizedOperation(String operation) {
+        authorizedOperation = operation;
+        authorizedOperationAction = action;
+    }
+
+    /**
+     * Descarta la operación registrada por
+     * {@link #setAuthorizedOperation(String)}: la próxima grabación controla
+     * la que sale de la acción o del estado del registro.
+     */
+    protected void clearAuthorizedOperation() {
+        authorizedOperation = null;
+        authorizedOperationAction = null;
+    }
+
+    /**
+     * Traduce una acción de {@link #doAction(String)} a la operación que la
+     * graba: las altas ({@code 1}, {@code insert}, {@code insertcopy},
+     * {@code agregar}) a {@code insert}; las modificaciones ({@code 2},
+     * {@code update}, {@code modificar}) a {@code update}; las bajas
+     * ({@code 3}, {@code delete}, {@code borrar}) a {@code delete}; y
+     * {@code confirm}, {@code anular} y {@code cerrar} quedan con su nombre,
+     * que es el permiso que controló {@link #doAction(String)}.
+     *
+     * @param action acción, sin distinguir mayúsculas.
+     * @return la operación, o nulo si la acción está vacía o no escribe.
+     */
+    protected static String toWriteOperation(String action) {
+        String operation = Fn.nvl(action, "").trim().toLowerCase();
+        switch (operation) {
+            case "1":
+            case "insert":
+            case "insertcopy":
+            case "agregar":
+                return "insert";
+            case "2":
+            case "update":
+            case "modificar":
+                return "update";
+            case "3":
+            case "delete":
+            case "borrar":
+                return "delete";
+            case "confirm":
+            case "anular":
+            case "cerrar":
+                return operation;
+            default:
+                return null;
+        }
     }
 
     /**
@@ -824,6 +1007,7 @@ public abstract class AbstractDataController<T extends IDataRow> extends Abstrac
     public boolean revert() {
         boolean success = super.revert();
         action = "revert";
+        clearAuthorizedOperation();
         afterAction(success);
         // Devolver resultado de la reversión
         return success;
@@ -861,6 +1045,10 @@ public abstract class AbstractDataController<T extends IDataRow> extends Abstrac
      * @param success verdadero o falso en las operaciones update o revert.
      */
     protected void afterAction(boolean success) {
+        if (success) {
+            // La operación autorizada terminó: no habilita otra grabación
+            clearAuthorizedOperation();
+        }
         facesCtx.addCallbackParam("result", success);
         if (getErrorApp() != null) {
             facesCtx.showError("Error", getErrorAppInfo());
