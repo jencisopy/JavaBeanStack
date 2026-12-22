@@ -26,6 +26,7 @@ import java.lang.reflect.ParameterizedType;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -833,7 +834,14 @@ public abstract class AbstractDataObject<T extends IDataRow> implements IDataObj
             //Del filtro principal + los agregados.
             String allFilters = getFilterSentence(false);
             //
-            x = this.getDAO().getDataService().getDataRows(sessionId, getType(), order, allFilters, filterParams, firstRow, maxrows);
+            //Con asociaciones pedidas, la sobrecarga que las trae con la página;
+            //la cuenta (lastQuery) sale igual de getSelectCmd y no cambia.
+            List<String> fetchAssociations = getFetchAssociations();
+            if (fetchAssociations == null || fetchAssociations.isEmpty()) {
+                x = this.getDAO().getDataService().getDataRows(sessionId, getType(), order, allFilters, filterParams, firstRow, maxrows);
+            } else {
+                x = this.getDAO().getDataService().getDataRows(sessionId, getType(), order, allFilters, filterParams, firstRow, maxrows, fetchAssociations);
+            }
             selectCmd = this.getDAO().getDataService().getSelectCmd(sessionId, getType(), order, filter);
             lastQuery = this.getDAO().getDataService().getSelectCmd(sessionId, getType(), order, allFilters);
         } else {
@@ -864,6 +872,24 @@ public abstract class AbstractDataObject<T extends IDataRow> implements IDataObj
         this.moveFirst();
         //
         afterDataFill();
+    }
+
+    /**
+     * Asociaciones a uno del tipo que conviene traer cargadas con cada página
+     * de datos (ver {@code IDataService.getDataRows} con
+     * {@code fetchAssociations}). Es una indicación de rendimiento: no cambia
+     * qué filas se traen ni su orden, ni la sentencia de la cuenta
+     * ({@link #getLastQuery()}).
+     *
+     * <p>Por omisión no pide ninguna, y la página se trae como siempre. Una
+     * pantalla la sobrescribe cuando cada fila lanzaría una lectura aparte
+     * de una asociación que Hibernate no puede diferir (una uno a uno del lado
+     * inverso).</p>
+     *
+     * @return nombres de las asociaciones; vacía, ninguna.
+     */
+    protected List<String> getFetchAssociations() {
+        return List.of();
     }
 
     /**
@@ -2472,6 +2498,28 @@ public abstract class AbstractDataObject<T extends IDataRow> implements IDataObj
      */
     @Override
     public String getFilterSentence(boolean noMain) {
+        return getFilterSentence(noMain, null);
+    }
+
+    /**
+     * Construye la sentencia de filtro combinando los filtros aplicados, sin los
+     * filtros adicionales de las claves indicadas.
+     *
+     * <p>No modifica el objeto: los filtros excluidos siguen registrados y se
+     * aplican en la próxima consulta. Sirve para calcular algo con el filtro
+     * vigente menos una condición (por ejemplo, la cuenta de las tarjetas de
+     * una grilla sin la tarjeta elegida) sin sacar y volver a poner la clave,
+     * que deja una ventana en la que otro pedido sobre el mismo objeto vería el
+     * filtro incompleto.</p>
+     *
+     * @param noMain verdadero para excluir el filtro principal.
+     * @param excludeKeys claves de {@link #addFilter(String, String)} que no
+     * entran en la sentencia; nulo o vacío, ninguna.
+     * @return sentencia de filtro.
+     */
+    @Override
+    public String getFilterSentence(boolean noMain, Collection excludeKeys) {
+        //Tipo crudo, como las demás sobrescrituras de esta clase: implementa IDataObject sin parámetro de tipo.
         String allFilters = "";
         if (!noMain) {
             allFilters = Fn.nvl(filter, "");
@@ -2482,6 +2530,9 @@ public abstract class AbstractDataObject<T extends IDataRow> implements IDataObj
         String operador = "";
         for (Map.Entry<String, String> entry : filters.entrySet()) {
             if (Strings.isNullorEmpty(entry.getValue())) {
+                continue;
+            }
+            if (excludeKeys != null && excludeKeys.contains(entry.getKey())) {
                 continue;
             }
             if (!allFilters.isEmpty()) {

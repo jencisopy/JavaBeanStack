@@ -22,6 +22,8 @@
  */
 package org.javabeanstack.web.model;
 
+import java.util.Collection;
+
 /**
  * Implementación estándar serializable de {@link IKpiCardModel} con valores por omisión
  * seguros ({@code severity = "neutral"}, {@code active = false} e interactividad
@@ -35,6 +37,31 @@ public class KpiCardModel implements IKpiCardModel {
 
     /** Severidad visual por omisión cuando no se especifica otra. */
     public static final String DEFAULT_SEVERITY = "neutral";
+
+    /**
+     * Clase CSS de la fila de tarjetas que dice cuántas tiene, para que la hoja de
+     * estilos decida si las opcionales entran en una línea: el prefijo seguido de
+     * la cantidad de tarjetas, solo si alguna es opcional
+     * ({@link IKpiCardModel#isOptional()}). La misma regla para la fila armada
+     * desde el XML y para la lista que arma un controller.
+     *
+     * @param cards tarjetas de la fila, en el orden en que se dibujan; nulo o
+     * vacío, ninguna.
+     * @param classPrefix prefijo de la clase; el nombre lo decide la aplicación.
+     * @return el prefijo seguido de la cantidad, o cadena vacía si ninguna
+     * tarjeta es opcional o falta el prefijo.
+     */
+    public static String rowStyleClass(Collection<? extends IKpiCardModel> cards, String classPrefix) {
+        if (cards == null || cards.isEmpty() || classPrefix == null || classPrefix.isBlank()) {
+            return "";
+        }
+        for (IKpiCardModel card : cards) {
+            if (card != null && card.isOptional()) {
+                return classPrefix.trim() + cards.size();
+            }
+        }
+        return "";
+    }
 
     private String id;
     private String title;

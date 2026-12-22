@@ -230,4 +230,27 @@ class ToolbarButtonGroupAndKpiRefineModelTest {
         assertNull(dt.getCustomButtonGroupSlot("DEFAULT", 2));
         assertNull(dt.getCustomButtonGroupSlot("DEFAULT", -1));
     }
+
+    @Test
+    @DisplayName("Given una fila con una tarjeta opcional, When se pide la clase de la fila, Then es el prefijo y la cantidad")
+    void claseDeFilaConOpcional() {
+        KpiCardModel a = new KpiCardModel("A", "A", "1", "info");
+        KpiCardModel b = new KpiCardModel("B", "B", "2", "info");
+        b.setOptional(true);
+        assertEquals("fila-n2", KpiCardModel.rowStyleClass(List.of(a, b), "fila-n"));
+        assertEquals("fila-n2", KpiCardModel.rowStyleClass(List.of(a, b), " fila-n "), "el prefijo va sin espacios");
+    }
+
+    @Test
+    @DisplayName("Given una fila sin opcionales, vacía o sin prefijo, When se pide la clase, Then es vacía")
+    void claseDeFilaSinOpcional() {
+        KpiCardModel a = new KpiCardModel("A", "A", "1", "info");
+        KpiCardModel b = new KpiCardModel("B", "B", "2", "info");
+        b.setOptional(true);
+        assertEquals("", KpiCardModel.rowStyleClass(List.of(a), "fila-n"));
+        assertEquals("", KpiCardModel.rowStyleClass(List.of(), "fila-n"));
+        assertEquals("", KpiCardModel.rowStyleClass(null, "fila-n"));
+        assertEquals("", KpiCardModel.rowStyleClass(List.of(a, b), null));
+        assertEquals("", KpiCardModel.rowStyleClass(List.of(a, b), " "));
+    }
 }

@@ -983,7 +983,8 @@ public interface IDatatable <O extends IDataObject,T extends IDataRow>{
      * Devuelve las clases CSS adicionales de la fila de tarjetas KPI del conjunto
      * XML indicado: cuando la fila tiene alguna tarjeta opcional, una clase que
      * indica cuántas tarjetas tiene la fila (su nombre lo decide la aplicación);
-     * si no, cadena vacía.
+     * si no, cadena vacía. La regla común está en
+     * {@link org.javabeanstack.web.model.KpiCardModel#rowStyleClass(java.util.Collection, String)}.
      *
      * @param xmlSet conjunto XML del datatable.
      * @return clases CSS de la fila o cadena vacía.

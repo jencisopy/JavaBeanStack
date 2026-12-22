@@ -37,10 +37,16 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import jakarta.ejb.EJB;
 import jakarta.ejb.TransactionAttribute;
 import jakarta.ejb.TransactionAttributeType;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Query;
 import jakarta.validation.constraints.NotNull;
 import org.apache.logging.log4j.LogManager;
@@ -1041,6 +1047,353 @@ public abstract class AbstractDataService implements IDataService {
             dataRows = (ArrayList<T>) dao.findListByQuery(sessionId, query, params, firstRow, maxRows);
         }
         return dataRows;
+    }
+
+    /**
+     * Prepara y envía los registros de una tabla según los parámetros
+     * asignados, con las asociaciones a uno indicadas ya cargadas.
+     *
+     * <p>Con {@code fetchAssociations} nulo o vacío es
+     * {@link #getDataRows(String, Class, String, String, Map, int, int)}. Si
+     * no, se queda con las rutas válidas (ver
+     * {@link #validFetchAssociations(Class, List)}): cada tramo, separado por
+     * punto, tiene que ser una asociación a uno según las <b>anotaciones de
+     * los campos</b> ({@code @ManyToOne}, {@code @OneToOne}) de su clase y sus
+     * superclases, no según el metamodelo de JPA. Una ruta con un tramo
+     * inválido (inexistente, colección, atributo simple), de más de
+     * {@value #FETCH_MAX_DEPTH} tramos, o que haría pasar el total de
+     * {@value #FETCH_MAX_JOINS} {@code join}, se ignora entera con un aviso en
+     * el log, una sola vez por tipo y ruta: la <b>validación de los nombres</b>
+     * nunca hace fallar la página. Un error al <b>ejecutar</b> los pasos (de la
+     * base o de Hibernate) no se captura ni se reintenta por el camino de
+     * siempre: se propaga como en {@link #getDataRows(String, Class, String, String, Map, int, int)},
+     * porque capturarlo podría dejar la transacción marcada para deshacer y la
+     * página seguiría sobre una transacción rota. Con alguna válida
+     * delega en
+     * {@link #getDataRowsFetching(String, Class, String, String, Map, int, int, List)};
+     * sin ninguno, el camino de siempre.</p>
+     *
+     * @param <T> tipo de registro.
+     * @param sessionId identificador de la sesión.
+     * @param type tipo de registro.
+     * @param order orden de la consulta.
+     * @param filter filtro de la consulta.
+     * @param params parámetros particulares.
+     * @param firstRow primer registro (base 0).
+     * @param maxRows máxima cantidad de registros.
+     * @param fetchAssociations rutas de asociaciones a uno desde {@code type}
+     * que conviene traer cargadas.
+     * @return los registros, los mismos y en el mismo orden que sin la
+     * indicación.
+     * @throws Exception error al consultar.
+     */
+    @Override
+    public <T extends IDataRow> List<T> getDataRows(String sessionId, Class<T> type,
+            String order, String filter, Map<String, Object> params, int firstRow, int maxRows,
+            List<String> fetchAssociations) throws Exception {
+        if (fetchAssociations == null || fetchAssociations.isEmpty()) {
+            return getDataRows(sessionId, type, order, filter, params, firstRow, maxRows);
+        }
+        List<String> valid = validFetchAssociations(type, fetchAssociations);
+        if (valid.isEmpty()) {
+            return getDataRows(sessionId, type, order, filter, params, firstRow, maxRows);
+        }
+        return getDataRowsFetching(sessionId, type, order, filter, params, firstRow, maxRows, valid);
+    }
+
+    /**
+     * Trae una página con las asociaciones a uno indicadas ya cargadas, en
+     * <b>dos pasos</b>, para que la cantidad de sentencias no dependa de la
+     * cantidad de filas:
+     * <ol>
+     * <li>las claves de la página: la sentencia de
+     * {@link #getSelectCmd(String, Class, String, String)}, con el mismo
+     * filtro, orden y paginación, pero seleccionando solo la clave;</li>
+     * <li>los registros de esas claves, con un {@code left join fetch} por
+     * tramo de cada ruta, que se devuelven en el orden del primer paso.</li>
+     * </ol>
+     *
+     * <p>Una ruta implica sus prefijos: {@code a.b} une {@code a} y, desde
+     * ella, {@code b}. Un prefijo compartido por varias rutas se une <b>una
+     * sola vez</b>, con un alias generado ({@code jbs_f1}, {@code jbs_f2},
+     * ...). Como todos los tramos son a uno, el segundo paso no multiplica
+     * filas; igual, el resultado se arma desde la lista de claves: son
+     * exactamente las entidades de esas claves, una vez cada una y en el orden
+     * del primer paso (una clave que ya no está se omite).</p>
+     *
+     * <p>Por qué no un solo paso con el {@code join fetch}: los filtros del
+     * framework usan atributos sin calificar ({@code fecha between ...}) y, con
+     * un segundo elemento en el {@code from}, Hibernate rechaza todo atributo
+     * sin calificar que exista también en la entidad unida (ver
+     * {@link AssociationOrderBy}). En el segundo paso el filtro del usuario no
+     * está: solo la clave, calificada.</p>
+     *
+     * <p>Vuelve al camino de siempre (y las asociaciones se cargan como lo
+     * decida el mapeo) si la clave no es un único {@code @Id} simple, si
+     * {@code maxRows} no es positivo, si la página pasa de
+     * {@value #FETCH_MAX_PAGE_ROWS} filas (límites de la lista de un
+     * {@code IN} en Oracle y SQL Server) o si la sentencia de selección no es
+     * la estándar ({@code select o from ...}), como cuando un servicio la
+     * redefine.</p>
+     *
+     * @param <T> tipo de registro.
+     * @param sessionId identificador de la sesión.
+     * @param type tipo de registro.
+     * @param order orden de la consulta.
+     * @param filter filtro de la consulta.
+     * @param params parámetros particulares.
+     * @param firstRow primer registro (base 0).
+     * @param maxRows máxima cantidad de registros.
+     * @param fetchAssociations rutas ya validadas por
+     * {@link #validFetchAssociations(Class, List)}.
+     * @return los registros de la página, en el orden de la consulta.
+     * @throws Exception error al consultar.
+     */
+    protected <T extends IDataRow> List<T> getDataRowsFetching(String sessionId, Class<T> type,
+            String order, String filter, Map<String, Object> params, int firstRow, int maxRows,
+            List<String> fetchAssociations) throws Exception {
+        Field key = simpleKeyField(type);
+        String query = getSelectCmd(sessionId, type, order, filter);
+        if (key == null || maxRows <= 0 || maxRows > FETCH_MAX_PAGE_ROWS
+                || query == null || !query.startsWith(STANDARD_SELECT)) {
+            return getDataRows(sessionId, type, order, filter, params, firstRow, maxRows);
+        }
+        //Paso 1: las claves de la página, con el filtro, el orden y la paginación de siempre.
+        String keysQuery = "select o." + key.getName() + query.substring("select o".length());
+        List<?> keys = dao.findListObjsByQuery(sessionId, keysQuery, params, firstRow, maxRows);
+        List<T> dataRows = new ArrayList<>();
+        if (keys == null || keys.isEmpty()) {
+            return dataRows;
+        }
+        //Paso 2: los registros de esas claves con las asociaciones cargadas.
+        StringBuilder rowsQuery = new StringBuilder("select o from ").append(type.getSimpleName()).append(" o")
+                .append(fetchJoins(fetchAssociations))
+                .append(" where o.").append(key.getName()).append(" in :").append(FETCH_KEYS_PARAM);
+        Map<String, Object> keysParam = new HashMap<>();
+        keysParam.put(FETCH_KEYS_PARAM, keys);
+        List<T> rows = dao.findListByQuery(sessionId, rowsQuery.toString(), keysParam);
+        //Filas = claves: las entidades de la lista, en el orden del paso 1.
+        Map<Object, T> byKey = new HashMap<>();
+        key.setAccessible(true);
+        for (T row : rows) {
+            byKey.put(key.get(row), row);
+        }
+        for (Object value : keys) {
+            T row = byKey.get(value);
+            if (row != null) {
+                dataRows.add(row);
+            }
+        }
+        return dataRows;
+    }
+
+    /** Comienzo de la sentencia estándar de {@link #getSelectCmd(String, Class, String, String)}. */
+    private static final String STANDARD_SELECT = "select o from ";
+
+    /** Nombre del parámetro con las claves de la página en el segundo paso. */
+    private static final String FETCH_KEYS_PARAM = "jbsFetchKeys";
+
+    /** Página más grande que se trae en dos pasos (lista del {@code IN}). */
+    protected static final int FETCH_MAX_PAGE_ROWS = 1000;
+
+    /** Tramos máximos de una ruta de {@code fetchAssociations}. */
+    protected static final int FETCH_MAX_DEPTH = 3;
+
+    /** {@code join} máximos del segundo paso, sumando los prefijos de todas las rutas. */
+    protected static final int FETCH_MAX_JOINS = 24;
+
+    /** Prefijo de los alias generados para los {@code join} del segundo paso. */
+    private static final String FETCH_ALIAS_PREFIX = "jbs_f";
+
+    /**
+     * Devuelve las rutas de {@code fetchAssociations} que se pueden traer con
+     * la página. Una ruta es uno o más nombres separados por punto
+     * ({@code customer.city}); cada tramo tiene que ser una asociación a uno
+     * ({@code @ManyToOne} u {@code @OneToOne}) según las <b>anotaciones de los
+     * campos</b> de su clase y de sus superclases (no el metamodelo de JPA), y
+     * el siguiente tramo se busca en la clase destino ({@code targetEntity} o
+     * el tipo del campo). Se ignora la ruta <b>entera</b>, con un aviso en el
+     * log (WARN) y sin lanzar, si:
+     * <ul>
+     * <li>es nula o vacía, o algún tramo no existe, es una colección o un
+     * atributo simple;</li>
+     * <li>tiene más de {@value #FETCH_MAX_DEPTH} tramos;</li>
+     * <li>sus prefijos nuevos harían pasar el total de
+     * {@value #FETCH_MAX_JOINS} {@code join} (contando una sola vez los
+     * prefijos compartidos con las rutas anteriores).</li>
+     * </ul>
+     *
+     * <p>El aviso sale una sola vez por tipo y ruta
+     * ({@link #warnFetchIgnored(Class, String, String)}).</p>
+     *
+     * @param type tipo de registro.
+     * @param fetchAssociations rutas pedidas.
+     * @return las rutas válidas, en el orden pedido y sin repetir.
+     */
+    static List<String> validFetchAssociations(Class<?> type, List<String> fetchAssociations) {
+        List<String> valid = new ArrayList<>();
+        Set<String> prefixes = new HashSet<>();
+        for (String path : fetchAssociations) {
+            if (path == null || path.isBlank() || valid.contains(path)) {
+                if (path == null || path.isBlank()) {
+                    warnFetchIgnored(type, "", "es una ruta vacía");
+                }
+                continue;
+            }
+            String[] segments = path.split("\\.", -1);
+            if (segments.length > FETCH_MAX_DEPTH) {
+                warnFetchIgnored(type, path, "tiene más de " + FETCH_MAX_DEPTH + " tramos");
+                continue;
+            }
+            Class<?> current = type;
+            boolean ok = true;
+            for (String segment : segments) {
+                Field field = segment.isEmpty() ? null : findDeclaredField(current, segment);
+                Class<?> target = field == null ? null : toOneTarget(field);
+                if (target == null) {
+                    warnFetchIgnored(type, path, "'" + segment + "' no es una asociación a uno de "
+                            + current.getSimpleName());
+                    ok = false;
+                    break;
+                }
+                current = target;
+            }
+            if (!ok) {
+                continue;
+            }
+            List<String> news = new ArrayList<>();
+            for (int i = 1; i <= segments.length; i++) {
+                String prefix = String.join(".", Arrays.copyOf(segments, i));
+                if (!prefixes.contains(prefix)) {
+                    news.add(prefix);
+                }
+            }
+            if (prefixes.size() + news.size() > FETCH_MAX_JOINS) {
+                warnFetchIgnored(type, path, "pasaría de " + FETCH_MAX_JOINS + " join");
+                continue;
+            }
+            prefixes.addAll(news);
+            valid.add(path);
+        }
+        return valid;
+    }
+
+    /** Rutas ignoradas ya avisadas, por tipo: el WARN sale una sola vez por tipo y ruta. */
+    private static final Set<String> FETCH_WARNED = ConcurrentHashMap.newKeySet();
+
+    /**
+     * Avisa (WARN) que una ruta de {@code fetchAssociations} se ignora, una
+     * sola vez por tipo y por ruta en la vida de la clase: una grilla pide la
+     * misma lista en cada página y el aviso no se repite.
+     *
+     * @param type tipo de registro.
+     * @param path ruta ignorada.
+     * @param reason motivo.
+     * @return {@code true} si se escribió el aviso, {@code false} si ya se
+     * había dado.
+     */
+    static boolean warnFetchIgnored(Class<?> type, String path, String reason) {
+        if (!FETCH_WARNED.add(type.getName() + "|" + path)) {
+            return false;
+        }
+        LOGGER.warn("fetchAssociations: se ignora '" + path + "' de " + type.getSimpleName() + ", " + reason);
+        return true;
+    }
+
+    /**
+     * Clase destino de una asociación a uno, o {@code null} si el campo no lo
+     * es.
+     *
+     * @param field campo.
+     * @return {@code targetEntity} de la anotación si está declarado; si no,
+     * el tipo del campo.
+     */
+    private static Class<?> toOneTarget(Field field) {
+        ManyToOne manyToOne = field.getAnnotation(ManyToOne.class);
+        if (manyToOne != null) {
+            return manyToOne.targetEntity() != void.class ? manyToOne.targetEntity() : field.getType();
+        }
+        OneToOne oneToOne = field.getAnnotation(OneToOne.class);
+        if (oneToOne != null) {
+            return oneToOne.targetEntity() != void.class ? oneToOne.targetEntity() : field.getType();
+        }
+        return null;
+    }
+
+    /**
+     * Arma los {@code left join fetch} del segundo paso: uno por prefijo
+     * distinto de las rutas, en el orden en que aparecen, con alias
+     * generados; cada tramo se une desde el alias de su prefijo ({@code o}
+     * para el primero).
+     *
+     * @param paths rutas ya validadas.
+     * @return el texto de los {@code join}, con un espacio adelante, o vacío.
+     */
+    static String fetchJoins(List<String> paths) {
+        StringBuilder joins = new StringBuilder();
+        Map<String, String> aliases = new HashMap<>();
+        for (String path : paths) {
+            String[] segments = path.split("\\.");
+            String parent = "o";
+            for (int i = 0; i < segments.length; i++) {
+                String prefix = String.join(".", Arrays.copyOf(segments, i + 1));
+                String alias = aliases.get(prefix);
+                if (alias == null) {
+                    alias = FETCH_ALIAS_PREFIX + (aliases.size() + 1);
+                    aliases.put(prefix, alias);
+                    joins.append(" left join fetch ").append(parent).append('.').append(segments[i]).append(' ').append(alias);
+                }
+                parent = alias;
+            }
+        }
+        return joins.toString();
+    }
+
+    /**
+     * Devuelve el atributo de la clave si es un único {@code @Id} simple (no
+     * una asociación, sin {@code @EmbeddedId} ni {@code @IdClass}).
+     *
+     * @param type tipo de registro.
+     * @return el atributo de la clave, o {@code null} si no es simple.
+     */
+    static Field simpleKeyField(Class<?> type) {
+        Field key = null;
+        for (Class<?> current = type; current != null && current != Object.class; current = current.getSuperclass()) {
+            if (current.isAnnotationPresent(IdClass.class)) {
+                return null;
+            }
+            for (Field field : current.getDeclaredFields()) {
+                if (field.isAnnotationPresent(EmbeddedId.class)) {
+                    return null;
+                }
+                if (field.isAnnotationPresent(Id.class)) {
+                    if (key != null || field.isAnnotationPresent(ManyToOne.class)
+                            || field.isAnnotationPresent(OneToOne.class)) {
+                        return null;
+                    }
+                    key = field;
+                }
+            }
+        }
+        return key;
+    }
+
+    /**
+     * Busca un atributo por su nombre exacto en el tipo y sus superclases.
+     *
+     * @param type tipo.
+     * @param name nombre del atributo.
+     * @return el atributo, o {@code null} si no existe.
+     */
+    private static Field findDeclaredField(Class<?> type, String name) {
+        for (Class<?> current = type; current != null && current != Object.class; current = current.getSuperclass()) {
+            for (Field field : current.getDeclaredFields()) {
+                if (field.getName().equals(name)) {
+                    return field;
+                }
+            }
+        }
+        return null;
     }
 
     /**

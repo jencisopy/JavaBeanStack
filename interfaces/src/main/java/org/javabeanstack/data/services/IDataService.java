@@ -126,6 +126,56 @@ public interface IDataService extends IGenericDAO{
     <T extends IDataRow> List<T> getDataRows(String sessionId, Class<T> type, String order, String filter, Map<String, Object> params, int firstRow, int maxRows) throws Exception;
 
     /**
+     * Recupera una lista de registros según orden, filtro, parámetros y
+     * paginación, con una indicación de qué asociaciones conviene traer
+     * cargadas junto con la página.
+     *
+     * <p>{@code fetchAssociations} son rutas de asociaciones <b>a uno</b>
+     * ({@code @ManyToOne} u {@code @OneToOne}) desde {@code type}: un nombre
+     * ({@code customer}) o varios separados por punto ({@code customer.city}),
+     * donde cada tramo es a uno. Una ruta implica sus prefijos, y un prefijo
+     * compartido por varias rutas se trae una sola vez. Es una
+     * indicación de rendimiento, no de contenido: no cambia qué filas se
+     * devuelven ni su orden, la implementación puede ignorarla, no admite
+     * colecciones y no promete cómo se cargan. Sirve, por ejemplo, para que una
+     * grilla no lance una lectura por fila de una asociación uno a uno del lado
+     * inverso, que Hibernate no puede diferir.</p>
+     *
+     * <p>Una ruta que la implementación no puede usar se ignora entera (con un
+     * aviso en el log, una sola vez por tipo y ruta): la <b>validación de los
+     * nombres</b> nunca hace fallar la consulta. Un error al ejecutar la
+     * consulta se propaga igual que sin la indicación; la implementación no lo
+     * captura para volver al camino de siempre, porque la transacción podría
+     * quedar marcada para deshacer.
+     * {@code AbstractDataService} valida cada tramo por las anotaciones de los
+     * campos ({@code @ManyToOne}, {@code @OneToOne}) de su clase y sus
+     * superclases, no por el metamodelo de JPA, e ignora las rutas de más de
+     * 3 tramos y las que harían pasar de 24 {@code join} en total.</p>
+     *
+     * <p>Con {@code null} o una lista vacía equivale a
+     * {@link #getDataRows(String, Class, String, String, Map, int, int)}, que
+     * es lo que hace esta implementación por omisión.</p>
+     *
+     * @param <T> tipo del registro.
+     * @param sessionId identificador de la sesión del usuario.
+     * @param type clase de la entidad a consultar.
+     * @param order cláusula de ordenamiento (JPQL).
+     * @param filter cláusula de filtro (JPQL).
+     * @param params parámetros nombrados del filtro.
+     * @param firstRow índice del primer registro a devolver.
+     * @param maxRows cantidad máxima de registros a devolver.
+     * @param fetchAssociations rutas de asociaciones a uno desde {@code type}
+     * que conviene traer cargadas; {@code null} o vacía, ninguna.
+     * @return lista de registros, las mismas y en el mismo orden que sin la
+     * indicación.
+     * @throws Exception si ocurre un error al consultar la base de datos.
+     */
+    default <T extends IDataRow> List<T> getDataRows(String sessionId, Class<T> type, String order, String filter,
+            Map<String, Object> params, int firstRow, int maxRows, List<String> fetchAssociations) throws Exception {
+        return getDataRows(sessionId, type, order, filter, params, firstRow, maxRows);
+    }
+
+    /**
      * Construye la sentencia de selección (JPQL) que se ejecutaría para la
      * entidad, orden y filtro dados.
      *

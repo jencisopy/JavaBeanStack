@@ -22,6 +22,7 @@
 package org.javabeanstack.datactrl;
 
 import org.javabeanstack.error.IErrorInfo;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import org.javabeanstack.data.IDataLink;
@@ -94,6 +95,29 @@ public interface IDataObject <T extends IDataRow>{
      * @return sentencia de filtro.
      */
     public String       getFilterSentence(boolean noMain);
+
+    /**
+     * Construye la sentencia de filtro combinando los filtros aplicados, sin los
+     * filtros adicionales de las claves indicadas y sin modificar el objeto.
+     *
+     * <p>Por omisión, sin claves que excluir es {@link #getFilterSentence(boolean)};
+     * con alguna, lanza {@link UnsupportedOperationException}: la implementación
+     * que registra los filtros adicionales por clave
+     * ({@code AbstractDataObject}) es la que sabe excluirlos.</p>
+     *
+     * @param noMain verdadero para excluir el filtro principal.
+     * @param excludeKeys claves de los filtros adicionales que no entran en la
+     * sentencia; nulo o vacío, ninguna.
+     * @return sentencia de filtro.
+     * @throws UnsupportedOperationException si hay claves que excluir y la
+     * implementación no lo admite.
+     */
+    default String getFilterSentence(boolean noMain, Collection<String> excludeKeys) {
+        if (excludeKeys == null || excludeKeys.isEmpty()) {
+            return getFilterSentence(noMain);
+        }
+        throw new UnsupportedOperationException("getFilterSentence(boolean, Collection)");
+    }
 
     /**
      * Devuelve la cláusula de ordenamiento de la consulta.
