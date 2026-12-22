@@ -22,6 +22,8 @@
  */
 package org.javabeanstack.web.model;
 
+import java.util.Collection;
+
 /**
  * Implementación estándar serializable de {@link IKpiCardModel} con valores por omisión
  * seguros ({@code severity = "neutral"}, {@code active = false} e interactividad
@@ -36,6 +38,31 @@ public class KpiCardModel implements IKpiCardModel {
     /** Severidad visual por omisión cuando no se especifica otra. */
     public static final String DEFAULT_SEVERITY = "neutral";
 
+    /**
+     * Clase CSS de la fila de tarjetas que dice cuántas tiene, para que la hoja de
+     * estilos decida si las opcionales entran en una línea: el prefijo seguido de
+     * la cantidad de tarjetas, solo si alguna es opcional
+     * ({@link IKpiCardModel#isOptional()}). La misma regla para la fila armada
+     * desde el XML y para la lista que arma un controller.
+     *
+     * @param cards tarjetas de la fila, en el orden en que se dibujan; nulo o
+     * vacío, ninguna.
+     * @param classPrefix prefijo de la clase; el nombre lo decide la aplicación.
+     * @return el prefijo seguido de la cantidad, o cadena vacía si ninguna
+     * tarjeta es opcional o falta el prefijo.
+     */
+    public static String rowStyleClass(Collection<? extends IKpiCardModel> cards, String classPrefix) {
+        if (cards == null || cards.isEmpty() || classPrefix == null || classPrefix.isBlank()) {
+            return "";
+        }
+        for (IKpiCardModel card : cards) {
+            if (card != null && card.isOptional()) {
+                return classPrefix.trim() + cards.size();
+            }
+        }
+        return "";
+    }
+
     private String id;
     private String title;
     private String value;
@@ -47,6 +74,8 @@ public class KpiCardModel implements IKpiCardModel {
     private String action;
     private boolean active = false;
     private Boolean clickable;
+    private String refine;
+    private boolean optional = false;
 
     /**
      * Constructor por omisión.
@@ -195,19 +224,48 @@ public class KpiCardModel implements IKpiCardModel {
      *
      * <p>Si se fijó un valor explícito mediante {@link #setClickable(boolean)},
      * prevalece dicho valor; de lo contrario, la tarjeta es clicable cuando tiene
-     * un {@code filter} o un {@code action} no vacío.</p>
+     * un {@code filter} o un {@code action} no vacío, o cuando declara
+     * {@code refine} (también vacío: es la tarjeta que suelta la elegida).</p>
      */
     @Override
     public boolean isClickable() {
         if (clickable != null) {
             return clickable;
         }
-        return (filter != null && !filter.isBlank()) || (action != null && !action.isBlank());
+        return (filter != null && !filter.isBlank()) || (action != null && !action.isBlank())
+                || refine != null;
     }
 
     /** {@inheritDoc} */
     @Override
     public void setClickable(boolean clickable) {
         this.clickable = clickable;
+    }
+    /** {@inheritDoc} */
+    @Override
+    public String getRefine() {
+        return refine;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Se guarda sin espacios a los lados; {@code null} quita el refinamiento.</p>
+     */
+    @Override
+    public void setRefine(String refine) {
+        this.refine = refine == null ? null : refine.trim();
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public boolean isOptional() {
+        return optional;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void setOptional(boolean optional) {
+        this.optional = optional;
     }
 }

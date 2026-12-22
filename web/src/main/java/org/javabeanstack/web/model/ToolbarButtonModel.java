@@ -22,6 +22,8 @@
  */
 package org.javabeanstack.web.model;
 
+import java.util.Locale;
+
 /**
  * Implementación estándar serializable de {@link IToolbarButtonModel} con valores
  * por omisión seguros para la barra de botones declarativa de una grilla.
@@ -50,6 +52,10 @@ public class ToolbarButtonModel implements IToolbarButtonModel {
     private String styleClass = DEFAULT_STYLE_CLASS;
     private String process = DEFAULT_PROCESS;
     private String update = DEFAULT_UPDATE;
+    private String selection;
+    private boolean ajax = true;
+    private String group;
+    private boolean separator = false;
 
     /**
      * Constructor por omisión con valores seguros ({@code visible = true},
@@ -202,5 +208,73 @@ public class ToolbarButtonModel implements IToolbarButtonModel {
     @Override
     public void setUpdate(String update) {
         this.update = (update != null && !update.isBlank()) ? update : DEFAULT_UPDATE;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Si no se fijó con {@link #setSelection(String)}, se deriva de
+     * {@link #isRequireRow()}.</p>
+     */
+    @Override
+    public String getSelection() {
+        if (selection != null) {
+            return selection;
+        }
+        return isRequireRow() ? SELECTION_ONE : SELECTION_NONE;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Acepta {@code "none"}, {@code "one"} o {@code "many"} (sin distinguir
+     * mayúsculas); {@code null} o cualquier otro valor vuelve a derivar la
+     * selección de {@link #isRequireRow()}.</p>
+     */
+    @Override
+    public void setSelection(String selection) {
+        String normalized = selection == null ? null : selection.trim().toLowerCase(Locale.ROOT);
+        if (SELECTION_NONE.equals(normalized) || SELECTION_ONE.equals(normalized)
+                || SELECTION_MANY.equals(normalized)) {
+            this.selection = normalized;
+        } else {
+            this.selection = null;
+        }
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public boolean isAjax() {
+        return ajax;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void setAjax(boolean ajax) {
+        this.ajax = ajax;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public String getGroup() {
+        return group;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void setGroup(String group) {
+        this.group = (group != null && !group.isBlank()) ? group : null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public boolean isSeparator() {
+        return separator;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void setSeparator(boolean separator) {
+        this.separator = separator;
     }
 }
