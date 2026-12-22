@@ -189,7 +189,9 @@ public class ForEachObjsByQueryTest {
      */
     private static IGenericDAO daoOver(Rows rows, Object[] data, Map<String, Object> captured) {
         InvocationHandler handler = (proxy, method, args) -> {
-            if (method.getName().equals("forEachObjsByQuery")) {
+            if (method.getName().equals("forEachObjsByQuery")
+                    || method.getName().equals("forEachObjsByNativeQuery")) {
+                captured.put("method", method.getName());
                 captured.put("sessionId", args[0]);
                 captured.put("query", args[1]);
                 captured.put("params", args[2]);
@@ -290,6 +292,30 @@ public class ForEachObjsByQueryTest {
         assertTrue(rows.closed.get());
     }
 
+    /** El servicio delega la lectura nativa en su DAO, con sus argumentos (CTBDNIT DA28). */
+    @Test
+    public void testDataServiceDelegaLaNativaEnSuDao() throws Exception {
+        Rows rows = new Rows();
+        Map<String, Object> captured = new HashMap<>();
+        AbstractDataService service = new AbstractDataService() {
+        };
+        Field field = AbstractDataService.class.getDeclaredField("dao");
+        field.setAccessible(true);
+        field.set(service, daoOver(rows, new Object[]{new Object[]{1L, "a"}, new Object[]{2L, "b"}}, captured));
+        Map<String, Object> params = new HashMap<>();
+        params.put("idempresa", 1L);
+        List<Object[]> received = new ArrayList<>();
+        long count = service.forEachObjsByNativeQuery("S1", "select v.id, v.nombre from {schema}.tabla v"
+                + " where v.idempresa = :idempresa", params, 0, 500, row -> received.add(row));
+        assertEquals(2, count);
+        assertEquals("forEachObjsByNativeQuery", captured.get("method"));
+        assertEquals("S1", captured.get("sessionId"));
+        assertSame(params, captured.get("params"));
+        assertEquals(500, captured.get("fetchSize"));
+        assertArrayEquals(new Object[]{2L, "b"}, received.get(1));
+        assertTrue(rows.closed.get());
+    }
+
     /** Un doble que no implementa el método nuevo sigue funcionando: rige el default. */
     @Test
     public void testDefaultsDeLasInterfaces() {
@@ -307,5 +333,7 @@ public class ForEachObjsByQueryTest {
                 () -> dao.forEachObjsByQuery("S1", "select o from Region o", null, 0, 0, row -> true));
         assertThrows(UnsupportedOperationException.class,
                 () -> link.forEachObjsByQuery("select o from Region o", null, 0, 0, row -> true));
+        assertThrows(UnsupportedOperationException.class,
+                () -> dao.forEachObjsByNativeQuery("S1", "select 1", null, 0, 0, row -> true));
     }
 }
