@@ -83,7 +83,7 @@ public final class DelimitedTextWriter implements Closeable, Flushable {
     /** Fin de línea de Unix. */
     public static final String LF = "\n";
 
-    private static final char BOM = '﻿';
+    private static final char BOM = '\uFEFF';
 
     private final Writer writer;
     private final String separator;
