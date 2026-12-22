@@ -63,6 +63,59 @@ public class KpiCardModel implements IKpiCardModel {
         return "";
     }
 
+    /**
+     * Rango de una tarjeta: el de {@link #getOptionalRank()} si la tarjeta es
+     * de esta clase; si no, {@code 1} si es opcional y {@code 0} si no lo es.
+     *
+     * @param card tarjeta; nula, {@code 0}.
+     * @return el rango.
+     */
+    static int rankOf(IKpiCardModel card) {
+        if (card == null) {
+            return 0;
+        }
+        if (card instanceof KpiCardModel model) {
+            return model.getOptionalRank();
+        }
+        return card.isOptional() ? 1 : 0;
+    }
+
+    /**
+     * Calcula y fija en cada tarjeta de la fila su
+     * {@link #getOptionalOffset() desplazamiento}: cuántas tarjetas opcionales
+     * de la misma fila tienen un rango mayor que el suyo (las que se ocultan
+     * antes). La tarjeta con desplazamiento {@code 0} se oculta cuando las N
+     * de la fila no entran en una línea; la de desplazamiento {@code d}, cuando
+     * no entran N - d. Con una sola opcional (o con todas del mismo rango) el
+     * desplazamiento es {@code 0} y la fila se dibuja como antes.
+     *
+     * <p>Solo cambia las tarjetas de esta clase; las demás implementaciones de
+     * {@link IKpiCardModel} quedan con desplazamiento {@code 0}.</p>
+     *
+     * @param cards tarjetas de la fila, en el orden en que se dibujan; nulo o
+     * vacío, no hace nada.
+     */
+    public static void applyOptionalOffsets(Collection<? extends IKpiCardModel> cards) {
+        if (cards == null || cards.isEmpty()) {
+            return;
+        }
+        for (IKpiCardModel card : cards) {
+            if (!(card instanceof KpiCardModel model)) {
+                continue;
+            }
+            int rank = rankOf(card);
+            int offset = 0;
+            if (rank > 0) {
+                for (IKpiCardModel other : cards) {
+                    if (rankOf(other) > rank) {
+                        offset++;
+                    }
+                }
+            }
+            model.setOptionalOffset(offset);
+        }
+    }
+
     private String id;
     private String title;
     private String value;
@@ -75,7 +128,9 @@ public class KpiCardModel implements IKpiCardModel {
     private boolean active = false;
     private Boolean clickable;
     private String refine;
-    private boolean optional = false;
+    private int optionalRank = 0;
+    private int optionalOffset = 0;
+    private String hint;
 
     /**
      * Constructor por omisión.
@@ -257,15 +312,111 @@ public class KpiCardModel implements IKpiCardModel {
         this.refine = refine == null ? null : refine.trim();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Es opcional si su {@link #getOptionalRank() rango} es mayor que cero.</p>
+     */
     @Override
     public boolean isOptional() {
-        return optional;
+        return optionalRank > 0;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     *
+     * <p>{@code true} equivale al rango {@code 1} y {@code false} al {@code 0}.</p>
+     */
     @Override
     public void setOptional(boolean optional) {
-        this.optional = optional;
+        this.optionalRank = optional ? 1 : 0;
+    }
+
+    /**
+     * Rango de la tarjeta opcional: {@code 0} si no es opcional; entre las
+     * opcionales de una fila, la de rango menor es la que se muestra primero y
+     * la de rango mayor, la primera que se oculta cuando falta ancho.
+     *
+     * @return el rango, {@code 0} o mayor.
+     */
+    public int getOptionalRank() {
+        return optionalRank;
+    }
+
+    /**
+     * Fija el rango de la tarjeta opcional; un valor negativo vale {@code 0}.
+     *
+     * @param optionalRank rango ({@code 0}: no es opcional).
+     */
+    public void setOptionalRank(int optionalRank) {
+        this.optionalRank = Math.max(0, optionalRank);
+    }
+
+    /**
+     * Desplazamiento de la tarjeta opcional en su fila: cuántas opcionales de
+     * rango mayor la acompañan. Lo calcula {@link #applyOptionalOffsets(Collection)}
+     * cuando se arma la fila; la hoja de estilos lo usa para ocultar la
+     * tarjeta cuando no entran las N de la fila menos ese número.
+     *
+     * @return el desplazamiento, {@code 0} por omisión.
+     */
+    public int getOptionalOffset() {
+        return optionalOffset;
+    }
+
+    /**
+     * Fija el desplazamiento de la tarjeta opcional; un valor negativo vale
+     * {@code 0}.
+     *
+     * @param optionalOffset desplazamiento.
+     */
+    public void setOptionalOffset(int optionalOffset) {
+        this.optionalOffset = Math.max(0, optionalOffset);
+    }
+
+    /**
+     * Ayuda de la tarjeta: el texto que se muestra al pasar el cursor
+     * ({@code title}) y que completa su nombre accesible
+     * ({@link #getAccessibleLabel()}).
+     *
+     * @return la ayuda, o {@code null} si no tiene.
+     */
+    public String getHint() {
+        return hint;
+    }
+
+    /**
+     * Fija la ayuda de la tarjeta; vacía o solo con espacios equivale a
+     * {@code null} (la tarjeta queda sin ayuda).
+     *
+     * @param hint ayuda.
+     */
+    public void setHint(String hint) {
+        this.hint = hint == null || hint.isBlank() ? null : hint.trim();
+    }
+
+    /**
+     * Nombre accesible de una tarjeta con ayuda, para {@code aria-label}: el
+     * título, la cantidad y la ayuda, en ese orden («Rechazados: 1. texto de la
+     * ayuda»). Así el nombre accesible y la ayuda dicen lo mismo.
+     *
+     * @return el nombre accesible, o {@code null} si la tarjeta no tiene ayuda
+     * (queda el nombre accesible de siempre, el texto de la tarjeta).
+     */
+    public String getAccessibleLabel() {
+        if (hint == null) {
+            return null;
+        }
+        StringBuilder label = new StringBuilder();
+        if (title != null && !title.isBlank()) {
+            label.append(title.trim());
+        }
+        if (value != null && !value.isBlank()) {
+            label.append(label.length() > 0 ? ": " : "").append(value.trim());
+        }
+        if (label.length() > 0) {
+            label.append(". ");
+        }
+        return label.append(hint).toString();
     }
 }
