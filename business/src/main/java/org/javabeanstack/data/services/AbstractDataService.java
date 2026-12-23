@@ -2267,6 +2267,31 @@ public abstract class AbstractDataService implements IDataService {
     }
 
     /**
+     * Ejecuta una sentencia SQL nativa en una sola sentencia y recorre su
+     * resultado con un cursor. Delega en el DAO del servicio, por el mismo
+     * motivo que {@link #forEachObjsByQuery}: sin esta delegación regiría la
+     * implementación de la interfaz, que lanza
+     * {@code UnsupportedOperationException}. El cursor necesita una
+     * transacción del que llama (ver
+     * {@code IGenericDAO.forEachObjsByNativeQuery}).
+     *
+     * @param sessionId identificador de la sesión del usuario.
+     * @param queryString sentencia SQL nativa.
+     * @param parameters parámetros nombrados de la sentencia.
+     * @param maxRows cantidad máxima de filas; {@code <= 0} es sin tope.
+     * @param fetchSize filas por viaje del driver; {@code <= 0} no lo indica.
+     * @param consumer receptor de cada fila.
+     * @return cantidad de filas entregadas al consumidor.
+     * @throws Exception si el consumidor lanzó una excepción (envuelta) o si
+     * ocurre un error de acceso a datos.
+     */
+    @Override
+    public long forEachObjsByNativeQuery(String sessionId, String queryString, Map<String, Object> parameters,
+            int maxRows, int fetchSize, IRowConsumer consumer) throws Exception {
+        return dao.forEachObjsByNativeQuery(sessionId, queryString, parameters, maxRows, fetchSize, consumer);
+    }
+
+    /**
      * Devuelve el manejador de eventos del DAO asociado al servicio.
      *
      * @return manejador de eventos.

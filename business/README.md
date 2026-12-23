@@ -62,3 +62,22 @@ Con las unidades de persistencia dinámicas de `DBManagerV20` (`jbs.persistence.
 `@AroundInvoke` de `AbstractDAO` cierra al final de **cada** invocación los `EntityManager` dinámicos del hilo: una
 lectura anidada desde el consumidor cerraría el del recorrido de afuera. Con el modo dinámico apagado (el valor
 por omisión) no aplica.
+
+## Lectura nativa recorrida con cursor: `forEachObjsByNativeQuery`
+
+`IGenericDAO.forEachObjsByNativeQuery(sessionId, sql, parametros, maxRows, fetchSize, consumidor)` es el gemelo
+**nativo** de `forEachObjsByQuery` (agregado el 2026-12-22, plan `CTBDNIT` de Maker, `DA28`): la misma entrega por
+`IRowConsumer`, el mismo cierre del cursor, el mismo transporte de las excepciones del consumidor y los mismos
+`maxRows` y `fetchSize`. La sentencia se arma como en `findByNativeQuery`: admite las constantes de consulta de la
+unidad de persistencia (`{schema}`, `{schemacatalog}`, …) y los parámetros nombrados. Lo implementan `AbstractDAO` y
+`AbstractDataService` (que delega en su DAO); en la interfaz es `default` y lanza `UnsupportedOperationException`.
+
+- **El cursor necesita una transacción del que llama.** Sin transacción, el proveedor puede traer el resultado
+  entero antes de entregar la primera fila, y el recorrido no ahorra memoria. Quien solo lee abre una transacción
+  propia en **otro bean** (por ejemplo, un método `REQUIRES_NEW` con `@TransactionTimeout` explícito), recorre,
+  y la **revierte** al terminar (`setRollbackOnly`); el método del DAO, que es `SUPPORTS`, se une a ella.
+- **Un solo recurso por transacción.** Dentro de esa transacción no se lee ni se escribe en otra unidad de
+  persistencia (por ejemplo, el catálogo): con datasources no XA, enlistar dos recursos falla
+  (`ARJUNA012140` en WildFly).
+- **El consumidor solo convierte cada fila.** Una lectura anidada desde el consumidor tiene las mismas reglas
+  que en `forEachObjsByQuery`; lo que haga falta leer con los resultados se lee después de cerrar el cursor.

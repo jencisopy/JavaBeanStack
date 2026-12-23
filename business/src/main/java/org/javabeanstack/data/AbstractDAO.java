@@ -2337,6 +2337,65 @@ public abstract class AbstractDAO implements IGenericDAO {
     }
 
     /**
+     * Ejecuta una sentencia SQL nativa en una sola sentencia y recorre su
+     * resultado con un cursor, entregando cada fila al consumidor: el gemelo
+     * nativo de {@link #forEachObjsByQuery}. Arma la sentencia como
+     * {@link #findByNativeQuery(String, String, Map)} (las constantes de
+     * consulta de la unidad de persistencia, como {@code {schema}}, y los
+     * parámetros), le aplica {@code setMaxResults} si {@code maxRows > 0} y el
+     * hint {@value #HINT_FETCH_SIZE} si {@code fetchSize > 0}, y recorre
+     * {@code Query.getResultStream()} con
+     * {@link #forEachRow(Stream, int, IRowConsumer)}, que lo cierra en todos los
+     * casos.
+     *
+     * <p><b>El cursor necesita una transacción del que llama.</b> Sin ella, el
+     * proveedor puede traer el resultado entero antes de la primera fila. Con
+     * ella, este método ({@code SUPPORTS}) se une y la conexión queda tomada
+     * mientras dura el recorrido; quien solo lee la revierte al terminar.</p>
+     *
+     * @param sessionId identificador de la sesión del usuario.
+     * @param queryString sentencia SQL nativa.
+     * @param parameters parámetros nombrados de la sentencia.
+     * @param maxRows cantidad máxima de filas; {@code <= 0} es sin tope.
+     * @param fetchSize filas por viaje del driver; {@code <= 0} no pone el hint.
+     * @param consumer receptor de cada fila.
+     * @return cantidad de filas entregadas al consumidor.
+     * @throws RowConsumerException si el consumidor lanzó una excepción; la
+     * original es la causa.
+     * @throws Exception si ocurre un error de acceso a datos.
+     */
+    @Override
+    @TransactionAttribute(TransactionAttributeType.SUPPORTS)
+    public long forEachObjsByNativeQuery(String sessionId,
+            String queryString,
+            Map<String, Object> parameters,
+            int maxRows, int fetchSize,
+            IRowConsumer consumer) throws Exception {
+        LOGGER.debug(Strings.replicate("-", 50));
+        LOGGER.debug("forEachObjsByNativeQuery");
+        if (consumer == null) {
+            throw new IllegalArgumentException("forEachObjsByNativeQuery: consumer es nulo");
+        }
+        IDBLinkInfo dbLinkInfo = getDBLinkInfo(sessionId);
+        String persistUnit = dbLinkInfo != null ? dbLinkInfo.getPersistUnit() : IDBManager.CATALOGO;
+        queryString = Strings.textMerge(queryString, getQueryConstants(persistUnit));
+        LOGGER.debug(queryString);
+
+        EntityManager em = getEntityManager(getEntityManagerId(dbLinkInfo));
+        Query query = em.createNativeQuery(queryString);
+        if (parameters != null && !parameters.isEmpty()) {
+            populateQueryParameters(query, parameters, queryString);
+        }
+        if (maxRows > 0) {
+            query.setMaxResults(maxRows);
+        }
+        if (fetchSize > 0) {
+            query.setHint(HINT_FETCH_SIZE, fetchSize);
+        }
+        return forEachRow(query.getResultStream(), maxRows, consumer);
+    }
+
+    /**
      * Recorre un resultado y entrega cada fila al consumidor; separado del DAO
      * para probarlo sin base ni servidor.
      *

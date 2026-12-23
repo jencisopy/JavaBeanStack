@@ -701,4 +701,48 @@ public interface IGenericDAO extends Serializable {
         throw new UnsupportedOperationException("forEachObjsByQuery");
     }
 
+    /**
+     * Ejecuta una sentencia SQL <b>nativa</b> en una sola sentencia y recorre su
+     * resultado con un cursor, entregando cada fila al consumidor: el gemelo
+     * nativo de {@link #forEachObjsByQuery}, con las mismas reglas
+     * ({@link IRowConsumer}). La sentencia admite las mismas constantes que
+     * {@link #findByNativeQuery(String, String, Map)} ({@code {schema}},
+     * {@code {schemacatalog}}, …).
+     *
+     * <p><b>El cursor necesita una transacción del que llama.</b> Sin ella,
+     * el proveedor puede leer el resultado entero antes de entregar la primera
+     * fila y el recorrido no ahorra memoria; con ella, el método
+     * ({@code SUPPORTS}) se une a la transacción y la conexión queda tomada
+     * mientras dura el recorrido. Quien solo lee abre una transacción propia
+     * (por ejemplo, un método {@code REQUIRES_NEW} de otro bean, con su tope
+     * de tiempo) y la revierte al terminar.</p>
+     *
+     * <p>La implementación de la interfaz lanza
+     * {@link UnsupportedOperationException}; la sobrescriben
+     * {@code AbstractDAO} y {@code AbstractDataService}. Es {@code default}
+     * para no obligar a los dobles de prueba a implementarla.</p>
+     *
+     * @param sessionId identificador de la sesión del usuario.
+     * @param queryString sentencia SQL nativa.
+     * @param parameters parámetros nombrados de la sentencia.
+     * @param maxRows cantidad máxima de filas a entregar; {@code <= 0} es sin
+     * tope.
+     * @param fetchSize filas que el driver trae por viaje (hint
+     * {@code org.hibernate.fetchSize}); {@code <= 0} no lo indica.
+     * @param consumer receptor de cada fila; una sentencia de una sola columna
+     * entrega cada fila como arreglo de un elemento.
+     * @return cantidad de filas entregadas al consumidor (incluida la fila en
+     * la que devolvió {@code false}).
+     * @throws RowConsumerException si el consumidor lanzó una excepción; la
+     * original es la causa.
+     * @throws Exception si ocurre un error de acceso a datos.
+     */
+    default long forEachObjsByNativeQuery(String sessionId,
+            String queryString,
+            Map<String, Object> parameters,
+            int maxRows, int fetchSize,
+            IRowConsumer consumer) throws Exception {
+        throw new UnsupportedOperationException("forEachObjsByNativeQuery");
+    }
+
 }
