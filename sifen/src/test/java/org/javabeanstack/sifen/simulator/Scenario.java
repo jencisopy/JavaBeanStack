@@ -30,6 +30,7 @@ import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
 
 /**
  * Lo que contesta {@link SifenSimulator} a un pedido (plan JBSSIF, §8.6): una respuesta grabada, una
@@ -56,7 +57,7 @@ public final class Scenario {
     private static final String CDC_PLACEHOLDER_DEFAULT = "01801234565001001000000122026112310000000010";
     private static final String DIGEST_PLACEHOLDER_DEFAULT = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
 
-    enum Kind { RESPOND, CUT, DELAY }
+    enum Kind { RESPOND, CUT, DELAY, COMPUTED }
 
     private final Kind kind;
     private final int status;
@@ -68,9 +69,16 @@ public final class Scenario {
     private final Duration delay;
     private final Scenario then;
     private final String description;
+    /** Cuerpo calculado para cada pedido ({@link Kind#COMPUTED}); nulo en los demás. */
+    private final Function<RecordedRequest, String> computed;
 
     private Scenario(Kind kind, int status, String contentType, String body, boolean template, String code,
             String message, Duration delay, Scenario then, String description) {
+        this(kind, status, contentType, body, template, code, message, delay, then, description, null);
+    }
+
+    private Scenario(Kind kind, int status, String contentType, String body, boolean template, String code,
+            String message, Duration delay, Scenario then, String description, Function<RecordedRequest, String> computed) {
         this.kind = kind;
         this.status = status;
         this.contentType = contentType;
@@ -81,6 +89,12 @@ public final class Scenario {
         this.delay = delay;
         this.then = then;
         this.description = description;
+        this.computed = computed;
+    }
+
+    private static Scenario computed(Function<RecordedRequest, String> body, String description) {
+        return new Scenario(Kind.COMPUTED, 200, SOAP, null, false, null, null, null, null, description,
+                Objects.requireNonNull(body, "body"));
     }
 
     private static Scenario respond(int status, String contentType, String body, String description) {
@@ -117,6 +131,27 @@ public final class Scenario {
     public static Scenario approved() {
         return new Scenario(Kind.RESPOND, 200, SOAP, read(RESOURCES + "receive-de-approved.xml"), true, null, null,
                 null, null, "recepción aprobada (0260)");
+    }
+
+    /**
+     * DE aprobado (0260) como {@link #approved()}, pero con un {@code dProtAut} <b>propio</b>, distinto en cada
+     * respuesta, de 1 a 10 dígitos (el mismo generador de protocolos que el 0362 numerado de
+     * {@link SimulatedBatches}). Es el escenario por omisión de la recepción en el modo numerado. Lanza
+     * {@link IllegalStateException} si la respuesta grabada ya no trae el protocolo fijo que reemplaza.
+     *
+     * @return el escenario.
+     */
+    public static Scenario approvedNumbered() {
+        Scenario base = approved();
+        String fijo = "<ns2:dProtAut>" + AUTHORIZATION_PROTOCOL + "</ns2:dProtAut>";
+        return computed(r -> {
+            String xml = new String(base.bodyFor(r), StandardCharsets.UTF_8);
+            if (!xml.contains(fijo)) {
+                //M5-31: si la respuesta grabada cambia, que se note en vez de volver al protocolo fijo en silencio
+                throw new IllegalStateException("approvedNumbered: receive-de-approved.xml ya no trae " + fijo);
+            }
+            return xml.replace(fijo, "<ns2:dProtAut>" + SimulatedBatches.nextProtocol() + "</ns2:dProtAut>");
+        }, "recepción aprobada con protocolo propio (0260)");
     }
 
     /** @return DE rechazado con el código real 1107 (timbrado), con el CDC y el digest del DE recibido. */
@@ -179,6 +214,36 @@ public final class Scenario {
         return resource(200, "receive-batch-received.xml");
     }
 
+    /**
+     * Lote recibido (0300) con un {@code dProtConsLote} <b>propio</b>, distinto en cada recepción, registrado con los
+     * CDC del pedido en {@link SimulatedBatches#shared()}. Va con {@link #batchQueryByNumber()}, que contesta por
+     * ese número. Es el escenario por omisión del modo numerado ({@link SifenSimulator#NUMBERED_PROPERTY}).
+     *
+     * <pre>{@code
+     * sim.on(SimulatedService.RECEIVE_BATCH, Scenario.batchReceivedNumbered());
+     * sim.on(SimulatedService.QUERY_BATCH, Scenario.batchQueryByNumber());
+     * BatchSendResult a = sifen.sendBatch(List.of(x, y));      // a.getBatchNumber() != b.getBatchNumber()
+     * BatchSendResult b = sifen.sendBatch(List.of(z));
+     * sifen.queryBatch(a.getBatchNumber());                    // 0362 con x e y; queryBatch("1") da 0360
+     * }</pre>
+     *
+     * @return el escenario.
+     */
+    public static Scenario batchReceivedNumbered() {
+        return batchReceivedNumbered(SimulatedBatches.shared());
+    }
+
+    /**
+     * {@link #batchReceivedNumbered()} con un registro propio (para aislar una prueba).
+     *
+     * @param batches registro de lotes.
+     * @return el escenario.
+     */
+    public static Scenario batchReceivedNumbered(SimulatedBatches batches) {
+        Objects.requireNonNull(batches, "batches");
+        return computed(batches::received, "lote recibido con número propio (0300)");
+    }
+
     /** @return lote no encolado (0301). */
     public static Scenario batchNotQueued() {
         return resource(200, "receive-batch-not-queued.xml");
@@ -221,6 +286,30 @@ public final class Scenario {
     /** @return lote en procesamiento (0361). */
     public static Scenario batchInProcess() {
         return resource(200, "query-batch-in-process.xml");
+    }
+
+    /**
+     * Consulta de lote <b>por número</b> contra {@link SimulatedBatches#shared()}: 0360 si el número no es de un lote
+     * recibido con {@link #batchReceivedNumbered()}; si lo es, 0362 con un resultado aprobado (0260) y un
+     * {@code dProtAut} propio por cada CDC de ese lote.
+     *
+     * @return el escenario.
+     */
+    public static Scenario batchQueryByNumber() {
+        return batchQueryByNumber(SimulatedBatches.shared(), true);
+    }
+
+    /**
+     * Consulta de lote por número con un registro propio.
+     *
+     * @param batches   registro de lotes.
+     * @param completed {@code true}: 0362 con los CDC del lote; {@code false}: 0361 (en procesamiento).
+     * @return el escenario; con un número desconocido, 0360 en los dos casos.
+     */
+    public static Scenario batchQueryByNumber(SimulatedBatches batches, boolean completed) {
+        Objects.requireNonNull(batches, "batches");
+        return computed(r -> batches.query(r, completed), completed ? "consulta de lote por número (0360/0362)"
+                : "consulta de lote por número (0360/0361)");
     }
 
     /** @return lote concluido (0362) con un DE aprobado. */
@@ -415,6 +504,9 @@ public final class Scenario {
      * @return el cuerpo en UTF-8.
      */
     byte[] bodyFor(RecordedRequest request) {
+        if (kind == Kind.COMPUTED) {
+            return computed.apply(request).getBytes(StandardCharsets.UTF_8);
+        }
         String b = body;
         if (template) {
             String cdc = request.getCdc();

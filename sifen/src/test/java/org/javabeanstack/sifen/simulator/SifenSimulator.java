@@ -97,6 +97,15 @@ import org.javabeanstack.sifen.core.SifenConfig;
  *
  * <p>El servidor exige certificado de cliente (TLS mutuo, como SIFEN), acepta cualquiera y lo registra
  * en cada {@link RecordedRequest}: es lo que permite comprobar qué certificado usó cada empresa.</p>
+ *
+ * <p><b>Modo numerado</b> ({@value #NUMBERED_PROPERTY}{@code =true}): los escenarios por omisión de la recepción
+ * de lote, la consulta de lote y la recepción de un DE pasan a {@link Scenario#batchReceivedNumbered()},
+ * {@link Scenario#batchQueryByNumber()} y {@link Scenario#approvedNumbered()}: cada lote recibe un
+ * {@code dProtConsLote} propio, la consulta contesta por ese número (0360 si no existe, 0362 con los CDC del
+ * lote) y cada documento aprobado trae un {@code dProtAut} propio. Sirve para pruebas con una aplicación real,
+ * donde varios lotes conviven; sin la propiedad, los escenarios por omisión son los fijos de siempre
+ * ({@link Scenario#BATCH_NUMBER}, {@link Scenario#AUTHORIZATION_PROTOCOL}). Se lee al levantar el simulador y en
+ * cada {@link #reset()}.</p>
  */
 public final class SifenSimulator implements AutoCloseable {
     /** Contraseña de los almacenes desechables del simulador. */
@@ -110,6 +119,8 @@ public final class SifenSimulator implements AutoCloseable {
     /** Id del CSC público de desarrollo. */
     public static final String DEV_CSC_ID = "0001";
 
+    /** Propiedad de sistema que enciende el modo numerado de los escenarios por omisión. */
+    public static final String NUMBERED_PROPERTY = "jbs.sifen.simulator.numbered";
     private static final String CERTS = "org/javabeanstack/sifen/simulator/certificates/";
     private static final String[] TRUST_PROPERTIES = {"javax.net.ssl.trustStore", "javax.net.ssl.trustStorePassword",
         "javax.net.ssl.trustStoreType"};
@@ -321,12 +332,15 @@ public final class SifenSimulator implements AutoCloseable {
     private void resetScenarios() {
         defaults.clear();
         queued.clear();
-        defaults.put(key("", SimulatedService.RECEIVE_DE), Scenario.approved());
-        defaults.put(key("", SimulatedService.RECEIVE_BATCH), Scenario.batchReceived());
+        boolean numbered = Boolean.parseBoolean(System.getProperty(NUMBERED_PROPERTY));
+        defaults.put(key("", SimulatedService.RECEIVE_DE), numbered ? Scenario.approvedNumbered() : Scenario.approved());
+        defaults.put(key("", SimulatedService.RECEIVE_BATCH),
+                numbered ? Scenario.batchReceivedNumbered() : Scenario.batchReceived());
         defaults.put(key("", SimulatedService.EVENT), Scenario.eventRegistered());
         defaults.put(key("", SimulatedService.QUERY_DE), Scenario.deFound());
         defaults.put(key("", SimulatedService.QUERY_RUC), Scenario.rucFound());
-        defaults.put(key("", SimulatedService.QUERY_BATCH), Scenario.batchCompleted());
+        defaults.put(key("", SimulatedService.QUERY_BATCH),
+                numbered ? Scenario.batchQueryByNumber() : Scenario.batchCompleted());
     }
 
     // ------------------------------------------------------------------ pedidos recibidos
