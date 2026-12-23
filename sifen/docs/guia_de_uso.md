@@ -44,7 +44,7 @@ promueve a estable en una versión posterior, con evidencia de uso.
 <dependency>
     <groupId>org.javabeanstack</groupId>
     <artifactId>jbs-bom</artifactId>
-    <version>2.2.0-SNAPSHOT</version>
+    <version>2.2.0</version>
     <type>pom</type>
     <scope>import</scope>
 </dependency>
@@ -2362,7 +2362,7 @@ de transporte. Permite probar la aplicación **sin red, sin SIFEN y sin el certi
 <dependency>
     <groupId>org.javabeanstack</groupId>
     <artifactId>jbs-sifen</artifactId>
-    <version>2.2.0-SNAPSHOT</version>   <!-- obligatoria: el BOM gestiona jbs-sifen sin clasificador -->
+    <version>2.2.0</version>   <!-- obligatoria: el BOM gestiona jbs-sifen sin clasificador -->
     <classifier>tests</classifier>
     <scope>test</scope>
 </dependency>

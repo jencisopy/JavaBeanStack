@@ -205,7 +205,7 @@ deben correr en paralelo con otras que dependan del almacén de confianza.
 <dependency>
     <groupId>org.javabeanstack</groupId>
     <artifactId>jbs-sifen</artifactId>
-    <version>2.2.0-SNAPSHOT</version>   <!-- la del jbs-bom importado; obligatoria: el BOM gestiona jbs-sifen sin clasificador -->
+    <version>2.2.0</version>   <!-- la del jbs-bom importado; obligatoria: el BOM gestiona jbs-sifen sin clasificador -->
     <classifier>tests</classifier>
     <scope>test</scope>
 </dependency>
