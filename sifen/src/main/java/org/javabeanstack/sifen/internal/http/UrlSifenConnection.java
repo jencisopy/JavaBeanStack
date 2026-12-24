@@ -244,10 +244,11 @@ final class UrlSifenConnection implements SifenConnection {
                 throw SifenException.of(auth == null ? ErrorCode.JBS_CONEX_02 : ErrorCode.JBS_CONEX_11,
                         "HTTP 407 del proxy " + quien + credentialNote(auth, url), null, quien);
             }
+            ErrorCode porEstado = errorOf(estado);
             if (estado >= 300 && estado < 400) {
                 // E5-01: la línea base seguía la redirección como GET y terminaba en el portal (JBS-CONEX-10); con
-                // el envío de largo fijo llega el 3xx tal cual: SIFEN no redirige, es un proxy o un portal cautivo
-                throw SifenException.of(ErrorCode.JBS_CONEX_10, "HTTP " + estado + " hacia "
+                // el envío de largo fijo llega el 3xx tal cual: contestó un proxy, un portal cautivo o el propio SIFEN
+                throw SifenException.of(porEstado, "HTTP " + estado + " hacia "
                         + connection.getHeaderField("Location"), null, estado);
             }
             InputStream inputStream = soapResponse.isRequestSuccessful() ? connection.getInputStream()
@@ -261,8 +262,7 @@ final class UrlSifenConnection implements SifenConnection {
                 soapResponse.setRawData(new byte[0]);
                 String detalle = "HTTP " + estado + ", respuesta de más de " + ResponseEnvelope.MAX_BYTES + " bytes";
                 if (estado >= 400) {
-                    throw SifenException.of(estado >= 500 ? ErrorCode.JBS_CONEX_09 : ErrorCode.JBS_CONEX_08, detalle, null,
-                            estado);
+                    throw SifenException.of(porEstado, detalle, null, estado);
                 }
                 throw SifenException.of(ErrorCode.JBS_RESP_09, detalle, null,
                         String.valueOf(ResponseEnvelope.MAX_BYTES));
@@ -271,8 +271,7 @@ final class UrlSifenConnection implements SifenConnection {
 
             if (readData.length == 0) {
                 if (estado >= 400) {
-                    throw SifenException.of(estado >= 500 ? ErrorCode.JBS_CONEX_09 : ErrorCode.JBS_CONEX_08,
-                            "HTTP " + estado + " sin cuerpo", null, estado);
+                    throw SifenException.of(porEstado, "HTTP " + estado + " sin cuerpo", null, estado);
                 }
                 throw SifenException.ofResponse(ErrorCode.JBS_RESP_02, "HTTP " + estado + " sin cuerpo", null);
             }
@@ -281,8 +280,7 @@ final class UrlSifenConnection implements SifenConnection {
                 // §7.2.8: el sobre se lee con la fábrica de respuestas de la librería, sin SAAJ
                 recibido = ResponseEnvelope.read(readData);
             } catch (ParserConfigurationException | SAXException | IOException | RuntimeException e) {
-                ErrorCode codigo = estado >= 500 ? ErrorCode.JBS_CONEX_09
-                        : estado >= 400 ? ErrorCode.JBS_CONEX_08 : ErrorCode.JBS_CONEX_10;
+                ErrorCode codigo = estado >= 400 ? porEstado : ErrorCode.JBS_CONEX_10;
                 throw SifenException.of(codigo, "HTTP " + estado + ", cuerpo no SOAP: " + inicio(readData), e, estado);
             }
             soapResponse.setSoapResponse(recibido);
@@ -310,6 +308,27 @@ final class UrlSifenConnection implements SifenConnection {
                 connection.disconnect();
             }
         }
+    }
+
+    /**
+     * Código de un estado HTTP que no es el de una respuesta del servicio; lo comparte el diagnóstico de conexión
+     * ({@link ConnectionProbe}). El 407 no pasa por acá: es del proxy y su código depende de la credencial.
+     *
+     * @param status estado HTTP; negativo si la respuesta no lo trae.
+     * @return el código; {@code null} si el estado es bueno ({@link SOAPResponse#isSuccessful(int)}).
+     */
+    static ErrorCode errorOf(int status) {
+        if (SOAPResponse.isSuccessful(status)) {
+            return null;
+        }
+        if (status >= 500) {
+            return ErrorCode.JBS_CONEX_09;
+        }
+        if (status >= 400) {
+            return ErrorCode.JBS_CONEX_08;
+        }
+        // otro 2xx o sin estado: el JDK no entrega cuerpo y el pedido lo toma por una respuesta vacía
+        return status >= 300 ? ErrorCode.JBS_CONEX_10 : ErrorCode.JBS_RESP_02;
     }
 
     /**

@@ -62,7 +62,12 @@ import org.javabeanstack.sifen.internal.util.SifenUtil;
  *   <li>{@value #TLS}: sin proxy, el saludo TLS con el certificado de cliente de la conexión
  *       ({@code JBS-CERT-*} si no se carga, {@code JBS-CONEX-06} si el saludo falla);</li>
  *   <li>{@value #HTTP}: un {@code GET} del WSDL de la consulta de RUC por el mismo camino que un pedido
- *       (proxy, TLS, tiempos); cualquier respuesta HTTP cuenta como etapa superada: SIFEN respondió.</li>
+ *       (proxy, TLS, tiempos), sin seguir redirecciones. La etapa se da por superada con los estados que
+ *       el pedido real toma por buenos (200 y 202) y con ningún otro (plan MKSIF, I5-56). Los demás
+ *       llevan el código que daría el pedido: 407 es del proxy ({@code JBS-CONEX-02}/{@code JBS-CONEX-11}),
+ *       3xx {@code JBS-CONEX-10}, 4xx {@code JBS-CONEX-08}, 5xx {@code JBS-CONEX-09}, y otro 2xx o una
+ *       respuesta sin estado, {@code JBS-RESP-02} ({@code UrlSifenConnection.errorOf}). No se mira el
+ *       contenido: una página ajena con estado 200 pasa.</li>
  * </ol>
  * <p>Con TLS 1.3 el cliente da por terminado el saludo antes de que el servidor revise su certificado:
  * un certificado de cliente rechazado puede pasar la etapa {@value #TLS} y fallar en {@value #HTTP}.
@@ -225,8 +230,10 @@ public final class ConnectionProbe {
                 // §10.7 (I10-22): con credencial configurada, el mismo código que la operación (JBS-CONEX-11)
                 return failed(HTTP, t, auth == null ? ErrorCode.JBS_CONEX_02 : ErrorCode.JBS_CONEX_11, proxyText(proxy));
             }
-            LOGGER.debug("Diagnóstico: HTTP {} de {}", estado, url.getHost());
-            return ConnectionDiagnosis.Step.ok(HTTP, ms(t));
+            LOGGER.debug("Diagnóstico: HTTP {} de {}, Location: {}", estado, url.getHost(), c.getHeaderField("Location"));
+            ErrorCode porEstado = UrlSifenConnection.errorOf(estado);
+            return porEstado == null ? ConnectionDiagnosis.Step.ok(HTTP, ms(t))
+                    : failed(HTTP, t, porEstado, String.valueOf(estado));
         } catch (SifenException e) {
             return ConnectionDiagnosis.Step.failed(HTTP, ms(t), e.getCode(), e.getUserMessage());
         } catch (IOException e) {
