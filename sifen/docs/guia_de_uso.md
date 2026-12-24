@@ -2104,8 +2104,8 @@ con una fila (`Step`) por etapa: `CONFIG` (la URL base es absoluta y `https`), `
 pide el WSDL de la consulta de RUC y, desde la 2.3.0, solo se da por superada con un estado 200 o 202.
 Con otro estado falla con el código que daría un pedido: 407 es del proxy (`JBS-CONEX-02` o
 `JBS-CONEX-11`), una redirección `JBS-CONEX-10`, 4xx `JBS-CONEX-08`, 5xx `JBS-CONEX-09`, y otro 2xx o
-una respuesta sin estado `JBS-RESP-02`. No mira el contenido: la página de un portal que contesta 200
-pasa. Junto con `validateConfig()` y `getCertificateInfo()`, alcanza para una pantalla de diagnóstico por
+una respuesta sin estado `JBS-RESP-02`. Con 200 o 202 mira además el contenido: si no es la descripción
+del servicio (WSDL) ni un mensaje SOAP, como la página de un portal, falla con `JBS-CONEX-10`. Junto con `validateConfig()` y `getCertificateInfo()`, alcanza para una pantalla de diagnóstico por
 empresa.
 El detalle por etapa es **PROVISIONAL**.
 
@@ -2324,8 +2324,9 @@ cambio de certificado, el contexto TLS se rearma sin reiniciar la JVM.
   `sifen.reintentos.max` veces. Por omisión es **0** (sin reintentos). El tope es 10 y se
   **recomienda 3**: con 2, una de cada veinte consultas de RUC en SIFEN-test se quedó sin respuesta.
 - **Qué se reintenta**: las fallas rápidas de transporte, que un intento nuevo con un socket y un
-  contexto TLS nuevos puede salvar. Son `JBS-CONEX-03` (conexión rechazada), `JBS-CONEX-06` (TLS),
-  `JBS-CONEX-07` (corte) y `JBS-CONEX-09` (HTTP 5xx sin SOAP). En `queryRuc`, también
+  contexto TLS nuevos puede salvar. Son `JBS-CONEX-03` (conexión rechazada o sin ruta de red),
+  `JBS-CONEX-06` (TLS), `JBS-CONEX-07` (corte) y `JBS-CONEX-09` (HTTP 5xx sin SOAP, también el de un proxy
+  que no pudo abrir el túnel hacia SIFEN). En `queryRuc`, también
   `JBS-RESP-02` con 0160, 0161 o 0162.
 - **Qué no se reintenta**: los tiempos agotados (`JBS-CONEX-04/05`), porque repetirlos multiplica el
   tiempo que espera el usuario; tampoco el DNS, el proxy, un 4xx, un `soap:Fault` ni un rechazo.

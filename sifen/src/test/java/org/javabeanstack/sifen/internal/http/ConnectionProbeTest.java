@@ -106,6 +106,33 @@ public class ConnectionProbeTest {
         Assertions.assertEquals("JBS-CONEX-03", ConnectionProbe.firstFailure(d).orElseThrow());
     }
 
+    /** I5-99 (plan MKSIF, D144): sin ruta de red, como el pedido. */
+    @Test
+    public void sinRutaDeRed() {
+        SifenConfig c = cfg();
+        c.setBaseUrl("https://" + SifenConnectionTest.SIN_RUTA);
+        ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(), "15");
+        Assertions.assertEquals(List.of("CONFIG", "DNS", "TCP"), nombres(d));
+        Assertions.assertEquals("JBS-CONEX-03", ConnectionProbe.firstFailure(d).orElseThrow(), "antes: JBS-CONEX-07: " + d);
+    }
+
+    /** I5-100 (plan MKSIF, D144): el proxy contesta un error al abrir el túnel, como el pedido. */
+    @ParameterizedTest
+    @CsvSource({"502,JBS-CONEX-09", "503,JBS-CONEX-09", "504,JBS-CONEX-09", "403,JBS-CONEX-02", "407,JBS-CONEX-02"})
+    public void elProxyNoAbreElTunel(int estado, String codigo) throws Exception {
+        try (ServidoresFase5.Crudo proxy = SifenConnectionTest.proxyQueContesta(estado)) {
+            SifenConfig c = cfg();
+            c.setProxyHost("127.0.0.1");
+            c.setProxyPort(proxy.puerto());
+            ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(), "16");
+            Assertions.assertEquals(List.of("CONFIG", "PROXY", "HTTP"), nombres(d));
+            ConnectionDiagnosis.Step http = d.getSteps().get(2);
+            Assertions.assertEquals(codigo, http.getCode(), d.toString());
+            Assertions.assertTrue(http.getMessage().contains(estado >= 500 ? "HTTP " + estado : "127.0.0.1:" + proxy.puerto()),
+                    http.getMessage());
+        }
+    }
+
     @Test
     public void certificadoQueNoExiste() {
         SifenConfig c = cfg();
@@ -239,15 +266,44 @@ public class ConnectionProbeTest {
         }
     }
 
-    /** I5-56: los estados que el pedido real da por buenos ({@code SOAPResponse.isRequestSuccessful}). */
+    /**
+     * I5-56: los estados que el pedido real da por buenos ({@code SOAPResponse.isRequestSuccessful}), con lo que
+     * contesta el servicio (I5-107): su descripción (WSDL) o un mensaje SOAP.
+     */
     @ParameterizedTest
-    @ValueSource(ints = {200, 202})
-    public void estadoDelServicio(int estado) throws Exception {
+    @CsvSource(delimiter = '|', value = {
+        "200|<definitions/>", "202|<definitions/>",
+        "200|<?xml version='1.0' encoding='UTF-8'?><wsdl:definitions xmlns:wsdl='http://schemas.xmlsoap.org/wsdl/'/>",
+        "200|<?xml version='1.0'?> <!-- <html> generado --> <wsdl:definitions xmlns:wsdl='x' name='sin cierre'>",
+        "200|<env:Envelope xmlns:env='http://www.w3.org/2003/05/soap-envelope'><env:Body/></env:Envelope>"})
+    public void contestaElServicio(int estado, String cuerpo) throws Exception {
+        ConnectionDiagnosis d = diagnosticar(estado, cuerpo);
+        Assertions.assertTrue(d.isOk(), d.toString());
+    }
+
+    /**
+     * I5-107 (plan MKSIF, D147): con un estado bueno, lo que no es del servicio tampoco da la etapa por superada: el
+     * pedido real contestaría {@code JBS-CONEX-10}, y la pantalla no puede decir «OK» mientras los envíos fallan.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "200|<html><body>Ingrese su usuario</body></html>", "202|<html><body>pagina</body></html>",
+        "200|<!DOCTYPE html><html><body>definitions</body></html>",
+        "200|<!-- <definitions/> --><html/>", "200|<rss version='2.0'/>", "200|<definitionsX/>",
+        "200|{'definitions': 1}", "200|en mantenimiento", "200|''"})
+    public void contestaOtroConEstadoBueno(int estado, String cuerpo) throws Exception {
+        ConnectionDiagnosis d = diagnosticar(estado, cuerpo);
+        Assertions.assertEquals("JBS-CONEX-10", ConnectionProbe.firstFailure(d).orElse("ninguna falla"), d.toString());
+        ConnectionDiagnosis.Step http = d.getSteps().get(3);
+        Assertions.assertEquals("HTTP", http.getName());
+        Assertions.assertTrue(http.getMessage().contains("HTTP " + estado), http.getMessage());
+    }
+
+    private static ConnectionDiagnosis diagnosticar(int estado, String cuerpo) throws Exception {
         try (ServidoresFase5.Crudo destino = new ServidoresFase5.Crudo(n -> ServidoresFase5.Accion.RESPONDER,
-                respuesta("HTTP/1.1 " + estado + " X", "", "<definitions/>"))) {
+                respuesta("HTTP/1.1 " + estado + " X", "", cuerpo))) {
             SifenConfig c = haciaElCrudo(destino);
-            ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(), "12");
-            Assertions.assertTrue(d.isOk(), d.toString());
+            return ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(), "12");
         }
     }
 
@@ -272,17 +328,18 @@ public class ConnectionProbeTest {
     }
 
     /**
-     * M5-41 (plan MKSIF, D136): un {@code JBS-CONEX-10} puede venir de un proxy, de un portal o del propio
-     * SIFEN (contestó un 302 desde su host): el texto nombra a los tres y no afirma cuál fue.
+     * M5-41 y D145 (plan MKSIF): un {@code JBS-CONEX-10} no dice quién contestó. El texto no lo afirma y no
+     * nombra a un proxy, que puede no existir: los rechazos del proxy son {@code JBS-CONEX-02} y {@code 11}.
      */
     @Test
     public void elTextoDeConex10NoAfirmaQuienContesto() {
         String mensaje = ErrorCode.JBS_CONEX_10.message(302);
         String accion = ErrorCode.JBS_CONEX_10.getAction();
         for (String t : List.of(mensaje, accion)) {
-            Assertions.assertTrue(t.contains("proxy") && t.contains("propio SIFEN"), t);
+            Assertions.assertFalse(t.contains("proxy") || t.contains("portal") || t.contains("filtro"), t);
             Assertions.assertFalse(t.contains("no es de SIFEN") || t.contains("en lugar de SIFEN"), t);
         }
+        Assertions.assertTrue(accion.contains("DNIT"), accion);
         Assertions.assertTrue(mensaje.contains("HTTP 302"), mensaje);
         Assertions.assertTrue(accion.contains("resolve"), "en un envío, resolver y no reenviar: " + accion);
     }

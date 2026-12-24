@@ -26,6 +26,8 @@ import jakarta.xml.soap.SOAPException;
 import java.io.EOFException;
 import java.io.IOException;
 import java.net.ConnectException;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
@@ -71,6 +73,49 @@ public class TraductorExcepcionesTest {
         Assertions.assertEquals(ErrorCode.JBS_CONEX_07, red(new EOFException()).get());
         Assertions.assertEquals(ErrorCode.JBS_CONEX_10, red(new SOAPException("no es SOAP")).get());
         Assertions.assertEquals(ErrorCode.JBS_CONEX_07, red(new IOException("otra")).get(), "fallback: resultado desconocido");
+    }
+
+    /**
+     * I5-99 (plan MKSIF, D144): sin ruta el JDK lanza {@code SocketException}, la misma clase que en un corte, y su
+     * texto es el del sistema operativo, que puede venir traducido: lo que cuenta es que la lanzó
+     * {@code Socket.connect}.
+     */
+    @Test
+    public void sinRutaNoEsUnCorte() throws Exception {
+        SocketException sinRuta;
+        try (Socket s = new Socket()) {
+            // TCP no conecta con la dirección de difusión: el sistema la rechaza sin mandar nada a la red
+            sinRuta = Assertions.assertThrows(SocketException.class,
+                    () -> s.connect(new InetSocketAddress("255.255.255.255", 443), 2000));
+        }
+        SocketException traducida = new SocketException("La red es inaccesible");
+        traducida.setStackTrace(sinRuta.getStackTrace());
+        SocketException corte = new SocketException("Connection reset");
+        for (Throwable t : List.of(sinRuta, traducida, new SocketException("envoltorio").initCause(sinRuta))) {
+            Assertions.assertEquals(ErrorCode.JBS_CONEX_03, red(t).get(), t.toString());
+            Assertions.assertEquals(ErrorCode.JBS_CONEX_02, proxy(t).get(), "el que no tiene ruta es el proxy: " + t);
+        }
+        Assertions.assertEquals(ErrorCode.JBS_CONEX_07, red(corte).get());
+        Assertions.assertTrue(proxy(corte).isEmpty(), "un corte por el túnel no es del proxy");
+    }
+
+    /** I5-100 (plan MKSIF, D144): un 5xx al abrir el túnel no es un rechazo del proxy; los demás estados, sí. */
+    @Test
+    public void elTunelCon5xxNoCulpaAlProxy() {
+        for (String estado : List.of("500 X", "502 Bad Gateway", "503 Service Unavailable", "504 Gateway Timeout")) {
+            Assertions.assertEquals(ErrorCode.JBS_CONEX_09, red(tunel(estado)).get(), estado);
+        }
+        for (String estado : List.of("403 Forbidden", "405 X", "407 Proxy Authentication Required", "302 Found", "403 puerto 502")) {
+            Assertions.assertEquals(ErrorCode.JBS_CONEX_02, red(tunel(estado)).get(), estado);
+        }
+    }
+
+    private static IOException tunel(String estado) {
+        return new IOException("Unable to tunnel through proxy. Proxy returns \"HTTP/1.1 " + estado + "\"");
+    }
+
+    private static Optional<ErrorCode> proxy(Throwable t) {
+        return ExceptionTranslator.translate(t, ExceptionTranslator.Stage.PROXY_CONNECT);
     }
 
     @Test
