@@ -1952,6 +1952,42 @@ if (q.getStatus() == BatchStatus.COMPLETED) {
     `JBS-CONEX-07`, con su espera. Por omisión es 0: sin reintentos, el corte llega a la aplicación.
   - La librería todavía no tiene una pausa ni un reintento propios para este caso.
 
+### Leer un CDC sin el XML: `CdcParts`
+
+`CdcParts.parse(cdc)` separa las partes de un CDC. Sirve cuando se tiene solo el CDC de un documento, por
+ejemplo el que se copió de un KuDE. Solo lee el texto: no consulta a SIFEN ni necesita un cliente o un
+certificado, y **no** dice si el documento existe o está aprobado (para eso está `queryDE`).
+
+```java
+Optional<CdcParts> parts = CdcParts.parse("01801234565001001000000122026112310000000010");
+if (parts.isEmpty()) {
+    // el CDC está mal formado: pedirlo otra vez
+} else {
+    CdcParts p = parts.get();
+    p.getDocumentType();     // TTiDE.FACTURA_ELECTRONICA
+    p.getIssuerRuc();        // "80123456", sin dígito verificador
+    p.getIssuerDv();         // "5"
+    p.getEstablishment();    // "001"
+    p.getIssuePoint();       // "001"
+    p.getNumber();           // "0000001"
+    p.getTaxpayerType();     // TiTipCont.PERSONA_JURIDICA
+    p.getIssueDate();        // 2026-11-23
+    p.getEmissionType();     // TTipEmi.NORMAL
+    p.getSecurityCode();     // "000000001"
+}
+```
+
+- **No lanza.** El resultado es vacío si el CDC es nulo, no tiene 44 dígitos, su dígito verificador no
+  corresponde, el RUC son todos ceros, la fecha no existe en el calendario o el tipo de documento, de
+  contribuyente o de emisión no es uno del MT.
+- **`parse` no limpia el texto**: un CDC con espacios o guiones da vacío. Si lo copió o lo tecleó una persona,
+  se limpia antes: `CdcParts.parse(CdcParts.clean(texto))`. `clean` quita espacios (también el espacio duro de
+  los PDF), saltos de línea, guiones y signos invisibles; una letra o un punto quedan, y `parse` los rechaza.
+- `getIssuerRuc()` va **sin los ceros** con que el CDC completa el RUC a ocho dígitos: `1234567` y no
+  `01234567`. Así se compara directamente con el RUC de un proveedor.
+- El CDC **no trae** el timbrado, los importes, la hora de emisión ni el receptor. Con el CDC solo no se puede
+  saber a quién se emitió el documento.
+
 ### Eventos: `cancel`, `invalidateNumbers` y `sendEvents`
 
 ```java
