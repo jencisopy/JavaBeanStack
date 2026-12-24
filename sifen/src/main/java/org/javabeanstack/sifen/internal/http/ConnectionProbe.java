@@ -66,8 +66,9 @@ import org.javabeanstack.sifen.internal.util.SifenUtil;
  *       el pedido real toma por buenos (200 y 202) y con ningún otro (plan MKSIF, I5-56). Los demás
  *       llevan el código que daría el pedido: 407 es del proxy ({@code JBS-CONEX-02}/{@code JBS-CONEX-11}),
  *       3xx {@code JBS-CONEX-10}, 4xx {@code JBS-CONEX-08}, 5xx {@code JBS-CONEX-09}, y otro 2xx o una
- *       respuesta sin estado, {@code JBS-RESP-02} ({@code UrlSifenConnection.errorOf}). No se mira el
- *       contenido: una página ajena con estado 200 pasa.</li>
+ *       respuesta sin estado, {@code JBS-RESP-02} ({@code UrlSifenConnection.errorOf}); un 5xx del proxy al
+ *       abrir el túnel también es {@code JBS-CONEX-09}. No se mira el contenido: una página ajena con estado
+ *       200 pasa.</li>
  * </ol>
  * <p>Con TLS 1.3 el cliente da por terminado el saludo antes de que el servidor revise su certificado:
  * un certificado de cliente rechazado puede pasar la etapa {@value #TLS} y fallar en {@value #HTTP}.
@@ -244,6 +245,9 @@ public final class ConnectionProbe {
             }
             if (codigo == ErrorCode.JBS_CONEX_02 || codigo == ErrorCode.JBS_CONEX_11) {
                 LOGGER.debug("Diagnóstico: el proxy rechazó el túnel{}", UrlSifenConnection.credentialNote(auth, url));
+            }
+            if (codigo == ErrorCode.JBS_CONEX_09) {
+                return failed(HTTP, t, codigo, ExceptionTranslator.tunnelErrorStatus(e).orElse("5xx"));
             }
             return failed(HTTP, t, codigo, codigo == ErrorCode.JBS_CONEX_02 || codigo == ErrorCode.JBS_CONEX_11
                     ? proxyText(proxy) : argument(codigo, url.getHost(), config));

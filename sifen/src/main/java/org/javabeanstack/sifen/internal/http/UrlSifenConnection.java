@@ -300,7 +300,8 @@ final class UrlSifenConnection implements SifenConnection {
             String donde = route.proxied() ? url + " (proxy " + route.describe() + ")" : url.toString();
             String nota = codigo == ErrorCode.JBS_CONEX_11 ? credentialNote(auth, url) : "";
             SifenException x = SifenException.of(codigo, donde + ": " + e.getClass().getName() + ": " + e.getLocalizedMessage() + nota,
-                    e, argument(codigo, url, route.describe(), config));
+                    e, codigo == ErrorCode.JBS_CONEX_09 ? ExceptionTranslator.tunnelErrorStatus(e).orElse("5xx")
+                            : argument(codigo, url, route.describe(), config));
             LOGGER.debug("[{}] Falla de transporte {}: {}", id, codigo.getCode(), e.getClass().getName());
             throw enviado ? x.markSent() : x;
         } finally {

@@ -79,7 +79,8 @@ public interface SifenConnection extends AutoCloseable {
      *
      * <p>Clasificación: {@code JBS-CFG-03/04} si la URL no sirve; las {@code IOException} pasan por
      * {@code ExceptionTranslator} ({@code JBS-CONEX-01..07}; con el proxy de la configuración, la falla al
-     * llegar al proxy es {@code JBS-CONEX-02}); un 407 del proxy, {@code JBS-CONEX-02}; un cuerpo que no
+     * llegar al proxy es {@code JBS-CONEX-02}); un 407 del proxy, {@code JBS-CONEX-02}; un 5xx del proxy al
+     * abrir el túnel, {@code JBS-CONEX-09} (no se envió nada, plan MKSIF, I5-100); un cuerpo que no
      * es SOAP, {@code JBS-CONEX-08} (4xx), {@code JBS-CONEX-09} (5xx) o {@code JBS-CONEX-10} (2xx); un 4xx/5xx
      * sin cuerpo, {@code JBS-CONEX-08}/{@code JBS-CONEX-09}; un 2xx sin cuerpo, {@code JBS-RESP-02}. Un
      * 4xx/5xx con cuerpo SOAP se devuelve: lo interpreta la petición. Desde §7.2.8 el sobre se lee con {@link
