@@ -2037,8 +2037,8 @@ con una fila (`Step`) por etapa: `CONFIG` (la URL base es absoluta y `https`), `
 pide el WSDL de la consulta de RUC y, desde la 2.3.0, solo se da por superada con un estado 200 o 202.
 Con otro estado falla con el código que daría un pedido: 407 es del proxy (`JBS-CONEX-02` o
 `JBS-CONEX-11`), una redirección `JBS-CONEX-10`, 4xx `JBS-CONEX-08`, 5xx `JBS-CONEX-09`, y otro 2xx o
-una respuesta sin estado `JBS-RESP-02`. No mira el contenido: la página de un portal que contesta 200
-pasa. Junto con `validateConfig()` y `getCertificateInfo()`, alcanza para una pantalla de diagnóstico por
+una respuesta sin estado `JBS-RESP-02`. Con 200 o 202 mira además el contenido: si no es la descripción
+del servicio (WSDL) ni un mensaje SOAP, como la página de un portal, falla con `JBS-CONEX-10`. Junto con `validateConfig()` y `getCertificateInfo()`, alcanza para una pantalla de diagnóstico por
 empresa.
 El detalle por etapa es **PROVISIONAL**.
 

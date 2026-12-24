@@ -22,7 +22,9 @@
  */
 package org.javabeanstack.sifen.internal.http;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -33,9 +35,14 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocket;
+import javax.xml.stream.XMLInputFactory;
+import javax.xml.stream.XMLStreamConstants;
+import javax.xml.stream.XMLStreamException;
+import javax.xml.stream.XMLStreamReader;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.javabeanstack.sifen.api.ConnectionDiagnosis;
@@ -67,8 +74,9 @@ import org.javabeanstack.sifen.internal.util.SifenUtil;
  *       llevan el código que daría el pedido: 407 es del proxy ({@code JBS-CONEX-02}/{@code JBS-CONEX-11}),
  *       3xx {@code JBS-CONEX-10}, 4xx {@code JBS-CONEX-08}, 5xx {@code JBS-CONEX-09}, y otro 2xx o una
  *       respuesta sin estado, {@code JBS-RESP-02} ({@code UrlSifenConnection.errorOf}); un 5xx del proxy al
- *       abrir el túnel también es {@code JBS-CONEX-09}. No se mira el contenido: una página ajena con estado
- *       200 pasa.</li>
+ *       abrir el túnel también es {@code JBS-CONEX-09}. Con un estado bueno se mira además quién contesta
+ *       (plan MKSIF, I5-107): si la respuesta no es la descripción del servicio (WSDL) ni un mensaje SOAP, como
+ *       una página web, es {@code JBS-CONEX-10}, lo mismo que daría el pedido.</li>
  * </ol>
  * <p>Con TLS 1.3 el cliente da por terminado el saludo antes de que el servidor revise su certificado:
  * un certificado de cliente rechazado puede pasar la etapa {@value #TLS} y fallar en {@value #HTTP}.
@@ -94,6 +102,11 @@ public final class ConnectionProbe {
     public static final String HTTP = "HTTP";
 
     private static final Logger LOGGER = LogManager.getLogger(ConnectionProbe.class);
+
+    /** Elementos raíz de lo que contesta el servicio: su descripción (WSDL) o un mensaje SOAP. */
+    private static final Set<String> SERVICE_ROOTS = Set.of("definitions", "Envelope");
+    /** Lo que se lee de la respuesta: alcanza de sobra para llegar al elemento raíz. */
+    private static final int MAX_READ = 64 * 1024;
 
     private ConnectionProbe() {
     }
@@ -233,6 +246,9 @@ public final class ConnectionProbe {
             }
             LOGGER.debug("Diagnóstico: HTTP {} de {}, Location: {}", estado, url.getHost(), c.getHeaderField("Location"));
             ErrorCode porEstado = UrlSifenConnection.errorOf(estado);
+            if (porEstado == null && !isServiceResponse(c)) {
+                porEstado = ErrorCode.JBS_CONEX_10;
+            }
             return porEstado == null ? ConnectionDiagnosis.Step.ok(HTTP, ms(t))
                     : failed(HTTP, t, porEstado, String.valueOf(estado));
         } catch (SifenException e) {
@@ -255,6 +271,27 @@ public final class ConnectionProbe {
             if (c != null) {
                 c.disconnect();
             }
+        }
+    }
+
+    /** Si la respuesta es del servicio y no de otro que contestó con un estado bueno: decide el elemento raíz. */
+    private static boolean isServiceResponse(HttpURLConnection c) throws IOException {
+        byte[] inicio;
+        try (InputStream in = c.getInputStream()) {
+            inicio = in.readNBytes(MAX_READ);
+        }
+        XMLInputFactory factory = XMLInputFactory.newInstance();
+        factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
+        factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
+        try {
+            XMLStreamReader xml = factory.createXMLStreamReader(new ByteArrayInputStream(inicio));
+            while (xml.next() != XMLStreamConstants.START_ELEMENT) {
+                // prólogo, comentarios e instrucciones: se sigue hasta el elemento raíz
+            }
+            return SERVICE_ROOTS.contains(xml.getLocalName());
+        } catch (XMLStreamException e) {
+            LOGGER.debug("Diagnóstico: la respuesta no es XML ({} bytes leídos)", inicio.length);
+            return false;
         }
     }
 
