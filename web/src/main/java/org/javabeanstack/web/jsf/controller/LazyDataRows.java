@@ -101,6 +101,7 @@ public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
     public AbstractDataController context;
     private boolean noCount = false;
     private int timesLoaded = 0;
+    private List<ColumnFilterTerm> columnFilterTerms = List.of();
 
     /**
      * Crea el modelo lazy asociado al controlador indicado.
@@ -128,6 +129,20 @@ public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
      */
     public void setNoCount(boolean noCount) {
         this.noCount = noCount;
+    }
+
+    /**
+     * Devuelve las condiciones que aportaron los filtros de columna en la
+     * última consulta de la grilla, en el orden en que se agregaron al
+     * {@code WHERE}. Una carga que reutiliza la página en memoria no las
+     * cambia.
+     *
+     * @return lista no modificable, nunca nula; vacía si no hubo filtros de
+     * columna o si el controller armó el filtro completo con
+     * {@link AbstractDataController#onGetFilterString}.
+     */
+    public List<ColumnFilterTerm> getColumnFilterTerms() {
+        return columnFilterTerms;
     }
 
     /**
@@ -439,6 +454,7 @@ public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
 
             context.removeFilter("borrar");
             context.addFilter("borrar", extraFilter);
+            columnFilterTerms = filterResult.terms();
             if (!params.isEmpty()) {
                 context.addFilterParams(params);
             }
@@ -524,13 +540,15 @@ public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
 
     /**
      * Resultado cohesivo del armado de filtros de columnas de la grilla lazy:
-     * expresión {@code WHERE} y parámetros tipados generados en un único
-     * recorrido.
+     * expresión {@code WHERE}, parámetros tipados y términos por columna
+     * generados en un único recorrido.
      *
      * @param expression sentencia JPQL para la cláusula {@code WHERE}.
      * @param params parámetros nombrados correspondientes.
+     * @param terms condición de cada columna filtrada, en lista no
+     * modificable; vacía si el controller armó el filtro completo.
      */
-    record FilterBuildResult(String expression, Map<String, Object> params) {
+    record FilterBuildResult(String expression, Map<String, Object> params, List<ColumnFilterTerm> terms) {
     }
 
     /**
@@ -554,23 +572,24 @@ public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
     }
 
     /**
-     * Construye en un único recorrido tanto la sentencia {@code WHERE} como el
-     * mapa de parámetros tipados para los filtros de columnas activos.
+     * Construye en un único recorrido la sentencia {@code WHERE}, el mapa de
+     * parámetros tipados y el término de cada columna para los filtros activos.
      *
      * @param filters filtros activos del dataTable (campo, FilterMeta).
-     * @return expresión JPQL y mapa de parámetros.
+     * @return expresión JPQL, mapa de parámetros y términos por columna.
      */
     FilterBuildResult buildFilter(Map<String, FilterMeta> filters) {
         Map<String, Object> params = new HashMap<>();
         if (context == null || filters == null || filters.isEmpty()) {
-            return new FilterBuildResult("", params);
+            return new FilterBuildResult("", params, List.of());
         }
         String customWhere = Fn.nvl(context.onGetFilterString(filters), "");
         if (!customWhere.isEmpty()) {
-            return new FilterBuildResult(customWhere, buildLegacyParams(filters));
+            return new FilterBuildResult(customWhere, buildLegacyParams(filters), List.of());
         }
         Class<T> entityClass = getEntityClass();
         StringBuilder queryWhere = new StringBuilder();
+        List<ColumnFilterTerm> terms = new ArrayList<>();
         String separador = "";
         for (Map.Entry<String, FilterMeta> e : filters.entrySet()) {
             if (!isFilterable(e)) {
@@ -583,6 +602,7 @@ public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
                 String trimmedCustom = customCol.trim();
                 if (!trimmedCustom.isEmpty()) {
                     queryWhere.append(separador).append(" (").append(trimmedCustom).append(")");
+                    terms.add(new ColumnFilterTerm(fieldName, value, "(" + trimmedCustom + ")", true));
                     separador = " and ";
                 }
                 continue;
@@ -592,6 +612,7 @@ public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
                 continue;
             }
             String key = fieldName.replace(".", "");
+            int termStart = queryWhere.length() + separador.length();
             if (String.class.isAssignableFrom(clase)) {
                 String filterMode = getFilterMode(fieldName).toLowerCase();
                 params.put(key, buildStringParamValue(value.toString(), fieldName, filterMode));
@@ -608,9 +629,10 @@ public class LazyDataRows<T extends IDataRow> extends LazyDataModel<T> {
                     queryWhere.append(separador).append(" o.").append(fieldName).append(" = :").append(key);
                 }
             }
+            terms.add(new ColumnFilterTerm(fieldName, value, queryWhere.substring(termStart).trim(), false));
             separador = " and ";
         }
-        return new FilterBuildResult(queryWhere.toString(), params);
+        return new FilterBuildResult(queryWhere.toString(), params, List.copyOf(terms));
     }
 
     private String buildStringParamValue(String rawValue, String fieldName, String filterMode) {
