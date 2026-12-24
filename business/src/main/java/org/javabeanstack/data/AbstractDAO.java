@@ -1224,7 +1224,7 @@ public abstract class AbstractDAO implements IGenericDAO {
                             if (ejb.getPersistMode() == IDataRow.PERSIST) {
                                 em.persist(ejb);
                             } else {
-                                ejb = em.merge(ejb);
+                                ejb = mergeEjb(em, ejb);
                             }
                             em.flush();
                             dataResult.setRowUpdated(ejb);
@@ -1234,7 +1234,7 @@ public abstract class AbstractDAO implements IGenericDAO {
                         case IDataRow.UPDATE:
                             setAppUser(ejb, appUser);
                             checkFieldIdcompany(dbLinkInfo, ejb);
-                            ejb = em.merge(ejb);
+                            ejb = mergeEjb(em, ejb);
                             em.flush();
                             dataResult.setRowUpdated(ejb);
                             ejb.setAction(IDataRow.UPDATE); //Pierde el action al hacer el merge
@@ -1282,6 +1282,22 @@ public abstract class AbstractDAO implements IGenericDAO {
             }
         }
         return dataResult;
+    }
+
+    /**
+     * Sincroniza la fila con el contexto de persistencia y le pasa las
+     * advertencias de su validación: {@code merge} devuelve otra instancia, sin
+     * los atributos no persistentes. Lo usa también el DAO que redefine
+     * {@code save}.
+     *
+     * @param em administrador de entidades.
+     * @param row fila validada.
+     * @return la instancia administrada.
+     */
+    protected IDataRow mergeEjb(EntityManager em, IDataRow row) {
+        IDataRow merged = em.merge(row);
+        merged.setWarnings(row.getWarnings());
+        return merged;
     }
 
     /**

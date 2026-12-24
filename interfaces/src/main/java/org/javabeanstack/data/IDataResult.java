@@ -22,6 +22,7 @@
 package org.javabeanstack.data;
 
 import java.io.Serializable;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.javabeanstack.error.IErrorInfo;
@@ -98,6 +99,16 @@ public interface IDataResult extends Serializable{
     public Map<String, IErrorInfo> getErrorsMap();
 
     /**
+     * Devuelve las advertencias de la validación. No afectan el éxito de la
+     * operación ni figuran en {@link #getErrorsMap()}.
+     *
+     * @return mapa clave → advertencia; vacío si no hubo.
+     */
+    default Map<String, IErrorInfo> getWarningsMap() {
+        return new HashMap<>();
+    }
+
+    /**
      * Devuelve la excepción capturada durante la operación, si la hubo.
      *
      * @return excepción, o {@code null} si no hubo.
@@ -158,6 +169,15 @@ public interface IDataResult extends Serializable{
      * @param error mapa clave → error.
      */
     public void setErrorsMap(Map<String, IErrorInfo> error);
+
+    /**
+     * Asigna las advertencias de la validación. Por omisión no hace nada, para
+     * no obligar a otras implementaciones.
+     *
+     * @param warnings mapa clave → advertencia; nulo lo deja vacío.
+     */
+    default void setWarningsMap(Map<String, IErrorInfo> warnings) {
+    }
 
     /**
      * Asigna si los registros borrados deben removerse de las listas de resultado.

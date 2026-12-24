@@ -34,6 +34,13 @@ import org.javabeanstack.security.model.IUserSession;
  */
 public interface IAppCompanySrv extends IDataService {
     /**
+     * Propiedad de la fila que indica que quien la carga elige el tipo de
+     * identificador fiscal: un alta sin tipo se rechaza en vez de deducirlo. Vale
+     * para la empresa y para otras filas con identificador fiscal.
+     */
+    String TAXID_TYPE_REQUIRED = "TAXID_TYPE_REQUIRED";
+
+    /**
      * Devuelve la lista reducida (light) de empresas visibles para la sesión.
      *
      * @param userSession sesión del usuario.

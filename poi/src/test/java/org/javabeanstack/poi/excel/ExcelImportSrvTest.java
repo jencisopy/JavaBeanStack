@@ -320,6 +320,8 @@ public class ExcelImportSrvTest {
         boolean deleteFails = false;
         /** Errores que devuelve {@code checkDataRow} para una modificación (vacío = válida). */
         Map<String, org.javabeanstack.error.IErrorInfo> updateCheckErrors = new HashMap<>();
+        /** Advertencias que {@code checkDataRow} deja en una modificación. */
+        Map<String, org.javabeanstack.error.IErrorInfo> updateCheckWarnings = new HashMap<>();
         /** Filas que recibió {@code checkDataRow} como modificación. */
         int updateChecks = 0;
         /** Empresa del existente {@code u1} (null = sin empresa). */
@@ -355,6 +357,7 @@ public class ExcelImportSrvTest {
                             }
                             if (((IDataRow) args[1]).getAction() == IDataRow.UPDATE) {
                                 updateChecks++;
+                                ((IDataRow) args[1]).setWarnings(updateCheckWarnings);
                                 return new HashMap<>(updateCheckErrors);
                             }
                             return new HashMap<>();
@@ -424,6 +427,43 @@ public class ExcelImportSrvTest {
         @Override
         protected Class<? extends IDataRow> getTargetType() {
             return AppUser.class;
+        }
+    }
+
+    // ---- Advertencias de la validación (plan TAXID de Maker) -------------------------
+
+    /**
+     * Una fila con advertencias se graba, las conserva en la fila de la planilla
+     * y las deja en el log sin contarla como error, con y sin revisión previa.
+     */
+    @Test
+    public void testAdvertenciasQuedanEnLaFilaYEnElLog() throws Exception {
+        for (boolean conRevision : new boolean[]{true, false}) {
+            ExistingRowSrv srv = new ExistingRowSrv();
+            for (String key : List.of("code", "code#2")) {
+                org.javabeanstack.error.ErrorInfo warning
+                        = new org.javabeanstack.error.ErrorInfo("Aviso de " + key.length(), 52000, "code");
+                warning.setWarning(true);
+                srv.updateCheckWarnings.put(key, warning);
+            }
+            try (Workbook wb = buildWorkbook()) {
+                srv.setExcelWorkbook(wb);
+                srv.setExcelRowProcessor(processor(wb.getSheetAt(0).getRow(0)));
+                srv.setOverWriteData(true);
+                srv.setCheckBeforeErrors(conRevision);
+                if (conRevision) {
+                    srv.checkValidation(null);
+                }
+                srv.importData();
+                String log = srv.getResultLog();
+                assertEquals(2, srv.getRowsMigratedCount(), log);
+                assertEquals(0, srv.getRowsErrorCount(), log);
+                assertEquals(2, srv.getDataRows().get(0).getWarnings().size(), "conRevision=" + conRevision);
+                assertTrue(srv.getDataRows().get(1).getWarnings().isEmpty());
+                assertTrue(log.contains("Advertencias (1):"), log);
+                assertTrue(log.contains("Aviso de 4 - (52000)") && log.contains("Aviso de 6 - (52000)"), log);
+                assertFalse(log.contains("code#2"), log);
+            }
         }
     }
 

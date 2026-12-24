@@ -49,6 +49,7 @@ public class DataResult implements IDataResult {
     private Exception exception;
     private Boolean removeDeleted = false;
     private Map<String, IErrorInfo> errorsMap = new HashMap();
+    private Map<String, IErrorInfo> warningsMap = new HashMap<>();
 
     /**
      * Asigna al conjunto una lista ejb que ha sido procesado.
@@ -256,6 +257,26 @@ public class DataResult implements IDataResult {
     @Override
     public void setErrorsMap(Map<String, IErrorInfo> error) {
         errorsMap = error;
+    }
+
+    /**
+     * Devuelve las advertencias de la validación.
+     *
+     * @return mapa clave → advertencia; vacío si no hubo.
+     */
+    @Override
+    public Map<String, IErrorInfo> getWarningsMap() {
+        return warningsMap;
+    }
+
+    /**
+     * Asigna las advertencias de la validación.
+     *
+     * @param warnings mapa clave → advertencia; nulo lo deja vacío.
+     */
+    @Override
+    public void setWarningsMap(Map<String, IErrorInfo> warnings) {
+        warningsMap = warnings == null ? new HashMap<>() : new HashMap<>(warnings);
     }
 
     /**

@@ -40,6 +40,18 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 public class TaxIdsTest {
 
+    @Test
+    void noTypeCodeExceedsTheMaximumLength() {
+        for (String country : java.util.Locale.getISOCountries()) {
+            for (TaxIdType type : TaxIds.getTypes(country)) {
+                assertFalse(TaxIds.isTypeTooLong(type.code()), type.code());
+            }
+        }
+        assertFalse(TaxIds.isTypeTooLong(null));
+        assertFalse(TaxIds.isTypeTooLong(" CUITX  "), "se mide sin los espacios de los extremos");
+        assertTrue(TaxIds.isTypeTooLong("CUITXX"));
+    }
+
     private static final int[] CNPJ_1 = {5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2};
     private static final int[] CNPJ_2 = {6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2};
     private static final int[] CPF_1 = {10, 9, 8, 7, 6, 5, 4, 3, 2};

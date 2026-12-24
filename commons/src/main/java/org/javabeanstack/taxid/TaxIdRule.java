@@ -87,6 +87,10 @@ abstract class TaxIdRule {
      * Forma de presentación de un valor de estructura correcta: con la máscara
      * del tipo o, si no tiene, la forma canónica.
      *
+     * <p>Cada {@code X} o {@code D} de la máscara toma un carácter de la forma
+     * canónica, así que las dos tienen que medir lo mismo. Un tipo de largo
+     * variable declara la máscara vacía o redefine este método.</p>
+     *
      * @param canonical forma canónica.
      * @return valor para mostrar.
      */

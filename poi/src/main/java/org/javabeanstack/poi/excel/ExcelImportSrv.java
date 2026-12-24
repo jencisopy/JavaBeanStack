@@ -484,6 +484,32 @@ public abstract class ExcelImportSrv<T extends IDataRow> implements IExcelImport
     }
 
     /**
+     * Vuelca al log las filas grabadas con advertencias (o por grabarse, en la
+     * revisión previa). No cuentan como error.
+     */
+    private void appendWarningsToLog() {
+        if (dataRows == null) {
+            return;
+        }
+        List<T> rows = new ArrayList<>();
+        for (T row : dataRows) {
+            boolean rejected = dataRowsError != null && dataRowsError.contains(row);
+            if (!rejected && !formatRowWarnings(row).isEmpty()) {
+                rows.add(row);
+            }
+        }
+        if (rows.isEmpty()) {
+            return;
+        }
+        logResult("Advertencias (" + rows.size() + "):");
+        int nro = 1;
+        for (T row : rows) {
+            String id = getRowLogIdentifier(row);
+            logResult("  " + nro++ + ") " + (id.isEmpty() ? "" : id + ": ") + formatRowWarnings(row));
+        }
+    }
+
+    /**
      * Arma el texto de los errores de una fila para el log: cada mensaje con
      * su número al final, con el formato {@code mensaje - (nro)} que usa la
      * aplicación en pantalla (el número se omite si es 0), separados por
@@ -493,12 +519,27 @@ public abstract class ExcelImportSrv<T extends IDataRow> implements IExcelImport
      * @return los mensajes de error de la fila; cadena vacía si no tiene.
      */
     static String formatRowErrors(IDataRow row) {
-        if (row.getErrors() == null) {
+        return formatMessages(row.getErrors(), false);
+    }
+
+    /**
+     * Arma el texto de las advertencias de una fila para el log, con el mismo
+     * formato que {@link #formatRowErrors(IDataRow)}.
+     *
+     * @param row fila de la planilla.
+     * @return las advertencias de la fila; cadena vacía si no tiene.
+     */
+    static String formatRowWarnings(IDataRow row) {
+        return formatMessages(row.getWarnings(), true);
+    }
+
+    private static String formatMessages(Map<String, IErrorInfo> messages, boolean warnings) {
+        if (messages == null) {
             return "";
         }
         StringBuilder msgs = new StringBuilder();
-        for (IErrorInfo error : row.getErrors().values()) {
-            if (error == null || error.isWarning()) {
+        for (IErrorInfo error : messages.values()) {
+            if (error == null || error.isWarning() != warnings) {
                 continue;
             }
             String message = Fn.nvl(error.getMessage(), "").trim();
@@ -1286,6 +1327,9 @@ public abstract class ExcelImportSrv<T extends IDataRow> implements IExcelImport
                         dataRowsError.add(source);
                         continue;
                     }
+                    //La entidad destino de esta pasada se descarta: sus
+                    //advertencias quedan en la fila de la planilla.
+                    source.setWarnings(target.getWarnings());
                 }
                 dataRows.add(source);
             }
@@ -2072,6 +2116,11 @@ public abstract class ExcelImportSrv<T extends IDataRow> implements IExcelImport
                     source.setErrors(getResultErrors(result));
                     getDataRowsError().add(source);
                 } else {
+                    //Con revisión previa la grabación no valida de nuevo: la fila
+                    //ya tiene las advertencias de la revisión.
+                    if (!reviewed) {
+                        source.setWarnings(target.getWarnings());
+                    }
                     rowsMigratedCount++;
                 }
             }
@@ -2090,6 +2139,7 @@ public abstract class ExcelImportSrv<T extends IDataRow> implements IExcelImport
             //Revisión consumida: una próxima corrida debe releer y revalidar la planilla.
             errorsReviewed = false;
             appendErrorsToLog();
+            appendWarningsToLog();
             logResult("Registros procesados: " + getRowsProcessedCount()
                     + " (migrados: " + rowsMigratedCount
                     + ", ya existentes: " + rowsExistCount

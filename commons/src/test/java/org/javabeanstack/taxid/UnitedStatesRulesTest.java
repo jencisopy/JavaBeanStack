@@ -91,6 +91,10 @@ public class UnitedStatesRulesTest {
                 TaxIds.deduce("US", "123456789", document("EIN", TaxIdSubject.ENTITY)));
         assertDeduced(null, TaxIdDeductionSource.NONE,
                 TaxIds.deduce("US", "123456789", document("EIN", null)));
+        assertDeduced(null, TaxIdDeductionSource.NONE,
+                TaxIds.deduce("US", "123456789", subject(TaxIdSubject.ANY)));
+        assertDeduced(null, TaxIdDeductionSource.NONE,
+                TaxIds.deduce("US", "123456789", document("EIN", TaxIdSubject.ANY)));
         assertDeduced("EIN", TaxIdDeductionSource.FORMAT,
                 TaxIds.deduce("US", "12-3456789", document("EIN", TaxIdSubject.PERSON)));
         assertDeduced("EIN", TaxIdDeductionSource.FORMAT,

@@ -21,6 +21,7 @@
  */
 package org.javabeanstack.web.util;
 
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import jakarta.faces.application.Application;
@@ -52,6 +53,8 @@ import org.primefaces.PrimeFaces;
  */
 public class FacesContextUtil {
     private String messageView;
+    /** Rótulos de los campos, por nombre en minúsculas. */
+    private final Map<String, String> fieldLabels = new HashMap<>();
 
     /**
      * Devuelve el mensaje asociado a la vista.
@@ -69,6 +72,18 @@ public class FacesContextUtil {
      */
     public void setMessageView(String messageView) {
         this.messageView = messageView;
+    }
+
+    /**
+     * Asigna el rótulo con el que se nombra un campo en el título de sus
+     * mensajes ({@code Error en Tipo de identificador}). Sin rótulo se muestra
+     * el nombre del campo.
+     *
+     * @param fieldName nombre del campo, sin distinguir mayúsculas.
+     * @param label rótulo; nulo para quitarlo.
+     */
+    public void setFieldLabel(String fieldName, String label) {
+        fieldLabels.put(fieldName.toLowerCase(), label);
     }
 
     /**
@@ -525,8 +540,10 @@ public class FacesContextUtil {
             while (iterator.hasNext()) {
                 key = (String) iterator.next();
                 if (errors.get(key).isWarning()) {
-                    String titleShow = titleWithField(Fn.nvl(title, "Advertencia "), key);
-                    getFacesContext().addMessage(key, new FacesMessage(FacesMessage.SEVERITY_WARN, titleShow, messageWithNumber(errors.get(key))));
+                    //Un campo con más de una advertencia numera la clave (taxid#2)
+                    String field = ErrorManager.getWarningFieldName(key);
+                    String titleShow = titleWithField(Fn.nvl(title, "Advertencia "), field);
+                    getFacesContext().addMessage(field, new FacesMessage(FacesMessage.SEVERITY_WARN, titleShow, messageWithNumber(errors.get(key))));
                 }
             }
             if (!Strings.isNullorEmpty(messageView)) {
@@ -541,10 +558,11 @@ public class FacesContextUtil {
      *
      * @param title título.
      * @param key clave del error.
-     * @return el título, con el campo si lo es.
+     * @return el título, con el rótulo o el nombre del campo si lo es.
      */
     private String titleWithField(String title, String key) {
-        return Fn.inList(key, "*", "UNIQUEKEY") ? title : title + " en " + key;
+        return Fn.inList(key, "*", "UNIQUEKEY") ? title
+                : title + " en " + Fn.nvl(fieldLabels.get(key.toLowerCase()), key);
     }
 
     /**

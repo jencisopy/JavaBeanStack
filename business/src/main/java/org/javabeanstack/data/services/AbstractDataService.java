@@ -33,7 +33,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -766,6 +765,12 @@ public abstract class AbstractDataService implements IDataService {
      * Chequea la validez de los datos del registro, ejecutando todos los
      * metodos marcados como validadores (CheckMethod).
      *
+     * <p>Las advertencias ({@link IErrorInfo#isWarning()}) no impiden grabar ni
+     * van en el resultado. Si el servicio las habilita
+     * ({@link #isCheckWarningsEnabled()}) quedan en
+     * {@link IDataRow#getWarnings()}, salvo que la propiedad {@code WARNINGS}
+     * de la fila sea falsa.</p>
+     *
      * @param <T>
      * @param row registro de datos.
      * @param sessionId identificador de la sesión que permite realizar las
@@ -786,6 +791,8 @@ public abstract class AbstractDataService implements IDataService {
         IErrorInfo result;
         CheckMethod anotation;
         row.setRowChecked(false);
+        row.setWarnings(null);
+        Map<String, IErrorInfo> warnings = new HashMap<>();
         Map<String, Object> properties = row.getProperties();
         // Preparar el registro para las verificaciones.
         if (row.getFieldsChecked() == null || row.getFieldsChecked().isEmpty()) {
@@ -876,6 +883,7 @@ public abstract class AbstractDataService implements IDataService {
                     } else {
                         // Paso la verificación del atributo
                         row.setFieldChecked(fieldName, true);
+                        addWarning(warnings, fieldName, result);
                     }
                 }
             } catch (Exception ex) {
@@ -886,15 +894,9 @@ public abstract class AbstractDataService implements IDataService {
             }
         }
         row.setErrors(errors);
-        //Eliminar warnings si asi se configuro
-        boolean warnings = Fn.nvl((Boolean) properties.get("WARNINGS"), true);
-        if (!warnings) {
-            Iterator<Map.Entry<String, IErrorInfo>> it = errors.entrySet().iterator();
-            while (it.hasNext()) {
-                if (it.next().getValue().isWarning()) {
-                    it.remove();
-                }
-            }
+        //Guardar las advertencias si el servicio las habilita y la fila no las apaga
+        if (isCheckWarningsEnabled() && Fn.nvl((Boolean) properties.get("WARNINGS"), true)) {
+            row.setWarnings(warnings);
         }
         boolean error = false;
         for (Map.Entry<String, IErrorInfo> entry : errors.entrySet()) {
@@ -907,6 +909,42 @@ public abstract class AbstractDataService implements IDataService {
             row.setRowChecked(true);
         }
         return errors;
+    }
+
+    /**
+     * Indica si {@link #checkDataRow} conserva las advertencias de los
+     * {@code @CheckMethod}. Por compatibilidad está apagado: las advertencias se
+     * descartan, como siempre.
+     *
+     * <p>Un servicio lo habilita redefiniéndolo para que devuelva verdadero.
+     * Desde ahí las advertencias de <b>todos</b> sus {@code @CheckMethod}
+     * quedan en {@link IDataRow#getWarnings()} y, al grabar, en
+     * {@link IDataResult#getWarningsMap()}, y las pantallas las muestran. No
+     * cambia lo que bloquea: los errores siguen igual. Una fila las apaga con la
+     * propiedad {@code WARNINGS} en falso.</p>
+     *
+     * @return verdadero para conservar las advertencias.
+     */
+    protected boolean isCheckWarningsEnabled() {
+        return false;
+    }
+
+    /**
+     * Agrega el resultado de una validación al mapa si es una advertencia con
+     * mensaje. La clave es el campo; si ya tiene otra advertencia, se numera
+     * ({@code taxid}, {@code taxid#2}) para no perder ninguna; el campo se
+     * recupera con {@link ErrorManager#getWarningFieldName(String)}.
+     */
+    private static void addWarning(Map<String, IErrorInfo> warnings, String fieldName, IErrorInfo result) {
+        if (result == null || !result.isWarning() || Strings.isNullorEmpty(result.getMessage())) {
+            return;
+        }
+        String field = fieldName.toLowerCase();
+        String key = field;
+        for (int i = 2; warnings.containsKey(key); i++) {
+            key = field + "#" + i;
+        }
+        warnings.put(key, result);
     }
 
     /**
@@ -925,6 +963,9 @@ public abstract class AbstractDataService implements IDataService {
         // Validar el registro
         Map<String, IErrorInfo> errors = this.checkDataRow(sessionId, row);
         ejbsRes.add(row);
+        if (row != null) {
+            dataResult.setWarningsMap(row.getWarnings());
+        }
         if (!errors.isEmpty()) {
             // Devolver el error si lo hubo
             dataResult.setSuccess(Boolean.FALSE);
@@ -963,7 +1004,12 @@ public abstract class AbstractDataService implements IDataService {
                 setKey = row.getClass().getSimpleName();
             }
             dataSet.add(setKey, (List<IDataRow>) rows);
+            Map<String, IErrorInfo> warnings = dataResult.getWarningsMap();
             dataResult = save(sessionId, dataSet);
+            //Los servicios sobreescriben save y pueden devolver nulo
+            if (dataResult != null) {
+                dataResult.setWarningsMap(warnings);
+            }
             return dataResult;
         } catch (Exception ex) {
             dataResult.setSuccess(false);

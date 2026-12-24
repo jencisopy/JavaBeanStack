@@ -37,6 +37,9 @@ import java.util.Map;
  */
 public final class TaxIds {
 
+    /** Largo máximo de la sigla de un tipo: el de las columnas que la guardan. */
+    public static final int MAX_TYPE_LENGTH = 5;
+
     /** Países con reglas. Para agregar uno se suma acá su clase de reglas. */
     private static final Map<String, CountryRules> COUNTRIES = byCountry(
             new ParaguayRules(),
@@ -69,6 +72,18 @@ public final class TaxIds {
     public static List<TaxIdType> getTypes(String countryCode) {
         CountryRules rules = rulesOf(countryCode);
         return rules == null ? List.of() : rules.types();
+    }
+
+    /**
+     * Indica si una sigla es más larga que la de cualquier tipo, sin contar los
+     * espacios de los extremos: no puede ser de ningún país ni entra en la
+     * columna.
+     *
+     * @param typeCode sigla del tipo; puede ser nula.
+     * @return verdadero si supera {@link #MAX_TYPE_LENGTH}.
+     */
+    public static boolean isTypeTooLong(String typeCode) {
+        return typeCode != null && typeCode.trim().length() > MAX_TYPE_LENGTH;
     }
 
     /**

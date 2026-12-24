@@ -121,6 +121,10 @@ public class ChinaRulesTest {
                     TaxIds.deduce("CN", value, document(type, TaxIdSubject.ENTITY)));
             assertDeduced(null, TaxIdDeductionSource.NONE,
                     TaxIds.deduce("CN", value, document(type, null)));
+            assertDeduced(null, TaxIdDeductionSource.NONE,
+                    TaxIds.deduce("CN", value, subject(TaxIdSubject.ANY)));
+            assertDeduced(null, TaxIdDeductionSource.NONE,
+                    TaxIds.deduce("CN", value, document(type, TaxIdSubject.ANY)));
         }
     }
 }

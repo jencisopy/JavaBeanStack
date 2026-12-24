@@ -85,6 +85,10 @@ public class CostaRicaRulesTest {
                     TaxIds.deduce("CR", value, document("CJ", TaxIdSubject.ENTITY)));
             assertDeduced(null, TaxIdDeductionSource.NONE,
                     TaxIds.deduce("CR", value, document("CJ", null)));
+            assertDeduced(null, TaxIdDeductionSource.NONE,
+                    TaxIds.deduce("CR", value, subject(TaxIdSubject.ANY)));
+            assertDeduced(null, TaxIdDeductionSource.NONE,
+                    TaxIds.deduce("CR", value, document("CJ", TaxIdSubject.ANY)));
         }
     }
 }

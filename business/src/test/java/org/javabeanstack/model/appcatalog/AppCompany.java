@@ -91,6 +91,10 @@ public class AppCompany extends DataRow implements IAppCompany {
     @Size(max = 11)
     @Column(name = "taxid")
     private String taxId;
+
+    @Size(max = 5)
+    @Column(name = "taxidtype")
+    private String taxIdType;
     
     @Size(max = 50)
     @Column(name = "persistentunit")
@@ -240,6 +244,16 @@ public class AppCompany extends DataRow implements IAppCompany {
     @Override
     public void setTaxId(String ruc) {
         this.taxId = ruc;
+    }
+
+    @Override
+    public String getTaxIdType() {
+        return taxIdType;
+    }
+
+    @Override
+    public void setTaxIdType(String taxIdType) {
+        this.taxIdType = taxIdType;
     }
 
     @Override
