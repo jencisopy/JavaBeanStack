@@ -21,6 +21,8 @@
  */
 package org.javabeanstack.web.jsf.controller;
 
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.context.FacesContextWrapper;
 import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Transient;
@@ -32,12 +34,15 @@ import java.math.BigInteger;
 import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.javabeanstack.data.DataRow;
 import org.javabeanstack.data.IDataLink;
 import org.javabeanstack.datactrl.uicomponents.IDatatable;
@@ -46,12 +51,14 @@ import org.javabeanstack.util.IRegionalFormat;
 import org.javabeanstack.web.model.ColumnModel;
 import org.javabeanstack.web.model.IColumnModel;
 import org.javabeanstack.web.util.AppResourceSearcher;
+import org.javabeanstack.web.util.FacesContextUtil;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.primefaces.model.FilterMeta;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -434,5 +441,154 @@ class LazyDataRowsColumnFilterTest {
             assertEquals(" 1 = 0", inv.expression(), "Columna " + caso[0] + " con " + caso[1]);
             assertTrue(inv.params().isEmpty(), "Sin parámetro inválido para " + caso[0]);
         }
+    }
+
+    /** Controller con una condición propia, una propia vacía y el resto estándar. */
+    private static ControllerActivoStub controllerConFiltroPropio() {
+        return new ControllerActivoStub() {
+            @Override
+            public String onGetColumnFilter(String fieldName, Object filterValue, Map<String, Object> params) {
+                if ("depositoNombre".equals(fieldName)) {
+                    params.put("dep", "%" + filterValue + "%");
+                    return " upper(o.a) like upper(:dep) or upper(o.b) like upper(:dep) ";
+                }
+                return "existenciaActual".equals(fieldName) ? "" : null;
+            }
+        };
+    }
+
+    @Test
+    @DisplayName("Términos: uno por filtro que llega al WHERE, con el valor crudo, el fragmento y si es propio")
+    void testColumnFilterTerms() {
+        LazyDataRows<ActivoLazyTest> lazy = new LazyDataRows<>(controllerConFiltroPropio());
+
+        LazyDataRows.FilterBuildResult res = lazy.buildFilter(filters(
+                FilterMeta.GLOBAL_FILTER_KEY, "ignorado",
+                "codigo", " AF ",
+                "depositoNombre", "Central",
+                "existenciaActual", "1", // condición propia vacía -> se omite
+                "estadoResumen", "Activo", // @Transient sin hook -> se omite
+                "correlativo", "12",
+                "fechaentrada", "2026")); // no convertible -> 1 = 0
+
+        assertEquals(List.of(
+                new ColumnFilterTerm("codigo", " AF ", "upper(o.codigo) like upper(:codigo)", false),
+                new ColumnFilterTerm("depositoNombre", "Central",
+                        "(upper(o.a) like upper(:dep) or upper(o.b) like upper(:dep))", true),
+                new ColumnFilterTerm("correlativo", "12", "o.correlativo = :correlativo", false),
+                new ColumnFilterTerm("fechaentrada", "2026", "1 = 0", false)),
+                res.terms());
+        assertEquals(" " + res.terms().stream().map(ColumnFilterTerm::expression).collect(Collectors.joining(" and  ")),
+                res.expression(), "los términos son exactamente lo que se agregó al WHERE");
+        assertThrows(UnsupportedOperationException.class, () -> res.terms().clear());
+    }
+
+    @Test
+    @DisplayName("Términos: vacíos sin filtros y cuando el controller arma el filtro completo (onGetFilterString)")
+    void testColumnFilterTermsVacios() {
+        LazyDataRows<ActivoLazyTest> lazy = new LazyDataRows<>(new ControllerActivoStub());
+        assertEquals(List.of(), lazy.buildFilter(null).terms());
+        assertEquals(List.of(), lazy.buildFilter(filters()).terms());
+
+        LazyDataRows<ActivoLazyTest> heredado = new LazyDataRows<>(new ControllerActivoStub() {
+            @Override
+            public String onGetFilterString(Map<String, Object> filters) {
+                return "o.codigo = :codigo";
+            }
+        });
+        LazyDataRows.FilterBuildResult res = heredado.buildFilter(filters("codigo", "AF"));
+        assertEquals("o.codigo = :codigo", res.expression());
+        assertEquals(List.of(), res.terms());
+    }
+
+    @Test
+    @DisplayName("Términos: una colección o un arreglo se copian en una lista no modificable")
+    void testColumnFilterTermsValorMultiple() {
+        LazyDataRows<ActivoLazyTest> lazy = new LazyDataRows<>(controllerConFiltroPropio());
+        List<Object> coleccion = new ArrayList<>(Arrays.asList("a", null));
+        String[] arreglo = {"a", "b"};
+
+        Object deColeccion = lazy.buildFilter(filters("depositoNombre", coleccion)).terms().get(0).value();
+        Object deArreglo = lazy.buildFilter(filters("depositoNombre", arreglo)).terms().get(0).value();
+        coleccion.clear();
+        arreglo[0] = "z";
+
+        assertEquals(Arrays.asList("a", null), deColeccion);
+        assertEquals(List.of("a", "b"), deArreglo);
+        assertEquals(List.of(1, 2), new ColumnFilterTerm("nro", new int[]{1, 2}, "(1 = 1)", true).value());
+        assertThrows(UnsupportedOperationException.class, () -> ((List<?>) deColeccion).clear());
+        assertThrows(UnsupportedOperationException.class, () -> ((List<?>) deArreglo).clear());
+    }
+
+    /** Controller que carga sin base de datos; {@code enMemoria} evita la consulta. */
+    static class ControllerQueCarga extends ControllerActivoStub {
+        private final Map<Object, Object> attributes = new HashMap<>();
+        private boolean enMemoria;
+
+        @Override
+        protected boolean beforeLazyRowsLoad() {
+            return true;
+        }
+
+        @Override
+        public boolean isOpen() {
+            return true;
+        }
+
+        @Override
+        public Boolean getNoLazyRowsLoad() {
+            return enMemoria;
+        }
+
+        @Override
+        public boolean requery() {
+            return true;
+        }
+
+        @Override
+        public List<ActivoLazyTest> getDataRows() {
+            return List.of();
+        }
+
+        @Override
+        public FacesContextUtil getFacesCtx() {
+            return new FacesContextUtil() {
+                @Override
+                public FacesContext getFacesContext() {
+                    return new FacesContextWrapper(null) {
+                        @Override
+                        public Map<Object, Object> getAttributes() {
+                            return attributes;
+                        }
+                    };
+                }
+            };
+        }
+    }
+
+    @Test
+    @DisplayName("Términos: getColumnFilterTerms es de la última consulta; ni la página en memoria ni buildFilter lo cambian")
+    void testGetColumnFilterTermsDeLaUltimaConsulta() {
+        ControllerQueCarga ctrl = new ControllerQueCarga();
+        LazyDataRows<ActivoLazyTest> lazy = new LazyDataRows<>(ctrl);
+        lazy.setNoCount(true);
+        assertEquals(List.of(), lazy.getColumnFilterTerms());
+
+        lazy.load(0, 10, null, filters("codigo", "AF"));
+        List<ColumnFilterTerm> esperados = List.of(
+                new ColumnFilterTerm("codigo", "AF", "upper(o.codigo) like upper(:codigo)", false));
+        assertEquals(esperados, lazy.getColumnFilterTerms());
+        assertEquals(" upper(o.codigo) like upper(:codigo)", ctrl.getFilters().get("borrar"));
+
+        lazy.buildFilter(filters("correlativo", "1"));
+        assertEquals(esperados, lazy.getColumnFilterTerms(), "armar un filtro aparte no los pisa");
+
+        ctrl.enMemoria = true;
+        lazy.load(0, 10, null, filters("correlativo", "1"));
+        assertEquals(esperados, lazy.getColumnFilterTerms(), "sin consultar sigue rigiendo el filtro anterior");
+
+        ctrl.enMemoria = false;
+        lazy.load(0, 10, null, filters());
+        assertEquals(List.of(), lazy.getColumnFilterTerms(), "al quitar los filtros quedan vacíos");
     }
 }
