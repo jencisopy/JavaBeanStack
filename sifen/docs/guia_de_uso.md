@@ -2069,8 +2069,13 @@ valida la cadena del certificado contra las autoridades habilitadas.
 `checkConnection()` abre la conexión y no envía ningún documento. Devuelve un `ConnectionDiagnosis`
 con una fila (`Step`) por etapa: `CONFIG` (la URL base es absoluta y `https`), `PROXY`, `DNS`, `TCP`,
 `TLS` y `HTTP`. Cada fila trae `getName()`, `isOk()`, `getDurationMs()` y, si falló, el código en
-`getCode()` (`JBS-CFG-*` en `CONFIG`, `JBS-CONEX-*` en las demás) y su texto en `getMessage()`. Junto
-con `validateConfig()` y `getCertificateInfo()`, alcanza para una pantalla de diagnóstico por empresa.
+`getCode()` (`JBS-CFG-*` en `CONFIG`, `JBS-CONEX-*` en las demás) y su texto en `getMessage()`. `HTTP`
+pide el WSDL de la consulta de RUC y, desde la 2.3.0, solo se da por superada con un estado 200 o 202.
+Con otro estado falla con el código que daría un pedido: 407 es del proxy (`JBS-CONEX-02` o
+`JBS-CONEX-11`), una redirección `JBS-CONEX-10`, 4xx `JBS-CONEX-08`, 5xx `JBS-CONEX-09`, y otro 2xx o
+una respuesta sin estado `JBS-RESP-02`. No mira el contenido: la página de un portal que contesta 200
+pasa. Junto con `validateConfig()` y `getCertificateInfo()`, alcanza para una pantalla de diagnóstico por
+empresa.
 El detalle por etapa es **PROVISIONAL**.
 
 ### Conciliación con SIFEN: `SifenReconciler` (PROVISIONAL)
