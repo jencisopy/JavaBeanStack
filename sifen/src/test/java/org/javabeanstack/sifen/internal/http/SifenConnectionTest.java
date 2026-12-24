@@ -56,6 +56,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * Transporte por instancia de la Fase 5 (plan JBSSIF, §5.2; CA5-03, CA5-04; E0-05, E0-10, E3-31,
@@ -405,6 +407,69 @@ public class SifenConnectionTest {
         Assertions.assertEquals("JBS-CONEX-02", e.getCode(), "sin el proxy de la configuración salía JBS-CONEX-03: " + e.getTechnicalDetail());
         Assertions.assertEquals(SifenConnectionException.Type.PROXY, ((SifenConnectionException) e).getType());
         Assertions.assertTrue(e.getTechnicalDetail().contains("proxy 127.0.0.1:" + cfg.getProxyPort()), e.getTechnicalDetail());
+    }
+
+    /** Una dirección con la que TCP nunca conecta: da el error de «sin ruta» sin mandar nada a la red. */
+    static final String SIN_RUTA = "255.255.255.255";
+
+    /** I5-99 (plan MKSIF, D144): sin ruta es {@code JBS-CONEX-03}; si lo inalcanzable es el proxy, {@code JBS-CONEX-02}. */
+    @Test
+    public void sinRutaDeRed() throws Exception {
+        SifenConfig cfg = FixturesSifen.configuracion();
+        SifenException directo = falla(SifenConnection.create(), cfg, "https://" + SIN_RUTA + "/x");
+        Assertions.assertEquals("JBS-CONEX-03", directo.getCode(), "antes: JBS-CONEX-07: " + directo.getTechnicalDetail());
+        Assertions.assertFalse(directo.withContext(Operation.SEND_DE, null, "x").isOutcomeUnknown(), "no salió nada");
+        cfg.setProxyHost(SIN_RUTA);
+        cfg.setProxyPort(3128);
+        SifenException proxy = falla(SifenConnection.create(), cfg, "https://127.0.0.1:9/x");
+        Assertions.assertEquals("JBS-CONEX-02", proxy.getCode(), "antes: JBS-CONEX-07: " + proxy.getTechnicalDetail());
+        Assertions.assertFalse(proxy.withContext(Operation.SEND_DE, null, "x").isOutcomeUnknown(), "no salió nada");
+    }
+
+    /** Un corte real durante el TLS sigue siendo {@code JBS-CONEX-07}, aunque {@code connect()} no haya terminado. */
+    @Test
+    public void corteDuranteElTls() throws Exception {
+        try (ServerSocket s = new ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress())) {
+            Thread t = new Thread(() -> {
+                try (java.net.Socket c = s.accept()) {
+                    c.getInputStream().read();
+                    c.setSoLinger(true, 0); // cierra con RST
+                } catch (java.io.IOException e) {
+                    // cerrado
+                }
+            }, "d144-corte");
+            t.setDaemon(true);
+            t.start();
+            SifenException e = falla(SifenConnection.create(), FixturesSifen.configuracion(),
+                    "https://127.0.0.1:" + s.getLocalPort() + "/x");
+            Assertions.assertEquals("JBS-CONEX-07", e.getCode(), e.getTechnicalDetail());
+            Assertions.assertFalse(e.withContext(Operation.SEND_DE, null, "x").isOutcomeUnknown(), "cayó antes del pedido");
+        }
+    }
+
+    /** I5-100 (plan MKSIF, D144): el proxy no llega a SIFEN y contesta 5xx al {@code CONNECT}. */
+    @ParameterizedTest
+    @CsvSource({"502,JBS-CONEX-09", "503,JBS-CONEX-09", "504,JBS-CONEX-09", "403,JBS-CONEX-02", "405,JBS-CONEX-02",
+        "407,JBS-CONEX-02"})
+    public void elProxyNoAbreElTunel(int estado, String codigo) throws Exception {
+        try (ServidoresFase5.Crudo proxy = proxyQueContesta(estado)) {
+            SifenConfig cfg = FixturesSifen.configuracion();
+            cfg.setProxyHost("127.0.0.1");
+            cfg.setProxyPort(proxy.puerto());
+            SifenException e = falla(SifenConnection.create(), cfg, "https://127.0.0.1:9/x");
+            Assertions.assertTrue(proxy.pedidos().get(0).startsWith("CONNECT "), proxy.pedidos().toString());
+            Assertions.assertEquals(codigo, e.getCode(), e.getTechnicalDetail());
+            Assertions.assertTrue(e.getUserMessage().contains(estado >= 500 ? "HTTP " + estado : "127.0.0.1:" + proxy.puerto()),
+                    e.getUserMessage());
+            Assertions.assertFalse(e.withContext(Operation.SEND_DE, null, "x").isOutcomeUnknown(), "no pasó del proxy");
+        }
+    }
+
+    /** Un proxy que contesta lo mismo a todo. */
+    static ServidoresFase5.Crudo proxyQueContesta(int estado) throws Exception {
+        String autenticar = estado == 407 ? "Proxy-Authenticate: Basic realm=\"d144\"\r\n" : "";
+        return new ServidoresFase5.Crudo(n -> ServidoresFase5.Accion.RESPONDER, ("HTTP/1.1 " + estado + " X\r\n" + autenticar
+                + "Content-Length: 0\r\nConnection: close\r\n\r\n").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
     }
 
     /** Selector de la JVM que manda todo por un proxy (como {@code https.proxyHost} o {@code net.properties}). */

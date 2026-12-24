@@ -106,6 +106,33 @@ public class ConnectionProbeTest {
         Assertions.assertEquals("JBS-CONEX-03", ConnectionProbe.firstFailure(d).orElseThrow());
     }
 
+    /** I5-99 (plan MKSIF, D144): sin ruta de red, como el pedido. */
+    @Test
+    public void sinRutaDeRed() {
+        SifenConfig c = cfg();
+        c.setBaseUrl("https://" + SifenConnectionTest.SIN_RUTA);
+        ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(), "15");
+        Assertions.assertEquals(List.of("CONFIG", "DNS", "TCP"), nombres(d));
+        Assertions.assertEquals("JBS-CONEX-03", ConnectionProbe.firstFailure(d).orElseThrow(), "antes: JBS-CONEX-07: " + d);
+    }
+
+    /** I5-100 (plan MKSIF, D144): el proxy contesta un error al abrir el túnel, como el pedido. */
+    @ParameterizedTest
+    @CsvSource({"502,JBS-CONEX-09", "503,JBS-CONEX-09", "504,JBS-CONEX-09", "403,JBS-CONEX-02", "407,JBS-CONEX-02"})
+    public void elProxyNoAbreElTunel(int estado, String codigo) throws Exception {
+        try (ServidoresFase5.Crudo proxy = SifenConnectionTest.proxyQueContesta(estado)) {
+            SifenConfig c = cfg();
+            c.setProxyHost("127.0.0.1");
+            c.setProxyPort(proxy.puerto());
+            ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(), "16");
+            Assertions.assertEquals(List.of("CONFIG", "PROXY", "HTTP"), nombres(d));
+            ConnectionDiagnosis.Step http = d.getSteps().get(2);
+            Assertions.assertEquals(codigo, http.getCode(), d.toString());
+            Assertions.assertTrue(http.getMessage().contains(estado >= 500 ? "HTTP " + estado : "127.0.0.1:" + proxy.puerto()),
+                    http.getMessage());
+        }
+    }
+
     @Test
     public void certificadoQueNoExiste() {
         SifenConfig c = cfg();

@@ -28,6 +28,7 @@ import java.io.IOException;
 import java.net.ConnectException;
 import java.net.NoRouteToHostException;
 import java.net.PortUnreachableException;
+import java.net.Socket;
 import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
@@ -42,6 +43,8 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.net.ssl.SSLException;
 import javax.xml.crypto.MarshalException;
 import javax.xml.crypto.dsig.XMLSignatureException;
@@ -60,6 +63,10 @@ import org.javabeanstack.sifen.core.exceptions.ErrorCode;
  * que falla al conectar con el proxy <b>de la configuración</b> (nombre que no se resuelve, conexión
  * rechazada, tiempo agotado): sin ella esas fallas salían como DNS o TCP de SIFEN. El transporte la
  * prueba primero y, si ninguna fila coincide, sigue con {@link Stage#TRANSPORT}.</p>
+ *
+ * <p>Plan MKSIF, D144: sin ruta de red el JDK lanza una {@code SocketException}, la misma clase que en un corte; se
+ * distingue por haberla lanzado {@code Socket.connect} (I5-99). Un 5xx del proxy al abrir el túnel es {@code
+ * JBS-CONEX-09}: contestó un intermediario, no es un rechazo del proxy (I5-100).</p>
  */
 public final class ExceptionTranslator {
 
@@ -83,6 +90,9 @@ public final class ExceptionTranslator {
 
     private static final Set<Stage> TODAS = java.util.Collections.unmodifiableSet(EnumSet.allOf(Stage.class));
 
+    /** El 5xx de la línea de estado que el JDK copia en el mensaje cuando el proxy no abre el túnel. */
+    private static final Pattern TUNEL_5XX = Pattern.compile("^Unable to tunnel through proxy\\..*\"HTTP/\\d(?:\\.\\d)? (5\\d\\d)\\b");
+
     private static final List<Fila> FILAS = filas();
 
     private ExceptionTranslator() {
@@ -93,13 +103,15 @@ public final class ExceptionTranslator {
         Set<Stage> red = EnumSet.of(Stage.TRANSPORT);
         // ---------------------------------------------------------------- conexión (↔ Type de §5.4)
         f.add(new Fila("DNS: el nombre no se resuelve", red, UnknownHostException.class::isInstance, ErrorCode.JBS_CONEX_01));
+        f.add(new Fila("proxy: 5xx al abrir el túnel", red, t -> tunnelErrorStatus(t).isPresent(), ErrorCode.JBS_CONEX_09));
         f.add(new Fila("proxy: túnel rechazado o 407", red, t -> t instanceof IOException && contiene(t, "proxy", "407"),
                 ErrorCode.JBS_CONEX_02));
         f.add(new Fila("tiempo agotado al conectar", red, t -> t instanceof SocketTimeoutException && contiene(t, "connect"),
                 ErrorCode.JBS_CONEX_04));
         f.add(new Fila("tiempo agotado al leer", red, SocketTimeoutException.class::isInstance, ErrorCode.JBS_CONEX_05));
         f.add(new Fila("TCP rechazado o sin ruta", red,
-                t -> t instanceof ConnectException || t instanceof NoRouteToHostException || t instanceof PortUnreachableException,
+                t -> t instanceof ConnectException || t instanceof NoRouteToHostException || t instanceof PortUnreachableException
+                        || noConecto(t),
                 ErrorCode.JBS_CONEX_03));
         f.add(new Fila("TLS: handshake, certificado, protocolo", red, SSLException.class::isInstance, ErrorCode.JBS_CONEX_06));
         f.add(new Fila("conexión cortada", red, t -> t instanceof SocketException || t instanceof EOFException,
@@ -111,7 +123,8 @@ public final class ExceptionTranslator {
         Set<Stage> proxy = EnumSet.of(Stage.PROXY_CONNECT);
         f.add(new Fila("proxy: el nombre no se resuelve", proxy, UnknownHostException.class::isInstance, ErrorCode.JBS_CONEX_02));
         f.add(new Fila("proxy: conexión rechazada o sin ruta", proxy,
-                t -> t instanceof ConnectException || t instanceof NoRouteToHostException, ErrorCode.JBS_CONEX_02));
+                t -> t instanceof ConnectException || t instanceof NoRouteToHostException || noConecto(t),
+                ErrorCode.JBS_CONEX_02));
         f.add(new Fila("proxy: tiempo agotado al conectar", proxy,
                 t -> t instanceof SocketTimeoutException && contiene(t, "connect"), ErrorCode.JBS_CONEX_02));
         // ---------------------------------------------------------------- XML que se lee
@@ -152,6 +165,37 @@ public final class ExceptionTranslator {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * Estado 5xx con el que el proxy contestó al abrir el túnel (plan MKSIF, I5-100).
+     *
+     * @param t excepción (se mira también su cadena de causas).
+     * @return el estado, o vacío si la falla no es esa.
+     */
+    public static Optional<String> tunnelErrorStatus(Throwable t) {
+        for (Throwable c = t; c != null; c = c.getCause() == c ? null : c.getCause()) {
+            Matcher m = TUNEL_5XX.matcher(c.getMessage() == null ? "" : c.getMessage());
+            if (c instanceof IOException && m.find()) {
+                return Optional.of(m.group(1));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Indica si la {@code SocketException} es de {@code Socket.connect}: no se llegó a conectar («Network is
+     * unreachable»). No se mira el texto porque es el del sistema operativo y puede venir traducido.
+     */
+    private static boolean noConecto(Throwable t) {
+        for (Throwable c = t; c instanceof SocketException; c = c.getCause()) {
+            for (StackTraceElement e : c.getStackTrace()) {
+                if (Socket.class.getName().equals(e.getClassName()) && "connect".equals(e.getMethodName())) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**
