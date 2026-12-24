@@ -27,8 +27,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Deducción del tipo y caminos del motor que todavía no usa ningún país (dígito
- * verificador que solo advierte, formato no concluyente), con reglas de prueba.
+ * Deducción del tipo en Paraguay, Brasil y Argentina, y caminos comunes del motor
+ * con reglas de prueba. Los demás países prueban la suya en su propio test.
  *
  * @author Jorge Enciso
  */
@@ -59,6 +59,8 @@ public class TaxIdDeductionTest {
     @DisplayName("Brasil: por formato")
     public void brasil() {
         assertDeduced("CNPJ", TaxIdDeductionSource.FORMAT, TaxIds.deduce("BR", "12.ABC.345/01DE-35", null));
+        assertDeduced("CNPJ", TaxIdDeductionSource.FORMAT, TaxIds.deduce("BR", "12.ABC.345/01DE-35",
+                hints("CNPJ", TaxIdSubject.PERSON, null, null)));
         assertDeduced("CPF", TaxIdDeductionSource.FORMAT, TaxIds.deduce("BR", "11144477735", null));
         assertDeduced(null, TaxIdDeductionSource.NONE, TaxIds.deduce("BR", "123", null));
     }
@@ -160,6 +162,10 @@ public class TaxIdDeductionTest {
         assertDeduced("A", TaxIdDeductionSource.SUBJECT,
                 rules.deduce("11", hints(null, TaxIdSubject.ENTITY, null, null)));
         assertDeduced("A", TaxIdDeductionSource.DOCUMENT_TYPE,
-                rules.deduce("11", hints("A", TaxIdSubject.PERSON, null, null)));
+                rules.deduce("11", hints("A", TaxIdSubject.ENTITY, null, null)));
+        assertDeduced(null, TaxIdDeductionSource.NONE,
+                rules.deduce("11", hints("A", null, true, "A")));
+        assertDeduced(null, TaxIdDeductionSource.NONE,
+                rules.deduce("11", hints("A", TaxIdSubject.PERSON, true, "A")));
     }
 }

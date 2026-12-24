@@ -21,12 +21,19 @@
  */
 package org.javabeanstack.taxid;
 
+import java.util.regex.Pattern;
+
 /**
  * Regla de validación de un tipo de identificador fiscal.
  *
  * @author Jorge Enciso
  */
 abstract class TaxIdRule {
+
+    /** Solo dígitos ASCII. */
+    static final Pattern DIGITS = Pattern.compile("[0-9]*");
+    /** Dígitos y mayúsculas ASCII. */
+    static final Pattern DIGITS_AND_LETTERS = Pattern.compile("[0-9A-Z]*");
 
     private final TaxIdType type;
 
@@ -77,20 +84,29 @@ abstract class TaxIdRule {
     }
 
     /**
-     * Forma de presentación de un valor de estructura correcta.
+     * Forma de presentación de un valor de estructura correcta: con la máscara
+     * del tipo o, si no tiene, la forma canónica.
      *
      * @param canonical forma canónica.
      * @return valor para mostrar.
      */
     String format(String canonical) {
-        return canonical;
+        if (type.mask().isEmpty()) {
+            return canonical;
+        }
+        StringBuilder result = new StringBuilder();
+        int next = 0;
+        for (char c : type.mask().toCharArray()) {
+            result.append(c == 'X' || c == 'D' ? canonical.charAt(next++) : c);
+        }
+        return result.toString();
     }
 
     /**
      * Indica si, siendo este el único tipo cuyo formato cumple el valor, alcanza
      * para deducirlo. Es falso cuando otro documento, que no es un tipo fiscal,
-     * tiene la misma forma; en ese caso lo confirman el tipo de documento o que
-     * el sujeto sea una persona jurídica.
+     * tiene la misma forma; en ese caso solo se deduce si el sujeto es una persona
+     * jurídica.
      *
      * @param value valor ingresado.
      * @return verdadero si el formato alcanza.
@@ -134,6 +150,23 @@ abstract class TaxIdRule {
             String display, TaxIdCause cause) {
         return new TaxIdResult(status, level, type.country(), type, canonical, display, cause,
                 type.ruleVersion());
+    }
+
+    /**
+     * Quita los espacios de los extremos y los separadores, y pasa a mayúsculas.
+     *
+     * @param value valor ingresado, no nulo.
+     * @param separators símbolos que se quitan en cualquier posición.
+     * @return valor sin separadores.
+     */
+    static String strip(String value, String separators) {
+        StringBuilder result = new StringBuilder();
+        for (char c : value.trim().toCharArray()) {
+            if (separators.indexOf(c) < 0) {
+                result.append(c);
+            }
+        }
+        return toUpperAscii(result.toString());
     }
 
     /**

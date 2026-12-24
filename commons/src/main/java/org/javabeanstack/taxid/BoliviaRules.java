@@ -40,6 +40,6 @@ final class BoliviaRules extends CountryRules {
         super(COUNTRY, new CompactTaxIdRule(
                 new TaxIdType(COUNTRY, "NIT", "NIT", TaxIdSubject.ANY, "",
                         "Solo números, normalmente de 5 a 12", TaxIdLevel.STRUCTURE, false, VERSION),
-                " .-", CompactTaxIdRule.DIGITS, 1, Integer.MAX_VALUE));
+                " .-", TaxIdRule.DIGITS, 1, Integer.MAX_VALUE));
     }
 }

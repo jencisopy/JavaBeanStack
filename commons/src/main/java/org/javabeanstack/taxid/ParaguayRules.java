@@ -38,7 +38,7 @@ final class ParaguayRules extends CountryRules {
     private static final int MAX_WEIGHT = 11;
     private static final Pattern RUC_CHARSET = Pattern.compile("[0-9A-Za-z-]*");
     private static final Pattern RUC_STRUCTURE = Pattern.compile("[0-9A-Za-z]+-[0-9]");
-    private static final Pattern DIGITS = Pattern.compile("[0-9]+");
+    private static final Pattern CED_STRUCTURE = Pattern.compile("[0-9]+");
 
     ParaguayRules() {
         super(COUNTRY, new Ruc(), new Cedula());
@@ -92,7 +92,7 @@ final class ParaguayRules extends CountryRules {
 
         @Override
         TaxIdCause checkStructure(String canonical) {
-            return DIGITS.matcher(canonical).matches() ? TaxIdCause.NONE : TaxIdCause.CHARSET;
+            return CED_STRUCTURE.matcher(canonical).matches() ? TaxIdCause.NONE : TaxIdCause.CHARSET;
         }
     }
 }

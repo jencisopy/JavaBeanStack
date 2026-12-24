@@ -81,4 +81,19 @@ public class UnitedStatesRulesTest {
         assertDeduced(null, TaxIdDeductionSource.NONE,
                 TaxIds.deduce("US", "000-00-0000", subject(TaxIdSubject.ENTITY)));
     }
+
+    @Test
+    @DisplayName("El tipo de documento lo deduce solo en persona jurídica; física o sin dato, sin tipo (DA9, DA17)")
+    public void deduccionPorDocumento() {
+        assertDeduced(null, TaxIdDeductionSource.NONE,
+                TaxIds.deduce("US", "123456789", document("EIN", TaxIdSubject.PERSON)));
+        assertDeduced("EIN", TaxIdDeductionSource.DOCUMENT_TYPE,
+                TaxIds.deduce("US", "123456789", document("EIN", TaxIdSubject.ENTITY)));
+        assertDeduced(null, TaxIdDeductionSource.NONE,
+                TaxIds.deduce("US", "123456789", document("EIN", null)));
+        assertDeduced("EIN", TaxIdDeductionSource.FORMAT,
+                TaxIds.deduce("US", "12-3456789", document("EIN", TaxIdSubject.PERSON)));
+        assertDeduced("EIN", TaxIdDeductionSource.FORMAT,
+                TaxIds.deduce("US", "12-3456789", document("EIN", null)));
+    }
 }

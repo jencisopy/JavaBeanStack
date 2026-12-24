@@ -31,9 +31,6 @@ import java.util.regex.Pattern;
  */
 class CompactTaxIdRule extends TaxIdRule {
 
-    /** Solo dígitos ASCII. */
-    static final Pattern DIGITS = Pattern.compile("[0-9]*");
-
     private final String separators;
     private final Pattern charset;
     private final int minLength;
@@ -70,13 +67,7 @@ class CompactTaxIdRule extends TaxIdRule {
 
     @Override
     String normalize(String value) {
-        StringBuilder result = new StringBuilder();
-        for (char c : value.trim().toCharArray()) {
-            if (separators.indexOf(c) < 0) {
-                result.append(c);
-            }
-        }
-        return toUpperAscii(result.toString());
+        return strip(value, separators);
     }
 
     @Override

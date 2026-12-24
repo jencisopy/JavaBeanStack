@@ -47,7 +47,11 @@ public final class TaxIds {
             new BoliviaRules(),
             new PeruRules(),
             new ChinaRules(),
-            new UnitedStatesRules());
+            new UnitedStatesRules(),
+            new ColombiaRules(),
+            new EcuadorRules(),
+            new MexicoRules(),
+            new CostaRicaRules());
 
     /** Código alfa-2 por código alfa-2 y alfa-3. */
     private static final Map<String, String> ISO_CODES = isoCodes();

@@ -84,7 +84,10 @@ class CountryRules {
 
     /**
      * Deduce el tipo aplicando los criterios en el orden de
-     * {@link TaxIdDeductionSource} y se detiene en el primero que deja uno solo.
+     * {@link TaxIdDeductionSource} y se detiene en el primero que deja uno solo. Si
+     * hay un único candidato y su formato no es concluyente
+     * ({@link TaxIdRule#isConclusive(String)}), solo se deduce para una persona
+     * jurídica.
      *
      * @param value valor no vacío.
      * @param hints datos del registro; puede ser nulo.
@@ -100,6 +103,10 @@ class CountryRules {
         if (!severalByFormat && candidates.get(0).isConclusive(value)) {
             return deduced(candidates.get(0), TaxIdDeductionSource.FORMAT, candidates);
         }
+        //Un documento que no es fiscal tiene el mismo formato: solo una persona jurídica lo descarta.
+        if (!severalByFormat && data.subject() != TaxIdSubject.ENTITY) {
+            return undetermined(candidates);
+        }
         if (severalByFormat) {
             List<TaxIdRule> matching = filter(candidates, rule -> matchesCheckDigit(rule, value));
             if (matching.size() == 1) {
@@ -110,11 +117,8 @@ class CountryRules {
         if (!byDocument.isEmpty()) {
             return deduced(byDocument.get(0), TaxIdDeductionSource.DOCUMENT_TYPE, candidates);
         }
-        //Un candidato único no concluyente solo se confirma en una persona jurídica.
         if (!severalByFormat) {
-            return data.subject() == TaxIdSubject.ENTITY
-                    ? deduced(candidates.get(0), TaxIdDeductionSource.SUBJECT, candidates)
-                    : undetermined(candidates);
+            return deduced(candidates.get(0), TaxIdDeductionSource.SUBJECT, candidates);
         }
         TaxIdSubject implied = impliedSubject(candidates.get(0).normalize(value));
         TaxIdSubject subject = implied == null ? data.subject() : implied;

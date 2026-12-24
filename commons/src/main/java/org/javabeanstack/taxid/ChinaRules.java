@@ -84,11 +84,10 @@ final class ChinaRules extends CountryRules {
     private static final class LegacyTin extends CompactTaxIdRule {
 
         private static final int LENGTH = 15;
-        private static final Pattern CHARSET = Pattern.compile("[0-9A-Z]*");
 
         LegacyTin() {
             super(new TaxIdType(COUNTRY, "TIN", "Registro tributario anterior", TaxIdSubject.ENTITY, "",
-                    "15 números o letras", TaxIdLevel.STRUCTURE, false, VERSION), " ", CHARSET, LENGTH);
+                    "15 números o letras", TaxIdLevel.STRUCTURE, false, VERSION), " ", DIGITS_AND_LETTERS, LENGTH);
         }
 
         @Override

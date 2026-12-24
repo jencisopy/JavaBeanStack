@@ -32,11 +32,9 @@ import java.util.regex.Pattern;
  */
 abstract class MaskedTaxIdRule extends TaxIdRule {
 
-    private static final Pattern DIGITS = Pattern.compile("[0-9]*");
-    private static final Pattern DIGITS_AND_LETTERS = Pattern.compile("[0-9A-Z]*");
-
     private final Pattern charset;
     private final String positions;
+    private final String punctuation;
 
     /**
      * Crea la regla a partir de la máscara del tipo.
@@ -49,17 +47,12 @@ abstract class MaskedTaxIdRule extends TaxIdRule {
         super(type);
         this.charset = lettersAllowed ? DIGITS_AND_LETTERS : DIGITS;
         this.positions = type.mask().replaceAll("[^XD]", "");
+        this.punctuation = type.mask().replaceAll("[XD]", "");
     }
 
     @Override
     String normalize(String value) {
-        StringBuilder result = new StringBuilder();
-        for (char c : value.trim().toCharArray()) {
-            if (!isPunctuation(c)) {
-                result.append(c);
-            }
-        }
-        return toUpperAscii(result.toString());
+        return strip(value, punctuation);
     }
 
     @Override
@@ -76,19 +69,5 @@ abstract class MaskedTaxIdRule extends TaxIdRule {
             }
         }
         return TaxIdCause.NONE;
-    }
-
-    @Override
-    String format(String canonical) {
-        StringBuilder result = new StringBuilder();
-        int next = 0;
-        for (char c : type().mask().toCharArray()) {
-            result.append(isPunctuation(c) ? c : canonical.charAt(next++));
-        }
-        return result.toString();
-    }
-
-    private boolean isPunctuation(char c) {
-        return c != 'X' && c != 'D' && type().mask().indexOf(c) >= 0;
     }
 }

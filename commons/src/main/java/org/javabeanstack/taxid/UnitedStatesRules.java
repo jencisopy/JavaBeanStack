@@ -44,7 +44,6 @@ final class UnitedStatesRules extends CountryRules {
     private static final class Ein extends CompactTaxIdRule {
 
         private static final int LENGTH = 9;
-        private static final int HYPHEN = 2;
         private static final Pattern MASKED = Pattern.compile("[0-9]{2}-[0-9]{7}");
         private static final Pattern DIGITS_AND_HYPHENS = Pattern.compile("[0-9-]*");
 
@@ -66,11 +65,6 @@ final class UnitedStatesRules extends CountryRules {
                 return TaxIdCause.STRUCTURE;
             }
             return super.checkStructure(canonical);
-        }
-
-        @Override
-        String format(String canonical) {
-            return canonical.substring(0, HYPHEN) + "-" + canonical.substring(HYPHEN);
         }
 
         /** Nueve dígitos sin guion también pueden ser un SSN o un ITIN. */

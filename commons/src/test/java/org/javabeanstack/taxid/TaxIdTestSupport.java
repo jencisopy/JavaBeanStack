@@ -76,6 +76,10 @@ final class TaxIdTestSupport {
         return new TaxIdHints(null, subject, null, null);
     }
 
+    static TaxIdHints document(String documentType, TaxIdSubject subject) {
+        return new TaxIdHints(documentType, subject, null, null);
+    }
+
     static String random(Random random, String symbols, int length) {
         StringBuilder result = new StringBuilder();
         for (int i = 0; i < length; i++) {

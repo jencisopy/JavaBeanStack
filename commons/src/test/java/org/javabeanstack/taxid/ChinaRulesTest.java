@@ -109,4 +109,18 @@ public class ChinaRulesTest {
         assertDeduced(null, TaxIdDeductionSource.NONE,
                 TaxIds.deduce("CN", "1234567890", subject(TaxIdSubject.ENTITY)));
     }
+
+    @Test
+    @DisplayName("El tipo de documento lo deduce solo en persona jurídica; física o sin dato, sin tipo (DA9, DA17)")
+    public void deduccionPorDocumento() {
+        for (String value : List.of(USCC, TIN)) {
+            String type = USCC.equals(value) ? "USCC" : "TIN";
+            assertDeduced(null, TaxIdDeductionSource.NONE,
+                    TaxIds.deduce("CN", value, document(type, TaxIdSubject.PERSON)));
+            assertDeduced(type, TaxIdDeductionSource.DOCUMENT_TYPE,
+                    TaxIds.deduce("CN", value, document(type, TaxIdSubject.ENTITY)));
+            assertDeduced(null, TaxIdDeductionSource.NONE,
+                    TaxIds.deduce("CN", value, document(type, null)));
+        }
+    }
 }
