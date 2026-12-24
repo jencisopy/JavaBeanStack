@@ -61,6 +61,17 @@ public class SOAPResponse {
     }
 
     public boolean isRequestSuccessful() {
+        return isSuccessful(status);
+    }
+
+    /**
+     * Si un estado HTTP es el de una respuesta del servicio. Es el único criterio: lo usan el pedido y el diagnóstico
+     * de conexión.
+     *
+     * @param status estado HTTP.
+     * @return {@code true} con 200 y 202.
+     */
+    public static boolean isSuccessful(int status) {
         return status == HttpURLConnection.HTTP_ACCEPTED || status == HttpURLConnection.HTTP_OK;
     }
 }

@@ -24,16 +24,23 @@ package org.javabeanstack.sifen.internal.http;
 
 import com.sun.net.httpserver.HttpsServer;
 import java.net.ServerSocket;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.javabeanstack.sifen.api.ConnectionDiagnosis;
 import org.javabeanstack.sifen.core.SifenConfig;
+import org.javabeanstack.sifen.core.exceptions.ErrorCode;
+import org.javabeanstack.sifen.core.exceptions.SifenException;
+import org.javabeanstack.sifen.internal.ctx.GenerationCtx;
 import org.javabeanstack.sifen.internal.facade.LegacyCores;
 import org.javabeanstack.sifen.test.casos.FixturesSifen;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Diagnóstico de conexión por etapas (plan JBSSIF, §5.3; RF10, M0-09, CA5-06 en la parte de la API)
@@ -190,5 +197,93 @@ public class ConnectionProbeTest {
         c.setBaseUrl("ftp://127.0.0.1");
         ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(), "7");
         Assertions.assertEquals("JBS-CFG-04", ConnectionProbe.firstFailure(d).orElseThrow());
+    }
+
+    private static byte[] respuesta(String linea, String cabecera, String cuerpo) {
+        return (linea + "\r\n" + cabecera + "Content-Type: text/html\r\nContent-Length: " + cuerpo.length()
+                + "\r\nConnection: close\r\n\r\n" + cuerpo).getBytes(StandardCharsets.US_ASCII);
+    }
+
+    private static SifenConfig haciaElCrudo(ServidoresFase5.Crudo destino) {
+        SifenConfig c = cfg();
+        c.setBaseUrl("http://127.0.0.1:" + destino.puerto());
+        c.setMaxRetries(0);
+        return c;
+    }
+
+    /**
+     * I5-56 (plan MKSIF, D136): una respuesta HTTP que no es la del servicio no da la etapa por superada, y el
+     * código es el mismo que da un pedido real con ese estado (E5-04), para que la pantalla de diagnóstico no
+     * diga «OK» mientras los envíos fallan.
+     */
+    @ParameterizedTest
+    @CsvSource({"301,JBS-CONEX-10", "302,JBS-CONEX-10", "303,JBS-CONEX-10", "307,JBS-CONEX-10", "308,JBS-CONEX-10",
+        "400,JBS-CONEX-08", "401,JBS-CONEX-08", "403,JBS-CONEX-08", "404,JBS-CONEX-08", "405,JBS-CONEX-08",
+        "500,JBS-CONEX-09", "502,JBS-CONEX-09", "503,JBS-CONEX-09", "504,JBS-CONEX-09"})
+    public void estadoQueNoEsDelServicio(int estado, String codigo) throws Exception {
+        String location = estado / 100 == 3 ? "Location: http://127.0.0.1:1/portal\r\n" : "";
+        try (ServidoresFase5.Crudo destino = new ServidoresFase5.Crudo(n -> ServidoresFase5.Accion.RESPONDER,
+                respuesta("HTTP/1.1 " + estado + " X", location, "<html><body>pagina</body></html>"))) {
+            SifenConfig c = haciaElCrudo(destino);
+            ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(), "11");
+            Assertions.assertFalse(d.isOk(), "HTTP " + estado + " no es sano: " + d);
+            Assertions.assertEquals(List.of("CONFIG", "DNS", "TCP", "HTTP"), nombres(d));
+            ConnectionDiagnosis.Step http = d.getSteps().get(3);
+            Assertions.assertEquals(codigo, http.getCode(), d.toString());
+            Assertions.assertTrue(http.getMessage().contains("HTTP " + estado), http.getMessage());
+            Assertions.assertEquals(1, destino.conexiones() - 1, "la etapa TCP y un solo GET: no sigue la redirección");
+
+            SifenException pedido = Assertions.assertThrows(SifenException.class,
+                    () -> LegacyCores.of(c).queryRuc(1, c, GenerationCtx.getDefaultFromConfig(c), "80000001"));
+            Assertions.assertEquals(pedido.getCode(), http.getCode(), "la sonda y el pedido clasifican igual");
+        }
+    }
+
+    /** I5-56: los estados que el pedido real da por buenos ({@code SOAPResponse.isRequestSuccessful}). */
+    @ParameterizedTest
+    @ValueSource(ints = {200, 202})
+    public void estadoDelServicio(int estado) throws Exception {
+        try (ServidoresFase5.Crudo destino = new ServidoresFase5.Crudo(n -> ServidoresFase5.Accion.RESPONDER,
+                respuesta("HTTP/1.1 " + estado + " X", "", "<definitions/>"))) {
+            SifenConfig c = haciaElCrudo(destino);
+            ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(), "12");
+            Assertions.assertTrue(d.isOk(), d.toString());
+        }
+    }
+
+    /**
+     * I5-56 e I5-72: otro 2xx, un estado que no se puede leer y algo que ni siquiera es HTTP no los da por buenos el
+     * pedido real, así que tampoco el diagnóstico, y los dos informan el mismo código.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"HTTP/1.1 201 X", "HTTP/1.1 203 X", "HTTP/1.1 206 X", "HTTP/1.1 nada", "SSH-2.0-servidor"})
+    public void ningunEstadoDeError(String linea) throws Exception {
+        try (ServidoresFase5.Crudo destino = new ServidoresFase5.Crudo(n -> ServidoresFase5.Accion.RESPONDER,
+                respuesta(linea, "", "<html/>"))) {
+            SifenConfig c = haciaElCrudo(destino);
+            ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(), "14");
+            Assertions.assertFalse(d.isOk(), d.toString());
+            Assertions.assertFalse(d.getSteps().get(3).getMessage().contains("-1"), d.toString());
+
+            SifenException pedido = Assertions.assertThrows(SifenException.class,
+                    () -> LegacyCores.of(c).queryRuc(1, c, GenerationCtx.getDefaultFromConfig(c), "80000001"));
+            Assertions.assertEquals(pedido.getCode(), ConnectionProbe.firstFailure(d).orElseThrow(), d.toString());
+        }
+    }
+
+    /**
+     * M5-41 (plan MKSIF, D136): un {@code JBS-CONEX-10} puede venir de un proxy, de un portal o del propio
+     * SIFEN (contestó un 302 desde su host): el texto nombra a los tres y no afirma cuál fue.
+     */
+    @Test
+    public void elTextoDeConex10NoAfirmaQuienContesto() {
+        String mensaje = ErrorCode.JBS_CONEX_10.message(302);
+        String accion = ErrorCode.JBS_CONEX_10.getAction();
+        for (String t : List.of(mensaje, accion)) {
+            Assertions.assertTrue(t.contains("proxy") && t.contains("propio SIFEN"), t);
+            Assertions.assertFalse(t.contains("no es de SIFEN") || t.contains("en lugar de SIFEN"), t);
+        }
+        Assertions.assertTrue(mensaje.contains("HTTP 302"), mensaje);
+        Assertions.assertTrue(accion.contains("resolve"), "en un envío, resolver y no reenviar: " + accion);
     }
 }
