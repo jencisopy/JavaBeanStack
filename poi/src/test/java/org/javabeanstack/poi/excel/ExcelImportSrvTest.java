@@ -2340,6 +2340,28 @@ public class ExcelImportSrvTest {
     }
 
     /**
+     * Al sobreescribir, el registro conserva los valores que tenía antes de la
+     * planilla: las reglas que comparan con {@code getOldValue} tienen que ver
+     * qué cambió ({@code E4-14} del plan TAXID de Maker).
+     */
+    @Test
+    public void testResolveExistingRowKeepsOldValues() throws Exception {
+        ExistingRowSrv srv = new ExistingRowSrv();
+        String before = ((AppUser) srv.getDataService().findById(AppUser.class, "s", 7L)).getFullName();
+        AppUser row = new AppUser();
+        row.setIduser(7L);
+        row.setFullName("Nombre nuevo");
+
+        srv.setOverWriteData(true);
+        IDataRow result = srv.resolveExistingRow("s", row);
+
+        assertEquals("Nombre nuevo", ((AppUser) result).getFullName());
+        assertNotEquals(before, "Nombre nuevo");
+        assertEquals(before, result.getOldValue("fullName"));
+        assertEquals(IDataRow.UPDATE, result.getAction());
+    }
+
+    /**
      * Entidad convertida cuya colección hija no admite anularse: hace fallar la
      * fase de copia de {@code resolveExistingRow} (E5-02).
      */

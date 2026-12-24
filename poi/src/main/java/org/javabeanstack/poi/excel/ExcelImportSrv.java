@@ -1785,6 +1785,9 @@ public abstract class ExcelImportSrv<T extends IDataRow> implements IExcelImport
         }
         //Fase de copia, fuera del try: un fallo acá no es «sin clave única» y
         //no debe devolver la entidad a medio anular como actualización.
+        //La acción va antes de la copia: al asignarla, la fila guarda los valores
+        //anteriores que comparan las reglas (getOldValue).
+        existing.setAction(IDataRow.UPDATE);
         if (getOverWriteData()) {
             //Solo los valores que trajo la planilla; el resto se conserva.
             //Un atributo completado por el default de una columna AUSENTE,
@@ -1806,7 +1809,6 @@ public abstract class ExcelImportSrv<T extends IDataRow> implements IExcelImport
             clearCollections(target);
             target.copyTo(existing, true);
         }
-        existing.setAction(IDataRow.UPDATE);
         return existing;
     }
 
