@@ -299,17 +299,18 @@ public class ConnectionProbeTest {
     }
 
     /**
-     * M5-41 (plan MKSIF, D136): un {@code JBS-CONEX-10} puede venir de un proxy, de un portal o del propio
-     * SIFEN (contestó un 302 desde su host): el texto nombra a los tres y no afirma cuál fue.
+     * M5-41 y D145 (plan MKSIF): un {@code JBS-CONEX-10} no dice quién contestó. El texto no lo afirma y no
+     * nombra a un proxy, que puede no existir: los rechazos del proxy son {@code JBS-CONEX-02} y {@code 11}.
      */
     @Test
     public void elTextoDeConex10NoAfirmaQuienContesto() {
         String mensaje = ErrorCode.JBS_CONEX_10.message(302);
         String accion = ErrorCode.JBS_CONEX_10.getAction();
         for (String t : List.of(mensaje, accion)) {
-            Assertions.assertTrue(t.contains("proxy") && t.contains("propio SIFEN"), t);
+            Assertions.assertFalse(t.contains("proxy") || t.contains("portal") || t.contains("filtro"), t);
             Assertions.assertFalse(t.contains("no es de SIFEN") || t.contains("en lugar de SIFEN"), t);
         }
+        Assertions.assertTrue(accion.contains("DNIT"), accion);
         Assertions.assertTrue(mensaje.contains("HTTP 302"), mensaje);
         Assertions.assertTrue(accion.contains("resolve"), "en un envío, resolver y no reenviar: " + accion);
     }
