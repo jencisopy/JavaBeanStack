@@ -1988,6 +1988,37 @@ if (parts.isEmpty()) {
 - El CDC **no trae** el timbrado, los importes, la hora de emisión ni el receptor. Con el CDC solo no se puede
   saber a quién se emitió el documento.
 
+### Plazos de los eventos del receptor: `ReceiverEventRules`
+
+`ReceiverEventRules.evaluate(...)` dice qué eventos del receptor se pueden registrar hoy sobre un documento
+recibido y hasta cuándo, según la Nota Técnica 019. Es una función pura: no consulta a SIFEN ni lee el reloj.
+
+```java
+DocumentStatus doc = new DocumentStatus(issueDate, approvalDate, true, false);   // approvalDate, null si no se conoce
+List<EventKind> previos = List.of(EventKind.RECEPTION_NOTICE);                    // los que SIFEN ya aprobó
+
+for (Assessment a : ReceiverEventRules.evaluate(doc, previos, LocalDate.now(ZoneId.of("America/Asuncion")))) {
+    a.kind();        // RECEPTION_NOTICE, TOTAL_CONFORMITY, PARTIAL_CONFORMITY, NONCONFORMITY o DISAVOWAL
+    a.severity();    // ALLOWED, WARNING o BLOCKED
+    a.deadline();    // último día para registrarlo; daysLeft() es 0 si vence hoy y negativo si venció
+    a.estimated();   // el plazo se contó desde la emisión, porque no se conoce la aprobación
+    a.findings();    // cada motivo, con el código de SIFEN si tiene
+}
+```
+
+- **Conformidad y disconformidad: 45 días corridos desde la aprobación** (4157, 4206). Si esa fecha no se conoce, se
+  cuenta desde la emisión, sale con `estimated()` y solo advierte.
+- **Desconocimiento: 45 días desde la emisión** (4253), aunque la aprobación sea reciente o no se conozca. Vencido,
+  bloquea; nunca es estimado.
+- **Notificación: solo advierte**, porque SIFEN la aprueba con observación, contando desde la aprobación (4114) o desde
+  la emisión (4103).
+- **Trabaja con lo que sabe la aplicación.** SIFEN puede tener eventos que se registraron por otro medio: un
+  resultado `ALLOWED` no asegura que lo acepte.
+- **No valida los datos del evento** (fecha de recepción, motivo, receptor): para eso está `validateEvents`.
+- **No hay plazo para corregir** una conformidad con una disconformidad, o al revés: la NT 019 quitó los 15 días (4152,
+  4202). También quitó el aviso por responder después de un desconocimiento (4156, 4205); `PRIOR_DISAVOWAL` lo conserva
+  como advertencia, porque son dos respuestas que se contradicen.
+
 ### Eventos: `cancel`, `invalidateNumbers` y `sendEvents`
 
 ```java
