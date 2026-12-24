@@ -1012,6 +1012,10 @@ public abstract class AbstractDAO implements IGenericDAO {
      * Ejecuta una sentencia (select, insert, update, remove) sobre la base de
      * datos
      *
+     * <p>Si la sentencia falla no lanza: devuelve el error. Si hay una
+     * transacción activa la marca para deshacer, y se deshace entera, también
+     * lo que el llamador haya hecho antes dentro de ella.</p>
+     *
      * @param sessionId identificador de la sesión que permite realizar las
      * operaciones
      * @param sqlString sentencia sql
@@ -1043,11 +1047,30 @@ public abstract class AbstractDAO implements IGenericDAO {
             }
             sql.executeUpdate();
         } catch (Exception e) {
+            markRollbackOnly();
             error.setException(e);
             error.setMessage(e.getLocalizedMessage());
             error.setErrorNumber(1);
         }
         return error;
+    }
+
+    /**
+     * Marca la transacción activa, si la hay, para que se deshaga. Hace falta
+     * al capturar una excepción de la base: Hibernate marca la transacción
+     * ante casi todas, pero en SQL Server no ante un tiempo de espera de
+     * bloqueo o de consulta, y sin la marca el contenedor confirma lo hecho
+     * hasta ahí.
+     */
+    private void markRollbackOnly() {
+        try {
+            if (tsr != null && tsr.getTransactionStatus() == Status.STATUS_ACTIVE) {
+                tsr.setRollbackOnly();
+            }
+        } catch (RuntimeException e) {
+            //No debe tapar el error de la sentencia, que es el que se devuelve
+            ErrorManager.showError(e, LOGGER);
+        }
     }
 
     /**
