@@ -41,7 +41,13 @@ public final class TaxIds {
     private static final Map<String, CountryRules> COUNTRIES = byCountry(
             new ParaguayRules(),
             new BrazilRules(),
-            new ArgentinaRules());
+            new ArgentinaRules(),
+            new ChileRules(),
+            new UruguayRules(),
+            new BoliviaRules(),
+            new PeruRules(),
+            new ChinaRules(),
+            new UnitedStatesRules());
 
     /** Código alfa-2 por código alfa-2 y alfa-3. */
     private static final Map<String, String> ISO_CODES = isoCodes();
