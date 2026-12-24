@@ -358,6 +358,10 @@ public interface IGenericDAO extends Serializable {
      * Ejecuta una sentencia (select, insert, update, remove) sobre la base de
      * datos
      *
+     * <p>Si la sentencia falla no lanza: devuelve el error. Si hay una
+     * transacción activa la marca para deshacer, y se deshace entera, también
+     * lo que el llamador haya hecho antes dentro de ella.</p>
+     *
      * @param sessionId identificador de la sesión del usuario 
      * @param sqlCommand sentencia sql
      * @param parameters parámetros de la sentencia.
