@@ -255,7 +255,8 @@ public class SifenReconcilerRamasTest {
         Assertions.assertEquals("", r.getItems().get(0).getResponseCode(), "sin respuesta de SIFEN");
         List<LogEvent> deE = conId(log, e.getCorrelationId(), Level.ERROR);
         Assertions.assertEquals(1, deE.size(), "una línea ERROR con el id: " + textos(log));
-        Assertions.assertTrue(deE.get(0).getMessage().getFormattedMessage().contains("JBS-INT-00 QUERY_DE ref=" + roto.getCdc()),
+        Assertions.assertTrue(deE.get(0).getMessage().getFormattedMessage().contains("JBS-INT-00 QUERY_DE ref="
+                + roto.getCdc().substring(0, 2) + "…" + roto.getCdc().substring(40) + ":"),
                 deE.get(0).getMessage().getFormattedMessage());
         // el texto de la excepción solo puede ir en el DEBUG del detalle técnico, no en INFO o más (traza sin mensajes)
         for (LogEvent ev : log) {

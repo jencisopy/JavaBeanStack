@@ -59,6 +59,7 @@ public final class Operations {
 
     private static final ThreadLocal<int[]> PROFUNDIDAD = ThreadLocal.withInitial(() -> new int[1]);
     private static final AtomicInteger EN_CURSO = new AtomicInteger();
+    private static final int LARGO_CDC = 44;
 
     /**
      * Cuerpo de una operación.
@@ -226,16 +227,26 @@ public final class Operations {
         String id = e.getCorrelationId();
         if (e.getCategory() == ErrorCategory.INTERNAL) {
             Throwable foco = e.getCause() != null ? e.getCause() : e;
-            LOGGER.error("[{}] {} {} ref={}: {} ({})", id, e.getCode(), e.getOperation(), e.getReference(),
+            LOGGER.error("[{}] {} {} ref={}: {} ({})", id, e.getCode(), e.getOperation(), paraRegistro(e.getReference()),
                     e.getUserMessage(), foco.getClass().getName(), Traces.withoutMessage(foco));
         } else {
-            LOGGER.warn("[{}] {} {} ref={}: {}", id, e.getCode(), e.getOperation(), e.getReference(),
+            LOGGER.warn("[{}] {} {} ref={}: {}", id, e.getCode(), e.getOperation(), paraRegistro(e.getReference()),
                     e.getUserMessage());
         }
         if (e.getTechnicalDetail() != null && LOGGER.isDebugEnabled()) {
             LOGGER.debug("[{}] detalle técnico: {}", id, e.getTechnicalDetail());
         }
         return e;
+    }
+
+    /**
+     * La referencia como va al registro: un CDC, con sus dos primeros y sus cuatro últimos caracteres, porque
+     * identifica al emisor y al documento, que puede ser de un tercero. Un lote o un RUC van enteros. La excepción
+     * conserva la referencia completa.
+     */
+    private static String paraRegistro(String referencia) {
+        return referencia == null || referencia.length() != LARGO_CDC ? referencia
+                : referencia.substring(0, 2) + "…" + referencia.substring(LARGO_CDC - 4);
     }
 
     private static String referencia(Supplier<String> referencia) {

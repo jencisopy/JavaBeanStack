@@ -1952,6 +1952,73 @@ if (q.getStatus() == BatchStatus.COMPLETED) {
     `JBS-CONEX-07`, con su espera. Por omisión es 0: sin reintentos, el corte llega a la aplicación.
   - La librería todavía no tiene una pausa ni un reintento propios para este caso.
 
+### Leer un CDC sin el XML: `CdcParts`
+
+`CdcParts.parse(cdc)` separa las partes de un CDC. Sirve cuando se tiene solo el CDC de un documento, por
+ejemplo el que se copió de un KuDE. Solo lee el texto: no consulta a SIFEN ni necesita un cliente o un
+certificado, y **no** dice si el documento existe o está aprobado (para eso está `queryDE`).
+
+```java
+Optional<CdcParts> parts = CdcParts.parse("01801234565001001000000122026112310000000010");
+if (parts.isEmpty()) {
+    // el CDC está mal formado: pedirlo otra vez
+} else {
+    CdcParts p = parts.get();
+    p.getDocumentType();     // TTiDE.FACTURA_ELECTRONICA
+    p.getIssuerRuc();        // "80123456", sin dígito verificador
+    p.getIssuerDv();         // "5"
+    p.getEstablishment();    // "001"
+    p.getIssuePoint();       // "001"
+    p.getNumber();           // "0000001"
+    p.getTaxpayerType();     // TiTipCont.PERSONA_JURIDICA
+    p.getIssueDate();        // 2026-11-23
+    p.getEmissionType();     // TTipEmi.NORMAL
+    p.getSecurityCode();     // "000000001"
+}
+```
+
+- **No lanza.** El resultado es vacío si el CDC es nulo, no tiene 44 dígitos, su dígito verificador no
+  corresponde, el RUC son todos ceros, la fecha no existe en el calendario o el tipo de documento, de
+  contribuyente o de emisión no es uno del MT.
+- **`parse` no limpia el texto**: un CDC con espacios o guiones da vacío. Si lo copió o lo tecleó una persona,
+  se limpia antes: `CdcParts.parse(CdcParts.clean(texto))`. `clean` quita espacios (también el espacio duro de
+  los PDF), saltos de línea, guiones y signos invisibles; una letra o un punto quedan, y `parse` los rechaza.
+- `getIssuerRuc()` va **sin los ceros** con que el CDC completa el RUC a ocho dígitos: `1234567` y no
+  `01234567`. Así se compara directamente con el RUC de un proveedor.
+- El CDC **no trae** el timbrado, los importes, la hora de emisión ni el receptor. Con el CDC solo no se puede
+  saber a quién se emitió el documento.
+
+### Plazos de los eventos del receptor: `ReceiverEventRules`
+
+`ReceiverEventRules.evaluate(...)` dice qué eventos del receptor se pueden registrar hoy sobre un documento
+recibido y hasta cuándo, según la Nota Técnica 019. Es una función pura: no consulta a SIFEN ni lee el reloj.
+
+```java
+DocumentStatus doc = new DocumentStatus(issueDate, approvalDate, true, false);   // approvalDate, null si no se conoce
+List<EventKind> previos = List.of(EventKind.RECEPTION_NOTICE);                    // los que SIFEN ya aprobó
+
+for (Assessment a : ReceiverEventRules.evaluate(doc, previos, LocalDate.now(ZoneId.of("America/Asuncion")))) {
+    a.kind();        // RECEPTION_NOTICE, TOTAL_CONFORMITY, PARTIAL_CONFORMITY, NONCONFORMITY o DISAVOWAL
+    a.severity();    // ALLOWED, WARNING o BLOCKED
+    a.deadline();    // último día para registrarlo; daysLeft() es 0 si vence hoy y negativo si venció
+    a.estimated();   // el plazo se contó desde la emisión, porque no se conoce la aprobación
+    a.findings();    // cada motivo, con el código de SIFEN si tiene
+}
+```
+
+- **Conformidad y disconformidad: 45 días corridos desde la aprobación** (4157, 4206). Si esa fecha no se conoce, se
+  cuenta desde la emisión, sale con `estimated()` y solo advierte.
+- **Desconocimiento: 45 días desde la emisión** (4253), aunque la aprobación sea reciente o no se conozca. Vencido,
+  bloquea; nunca es estimado.
+- **Notificación: solo advierte**, porque SIFEN la aprueba con observación, contando desde la aprobación (4114) o desde
+  la emisión (4103).
+- **Trabaja con lo que sabe la aplicación.** SIFEN puede tener eventos que se registraron por otro medio: un
+  resultado `ALLOWED` no asegura que lo acepte.
+- **No valida los datos del evento** (fecha de recepción, motivo, receptor): para eso está `validateEvents`.
+- **No hay plazo para corregir** una conformidad con una disconformidad, o al revés: la NT 019 quitó los 15 días (4152,
+  4202). También quitó el aviso por responder después de un desconocimiento (4156, 4205); `PRIOR_DISAVOWAL` lo conserva
+  como advertencia, porque son dos respuestas que se contradicen.
+
 ### Eventos: `cancel`, `invalidateNumbers` y `sendEvents`
 
 ```java
