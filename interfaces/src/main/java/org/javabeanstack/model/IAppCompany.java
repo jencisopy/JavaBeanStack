@@ -84,6 +84,16 @@ public interface IAppCompany extends IDataRow, Serializable {
     String getTaxId();
 
     /**
+     * Devuelve el tipo del identificador tributario (sigla de
+     * {@code org.javabeanstack.taxid.TaxIds}, por ejemplo {@code RUC}).
+     * @return tipo del identificador tributario, o nulo si no está cargado o la
+     * implementación no lo guarda.
+     */
+    default String getTaxIdType() {
+        return null;
+    }
+
+    /**
      * Devuelve el número de teléfono de la empresa.
      * @return número de teléfono.
      */
@@ -197,6 +207,15 @@ public interface IAppCompany extends IDataRow, Serializable {
      * @param taxId identificador tributario.
      */
     void setTaxId(String taxId);
+
+    /**
+     * Asigna el tipo del identificador tributario. Por omisión no hace nada: lo
+     * redefine la implementación que lo guarda.
+     * @param taxIdType tipo del identificador tributario.
+     */
+    default void setTaxIdType(String taxIdType) {
+        //Sin efecto en las implementaciones que no guardan el tipo.
+    }
 
     /**
      * Asigna el número de teléfono de la empresa.

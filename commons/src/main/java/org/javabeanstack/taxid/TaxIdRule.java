@@ -1,0 +1,155 @@
+/*
+* JavaBeanStack FrameWork
+*
+* Copyright (C) 2017 - 2027 Jorge Enciso
+* Email: jorge.enciso.r@gmail.com
+*
+* This library is free software; you can redistribute it and/or
+* modify it under the terms of the GNU Lesser General Public
+* License as published by the Free Software Foundation; either
+* version 3 of the License, or (at your option) any later version.
+*
+* This library is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+* Lesser General Public License for more details.
+*
+* You should have received a copy of the GNU Lesser General Public
+* License along with this library; if not, write to the Free Software
+* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+* MA 02110-1301  USA
+ */
+package org.javabeanstack.taxid;
+
+/**
+ * Regla de validación de un tipo de identificador fiscal.
+ *
+ * @author Jorge Enciso
+ */
+abstract class TaxIdRule {
+
+    private final TaxIdType type;
+
+    TaxIdRule(TaxIdType type) {
+        this.type = type;
+    }
+
+    final TaxIdType type() {
+        return type;
+    }
+
+    /**
+     * Lleva el valor a su forma canónica: sin la puntuación que el tipo admite.
+     * No quita otros símbolos: los rechaza {@link #checkStructure(String)}.
+     *
+     * @param value valor ingresado, no nulo.
+     * @return forma canónica.
+     */
+    abstract String normalize(String value);
+
+    /**
+     * Comprueba caracteres, longitud y forma.
+     *
+     * @param canonical forma canónica.
+     * @return causa del rechazo o {@link TaxIdCause#NONE}.
+     */
+    abstract TaxIdCause checkStructure(String canonical);
+
+    /**
+     * Indica si este valor lleva un dígito verificador que se pueda comprobar.
+     *
+     * @param canonical forma canónica, de estructura correcta.
+     * @return verdadero si hay dígito verificador.
+     */
+    boolean hasCheckDigit(String canonical) {
+        return type.level() == TaxIdLevel.STRUCTURE_AND_CHECK_DIGIT;
+    }
+
+    /**
+     * Comprueba el dígito verificador. Solo se llama si
+     * {@link #hasCheckDigit(String)} es verdadero.
+     *
+     * @param canonical forma canónica, de estructura correcta.
+     * @return verdadero si coincide.
+     */
+    boolean matchesCheckDigit(String canonical) {
+        return true;
+    }
+
+    /**
+     * Forma de presentación de un valor de estructura correcta.
+     *
+     * @param canonical forma canónica.
+     * @return valor para mostrar.
+     */
+    String format(String canonical) {
+        return canonical;
+    }
+
+    /**
+     * Indica si, siendo este el único tipo cuyo formato cumple el valor, alcanza
+     * para deducirlo. Es falso cuando otro documento, que no es un tipo fiscal,
+     * tiene la misma forma; en ese caso lo confirman el tipo de documento o que
+     * el sujeto sea una persona jurídica.
+     *
+     * @param value valor ingresado.
+     * @return verdadero si el formato alcanza.
+     */
+    boolean isConclusive(String value) {
+        return true;
+    }
+
+    final boolean matchesFormat(String value) {
+        return checkStructure(normalize(value)) == TaxIdCause.NONE;
+    }
+
+    /**
+     * Valida un valor no vacío.
+     *
+     * @param value valor ingresado.
+     * @return resultado de la validación.
+     */
+    final TaxIdResult validate(String value) {
+        String canonical = normalize(value);
+        TaxIdCause cause = checkStructure(canonical);
+        if (cause != TaxIdCause.NONE) {
+            return result(TaxIdStatus.INVALID, TaxIdLevel.NONE, canonical, value.trim(), cause);
+        }
+        String display = format(canonical);
+        if (!hasCheckDigit(canonical)) {
+            return result(TaxIdStatus.VALID, TaxIdLevel.STRUCTURE, canonical, display, TaxIdCause.NONE);
+        }
+        if (matchesCheckDigit(canonical)) {
+            return result(TaxIdStatus.VALID, TaxIdLevel.STRUCTURE_AND_CHECK_DIGIT,
+                    canonical, display, TaxIdCause.NONE);
+        }
+        if (type.checkDigitBlocking()) {
+            return result(TaxIdStatus.INVALID, TaxIdLevel.STRUCTURE,
+                    canonical, value.trim(), TaxIdCause.CHECK_DIGIT);
+        }
+        return result(TaxIdStatus.VALID, TaxIdLevel.STRUCTURE, canonical, display, TaxIdCause.CHECK_DIGIT);
+    }
+
+    private TaxIdResult result(TaxIdStatus status, TaxIdLevel level, String canonical,
+            String display, TaxIdCause cause) {
+        return new TaxIdResult(status, level, type.country(), type, canonical, display, cause,
+                type.ruleVersion());
+    }
+
+    /**
+     * Pasa a mayúsculas solo las letras ASCII. {@code String.toUpperCase} no
+     * sirve acá: convierte en ASCII caracteres que no lo son (la i sin punto en
+     * {@code I}) y los daría por buenos.
+     *
+     * @param value texto.
+     * @return texto en mayúsculas.
+     */
+    static String toUpperAscii(String value) {
+        StringBuilder result = new StringBuilder(value.length());
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            result.append(c >= 'a' && c <= 'z' ? (char) (c - 'a' + 'A') : c);
+        }
+        return result.toString();
+    }
+}
