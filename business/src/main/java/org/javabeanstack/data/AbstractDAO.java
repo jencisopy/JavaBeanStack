@@ -90,6 +90,8 @@ public abstract class AbstractDAO implements IGenericDAO {
      */
     private static final int MAX_NIVEL_IDENTIDAD_DERIVADA = 10;
     private static final String DEFAULT_SCHEMA_PROPERTY = "hibernate.default_schema";
+    /** Atributo que identifica a la empresa dueña del registro. */
+    private static final String COMPANY_FIELD = "idempresa";
     public static final String FALSE = "false";
     public static final String TRUE = "true";
 
@@ -357,6 +359,74 @@ public abstract class AbstractDAO implements IGenericDAO {
             }
         }
         return row;
+    }
+
+    /**
+     * Devuelve un registro solo si pertenece a la empresa de la sesión o a una
+     * de las que esa empresa agrupa. Se usa en lugar de {@code findById} cuando
+     * el identificador llega de afuera.
+     *
+     * @param <T>
+     * @param entityClass clase mapeada a la tabla
+     * @param sessionId identificador de la sesión que permite realizar las
+     * operaciones
+     * @param id identificador del registro
+     * @return el registro solicitado, nulo si no existe, si es de otra empresa
+     * o si no tiene empresa asignada.
+     * @throws IllegalArgumentException si la entidad no declara su empresa.
+     * @throws CompanyError si la sesión no existe, venció o no tiene empresa.
+     * @throws Exception
+     */
+    @Override
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
+    public <T extends IDataRow> T findByIdInCompany(Class<T> entityClass,
+            String sessionId,
+            Object id) throws Exception {
+        String companyField = getCompanyFieldName(entityClass);
+        // La sesión se pide a getDBLinkInfo y no a getUserSession: una sesión
+        // vencida conserva el idcompany con el que se creó y pasaría por válida.
+        IUserSession userSession = getDBLinkInfo(sessionId).getUserSession();
+        List<Long> companies = userSession == null || userSession.getUser() == null
+                ? null : DataUtil.getCompanyList(userSession);
+        if (companies == null) {
+            throw new CompanyError("La sesión no existe o no tiene empresa");
+        }
+        T row = findById(entityClass, sessionId, id);
+        if (row == null) {
+            return null;
+        }
+        // Se compara como número: hay entidades que declaran la empresa long.
+        if (row.getValue(companyField) instanceof Number idcompany
+                && companies.contains(idcompany.longValue())) {
+            return row;
+        }
+        LOGGER.debug("findByIdInCompany {}: el registro {} no es de la empresa de la sesión",
+                entityClass.getSimpleName(), id);
+        return null;
+    }
+
+    /**
+     * Devuelve el atributo o el camino que lleva a la empresa de una entidad,
+     * con las mismas dos formas que entiende {@link DBFilter}: el atributo
+     * {@code idempresa} o, si no existe, el declarado en la anotación.
+     *
+     * @param <T>
+     * @param entityClass clase mapeada a la tabla
+     * @return nombre del atributo o camino con puntos.
+     * @throws IllegalArgumentException si la entidad no declara su empresa.
+     */
+    private <T extends IDataRow> String getCompanyFieldName(Class<T> entityClass) {
+        if (DataInfo.isFieldExist(entityClass, COMPANY_FIELD)) {
+            return COMPANY_FIELD;
+        }
+        org.javabeanstack.annotation.DBFilter annotation
+                = entityClass.getAnnotation(org.javabeanstack.annotation.DBFilter.class);
+        if (annotation != null && COMPANY_FIELD.equals(annotation.fieldKey())
+                && !annotation.fieldName().isEmpty()) {
+            return annotation.fieldName();
+        }
+        throw new IllegalArgumentException("La entidad " + entityClass.getName()
+                + " no declara la empresa a la que pertenece");
     }
 
     /**

@@ -283,6 +283,25 @@ public abstract class AbstractDataService implements IDataService {
     }
 
     /**
+     * Devuelve un registro solo si pertenece a la empresa de la sesión o a una
+     * de las que esa empresa agrupa. Se usa en lugar de {@code findById} cuando
+     * el identificador llega de afuera.
+     *
+     * @param <T>
+     * @param entityClass clase mapeada a la tabla
+     * @param sessionId identificador de la sesión que permite realizar las
+     * operaciones
+     * @param id identificador del registro
+     * @return el registro solicitado, nulo si no existe o no es de la empresa.
+     * @throws Exception si la entidad no declara su empresa o la sesión no
+     * tiene empresa.
+     */
+    @Override
+    public <T extends IDataRow> T findByIdInCompany(Class<T> entityClass, String sessionId, Object id) throws Exception {
+        return dao.findByIdInCompany(entityClass, sessionId, id);
+    }
+
+    /**
      * Devuelve un registro a travéz de su clave unica.
      *
      * @param <T>

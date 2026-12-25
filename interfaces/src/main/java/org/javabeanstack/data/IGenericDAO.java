@@ -149,6 +149,37 @@ public interface IGenericDAO extends Serializable {
     public <T extends IDataRow> T findById(Class<T> entityClass, String sessionId, Object id) throws Exception;
 
     /**
+     * Devuelve un registro solo si pertenece a la empresa de la sesión o a una
+     * de las que esa empresa agrupa.
+     *
+     * <p>Se usa en lugar de {@link #findById(Class, String, Object)} cuando el
+     * identificador llega de afuera (la ruta o el cuerpo de un servicio REST,
+     * por ejemplo): {@code findById} busca solo por la clave primaria y
+     * devuelve también los registros de otras empresas. No filtra por período:
+     * un registro propio de otro año se devuelve.</p>
+     *
+     * <p>La empresa del registro es el atributo {@code idempresa} de la entidad
+     * o, si no lo tiene, el camino declarado en
+     * {@code @DBFilter(fieldKey = "idempresa", fieldName = "...")}. No cuentan
+     * un {@code idempresa} heredado de una superclase ni otro atributo, como
+     * {@code idcompany}. Con una entidad que no tiene ninguna de las dos formas
+     * falla, en lugar de devolver el registro sin control; para esas se usa
+     * {@code findById}.</p>
+     *
+     * @param <T>
+     * @param entityClass clase mapeada a la tabla
+     * @param sessionId identificador de la sesión del usuario
+     * @param id identificador del registro
+     * @return el registro solicitado; nulo, sin distinguir el motivo, si no
+     * existe, si es de otra empresa o si no tiene empresa asignada.
+     * @throws Exception {@code IllegalArgumentException} si la entidad no
+     * declara su empresa (un cliente del EJB la recibe como causa de una
+     * {@code EJBException}); {@code CompanyError} si la sesión no existe,
+     * venció o no tiene empresa.
+     */
+    public <T extends IDataRow> T findByIdInCompany(Class<T> entityClass, String sessionId, Object id) throws Exception;
+
+    /**
      * Devuelve una lista de registros de una tabla dada
      *
      * @param <T>
