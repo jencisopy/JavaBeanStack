@@ -114,4 +114,19 @@ public class ErrorManagerTest {
         assertDoesNotThrow(() -> ErrorManager.showError(exception, LOGGER, 1));
         assertDoesNotThrow(() -> ErrorManager.showError(exception, LOGGER, 0));
     }
+
+    /**
+     * Solo se quita el número que distingue las advertencias de un mismo campo.
+     */
+    @Test
+    public void testGetWarningFieldName() {
+        assertEquals("taxid", ErrorManager.getWarningFieldName("taxid"));
+        assertEquals("taxid", ErrorManager.getWarningFieldName("taxid#2"));
+        assertEquals("taxid", ErrorManager.getWarningFieldName("taxid#12"));
+        assertEquals("*", ErrorManager.getWarningFieldName("*#2"));
+        assertEquals("campo2", ErrorManager.getWarningFieldName("campo2"));
+        assertEquals("a#b", ErrorManager.getWarningFieldName("a#b"));
+        assertEquals("", ErrorManager.getWarningFieldName(""));
+        assertNull(ErrorManager.getWarningFieldName(null));
+    }
 }

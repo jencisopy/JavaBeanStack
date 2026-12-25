@@ -76,6 +76,8 @@ public class DataRow implements IDataRow, Cloneable {
     @XmlTransient
     private Map<String, IErrorInfo> errors = new HashMap();
     @XmlTransient
+    private Map<String, IErrorInfo> warnings = new HashMap<>();
+    @XmlTransient
     protected IDataRow fieldsOldValues;
     @XmlTransient
     protected IDataRow fieldsBeforeValues;
@@ -343,24 +345,26 @@ public class DataRow implements IDataRow, Cloneable {
     }
 
     /**
-     * Devuelve las advertencias de validación registradas por campo.
+     * Devuelve las advertencias de validación registradas por campo. Van en un
+     * mapa propio, aparte del de errores.
      *
-     * @return devuelve map con una lista de errores por campo si lo hubiese.
+     * @return mapa campo → advertencia; vacío si no hubo.
      */
     @XmlTransient
     @Override
     public Map<String, IErrorInfo> getWarnings() {
-        if (this.errors == null) {
-            this.errors = new HashMap();
-            return this.errors;
-        }
-        Map<String, IErrorInfo> warnings = new HashMap();
-        for (Map.Entry<String, IErrorInfo> entry : errors.entrySet()) {
-            if (!entry.getValue().isWarning()) {
-                warnings.put(entry.getKey(), entry.getValue());
-            }
-        }
         return warnings;
+    }
+
+    /**
+     * Reemplaza las advertencias de validación. Guarda una copia, así las filas
+     * obtenidas con {@link #clone()} no comparten los cambios.
+     *
+     * @param warnings mapa campo → advertencia; nulo lo deja vacío.
+     */
+    @Override
+    public void setWarnings(Map<String, IErrorInfo> warnings) {
+        this.warnings = warnings == null ? new HashMap<>() : new HashMap<>(warnings);
     }
 
     /**

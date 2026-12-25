@@ -206,4 +206,18 @@ public class ErrorManager {
         errorMsg += Fn.nvl(err.getMessage(), "") + "\n";
         return errorMsg;
     }
+
+    /**
+     * Devuelve el campo de una clave del mapa de advertencias
+     * ({@code IDataRow.getWarnings()}). Cuando un campo tiene más de una
+     * advertencia, las siguientes llevan un número en la clave:
+     * {@code taxid}, {@code taxid#2}. Quien use la clave como nombre de campo
+     * o identificador de componente tiene que quitarlo con este método.
+     *
+     * @param key clave del mapa; puede ser nula.
+     * @return la clave sin el número, o nulo si la clave es nula.
+     */
+    public static String getWarningFieldName(String key) {
+        return key == null ? null : key.replaceFirst("#\\d+$", "");
+    }
 }

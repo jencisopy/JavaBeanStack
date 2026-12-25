@@ -1,0 +1,198 @@
+/*
+* JavaBeanStack FrameWork
+*
+* Copyright (C) 2017 - 2027 Jorge Enciso
+* Email: jorge.enciso.r@gmail.com
+*
+* This library is free software; you can redistribute it and/or
+* modify it under the terms of the GNU Lesser General Public
+* License as published by the Free Software Foundation; either
+* version 3 of the License, or (at your option) any later version.
+*
+* This library is distributed in the hope that it will be useful,
+* but WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+* Lesser General Public License for more details.
+*
+* You should have received a copy of the GNU Lesser General Public
+* License along with this library; if not, write to the Free Software
+* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
+* MA 02110-1301  USA
+ */
+package org.javabeanstack.taxid;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Validación local de identificadores fiscales por país y tipo.
+ *
+ * <p>Ningún método lanza excepción por el contenido de sus parámetros. Los
+ * códigos de país se aceptan en ISO 3166-1 alfa-2 o alfa-3, y las siglas de tipo
+ * sin distinguir mayúsculas; en ambos se ignoran los espacios de los extremos.</p>
+ *
+ * @author Jorge Enciso
+ */
+public final class TaxIds {
+
+    /** Largo máximo de la sigla de un tipo: el de las columnas que la guardan. */
+    public static final int MAX_TYPE_LENGTH = 5;
+
+    /** Países con reglas. Para agregar uno se suma acá su clase de reglas. */
+    private static final Map<String, CountryRules> COUNTRIES = byCountry(
+            new ParaguayRules(),
+            new BrazilRules(),
+            new ArgentinaRules(),
+            new ChileRules(),
+            new UruguayRules(),
+            new BoliviaRules(),
+            new PeruRules(),
+            new ChinaRules(),
+            new UnitedStatesRules(),
+            new ColombiaRules(),
+            new EcuadorRules(),
+            new MexicoRules(),
+            new CostaRicaRules());
+
+    /** Código alfa-2 por código alfa-2 y alfa-3. */
+    private static final Map<String, String> ISO_CODES = isoCodes();
+
+    private TaxIds() {
+    }
+
+    /**
+     * Devuelve los tipos de identificador fiscal de un país.
+     *
+     * @param countryCode código ISO del país.
+     * @return tipos en el orden en que se ofrecen; vacía si el país no tiene
+     * reglas.
+     */
+    public static List<TaxIdType> getTypes(String countryCode) {
+        CountryRules rules = rulesOf(countryCode);
+        return rules == null ? List.of() : rules.types();
+    }
+
+    /**
+     * Indica si una sigla es más larga que la de cualquier tipo, sin contar los
+     * espacios de los extremos: no puede ser de ningún país ni entra en la
+     * columna.
+     *
+     * @param typeCode sigla del tipo; puede ser nula.
+     * @return verdadero si supera {@link #MAX_TYPE_LENGTH}.
+     */
+    public static boolean isTypeTooLong(String typeCode) {
+        return typeCode != null && typeCode.trim().length() > MAX_TYPE_LENGTH;
+    }
+
+    /**
+     * Valida un identificador fiscal contra el tipo indicado.
+     *
+     * <p>Sin valor el resultado es {@link TaxIdCause#EMPTY} aunque también falte
+     * el tipo: no hay nada que evaluar.</p>
+     *
+     * @param countryCode código ISO del país emisor.
+     * @param typeCode sigla del tipo.
+     * @param value identificador fiscal.
+     * @return resultado de la validación, nunca nulo.
+     */
+    public static TaxIdResult validate(String countryCode, String typeCode, String value) {
+        String country = toCountryCode(countryCode);
+        CountryRules rules = rulesOf(countryCode);
+        if (rules == null) {
+            return notEvaluated(TaxIdStatus.UNSUPPORTED, country, value,
+                    country == null ? TaxIdCause.COUNTRY_UNKNOWN : TaxIdCause.COUNTRY_UNSUPPORTED);
+        }
+        TaxIdRule rule = rules.find(typeCode);
+        if (rule == null && !isEmpty(typeCode)) {
+            return notEvaluated(TaxIdStatus.UNSUPPORTED, country, value, TaxIdCause.TYPE_UNKNOWN);
+        }
+        if (isEmpty(value)) {
+            return notEvaluated(TaxIdStatus.UNDETERMINED, country, value, TaxIdCause.EMPTY);
+        }
+        if (rule == null) {
+            return notEvaluated(TaxIdStatus.UNDETERMINED, country, value, TaxIdCause.TYPE_REQUIRED);
+        }
+        return rule.validate(value);
+    }
+
+    /**
+     * Propone el tipo de un identificador fiscal que no lo tiene guardado. El
+     * formato se evalúa sin exigir que el dígito verificador coincida.
+     *
+     * @param countryCode código ISO del país emisor.
+     * @param value identificador fiscal.
+     * @param hints datos del registro que ayudan a decidir; puede ser nulo.
+     * @return tipo deducido y su criterio, o sin tipo si no hay uno solo posible.
+     */
+    public static TaxIdDeduction deduce(String countryCode, String value, TaxIdHints hints) {
+        CountryRules rules = rulesOf(countryCode);
+        if (rules == null || isEmpty(value)) {
+            return new TaxIdDeduction(null, TaxIdDeductionSource.NONE, List.of());
+        }
+        return rules.deduce(value, hints);
+    }
+
+    /**
+     * Devuelve la forma canónica de un identificador fiscal, para comparar.
+     *
+     * @param countryCode código ISO del país emisor.
+     * @param typeCode sigla del tipo.
+     * @param value identificador fiscal.
+     * @return valor sin la puntuación que el tipo admite; si el país o el tipo no
+     * tienen regla, recortado y con las letras ASCII en mayúsculas; cadena vacía si es
+     * nulo.
+     */
+    public static String canonical(String countryCode, String typeCode, String value) {
+        CountryRules rules = rulesOf(countryCode);
+        TaxIdRule rule = rules == null ? null : rules.find(typeCode);
+        return rule == null || value == null ? plain(value) : rule.normalize(value);
+    }
+
+    /**
+     * Lleva un código de país a ISO 3166-1 alfa-2.
+     *
+     * @param code código alfa-2 o alfa-3.
+     * @return código alfa-2, o nulo si no es un código ISO.
+     */
+    public static String toCountryCode(String code) {
+        return code == null ? null : ISO_CODES.get(TaxIdRule.toUpperAscii(code.trim()));
+    }
+
+    private static CountryRules rulesOf(String countryCode) {
+        String country = toCountryCode(countryCode);
+        return country == null ? null : COUNTRIES.get(country);
+    }
+
+    private static TaxIdResult notEvaluated(TaxIdStatus status, String country, String value,
+            TaxIdCause cause) {
+        return new TaxIdResult(status, TaxIdLevel.NONE, country, null, plain(value),
+                value == null ? "" : value.trim(), cause, null);
+    }
+
+    private static boolean isEmpty(String value) {
+        return value == null || value.trim().isEmpty();
+    }
+
+    private static String plain(String value) {
+        return value == null ? "" : TaxIdRule.toUpperAscii(value.trim());
+    }
+
+    private static Map<String, CountryRules> byCountry(CountryRules... countries) {
+        Map<String, CountryRules> result = new HashMap<>();
+        for (CountryRules rules : countries) {
+            result.put(rules.country(), rules);
+        }
+        return Map.copyOf(result);
+    }
+
+    private static Map<String, String> isoCodes() {
+        Map<String, String> result = new HashMap<>();
+        for (String country : Locale.getISOCountries()) {
+            result.put(country, country);
+            result.put(Locale.of("", country).getISO3Country(), country);
+        }
+        return Map.copyOf(result);
+    }
+}

@@ -305,6 +305,17 @@ public interface IDataRow extends Serializable{
     public void      setErrors(String errorMsg, String fieldname, int errorNumber);
 
     /**
+     * Reemplaza el mapa de advertencias de validación. Es independiente del de
+     * errores: una advertencia no impide grabar.
+     *
+     * <p>Por omisión no hace nada, para no obligar a otras implementaciones.</p>
+     *
+     * @param warnings mapa campo → advertencia; nulo lo deja vacío.
+     */
+    default void     setWarnings(Map<String, IErrorInfo> warnings) {
+    }
+
+    /**
      * Asigna si el registro es auditable.
      *
      * @param auditable verdadero si el registro debe auditarse.
