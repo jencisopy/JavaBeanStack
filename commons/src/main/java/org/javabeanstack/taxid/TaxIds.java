@@ -54,7 +54,14 @@ public final class TaxIds {
             new ColombiaRules(),
             new EcuadorRules(),
             new MexicoRules(),
-            new CostaRicaRules());
+            new CostaRicaRules(),
+            // TAXASI — Asia y Oceanía
+            new JapanRules(),
+            new AustraliaRules(),
+            new NewZealandRules(),
+            new SouthKoreaRules(),
+            new IndiaRules(),
+            new SingaporeRules());
 
     /** Código alfa-2 por código alfa-2 y alfa-3. */
     private static final Map<String, String> ISO_CODES = isoCodes();
