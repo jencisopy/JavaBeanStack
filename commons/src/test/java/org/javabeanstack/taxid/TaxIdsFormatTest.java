@@ -827,6 +827,32 @@ public class TaxIdsFormatTest {
         }
 
         @Test
+        @DisplayName("E5-01: con letras no ASCII compact y la columna difieren, y compactParameter los iguala con el upper de la base")
+        public void compactParameterIgualaLetrasNoAscii() {
+            assertEquals("upper(:taxid)", TaxIds.compactParameter("taxid"));
+            assertEquals("upper(:taxid_1)", TaxIds.compactParameter("  taxid_1  "));
+
+            List<String> escrituras = List.of("cañj800101abc", "CAÑJ800101ABC", "cañj-800101 abc", "CAÑJ.800101/ABC");
+            assertEquals("CAñJ800101ABC", TaxIds.compact("cañj-800101 abc"));
+            assertNotEquals(simulateSqlExpression("cañj800101abc"), TaxIds.compact("cañj800101abc"));
+            for (String guardado : escrituras) {
+                for (String buscado : escrituras) {
+                    assertEquals(simulateSqlExpression(guardado), simulateSqlParameter(TaxIds.compact(buscado)),
+                            guardado + " / " + buscado);
+                }
+            }
+            assertNotEquals(simulateSqlExpression("CANJ800101ABC"), simulateSqlParameter(TaxIds.compact("cañj800101abc")));
+        }
+
+        @ParameterizedTest
+        @NullSource
+        @ValueSource(strings = {"", "   ", ":taxid", "o.taxid", "1taxid", "tax-id", "taxid)", "taxid or 1=1"})
+        @DisplayName("compactParameter lanza IllegalArgumentException ante nombres nulos, vacíos o inválidos")
+        public void compactParameterRechazaNombresInvalidos(String invalidName) {
+            assertThrows(IllegalArgumentException.class, () -> TaxIds.compactParameter(invalidName));
+        }
+
+        @Test
         @DisplayName("Locale tr-TR: 'i' pasa a 'I' ASCII (no 'İ') y 'ı' no se confunde con 'I' en format ni en compact")
         public void seguridadDeLocaleTurcoEnFormatYCompact() {
             Locale previous = Locale.getDefault();
@@ -845,6 +871,11 @@ public class TaxIdsFormatTest {
             } finally {
                 Locale.setDefault(previous);
             }
+        }
+
+        /** Aplica al valor el {@code upper} de la base solo si la expresión lo trae. */
+        private String simulateSqlParameter(String value) {
+            return TaxIds.compactParameter("p").equals("upper(:p)") ? value.toUpperCase(Locale.ROOT) : value;
         }
 
         private String simulateSqlExpression(String value) {
