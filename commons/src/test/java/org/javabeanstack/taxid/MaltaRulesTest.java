@@ -28,7 +28,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@code VAT} e {@code ID} de Malta ({@code MT}). Usa únicamente valores
+ * {@code VAT}, {@code ID} y {@code TIN} de Malta ({@code MT}). Usa únicamente valores
  * sintéticos ({@code RNF4}).
  *
  * @author Jorge Enciso
@@ -39,13 +39,14 @@ public class MaltaRulesTest {
     private static final String ALLOWED_ID_LETTERS = "MGAPLHBZ";
 
     @Test
-    @DisplayName("Tipos y orden de Malta: VAT e ID (CA4-01)")
+    @DisplayName("Tipos y orden de Malta: VAT, ID y TIN (CA4-01, E4-01)")
     public void tipos() {
         List<TaxIdType> types = TaxIds.getTypes("MT");
-        assertEquals(List.of("VAT", "ID"), types.stream().map(TaxIdType::code).toList());
+        assertEquals(List.of("VAT", "ID", "TIN"), types.stream().map(TaxIdType::code).toList());
 
         assertEquals(TaxIdSubject.ANY, types.get(0).subject());
         assertEquals(TaxIdSubject.PERSON, types.get(1).subject());
+        assertEquals(TaxIdSubject.ENTITY, types.get(2).subject());
         for (TaxIdType type : types) {
             assertEquals(TaxIdLevel.STRUCTURE, type.level(), type.code());
             assertFalse(type.checkDigitBlocking(), type.code());
@@ -84,6 +85,33 @@ public class MaltaRulesTest {
     }
 
     @Test
+    @DisplayName("ID sin los ceros iniciales que la ficha permite omitir: mismo número que con ellos (I4-01)")
+    public void idSinCerosIniciales() {
+        //Ficha CE y OCDE: "(0000)999L till 9999999L", los 4 primeros dígitos se omiten si son 0
+        for (String corto : List.of("123M", "1234M", "12345M", "123456M")) {
+            assertStructure("MT", "ID", corto);
+            String completo = "0".repeat(8 - corto.length()) + corto;
+            assertEquals(completo, TaxIds.canonical("MT", "ID", corto), corto);
+            assertTrue(TaxIdAssessment.sameNumber("MT", "ID", corto, completo), corto);
+            assertTrue(TaxIdAssessment.sameNumber("MT", null, corto, completo), corto);
+        }
+        assertFalse(TaxIdAssessment.sameNumber("MT", "ID", "1234M", "1234G"));
+        assertDeduced("ID", TaxIdDeductionSource.FORMAT, TaxIds.deduce("MT", "1234M", null));
+    }
+
+    @Test
+    @DisplayName("TIN de una entidad: 9 dígitos, distinto del VAT (E4-01)")
+    public void tinDeEntidad() {
+        //Ficha OCDE: "999999999, 9 digits, [...] entities resident in Malta for tax purposes"
+        assertStructure("MT", "TIN", "123456789");
+        assertStructure("MT", "TIN", "012-345-678");
+        assertRejected(TaxIdCause.CHARSET, "MT", "TIN", "1234567M");
+        assertRejected(TaxIdCause.CHARSET, "MT", "TIN", "MT123456789");
+        assertRejected(TaxIdCause.LENGTH, "MT", "TIN", "12345678");
+        assertRejected(TaxIdCause.LENGTH, "MT", "TIN", "1234567890");
+    }
+
+    @Test
     @DisplayName("Rechazos por CHARSET, LENGTH y STRUCTURE en VAT e ID (CA4-03)")
     public void rechazos() {
         //VAT
@@ -98,7 +126,9 @@ public class MaltaRulesTest {
         assertRejected(TaxIdCause.CHARSET, "MT", "ID", "0000123$");
         assertRejected(TaxIdCause.CHARSET, "MT", "ID", "000012\uff13M");
         assertRejected(TaxIdCause.CHARSET, "MT", "ID", "12345678@");
-        assertRejected(TaxIdCause.LENGTH, "MT", "ID", "000123M");
+        assertRejected(TaxIdCause.LENGTH, "MT", "ID", "12M");
+        assertRejected(TaxIdCause.LENGTH, "MT", "ID", "1234X");
+        assertRejected(TaxIdCause.LENGTH, "MT", "ID", "1234");
         assertRejected(TaxIdCause.LENGTH, "MT", "ID", "1234567890");
         assertRejected(TaxIdCause.LENGTH, "MT", "ID", "MT0000123M");
 
@@ -118,12 +148,18 @@ public class MaltaRulesTest {
     }
 
     @Test
-    @DisplayName("Deducción por formato entre VAT (8 dígitos) e ID (7 dígitos + letra o 9 dígitos)")
+    @DisplayName("Deducción: VAT e ID por formato; 9 dígitos, ID o TIN según la clase de persona")
     public void deduccion() {
         assertDeduced("VAT", TaxIdDeductionSource.FORMAT, TaxIds.deduce("MT", "MT 12345678", null));
         assertDeduced("VAT", TaxIdDeductionSource.FORMAT, TaxIds.deduce("MLT", SYNTHETIC_VAT, null));
         assertDeduced("ID", TaxIdDeductionSource.FORMAT, TaxIds.deduce("MT", "0000123M", null));
-        assertDeduced("ID", TaxIdDeductionSource.FORMAT, TaxIds.deduce("MT", "123456789", null));
+        assertDeduced("ID", TaxIdDeductionSource.SUBJECT,
+                TaxIds.deduce("MT", "123456789", subject(TaxIdSubject.PERSON)));
+        assertDeduced("TIN", TaxIdDeductionSource.SUBJECT,
+                TaxIds.deduce("MT", "123456789", subject(TaxIdSubject.ENTITY)));
+        TaxIdDeduction sinClase = TaxIds.deduce("MT", "123456789", null);
+        assertDeduced(null, TaxIdDeductionSource.NONE, sinClase);
+        assertEquals(List.of("ID", "TIN"), sinClase.candidates().stream().map(TaxIdType::code).toList());
         assertDeduced(null, TaxIdDeductionSource.NONE, TaxIds.deduce("MT", "1234567X", null));
     }
 }

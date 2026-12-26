@@ -161,6 +161,9 @@ public class LithuaniaRulesTest {
     @DisplayName("JAK (9 dígitos, pesos 1..8 sin segunda pasada) y AK (11 dígitos, dos pasadas OCDE) (CA4-02)")
     public void jakYAk() {
         //JAK: pesos 1..8 módulo 11; si resto = 10, no se asigna (OCDE)
+        //Calculado a mano con la ficha OCDE (M1-02): 1*1+2*2+3*3+4*4+5*5+6*6+7*7+8*8 = 204, resto 6
+        assertChecked("LT", "JAK", "123456786");
+        assertWarning("LT", "JAK", "123456785");
         assertChecked("LT", "JAK", "300000003");
         assertChecked("LT", "JAK", " 123-456-708 ");
         assertEquals("123456708", TaxIds.canonical("LT", "JAK", " 123-456-708 "));

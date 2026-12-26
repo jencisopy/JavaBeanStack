@@ -78,6 +78,10 @@ public class NorwayRulesTest {
             assertTrue(TaxIdAssessment.sameNumber("NO", null, variante, SYNTHETIC_ORGNR), variante);
         }
 
+        //Calculado a mano con la ficha OCDE (M1-02): 9*3+1*2+2*7+3*6+4*5+5*4+6*3+8*2 = 135, resto 3, 11-3 = 8
+        assertChecked("NO", "ORGNR", "912345688");
+        assertWarning("NO", "ORGNR", "912345683");
+
         //Primer dígito '8' y caso resto 0 (3*8 + 3*3 = 33 -> resto 0 -> verificador 0)
         assertChecked("NO", "ORGNR", "800000300");
         assertWarning("NO", "ORGNR", "800000301");

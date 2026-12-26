@@ -33,6 +33,12 @@ import java.util.regex.Pattern;
  * fiscale. En {@code PIVA} no se restringe el rango del código de oficina y el
  * verificador solo advierte.</p>
  *
+ * <p>Si dos personas generan el mismo {@code CF} (omocodia), la administración
+ * reemplaza por letras uno o más de sus siete dígitos, según el artículo 6 del
+ * decreto del Ministerio de Finanzas del 23 de diciembre de 1976, n. 13813
+ * ({@code 0=L, 1=M, 2=N, 3=P, 4=Q, 5=R, 6=S, 7=T, 8=U, 9=V}). Es un número
+ * distinto del original, así que la forma canónica conserva las letras.</p>
+ *
  * @author Jorge Enciso
  */
 final class ItalyRules extends CountryRules {
@@ -65,12 +71,15 @@ final class ItalyRules extends CountryRules {
     private static final class CodiceFiscale extends CompactTaxIdRule {
 
         private static final int LENGTH = 16;
-        private static final Pattern STRUCTURE = Pattern.compile(
-                "[A-Z]{6}[0-9]{2}[A-Z][0-9]{2}[A-Z][0-9]{3}[A-Z]");
+        /** Dígito o la letra que lo reemplaza en caso de omocodia. */
+        private static final String DIGIT = "[0-9LMNPQRSTUV]";
+        private static final Pattern STRUCTURE = Pattern.compile("[A-Z]{6}" + DIGIT + "{2}[A-Z]"
+                + DIGIT + "{2}[A-Z]" + DIGIT + "{3}[A-Z]");
 
         CodiceFiscale() {
             super(new TaxIdType(COUNTRY, "CF", "Codice fiscale", TaxIdSubject.PERSON, "",
-                    "16 caracteres: 6 letras, 2 números, 1 letra, 2 números, 1 letra, 3 números y 1 letra",
+                    "16 caracteres: 6 letras, 2 números, 1 letra, 2 números, 1 letra, 3 números y 1 letra"
+                    + " (por omocodia, una letra puede reemplazar a un número)",
                     TaxIdLevel.STRUCTURE, false, VERSION),
                     PrefixedTaxIdRule.DEFAULT_SEPARATORS, DIGITS_AND_LETTERS, LENGTH);
         }

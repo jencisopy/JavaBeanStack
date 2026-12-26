@@ -29,9 +29,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@code VAT} de Irlanda ({@code IE}). Usa los tres ejemplos oficiales de
+ * {@code VAT} y {@code CHY} de Irlanda ({@code IE}). Usa los tres ejemplos oficiales de
  * BMF-AT ({@code 8Z49289F}, {@code 3628739L} y {@code 3628739UA}), el ejemplo
- * de la ficha OCDE ({@code 1497955KA}) y bases sintéticas ({@code RNF4}).
+ * de la ficha OCDE ({@code 1497955KA} y {@code CHY 1234}) y bases sintéticas ({@code RNF4}).
  *
  * @author Jorge Enciso
  */
@@ -47,10 +47,10 @@ public class IrelandRulesTest {
     }
 
     @Test
-    @DisplayName("Tipos y metadatos de Irlanda: solo VAT (CA2-01, D16)")
+    @DisplayName("Tipos y metadatos de Irlanda: VAT y CHY (CA2-01, D16, I2-01)")
     public void tipos() {
         List<TaxIdType> types = TaxIds.getTypes("IE");
-        assertEquals(List.of("VAT"), types.stream().map(TaxIdType::code).toList());
+        assertEquals(List.of("VAT", "CHY"), types.stream().map(TaxIdType::code).toList());
         TaxIdType vat = types.get(0);
         assertEquals(TaxIdSubject.ANY, vat.subject());
         assertEquals(TaxIdLevel.STRUCTURE_AND_CHECK_DIGIT, vat.level());
@@ -59,6 +59,36 @@ public class IrelandRulesTest {
         assertEquals("2026-12-25", vat.ruleVersion());
         assertFalse(vat.label().isBlank());
         assertFalse(vat.hint().isBlank());
+        TaxIdType chy = types.get(1);
+        assertEquals(TaxIdSubject.ENTITY, chy.subject());
+        assertEquals(TaxIdLevel.STRUCTURE, chy.level());
+        assertFalse(chy.checkDigitBlocking());
+        assertEquals("", chy.mask());
+        assertEquals("2026-12-25", chy.ruleVersion());
+        assertFalse(chy.label().isBlank());
+        assertFalse(chy.hint().isBlank());
+    }
+
+    @Test
+    @DisplayName("CHY: las letras CHY y de 1 a 5 dígitos, solo en estructura (I2-01)")
+    public void chy() {
+        //Ficha OCDE: "The letters CHY followed by between 1 and 5 digits", ejemplo CHY 1234
+        for (String valido : List.of("CHY 1234", "CHY1234", "chy-1234", "CHY 1", "CHY 12345")) {
+            assertStructure("IE", "CHY", valido);
+        }
+        assertEquals("CHY1234", TaxIds.canonical("IE", "CHY", "chy 1234"));
+
+        assertRejected(TaxIdCause.CHARSET, "IE", "CHY", "CHY+123");
+        assertRejected(TaxIdCause.LENGTH, "IE", "CHY", "CHY");
+        assertRejected(TaxIdCause.LENGTH, "IE", "CHY", "CHY 123456");
+        assertRejected(TaxIdCause.STRUCTURE, "IE", "CHY", "1234");
+        assertRejected(TaxIdCause.STRUCTURE, "IE", "CHY", "CHX 1234");
+        assertRejected(TaxIdCause.STRUCTURE, "IE", "CHY", OFFICIAL_V2);
+
+        //Las letras son parte del número: no lo confunden con el VAT
+        assertRejected(TaxIdCause.STRUCTURE, "IE", "VAT", "CHY 12345");
+        assertDeduced("CHY", TaxIdDeductionSource.FORMAT, TaxIds.deduce("IE", "CHY 1234", null));
+        assertDeduced("CHY", TaxIdDeductionSource.FORMAT, TaxIds.deduce("IRL", "CHY 12345", null));
     }
 
     @Test
@@ -97,9 +127,13 @@ public class IrelandRulesTest {
         assertEquals(v3SinPrefijo, TaxIds.validate("IE", "VAT", "ie-3628739ua"));
         assertChecked("IE", "VAT", OECD_TRN_SAMPLE);
         assertWarning("IE", "VAT", "3628739VA");
-        //9.ª letra fuera de A..I (p. ej. W histórica): estructura válida y advertencia de verificador
+        //9.ª letra 'W' histórica anterior a 2013 vale 0 en la tabla de BMF-AT (M2-01)
+        assertChecked("IE", "VAT", "3628739LW");
+        assertChecked("IE", "VAT", "1234567TW");
         assertWarning("IE", "VAT", "3628739UW");
-        TaxIdAssessment evaluacion = TaxIdAssessment.of("IE", "VAT", "3628739UW", null);
+        //9.ª letra fuera de A..I y W: estructura válida y advertencia de verificador no bloqueante
+        assertWarning("IE", "VAT", "3628739LZ");
+        TaxIdAssessment evaluacion = TaxIdAssessment.of("IE", "VAT", "3628739LZ", null);
         assertFalse(evaluacion.isInvalid());
         assertTrue(evaluacion.isCheckDigitWarning());
 

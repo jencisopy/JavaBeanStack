@@ -153,6 +153,10 @@ public class NetherlandsRulesTest {
         assertFalse(evaluacion.isInvalid());
         assertTrue(evaluacion.isCheckDigitWarning());
 
+        //Calculado a mano con la ficha OCDE (M1-02): 1*9+2*8+3*7+4*6+5*5+6*4+7*3+8*2 = 156, resto 2
+        assertChecked("NL", "BSN", "123456782");
+        assertWarning("NL", "BSN", "123456789");
+
         //Cuando la suma ponderada da resto 10 (p. ej. 00000022d: 2*3 + 2*2 = 10), ningún dígito final cierra
         for (int d = 0; d < 10; d++) {
             assertWarning("NL", "BSN", "00000022" + d);

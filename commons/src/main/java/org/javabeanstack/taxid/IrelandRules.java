@@ -24,13 +24,16 @@ package org.javabeanstack.taxid;
 import java.util.regex.Pattern;
 
 /**
- * Identificador fiscal de Irlanda: {@code VAT} (número de IVA y referencia
- * fiscal / PPSN al prescindir del prefijo opcional {@code IE}).
+ * Identificadores fiscales de Irlanda: {@code VAT} (número de IVA y referencia
+ * fiscal / PPSN al prescindir del prefijo opcional {@code IE}) y {@code CHY}
+ * (número de las entidades con exención fiscal por beneficencia).
  *
  * <p>Fuentes: Ministerio Federal de Finanzas de Austria (BMF-AT), «UID-
  * Konstruktionsregeln» (noviembre de 2020, sección {@code IE}, tres variantes
  * módulo 23), y fichas de Irlanda en la Comisión Europea y en la OCDE. El
- * carácter verificador en la octava posición solo advierte.</p>
+ * carácter verificador en la octava posición solo advierte. El {@code CHY} sale
+ * de la ficha de la OCDE: las letras {@code CHY}, que son parte del número, y de
+ * 1 a 5 dígitos; se valida solo en estructura.</p>
  *
  * @author Jorge Enciso
  */
@@ -40,7 +43,7 @@ final class IrelandRules extends CountryRules {
     private static final String VERSION = "2026-12-25";
 
     IrelandRules() {
-        super(COUNTRY, new Vat());
+        super(COUNTRY, new Vat(), new Chy());
     }
 
     private static final class Vat extends PrefixedTaxIdRule {
@@ -77,10 +80,12 @@ final class IrelandRules extends CountryRules {
             int sum = TaxIdCheckDigits.weightedSum(canonical, NEW_STYLE_WEIGHTS);
             if (canonical.length() == MAX_LENGTH) {
                 char ninth = canonical.charAt(8);
-                if (ninth < 'A' || ninth > 'I') {
+                if (ninth >= 'A' && ninth <= 'I') {
+                    sum += (ninth - 'A' + 1) * 9;
+                } else if (ninth != 'W') {
+                    //En números anteriores a 2013 la 9.ª letra 'W' vale 0 en la tabla de BMF-AT (M2-01)
                     return false;
                 }
-                sum += (ninth - 'A' + 1) * 9;
             }
             return canonical.charAt(7) == checkCharacter(sum % 23);
         }
@@ -88,6 +93,27 @@ final class IrelandRules extends CountryRules {
         /** Tabla de BMF-AT: {@code 0 -> W} y {@code 1..22 -> A..V}. */
         private static char checkCharacter(int remainder) {
             return remainder == 0 ? 'W' : (char) ('A' + remainder - 1);
+        }
+    }
+
+    private static final class Chy extends CompactTaxIdRule {
+
+        private static final int MIN_LENGTH = 4;
+        private static final int MAX_LENGTH = 8;
+        private static final Pattern STRUCTURE = Pattern.compile("CHY[0-9]{1,5}");
+
+        Chy() {
+            super(new TaxIdType(COUNTRY, "CHY", "CHY number (charity)", TaxIdSubject.ENTITY, "",
+                    "CHY y de 1 a 5 números",
+                    TaxIdLevel.STRUCTURE, false, VERSION),
+                    PrefixedTaxIdRule.DEFAULT_SEPARATORS, DIGITS_AND_LETTERS, MIN_LENGTH, MAX_LENGTH);
+        }
+
+        @Override
+        TaxIdCause checkStructure(String canonical) {
+            TaxIdCause cause = super.checkStructure(canonical);
+            return cause == TaxIdCause.NONE && !STRUCTURE.matcher(canonical).matches()
+                    ? TaxIdCause.STRUCTURE : cause;
         }
     }
 }

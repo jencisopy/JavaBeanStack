@@ -90,6 +90,11 @@ public class LuxembourgRulesTest {
     @Test
     @DisplayName("MATR: 11 dígitos con verificador módulo 11 (OCDE) y 13 dígitos solo en estructura (CA2-02)")
     public void matricule11Y13() {
+        //Calculado a mano con la ficha OCDE (M1-02):
+        //1*5+2*4+3*3+4*2+5*7+6*6+7*5+8*4+9*3+0*2 = 195, resto 8, 11-8 = 3
+        assertChecked("LU", "MATR", "12345678903");
+        assertWarning("LU", "MATR", "12345678908");
+
         //Resto 0 -> verificador 0 (ficha OCDE)
         assertChecked("LU", "MATR", "00000000000");
         assertWarning("LU", "MATR", "00000000001");

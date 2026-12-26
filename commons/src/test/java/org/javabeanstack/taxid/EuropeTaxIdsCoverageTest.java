@@ -32,8 +32,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Cobertura global del motor tras completar las cuatro tandas europeas del plan
- * {@code TAXEUR} ({@code CA4-06}): 30 países europeos (56 tipos: 24 con
- * verificador no bloqueante y 32 de estructura) más los 13 países originales de
+ * {@code TAXEUR} ({@code CA4-06}): 30 países europeos (58 tipos: 24 con
+ * verificador no bloqueante y 34 de estructura) más los 13 países originales de
  * {@code TAXID}.
  *
  * @author Jorge Enciso
@@ -60,7 +60,7 @@ public class EuropeTaxIdsCoverageTest {
         map.put("BE", List.of("TVA", "NN"));
         map.put("LU", List.of("TVA", "MATR"));
         map.put("AT", List.of("UID", "STNR"));
-        map.put("IE", List.of("VAT"));
+        map.put("IE", List.of("VAT", "CHY"));
         map.put("GB", List.of("VAT"));
         map.put("CH", List.of("UID", "AHV"));
         //Tanda 3
@@ -80,14 +80,14 @@ public class EuropeTaxIdsCoverageTest {
         map.put("LT", List.of("PVM", "JAK", "AK"));
         map.put("GR", List.of("AFM"));
         map.put("CY", List.of("TIC"));
-        map.put("MT", List.of("VAT", "ID"));
+        map.put("MT", List.of("VAT", "ID", "TIN"));
         map.put("RO", List.of("CUI", "CNP"));
         map.put("BG", List.of("EIK", "EGN"));
         return Map.copyOf(map);
     }
 
     @Test
-    @DisplayName("30 países europeos con 56 tipos (24 con verificador + 32 de estructura), sin EL/XI y preservando los 13 originales (CA4-06)")
+    @DisplayName("30 países europeos con 58 tipos (24 con verificador + 34 de estructura), sin EL/XI y preservando los 13 originales (CA4-06)")
     public void coberturaCompletaEuropaYOriginales() {
         assertEquals(30, EXPECTED_EUROPE_TYPES.size());
 
@@ -125,9 +125,9 @@ public class EuropeTaxIdsCoverageTest {
             }
         }
 
-        assertEquals(56, totalTypes);
+        assertEquals(58, totalTypes);
         assertEquals(24, withCheckDigit);
-        assertEquals(32, structureOnly);
+        assertEquals(34, structureOnly);
 
         //Prefijos europeos no ISO no se registran como códigos de país (D8, CA4-04)
         assertTrue(TaxIds.getTypes("EL").isEmpty());

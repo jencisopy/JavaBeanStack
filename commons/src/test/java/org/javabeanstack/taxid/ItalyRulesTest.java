@@ -125,6 +125,30 @@ public class ItalyRulesTest {
     }
 
     @Test
+    @DisplayName("CF con omocodia: letras de la tabla oficial en las 7 posiciones numéricas (I1-02)")
+    public void codiceFiscaleOmocodia() {
+        //Decreto 23/12/1976 n. 13813, art. 6: 0=L 1=M 2=N 3=P 4=Q 5=R 6=S 7=T 8=U 9=V, desde la derecha
+        for (String sustituto : List.of("ABCDEF12G34H56TI", "ABCDEF12G34H5STI", "ABCDEFMNGPQHRSTI")) {
+            assertStructure("IT", "CF", sustituto);
+            assertEquals(sustituto, TaxIds.canonical("IT", "CF", sustituto));
+        }
+        int[] posiciones = {6, 7, 9, 10, 12, 13, 14};
+        for (int posicion : posiciones) {
+            for (char letra = 'A'; letra <= 'Z'; letra++) {
+                String valor = SYNTHETIC_CF.substring(0, posicion) + letra + SYNTHETIC_CF.substring(posicion + 1);
+                if ("LMNPQRSTUV".indexOf(letra) >= 0) {
+                    assertStructure("IT", "CF", valor);
+                } else {
+                    assertRejected(TaxIdCause.STRUCTURE, "IT", "CF", valor);
+                }
+            }
+        }
+        //Es otro número que el original, no otra forma de escribirlo
+        assertFalse(TaxIdAssessment.sameNumber("IT", "CF", "ABCDEF12G34H567I", "ABCDEF12G34H56TI"));
+        assertDeduced("CF", TaxIdDeductionSource.FORMAT, TaxIds.deduce("IT", "ABCDEF12G34H56TI", null));
+    }
+
+    @Test
     @DisplayName("Rechazos por CHARSET, LENGTH y STRUCTURE en ambos tipos (CA1-02, CA1-05)")
     public void rechazos() {
         assertEquals("IT12345", TaxIds.canonical("IT", "PIVA", "IT 12345"));
