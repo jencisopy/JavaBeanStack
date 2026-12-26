@@ -72,6 +72,36 @@ class CountryRules {
     }
 
     /**
+     * Formatea un identificador recortado según el tipo indicado. Con el tipo
+     * vacío delega en {@link #formatUntyped(String)}; si la sigla no pertenece al
+     * país devuelve el valor sin alterar.
+     *
+     * @param typeCode sigla del tipo; admite nulo o vacío.
+     * @param trimmed valor ya recortado ({@code trim}), no nulo.
+     * @return valor formateado o {@code trimmed}.
+     */
+    final String formatEntry(String typeCode, String trimmed) {
+        if (trimmed.isEmpty()) {
+            return "";
+        }
+        if (typeCode == null || typeCode.trim().isEmpty()) {
+            return formatUntyped(trimmed);
+        }
+        TaxIdRule rule = find(typeCode);
+        return rule == null ? trimmed : rule.formatEntry(trimmed);
+    }
+
+    /**
+     * Formatea un identificador recortado cuando no se informó el tipo.
+     *
+     * @param trimmed valor ya recortado ({@code trim}), no nulo ni vacío.
+     * @return valor formateado o {@code trimmed}.
+     */
+    String formatUntyped(String trimmed) {
+        return trimmed;
+    }
+
+    /**
      * Clase de sujeto que indica el propio número. Es un indicio para deducir el
      * tipo; nunca rechaza.
      *

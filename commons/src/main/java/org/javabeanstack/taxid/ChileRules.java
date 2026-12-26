@@ -99,5 +99,18 @@ final class ChileRules extends CountryRules {
             }
             return result.append('-').append(canonical.charAt(last)).toString();
         }
+
+        /**
+         * Formatea a {@code XX.XXX.XXX-D} solo cuando el usuario escribió el guion;
+         * sin guion devuelve el valor sin insertar puntos ni guion.
+         */
+        @Override
+        String formatEntry(String trimmed) {
+            if (trimmed.indexOf('-') < 0) {
+                return trimmed;
+            }
+            String canonical = normalize(trimmed.replace(" ", ""));
+            return checkStructure(canonical) == TaxIdCause.NONE ? format(canonical) : trimmed;
+        }
     }
 }

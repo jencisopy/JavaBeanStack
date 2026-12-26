@@ -44,6 +44,35 @@ final class ParaguayRules extends CountryRules {
         super(COUNTRY, new Ruc(), new Cedula());
     }
 
+    @Override
+    String formatUntyped(String trimmed) {
+        return trimmed.indexOf('-') >= 0 ? cleanRuc(trimmed) : cleanCedula(trimmed);
+    }
+
+    private static String cleanRuc(String trimmed) {
+        if (trimmed.indexOf('-') < 0) {
+            return trimmed;
+        }
+        String cleaned = stripDotsAndSpaces(trimmed);
+        return RUC_STRUCTURE.matcher(cleaned).matches() ? cleaned : trimmed;
+    }
+
+    private static String cleanCedula(String trimmed) {
+        String cleaned = stripDotsAndSpaces(trimmed);
+        return CED_STRUCTURE.matcher(cleaned).matches() ? cleaned : trimmed;
+    }
+
+    private static String stripDotsAndSpaces(String value) {
+        StringBuilder result = new StringBuilder(value.length());
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c != '.' && c != ' ') {
+                result.append(c);
+            }
+        }
+        return result.toString();
+    }
+
     /**
      * Base, guion y un dígito verificador. La base admite letras, que entran al
      * cálculo por su código; por eso no se pasa a mayúsculas.
@@ -59,6 +88,11 @@ final class ParaguayRules extends CountryRules {
         @Override
         String normalize(String value) {
             return value.trim();
+        }
+
+        @Override
+        String formatEntry(String trimmed) {
+            return cleanRuc(trimmed);
         }
 
         @Override
@@ -88,6 +122,11 @@ final class ParaguayRules extends CountryRules {
         @Override
         String normalize(String value) {
             return value.trim();
+        }
+
+        @Override
+        String formatEntry(String trimmed) {
+            return cleanCedula(trimmed);
         }
 
         @Override
