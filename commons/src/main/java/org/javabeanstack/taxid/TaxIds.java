@@ -54,7 +54,17 @@ public final class TaxIds {
             new ColombiaRules(),
             new EcuadorRules(),
             new MexicoRules(),
-            new CostaRicaRules());
+            new CostaRicaRules(),
+            // TAXAFR — Tanda 1 (África y Oriente Medio)
+            new SouthAfricaRules(),
+            new NigeriaRules(),
+            new KenyaRules(),
+            new GhanaRules(),
+            new MauritiusRules(),
+            new UgandaRules(),
+            new SeychellesRules(),
+            new KuwaitRules(),
+            new OmanRules());
 
     /** Código alfa-2 por código alfa-2 y alfa-3. */
     private static final Map<String, String> ISO_CODES = isoCodes();
