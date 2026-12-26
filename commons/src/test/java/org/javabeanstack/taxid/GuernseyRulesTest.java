@@ -78,9 +78,25 @@ public class GuernseyRulesTest {
 
         assertRejected(TaxIdCause.CHARSET, "GG", "SI", "GY12345*");
         assertRejected(TaxIdCause.LENGTH, "GG", "SI", "GY12345");
-        assertRejected(TaxIdCause.LENGTH, "GG", "SI", "GY1234567");
+        assertRejected(TaxIdCause.LENGTH, "GG", "SI", "JY1234567A");
+        assertRejected(TaxIdCause.STRUCTURE, "GG", "SI", "GY1234567");
+        assertRejected(TaxIdCause.STRUCTURE, "GG", "SI", "GY123456A");
+        assertRejected(TaxIdCause.STRUCTURE, "GG", "SI", "AB123456E");
+        assertRejected(TaxIdCause.STRUCTURE, "GG", "SI", "AB123456");
         assertRejected(TaxIdCause.STRUCTURE, "GG", "SI", "JY123456");
         assertRejected(TaxIdCause.STRUCTURE, "GG", "SI", "GY12345A");
+    }
+
+    @Test
+    @DisplayName("SI anterior a 1979: número de Jersey o del Reino Unido que la ficha da por válido (I3-03)")
+    public void siDeJerseyYReinoUnido() {
+        //Ficha OCDE: "JY 123456 A" y "QQ 12 34 56 A" (letra final A, B, C o D)
+        for (String value : List.of("JY 123456 A", "JY123456Z", "QQ 12 34 56 A", "AB123456C", "ab123456d")) {
+            assertStructure("GG", "SI", value);
+            assertDeduced("SI", TaxIdDeductionSource.FORMAT,
+                    TaxIds.deduce("GG", value, subject(TaxIdSubject.PERSON)));
+        }
+        assertEquals("QQ123456A", TaxIds.canonical("GG", "SI", "QQ 12 34 56 A"));
     }
 
     @Test

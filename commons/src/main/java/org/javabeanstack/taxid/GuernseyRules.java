@@ -29,6 +29,10 @@ import java.util.regex.Pattern;
  * fines de lucro) y Social Security number ({@code SI}, personas físicas,
  * {@code GY} y 6 dígitos). No tienen dígito verificador publicado.
  *
+ * <p>Quien se mudó a Guernsey antes de 1979 pudo conservar su número de Jersey
+ * ({@code JY}, 6 dígitos y letra) o del Reino Unido (2 letras, 6 dígitos y una letra
+ * de {@code A} a {@code D}): también son un {@code SI} válido.</p>
+ *
  * <p>Fuente: ficha de Guernsey en la OCDE (Guernsey Revenue Service).</p>
  *
  * @author Jorge Enciso
@@ -65,13 +69,15 @@ final class GuernseyRules extends CountryRules {
 
     private static final class SocialSecurity extends CompactTaxIdRule {
 
-        private static final int LENGTH = 8;
-        private static final Pattern STRUCTURE = Pattern.compile("GY[0-9]{6}");
+        private static final int MIN_LENGTH = 8;
+        private static final int MAX_LENGTH = 9;
+        private static final Pattern STRUCTURE = Pattern.compile(
+                "GY[0-9]{6}|JY[0-9]{6}[A-Z]|(?!GY)[A-Z]{2}[0-9]{6}[A-D]");
 
         SocialSecurity() {
             super(new TaxIdType(COUNTRY, "SI", "Social Security number", TaxIdSubject.PERSON, "",
-                    "GY y 6 números",
-                    TaxIdLevel.STRUCTURE, false, VERSION), " .-/", DIGITS_AND_LETTERS, LENGTH);
+                    "GY y 6 números; JY, 6 números y letra; o 2 letras, 6 números y letra de A a D",
+                    TaxIdLevel.STRUCTURE, false, VERSION), " .-/", DIGITS_AND_LETTERS, MIN_LENGTH, MAX_LENGTH);
         }
 
         @Override

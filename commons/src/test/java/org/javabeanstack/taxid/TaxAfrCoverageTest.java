@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Cobertura global del plan TAXAFR: las 29 jurisdicciones incluidas (42 tipos)
- * y las 28 jurisdicciones fuera de alcance.
+ * y las 38 jurisdicciones fuera de alcance.
  *
  * @author Jorge Enciso
  */

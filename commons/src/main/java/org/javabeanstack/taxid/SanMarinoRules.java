@@ -27,8 +27,9 @@ package org.javabeanstack.taxid;
  * seguridad social ({@code ISS}, personas físicas, de 1 a 9 dígitos). No tienen
  * dígito verificador publicado.
  *
- * <p>Fuente: ficha de San Marino en la OCDE. La forma canónica del {@code COE}
- * no lleva el prefijo {@code SM}.</p>
+ * <p>Fuente: ficha de San Marino en la OCDE, que permite omitir los ceros
+ * iniciales. La forma canónica del {@code COE} no lleva el prefijo {@code SM} y
+ * repone esos ceros.</p>
  *
  * @author Jorge Enciso
  */
@@ -53,15 +54,17 @@ final class SanMarinoRules extends CountryRules {
 
         Coe() {
             super(new TaxIdType(COUNTRY, "COE", "COE", TaxIdSubject.ENTITY, "",
-                    "5 números, con o sin prefijo SM",
+                    "De 1 a 5 números, con o sin prefijo SM",
                     TaxIdLevel.STRUCTURE, false, VERSION), " .-/", DIGITS, LENGTH);
         }
 
-        /** Quita el prefijo optativo {@code SM} para la forma canónica. */
+        /** Quita el prefijo optativo {@code SM} y repone los ceros iniciales omitidos. */
         @Override
         String normalize(String value) {
             String cleaned = super.normalize(value);
-            return cleaned.startsWith(PREFIX) ? cleaned.substring(PREFIX.length()) : cleaned;
+            String number = cleaned.startsWith(PREFIX) ? cleaned.substring(PREFIX.length()) : cleaned;
+            return number.isEmpty() || number.length() >= LENGTH || !DIGITS.matcher(number).matches()
+                    ? number : "0".repeat(LENGTH - number.length()) + number;
         }
     }
 }

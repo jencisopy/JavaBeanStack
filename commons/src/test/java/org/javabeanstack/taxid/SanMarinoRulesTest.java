@@ -62,12 +62,33 @@ public class SanMarinoRulesTest {
     }
 
     @Test
+    @DisplayName("COE sin los ceros iniciales que la ficha permite omitir: mismo número que con ellos (I3-02)")
+    public void coeSinCerosIniciales() {
+        for (String value : List.of("SM123", "sm 123", "123", "00123", "SM00123")) {
+            assertStructure("SM", "COE", value);
+            assertEquals("00123", TaxIds.canonical("SM", "COE", value), value);
+        }
+        assertStructure("SM", "COE", "SM1");
+        assertStructure("SM", "COE", "1234");
+
+        assertDeduced("COE", TaxIdDeductionSource.FORMAT, TaxIds.deduce("SM", "SM123", null));
+        assertDeduced("COE", TaxIdDeductionSource.SUBJECT,
+                TaxIds.deduce("SM", "123", subject(TaxIdSubject.ENTITY)));
+        assertDeduced("ISS", TaxIdDeductionSource.SUBJECT,
+                TaxIds.deduce("SM", "123", subject(TaxIdSubject.PERSON)));
+        TaxIdDeduction sinClase = TaxIds.deduce("SM", "123", null);
+        assertDeduced(null, TaxIdDeductionSource.NONE, sinClase);
+        assertEquals(List.of("COE", "ISS"), sinClase.candidates().stream().map(TaxIdType::code).toList());
+    }
+
+    @Test
     @DisplayName("Rechaza CHARSET y LENGTH en COE e ISS (CA3-02)")
     public void negativos() {
         assertRejected(TaxIdCause.CHARSET, "SM", "COE", "XX12345");
         assertRejected(TaxIdCause.CHARSET, "SM", "COE", "SM1234A");
         assertRejected(TaxIdCause.LENGTH, "SM", "COE", "SM");
-        assertRejected(TaxIdCause.LENGTH, "SM", "COE", "SM1234");
+        assertRejected(TaxIdCause.LENGTH, "SM", "COE", "-");
+        assertRejected(TaxIdCause.CHARSET, "SM", "COE", "SM12A");
         assertRejected(TaxIdCause.LENGTH, "SM", "COE", "SM123456");
 
         assertRejected(TaxIdCause.CHARSET, "SM", "ISS", "12345A");

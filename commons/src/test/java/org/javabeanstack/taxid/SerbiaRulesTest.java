@@ -63,6 +63,10 @@ public class SerbiaRulesTest {
     @Test
     @DisplayName("PIB con verificador ISO 7064 mod 11,10 sintético: correcto valida, alterado advierte (CA3-04)")
     public void verificadorPib() {
+        //Calculados a mano con ISO 7064 mod 11,10 (M3-01): el dígito de 10000001 es 6
+        assertChecked("RS", "PIB", "100000016");
+        assertWarning("RS", "PIB", "100000010");
+
         String syntheticBase = "10000001";
         int check = iso7064Mod1110(syntheticBase);
         assertChecked("RS", "PIB", syntheticBase + check);
