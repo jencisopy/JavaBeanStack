@@ -24,8 +24,9 @@ package org.javabeanstack.taxid;
 /**
  * Identificador fiscal de Dominica: Tax Identification Number (TIN).
  *
- * <p>Fuente: ficha de Dominica en la OCDE. Consta de 6 dígitos más un dígito de
- * control cuyo algoritmo no está publicado; se admiten 6 o 7 dígitos.</p>
+ * <p>Fuente: ficha de Dominica en la OCDE. Consta de un máximo de seis dígitos,
+ * que se asignan en orden, más un dígito de control cuyo algoritmo no está
+ * publicado y que puede no informarse (de 1 a 7 dígitos).</p>
  *
  * @author Jorge Enciso
  */
@@ -33,13 +34,13 @@ final class DominicaRules extends CountryRules {
 
     private static final String COUNTRY = "DM";
     private static final String VERSION = "2026-12-25";
-    private static final int MIN_LENGTH = 6;
+    private static final int MIN_LENGTH = 1;
     private static final int MAX_LENGTH = 7;
 
     DominicaRules() {
         super(COUNTRY, new CompactTaxIdRule(
                 new TaxIdType(COUNTRY, "TIN", "TIN", TaxIdSubject.ANY, "",
-                        "6 o 7 números", TaxIdLevel.STRUCTURE, false, VERSION),
+                        "De 1 a 7 números", TaxIdLevel.STRUCTURE, false, VERSION),
                 " .-/", TaxIdRule.DIGITS, MIN_LENGTH, MAX_LENGTH));
     }
 }

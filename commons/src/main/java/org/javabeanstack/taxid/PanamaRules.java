@@ -74,8 +74,10 @@ final class PanamaRules extends CountryRules {
         }
 
         /**
-         * Quita el sufijo {@code DV} con 1 o 2 dígitos al final en tiempo lineal,
-         * exigiendo un separador previo (espacios y a lo sumo un guion).
+         * Quita el sufijo {@code DV} con 1 o 2 dígitos al final en tiempo lineal.
+         * Antes lleva un separador (espacios y a lo sumo un guion) o está pegado al
+         * último dígito del número; pegado a una letra no se quita, porque puede ser
+         * parte de un grupo.
          */
         private static String stripDvSuffix(String upper) {
             int dv = upper.lastIndexOf("DV");
@@ -91,8 +93,7 @@ final class PanamaRules extends CountryRules {
                 return upper;
             }
             for (int i = pos; i < upper.length(); i++) {
-                char c = upper.charAt(i);
-                if (c < '0' || c > '9') {
+                if (!isDigit(upper.charAt(i))) {
                     return upper;
                 }
             }
@@ -106,7 +107,11 @@ final class PanamaRules extends CountryRules {
                     cut--;
                 }
             }
-            return cut < dv ? upper.substring(0, cut) : upper;
+            return cut < dv || isDigit(upper.charAt(dv - 1)) ? upper.substring(0, cut) : upper;
+        }
+
+        private static boolean isDigit(char c) {
+            return c >= '0' && c <= '9';
         }
 
         private static int skipSpaces(String value, int index) {

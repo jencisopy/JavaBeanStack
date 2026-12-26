@@ -48,9 +48,10 @@ public class DominicaRulesTest {
     }
 
     @Test
-    @DisplayName("Seis o siete dígitos; quita separadores y conserva ceros")
+    @DisplayName("De uno a siete dígitos (E2-01); quita separadores y conserva ceros")
     public void validos() {
-        for (String value : List.of("123456", "000001", "1234567", "123-456",
+        //Ficha OCDE: "a maximum of six (6) digits and one (1) check digit"
+        for (String value : List.of("1", "12345", "1234-5", "123456", "000001", "1234567", "123-456",
                 " 123 456-7 ", "12.345/67")) {
             assertStructure("DM", "TIN", value);
         }
@@ -60,13 +61,12 @@ public class DominicaRulesTest {
     }
 
     @Test
-    @DisplayName("Rechaza por caracteres y longitud fuera de 6 o 7 (CA2-02)")
+    @DisplayName("Rechaza por caracteres y longitud fuera de 1 a 7 (CA2-02)")
     public void negativos() {
         assertRejected(TaxIdCause.CHARSET, "DM", "TIN", "12345A");
         assertRejected(TaxIdCause.CHARSET, "DM", "TIN", "123_456");
         assertRejected(TaxIdCause.CHARSET, "DM", "TIN", "\u066123456");
         assertRejected(TaxIdCause.CHARSET, "DM", "TIN", "\uff1123456");
-        assertRejected(TaxIdCause.LENGTH, "DM", "TIN", "12345");
         assertRejected(TaxIdCause.LENGTH, "DM", "TIN", "12345678");
         assertRejected(TaxIdCause.LENGTH, "DM", "TIN", "---");
     }
@@ -79,7 +79,7 @@ public class DominicaRulesTest {
                 TaxIds.deduce("DMA", "123456-7", subject(TaxIdSubject.PERSON)));
         assertDeduced("TIN", TaxIdDeductionSource.FORMAT,
                 TaxIds.deduce("DM", "1234567", subject(TaxIdSubject.ENTITY)));
-        assertDeduced(null, TaxIdDeductionSource.NONE, TaxIds.deduce("DM", "12345", null));
+        assertDeduced("TIN", TaxIdDeductionSource.FORMAT, TaxIds.deduce("DM", "12345", null));
         assertDeduced(null, TaxIdDeductionSource.NONE, TaxIds.deduce("DM", "12345678", null));
     }
 }

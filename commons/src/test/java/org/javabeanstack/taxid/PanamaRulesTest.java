@@ -81,10 +81,26 @@ public class PanamaRulesTest {
     }
 
     @Test
+    @DisplayName("DV pegado al número: mismo RUC que sin el DV; pegado a una letra no se quita (M1-02)")
+    public void sufijoDvPegado() {
+        for (String value : List.of("8-100-678DV90", "8-100-678dv9", "8-100-678DV 90", "8-100-678DV: 90",
+                "8-100-678DV-90")) {
+            assertStructure("PA", "RUC", value);
+            assertEquals("8-100-678", TaxIds.canonical("PA", "RUC", value), value);
+            assertTrue(TaxIdAssessment.sameNumber("PA", "RUC", value, "8-100-678"), value);
+        }
+        assertEquals("3-NT-3-33", TaxIds.canonical("PA", "RUC", "3-NT-3-33DV45"));
+        for (String value : List.of("8-ADV90", "DV90", "8-100-678DV", "8-100-678DV900")) {
+            assertStructure("PA", "RUC", value);
+            assertEquals(value, TaxIds.canonical("PA", "RUC", value), value);
+        }
+    }
+
+    @Test
     @DisplayName("Rechaza símbolos no admitidos, largo excesivo y estructura inválida (CA1-02, CA1-03)")
     public void negativos() {
         for (String value : List.of("8.100.678", "8_100-678", "8/100/678", "8 100 678",
-                "8-100-678 DV 900", "8-100-678 DV", "DV 90", "8-100-678DV 90",
+                "8-100-678 DV 900", "8-100-678 DV", "DV 90",
                 "8-100-678\tDV 90", "8-100-678 DV: 90 DV: 12", "\uff18-100-678", "8-100-\u00d178")) {
             assertRejected(TaxIdCause.CHARSET, "PA", "RUC", value);
         }
@@ -126,11 +142,14 @@ public class PanamaRulesTest {
     @Test
     @DisplayName("Entradas largas sin backtracking cuadrático responden en tiempo lineal (E1-01)")
     public void entradasLargasEnTiempoLineal() {
-        String spacesWithHyphen = "A" + " ".repeat(20_000) + "-" + " ".repeat(20_000) + "B";
-        String spacesWithInvalidDv = "8-100-678" + " ".repeat(20_000) + "DV" + " ".repeat(20_000) + "900";
-        String longHyphens = "1" + "-".repeat(40_000);
+        //Con este largo un recorrido cuadrático tarda minutos y uno lineal, milisegundos: el margen de 20 s
+        //no depende de la carga de la máquina
+        int length = 1_000_000;
+        String spacesWithHyphen = "A" + " ".repeat(length) + "-" + " ".repeat(length) + "B";
+        String spacesWithInvalidDv = "8-100-678" + " ".repeat(length) + "DV" + " ".repeat(length) + "900";
+        String longHyphens = "1" + "-".repeat(2 * length);
 
-        assertTimeoutPreemptively(Duration.ofSeconds(1), () -> {
+        assertTimeoutPreemptively(Duration.ofSeconds(20), () -> {
             assertRejected(TaxIdCause.CHARSET, "PA", "RUC", spacesWithHyphen);
             assertRejected(TaxIdCause.CHARSET, "PA", "RUC", spacesWithInvalidDv);
             assertRejected(TaxIdCause.LENGTH, "PA", "RUC", longHyphens);

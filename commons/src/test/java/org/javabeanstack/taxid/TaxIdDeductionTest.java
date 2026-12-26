@@ -104,7 +104,11 @@ public class TaxIdDeductionTest {
         private final boolean conclusive;
 
         TestRule(String code, boolean repeats, boolean blocking, boolean conclusive) {
-            super(new TaxIdType("XX", code, code, TaxIdSubject.ANY, "", "",
+            this(code, TaxIdSubject.ANY, repeats, blocking, conclusive);
+        }
+
+        TestRule(String code, TaxIdSubject subject, boolean repeats, boolean blocking, boolean conclusive) {
+            super(new TaxIdType("XX", code, code, subject, "", "",
                     TaxIdLevel.STRUCTURE_AND_CHECK_DIGIT, blocking, "test"));
             this.repeats = repeats;
             this.conclusive = conclusive;
@@ -167,5 +171,21 @@ public class TaxIdDeductionTest {
                 rules.deduce("11", hints("A", null, true, "A")));
         assertDeduced(null, TaxIdDeductionSource.NONE,
                 rules.deduce("11", hints("A", TaxIdSubject.PERSON, true, "A")));
+    }
+
+    @Test
+    @DisplayName("Un formato no concluyente de un tipo de persona física solo se deduce en persona física (DA1)")
+    public void noConcluyenteDePersona() {
+        CountryRules rules = new CountryRules("XX",
+                new TestRule("A", TaxIdSubject.PERSON, true, true, false));
+        assertDeduced("A", TaxIdDeductionSource.SUBJECT,
+                rules.deduce("11", hints(null, TaxIdSubject.PERSON, null, null)));
+        assertDeduced("A", TaxIdDeductionSource.DOCUMENT_TYPE,
+                rules.deduce("11", hints("A", TaxIdSubject.PERSON, null, null)));
+        for (TaxIdSubject subject : new TaxIdSubject[]{TaxIdSubject.ENTITY, TaxIdSubject.ANY, null}) {
+            TaxIdDeduction result = rules.deduce("11", hints("A", subject, true, "A"));
+            assertDeduced(null, TaxIdDeductionSource.NONE, result);
+            assertEquals(1, result.candidates().size());
+        }
     }
 }
