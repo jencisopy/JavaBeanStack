@@ -108,9 +108,11 @@ abstract class TaxIdRule {
 
     /**
      * Indica si, siendo este el único tipo cuyo formato cumple el valor, alcanza
-     * para deducirlo. Es falso cuando otro documento, que no es un tipo fiscal,
-     * tiene la misma forma; en ese caso solo se deduce si el sujeto es una persona
-     * jurídica.
+     * para deducirlo. Es falso cuando el formato por sí solo no basta (por ejemplo,
+     * comparte forma con un documento que no es fiscal o aplica solo a una clase de
+     * sujeto); en ese caso solo se deduce si el sujeto es {@link TaxIdSubject#PERSON}
+     * para un tipo de persona física, o {@link TaxIdSubject#ENTITY} en los demás
+     * casos.
      *
      * @param value valor ingresado.
      * @return verdadero si el formato alcanza.
