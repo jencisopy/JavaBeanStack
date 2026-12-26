@@ -115,8 +115,8 @@ public class TaxIdsTest {
             "'', RUC, 1, UNSUPPORTED, COUNTRY_UNKNOWN",
             "URU, RUT, 1, UNSUPPORTED, COUNTRY_UNKNOWN",
             "ß, RUT, 1, UNSUPPORTED, COUNTRY_UNKNOWN",
-            "DE, null, 1, UNSUPPORTED, COUNTRY_UNSUPPORTED",
-            "DE, null, null, UNSUPPORTED, COUNTRY_UNSUPPORTED",
+            "AQ, null, 1, UNSUPPORTED, COUNTRY_UNSUPPORTED",
+            "AQ, null, null, UNSUPPORTED, COUNTRY_UNSUPPORTED",
             "BR, OT, 1, UNSUPPORTED, TYPE_UNKNOWN",
             "BR, RUC, '', UNSUPPORTED, TYPE_UNKNOWN",
             "AR, DNI, 1, UNSUPPORTED, TYPE_UNKNOWN",
@@ -155,7 +155,7 @@ public class TaxIdsTest {
             assertEquals(List.of("RUC", "CED"), codes("PY"));
             assertEquals(List.of("CNPJ", "CPF"), codes("BR"));
             assertEquals(List.of("CUIT", "CUIL"), codes("AR"));
-            assertTrue(TaxIds.getTypes("DE").isEmpty());
+            assertTrue(TaxIds.getTypes("AQ").isEmpty());
             assertTrue(TaxIds.getTypes(null).isEmpty());
             assertThrows(UnsupportedOperationException.class, () -> TaxIds.getTypes("BR").clear());
         }
@@ -170,7 +170,7 @@ public class TaxIdsTest {
             Random random = new Random(7L);
             String symbols = "09AZaz-./ \t\n\u0000\u0131\u017f\u0660\uff11\ud83d\u00d1";
             String[][] types = {{"PY", "RUC"}, {"PY", "CED"}, {"BR", "CNPJ"}, {"BR", "CPF"},
-                {"AR", "CUIT"}, {"AR", "CUIL"}, {"DE", "X"}, {null, null}};
+                {"AR", "CUIT"}, {"AR", "CUIL"}, {"AQ", "X"}, {null, null}};
             for (int i = 0; i < 40000; i++) {
                 String[] type = types[i % types.length];
                 String value = random(random, symbols, random.nextInt(25));
@@ -198,7 +198,7 @@ public class TaxIdsTest {
         @Test
         @DisplayName("Sin regla: recortado y en mayúsculas; nulo es vacío")
         public void canonicaSinRegla() {
-            assertEquals("AB-1.2", TaxIds.canonical("DE", null, " ab-1.2 "));
+            assertEquals("AB-1.2", TaxIds.canonical("AQ", null, " ab-1.2 "));
             assertEquals("AB-1.2", TaxIds.canonical("BR", "OT", " ab-1.2 "));
             assertEquals("", TaxIds.canonical("BR", "CNPJ", null));
             assertEquals("", TaxIds.canonical(null, null, null));
@@ -207,10 +207,10 @@ public class TaxIdsTest {
         @Test
         @DisplayName("Sin regla: solo pasan a mayúsculas las letras ASCII, no se igualan caracteres distintos")
         public void canonicaSinReglaNoAscii() {
-            assertEquals("A\u0131\u017f\u00df", TaxIds.canonical("DE", null, "a\u0131\u017f\u00df"));
-            assertNotEquals(TaxIds.canonical("DE", null, "i1"), TaxIds.canonical("DE", null, "\u01311"));
-            assertNotEquals(TaxIds.canonical("DE", null, "ss1"), TaxIds.canonical("DE", null, "\u00df1"));
-            assertEquals("\u01311", TaxIds.validate("DE", null, "\u01311").canonical());
+            assertEquals("A\u0131\u017f\u00df", TaxIds.canonical("AQ", null, "a\u0131\u017f\u00df"));
+            assertNotEquals(TaxIds.canonical("AQ", null, "i1"), TaxIds.canonical("AQ", null, "\u01311"));
+            assertNotEquals(TaxIds.canonical("AQ", null, "ss1"), TaxIds.canonical("AQ", null, "\u00df1"));
+            assertEquals("\u01311", TaxIds.validate("AQ", null, "\u01311").canonical());
         }
 
         @Test

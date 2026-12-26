@@ -85,4 +85,84 @@ public final class TaxIdCheckDigits {
         }
         return total % 11;
     }
+
+    /**
+     * Suma ponderada de izquierda a derecha sobre los primeros
+     * {@code weights.length} dígitos ASCII de una secuencia.
+     *
+     * @param digits dígitos ASCII ({@code 0} a {@code 9}), de longitud al menos
+     * igual a {@code weights.length}.
+     * @param weights pesos por posición, desde el índice {@code 0}.
+     * @return suma de cada dígito multiplicado por su peso.
+     * @throws IllegalArgumentException si {@code digits} tiene menos posiciones
+     * que {@code weights}.
+     */
+    static int weightedSum(CharSequence digits, int... weights) {
+        if (digits.length() < weights.length) {
+            throw new IllegalArgumentException("Not enough digits for weights");
+        }
+        int total = 0;
+        for (int i = 0; i < weights.length; i++) {
+            total += (digits.charAt(i) - '0') * weights[i];
+        }
+        return total;
+    }
+
+    /**
+     * Resto de dividir por 97 una secuencia de dígitos ASCII de cualquier
+     * longitud.
+     *
+     * @param digits dígitos ASCII ({@code 0} a {@code 9}).
+     * @return resto de la división por 97, de 0 a 96.
+     */
+    static int mod97(CharSequence digits) {
+        int remainder = 0;
+        for (int i = 0; i < digits.length(); i++) {
+            remainder = (remainder * 10 + (digits.charAt(i) - '0')) % 97;
+        }
+        return remainder;
+    }
+
+    /**
+     * Dígito transformado {@code int(c / 5) + (2 * c) mod 10} de las reglas
+     * europeas de IVA (Italia, Austria y Suecia), equivalente a sumar las
+     * cifras del doble del dígito.
+     *
+     * @param digit dígito de 0 a 9.
+     * @return valor transformado, de 0 a 9.
+     */
+    static int transformDigit(int digit) {
+        return digit / 5 + (digit * 2) % 10;
+    }
+
+    /**
+     * Suma una secuencia de dígitos ASCII aplicando {@link #transformDigit(int)}
+     * a una de cada dos posiciones y dejando las demás con su valor.
+     *
+     * @param digits dígitos ASCII ({@code 0} a {@code 9}).
+     * @param transformFirst verdadero para transformar los índices pares
+     * ({@code 0, 2, 4...}, como en el IVA de Suecia); falso para transformar
+     * los impares ({@code 1, 3, 5...}, como en Italia y Austria).
+     * @return suma total.
+     */
+    static int transformedDigitsSum(CharSequence digits, boolean transformFirst) {
+        int total = 0;
+        for (int i = 0; i < digits.length(); i++) {
+            int digit = digits.charAt(i) - '0';
+            boolean transform = (i % 2 == 0) == transformFirst;
+            total += transform ? transformDigit(digit) : digit;
+        }
+        return total;
+    }
+
+    /**
+     * Dígito verificador módulo 10 que completa una suma al múltiplo de 10
+     * inmediato: {@code (10 - (sum mod 10)) mod 10}.
+     *
+     * @param sum suma acumulada.
+     * @return dígito verificador, de 0 a 9.
+     */
+    static int modulo10(int sum) {
+        return (10 - Math.floorMod(sum, 10)) % 10;
+    }
 }

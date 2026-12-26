@@ -107,7 +107,8 @@ class CountryRules {
         if (!severalByFormat && data.subject() != TaxIdSubject.ENTITY) {
             return undetermined(candidates);
         }
-        if (severalByFormat) {
+        //El verificador solo desempata si se puede comprobar en todos los candidatos.
+        if (severalByFormat && allHaveCheckDigit(candidates, value)) {
             List<TaxIdRule> matching = filter(candidates, rule -> matchesCheckDigit(rule, value));
             if (matching.size() == 1) {
                 return deduced(matching.get(0), TaxIdDeductionSource.CHECK_DIGIT, candidates);
@@ -145,6 +146,15 @@ class CountryRules {
 
     private static boolean isFor(TaxIdRule rule, TaxIdSubject subject) {
         return rule.type().subject() == TaxIdSubject.ANY || rule.type().subject() == subject;
+    }
+
+    private static boolean allHaveCheckDigit(List<TaxIdRule> rules, String value) {
+        for (TaxIdRule rule : rules) {
+            if (!rule.hasCheckDigit(rule.normalize(value))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static boolean matchesCheckDigit(TaxIdRule rule, String value) {
