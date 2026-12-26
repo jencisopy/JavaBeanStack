@@ -133,7 +133,25 @@ public final class TaxIds {
             new DominicaRules(),
             new SaintLuciaRules(),
             new TaiwanRules(),
-            new VietnamRules());
+            new VietnamRules(),
+            // TAXASI — Asia y Oceanía
+            new JapanRules(),
+            new AustraliaRules(),
+            new NewZealandRules(),
+            new SouthKoreaRules(),
+            new IndiaRules(),
+            new SingaporeRules(),
+            new IsraelRules(),
+            new TurkeyRules(),
+            new RussiaRules(),
+            new IndonesiaRules(),
+            new ThailandRules(),
+            new HongKongRules(),
+            new MalaysiaRules(),
+            new SaudiArabiaRules(),
+            new QatarRules(),
+            new KazakhstanRules(),
+            new PakistanRules());
 
     /** Código alfa-2 por código alfa-2 y alfa-3. */
     private static final Map<String, String> ISO_CODES = isoCodes();
