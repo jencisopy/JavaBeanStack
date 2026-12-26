@@ -38,7 +38,19 @@ final class UnitedStatesRules extends CountryRules {
     private static final String VERSION = "2026-12-23";
 
     UnitedStatesRules() {
-        super(COUNTRY, new Ein());
+        super(COUNTRY, einRule(COUNTRY, VERSION));
+    }
+
+    /**
+     * Regla del EIN parametrizada por país y versión, compartida con jurisdicciones
+     * que emiten el mismo número (como Puerto Rico).
+     *
+     * @param country código ISO 3166-1 alfa-2 del país.
+     * @param version fecha (aaaa-mm-dd) del cotejo de la regla con sus fuentes.
+     * @return regla de validación del EIN para ese país.
+     */
+    static TaxIdRule einRule(String country, String version) {
+        return new Ein(country, version);
     }
 
     private static final class Ein extends CompactTaxIdRule {
@@ -47,9 +59,9 @@ final class UnitedStatesRules extends CountryRules {
         private static final Pattern MASKED = Pattern.compile("[0-9]{2}-[0-9]{7}");
         private static final Pattern DIGITS_AND_HYPHENS = Pattern.compile("[0-9-]*");
 
-        Ein() {
-            super(new TaxIdType(COUNTRY, "EIN", "EIN", TaxIdSubject.ANY, "XX-XXXXXXX",
-                    "9 números", TaxIdLevel.STRUCTURE, false, VERSION), " ", DIGITS, LENGTH);
+        Ein(String country, String version) {
+            super(new TaxIdType(country, "EIN", "EIN", TaxIdSubject.ANY, "XX-XXXXXXX",
+                    "9 números", TaxIdLevel.STRUCTURE, false, version), " ", DIGITS, LENGTH);
         }
 
         /** Quita el guion solo si está en su lugar. */

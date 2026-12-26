@@ -116,7 +116,24 @@ public final class TaxIds {
             new MaldivesRules(),
             new NauruRules(),
             new CookIslandsRules(),
-            new MarshallIslandsRules());
+            new MarshallIslandsRules(),
+            // TAXAME — Tanda 1
+            new PanamaRules(),
+            new CanadaRules(),
+            new JamaicaRules(),
+            new BarbadosRules(),
+            new DominicanRepublicRules(),
+            new TrinidadAndTobagoRules(),
+            new PuertoRicoRules(),
+            // TAXAME — Tanda 2
+            new BelizeRules(),
+            new ArubaRules(),
+            new GrenadaRules(),
+            new AnguillaRules(),
+            new DominicaRules(),
+            new SaintLuciaRules(),
+            new TaiwanRules(),
+            new VietnamRules());
 
     /** Código alfa-2 por código alfa-2 y alfa-3. */
     private static final Map<String, String> ISO_CODES = isoCodes();

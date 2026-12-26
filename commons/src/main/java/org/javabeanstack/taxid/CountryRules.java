@@ -86,8 +86,9 @@ class CountryRules {
      * Deduce el tipo aplicando los criterios en el orden de
      * {@link TaxIdDeductionSource} y se detiene en el primero que deja uno solo. Si
      * hay un único candidato y su formato no es concluyente
-     * ({@link TaxIdRule#isConclusive(String)}), solo se deduce para una persona
-     * jurídica.
+     * ({@link TaxIdRule#isConclusive(String)}), solo se deduce si la clase de
+     * sujeto coincide con la que exige el tipo (persona física para tipos
+     * {@link TaxIdSubject#PERSON}; persona jurídica en los demás casos).
      *
      * @param value valor no vacío.
      * @param hints datos del registro; puede ser nulo.
@@ -103,9 +104,13 @@ class CountryRules {
         if (!severalByFormat && candidates.get(0).isConclusive(value)) {
             return deduced(candidates.get(0), TaxIdDeductionSource.FORMAT, candidates);
         }
-        //Un documento que no es fiscal tiene el mismo formato: solo una persona jurídica lo descarta.
-        if (!severalByFormat && data.subject() != TaxIdSubject.ENTITY) {
-            return undetermined(candidates);
+        //Un formato no concluyente exige confirmar la clase de sujeto del candidato único.
+        if (!severalByFormat) {
+            TaxIdSubject required = candidates.get(0).type().subject() == TaxIdSubject.PERSON
+                    ? TaxIdSubject.PERSON : TaxIdSubject.ENTITY;
+            if (data.subject() != required) {
+                return undetermined(candidates);
+            }
         }
         //El verificador solo desempata si se puede comprobar en todos los candidatos.
         if (severalByFormat && allHaveCheckDigit(candidates, value)) {
