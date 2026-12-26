@@ -66,7 +66,15 @@ public final class TaxIds {
             new AustriaRules(),
             new IrelandRules(),
             new UnitedKingdomRules(),
-            new SwitzerlandRules());
+            new SwitzerlandRules(),
+            new DenmarkRules(),
+            new SwedenRules(),
+            new FinlandRules(),
+            new NorwayRules(),
+            new PolandRules(),
+            new CzechiaRules(),
+            new SlovakiaRules(),
+            new HungaryRules());
 
     /** Código alfa-2 por código alfa-2 y alfa-3. */
     private static final Map<String, String> ISO_CODES = isoCodes();
