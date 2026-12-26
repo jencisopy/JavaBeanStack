@@ -118,9 +118,12 @@ public class PrefixedTaxIdRuleTest {
         }
         assertEquals("12345MWST", suiza.normalize("12345 MWST"));
         assertEquals("CHE12345MWST", suiza.normalize("CHE-12345 MWST"));
+        assertEquals("CHE123456MWST", suiza.normalize("CHE-123456 MWST"));
+        assertEquals("CHE1234567MWST", suiza.normalize("CHE-1234567 MWST"));
         assertEquals("CHE999999999MWSTMWST", suiza.normalize("CHE-999.999.999 MWST MWST"));
         assertEquals(TaxIdCause.CHARSET, suiza.validate("12345 MWST").cause());
         assertEquals(TaxIdCause.CHARSET, suiza.validate("CHE-12345 MWST").cause());
+        assertEquals(TaxIdCause.CHARSET, suiza.validate("CHE-123456 MWST").cause());
 
         PrefixedTaxIdRule noruega = new PrefixedTaxIdRule(
                 sampleType("NO", "ORGNR", TaxIdSubject.ANY, TaxIdLevel.STRUCTURE),
@@ -128,6 +131,8 @@ public class PrefixedTaxIdRuleTest {
         assertEquals("999999999", noruega.normalize("NO 999 999 999 MVA"));
         assertEquals("999999999", noruega.normalize("999 999 999 mva"));
         assertEquals("999999999", noruega.normalize("NO999999999"));
+        assertEquals("NO1234567MVA", noruega.normalize("NO 1234567 MVA"));
+        assertEquals(TaxIdCause.CHARSET, noruega.validate("NO 1234567 MVA").cause());
     }
 
     @Test

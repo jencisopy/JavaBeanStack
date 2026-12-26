@@ -154,9 +154,14 @@ class PrefixedTaxIdRule extends CompactTaxIdRule {
             if (cleaned.endsWith(suffix)) {
                 matchedSuffix = true;
                 String withoutSuffix = cleaned.substring(0, cleaned.length() - suffix.length());
-                String candidate = stripPrefix(withoutSuffix);
-                if (isAllowedLength(candidate.length())) {
-                    return candidate;
+                String withoutPrefixAndSuffix = stripPrefixOrNull(withoutSuffix);
+                if (withoutPrefixAndSuffix != null) {
+                    return withoutPrefixAndSuffix;
+                }
+                if (isAllowedLength(withoutSuffix.length())
+                        && (!startsWithPrefix(withoutSuffix)
+                        || checkStructure(withoutSuffix) == TaxIdCause.NONE)) {
+                    return withoutSuffix;
                 }
             }
         }
@@ -171,6 +176,11 @@ class PrefixedTaxIdRule extends CompactTaxIdRule {
     }
 
     private String stripPrefix(String value) {
+        String stripped = stripPrefixOrNull(value);
+        return stripped != null ? stripped : value;
+    }
+
+    private String stripPrefixOrNull(String value) {
         for (String prefix : prefixes) {
             if (value.startsWith(prefix)) {
                 String candidate = value.substring(prefix.length());
@@ -179,7 +189,16 @@ class PrefixedTaxIdRule extends CompactTaxIdRule {
                 }
             }
         }
-        return value;
+        return null;
+    }
+
+    private boolean startsWithPrefix(String value) {
+        for (String prefix : prefixes) {
+            if (value.startsWith(prefix)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static List<String> normalizeAffixes(List<String> affixes) {
