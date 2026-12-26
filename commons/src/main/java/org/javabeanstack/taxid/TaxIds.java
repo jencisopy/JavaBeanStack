@@ -64,7 +64,16 @@ public final class TaxIds {
             new UgandaRules(),
             new SeychellesRules(),
             new KuwaitRules(),
-            new OmanRules());
+            new OmanRules(),
+            // TAXAFR — Tanda 2
+            new IcelandRules(),
+            new LiechtensteinRules(),
+            new UkraineRules(),
+            new GeorgiaRules(),
+            new AlbaniaRules(),
+            new MoldovaRules(),
+            new ArmeniaRules(),
+            new AzerbaijanRules());
 
     /** Código alfa-2 por código alfa-2 y alfa-3. */
     private static final Map<String, String> ISO_CODES = isoCodes();
