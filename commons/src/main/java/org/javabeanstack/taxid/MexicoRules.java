@@ -70,6 +70,11 @@ final class MexicoRules extends CountryRules {
         }
 
         @Override
+        String formatEntry(String trimmed) {
+            return toUpperAscii(trimmed).replace('\u00f1', '\u00d1');
+        }
+
+        @Override
         TaxIdCause checkStructure(String canonical) {
             TaxIdCause cause = super.checkStructure(canonical);
             return cause == TaxIdCause.NONE && !STRUCTURE.matcher(canonical).matches()

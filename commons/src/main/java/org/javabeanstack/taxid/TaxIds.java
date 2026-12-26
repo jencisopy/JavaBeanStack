@@ -25,13 +25,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
- * Validación local de identificadores fiscales por país y tipo.
+ * Validación y formateo local de identificadores fiscales por país y tipo.
  *
- * <p>Ningún método lanza excepción por el contenido de sus parámetros. Los
- * códigos de país se aceptan en ISO 3166-1 alfa-2 o alfa-3, y las siglas de tipo
- * sin distinguir mayúsculas; en ambos se ignoran los espacios de los extremos.</p>
+ * <p>Ningún método de validación, deducción o formateo lanza excepción por el
+ * contenido de sus parámetros; {@link #compactExpression(String)} exige un
+ * nombre o ruta de columna válido, y {@link #compactParameter(String)}, un nombre
+ * de parámetro válido. Los códigos de país se aceptan en ISO 3166-1
+ * alfa-2 o alfa-3, y las siglas de tipo sin distinguir mayúsculas; en ambos se
+ * ignoran los espacios de los extremos.</p>
  *
  * @author Jorge Enciso
  */
@@ -39,6 +43,16 @@ public final class TaxIds {
 
     /** Largo máximo de la sigla de un tipo: el de las columnas que la guardan. */
     public static final int MAX_TYPE_LENGTH = 5;
+
+    /** Separadores que se ignoran en la forma compacta, en Java y en consultas. */
+    private static final String COMPACT_SEPARATORS = "-./ ";
+
+    /** Identificador o ruta de columna válido en JPQL/SQL. */
+    private static final Pattern COLUMN_PATH = Pattern.compile(
+            "[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*");
+
+    /** Nombre de parámetro válido en JPQL/SQL, sin los dos puntos. */
+    private static final Pattern PARAMETER_NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
 
     /** Países con reglas. Para agregar uno se suma acá su clase de reglas. */
     private static final Map<String, CountryRules> COUNTRIES = byCountry(
@@ -245,6 +259,116 @@ public final class TaxIds {
         CountryRules rules = rulesOf(countryCode);
         TaxIdRule rule = rules == null ? null : rules.find(typeCode);
         return rule == null || value == null ? plain(value) : rule.normalize(value);
+    }
+
+    /**
+     * Formatea un identificador para su presentación en campos de entrada según el
+     * país y el tipo indicados, de manera idempotente y sin alterar valores
+     * incompletos o con estructura incompatible.
+     *
+     * @param countryCode código ISO del país del registro (alfa-2 o alfa-3);
+     * admite nulo o vacío.
+     * @param typeCode sigla del tipo elegido (p. ej. {@code "RUC"}, {@code "CNPJ"});
+     * admite nulo o vacío.
+     * @param value texto ingresado por el usuario; si es nulo devuelve {@code null}.
+     * @return texto formateado o recortado ({@code trim}), o {@code null} si
+     * {@code value} es nulo.
+     */
+    public static String format(String countryCode, String typeCode, String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        if (trimmed.isEmpty()) {
+            return "";
+        }
+        CountryRules rules = rulesOf(countryCode);
+        return rules == null ? trimmed : rules.formatEntry(typeCode, trimmed);
+    }
+
+    /**
+     * Devuelve la forma compacta de un identificador para búsqueda o comparación
+     * sin puntuación: quita exclusivamente {@code '-'}, {@code '.'}, {@code '/'} y
+     * el espacio ({@code ' '}), y pasa las letras ASCII ({@code a-z}) a mayúsculas
+     * sin depender del {@link Locale}. Las demás letras ({@code ñ}, {@code ç})
+     * quedan como llegan: para comparar en una consulta, el resultado viaja en un
+     * parámetro escrito con {@link #compactParameter(String)}.
+     *
+     * @param value identificador; si es nulo devuelve {@code null}.
+     * @return texto sin los cuatro separadores y con letras ASCII en mayúsculas, o
+     * {@code null} si {@code value} es nulo.
+     */
+    public static String compact(String value) {
+        if (value == null) {
+            return null;
+        }
+        StringBuilder result = new StringBuilder(value.length());
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (COMPACT_SEPARATORS.indexOf(c) < 0) {
+                result.append(c);
+            }
+        }
+        return TaxIdRule.toUpperAscii(result.toString());
+    }
+
+    /**
+     * Devuelve la expresión JPQL/SQL estándar que quita de una columna los mismos
+     * separadores que {@link #compact(String)} ({@code '-'}, {@code '.'},
+     * {@code '/'} y {@code ' '}) y la pasa a mayúsculas con {@code upper}.
+     *
+     * <p>No siempre da el mismo texto que {@code compact}: {@code upper} es la
+     * función de la base y también cambia las letras no ASCII ({@code ñ} a
+     * {@code Ñ}). Por eso se compara siempre contra
+     * {@link #compactParameter(String)}, que pasa el valor por la misma función:</p>
+     *
+     * <pre>{@code
+     * compactExpression("o.taxid") + " = " + compactParameter("taxid")
+     * }</pre>
+     *
+     * <p>con {@code compact(texto)} como valor del parámetro. Así dos escrituras que
+     * solo difieren en separadores o mayúsculas coinciden aunque la base distinga
+     * mayúsculas, para toda letra que su {@code upper} convierta. Se supone que esa
+     * función lleva {@code a-z} a {@code A-Z}: no es así con una intercalación
+     * turca, donde {@code i} pasa a {@code İ}.</p>
+     *
+     * @param column nombre o ruta de la columna (por ejemplo {@code "taxid"} u
+     * {@code "o.taxid"}); se ignoran los espacios de los extremos.
+     * @return expresión {@code upper(replace(replace(replace(replace(col, '-', ''), '.', ''), '/', ''), ' ', ''))}.
+     * @throws IllegalArgumentException si {@code column} es nulo, vacío o contiene
+     * caracteres fuera de un identificador o ruta de propiedad válido.
+     */
+    public static String compactExpression(String column) {
+        String col = column == null ? "" : column.trim();
+        if (!COLUMN_PATH.matcher(col).matches()) {
+            throw new IllegalArgumentException("Invalid column: " + column);
+        }
+        String expression = col;
+        for (int i = 0; i < COMPACT_SEPARATORS.length(); i++) {
+            expression = "replace(" + expression + ", '" + COMPACT_SEPARATORS.charAt(i) + "', '')";
+        }
+        return "upper(" + expression + ")";
+    }
+
+    /**
+     * Devuelve la expresión JPQL/SQL del parámetro que se compara con
+     * {@link #compactExpression(String)}, para que los dos lados pasen por la misma
+     * función de mayúsculas de la base. El valor del parámetro es el de
+     * {@link #compact(String)}; con {@code like} puede llevar además comodines y
+     * caracteres de escape.
+     *
+     * @param name nombre del parámetro, sin los dos puntos (por ejemplo
+     * {@code "taxid"}); se ignoran los espacios de los extremos.
+     * @return expresión {@code upper(:name)}.
+     * @throws IllegalArgumentException si {@code name} es nulo, vacío o no es un
+     * nombre de parámetro válido.
+     */
+    public static String compactParameter(String name) {
+        String param = name == null ? "" : name.trim();
+        if (!PARAMETER_NAME.matcher(param).matches()) {
+            throw new IllegalArgumentException("Invalid parameter: " + name);
+        }
+        return "upper(:" + param + ")";
     }
 
     /**

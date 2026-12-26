@@ -107,6 +107,24 @@ abstract class TaxIdRule {
     }
 
     /**
+     * Formatea un valor recortado para su presentación en un campo de entrada.
+     *
+     * <p>Si el tipo tiene máscara, la aplica únicamente cuando el valor ya cumple
+     * la estructura de la regla; si no tiene máscara, pasa las letras ASCII a
+     * mayúsculas.</p>
+     *
+     * @param trimmed valor ya recortado ({@code trim}), no nulo ni vacío.
+     * @return valor formateado o {@code trimmed}.
+     */
+    String formatEntry(String trimmed) {
+        if (type.mask().isEmpty()) {
+            return toUpperAscii(trimmed);
+        }
+        String canonical = normalize(trimmed);
+        return checkStructure(canonical) == TaxIdCause.NONE ? format(canonical) : trimmed;
+    }
+
+    /**
      * Indica si, siendo este el único tipo cuyo formato cumple el valor, alcanza
      * para deducirlo. Es falso cuando el formato por sí solo no basta (por ejemplo,
      * comparte forma con un documento que no es fiscal o aplica solo a una clase de
