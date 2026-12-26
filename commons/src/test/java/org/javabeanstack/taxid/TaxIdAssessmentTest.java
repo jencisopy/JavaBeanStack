@@ -159,7 +159,7 @@ class TaxIdAssessmentTest {
         for (String type : new String[]{"CNPJ", "OT"}) {
             assertTrue(short13.isTypeMissingAfter(TaxIdAssessment.of("BR", type, "9999999900010", null)), type);
         }
-        assertTrue(short13.isTypeMissingAfter(TaxIdAssessment.of("FR", null, "9999999900010", null)), "sin reglas");
+        assertTrue(short13.isTypeMissingAfter(TaxIdAssessment.of("AQ", null, "9999999900010", null)), "sin reglas");
         assertTrue(short13.isTypeMissingAfter(TaxIdAssessment.of("BR", "OT", "1", null)), "cambian los dos");
     }
 
@@ -176,7 +176,7 @@ class TaxIdAssessmentTest {
         assertFalse(TaxIdAssessment.of("BR", null, "99999999000100", null).isTypeMissingAfter(cnpj), "se deduce");
         assertFalse(TaxIdAssessment.of("BR", null, " ", null).isTypeMissingAfter(cnpj), "sin número");
         TaxIdAssessment argentina = TaxIdAssessment.of("AR", "CUIT", cuit, null);
-        assertFalse(TaxIdAssessment.of("FR", null, cuit, null).isTypeMissingAfter(argentina), "país sin reglas");
+        assertFalse(TaxIdAssessment.of("AQ", null, cuit, null).isTypeMissingAfter(argentina), "país sin reglas");
         String person = withDigit("2099999998", true);
         assertFalse(TaxIdAssessment.of("AR", null, person, null)
                 .isTypeMissingAfter(TaxIdAssessment.of("AR", "CUIT", person, null)), "sirve para CUIT y CUIL");
@@ -185,7 +185,7 @@ class TaxIdAssessmentTest {
     @Test
     void emptyValueOrUnsupportedCountryIsNeverInvalid() {
         assertEquals(TaxIdCause.EMPTY, TaxIdAssessment.of("AR", null, " ", null).result().cause());
-        assertEquals(TaxIdStatus.UNSUPPORTED, TaxIdAssessment.of("FR", null, "x", null).result().status());
+        assertEquals(TaxIdStatus.UNSUPPORTED, TaxIdAssessment.of("AQ", null, "x", null).result().status());
         assertEquals(TaxIdStatus.UNSUPPORTED, TaxIdAssessment.of(null, null, "x", null).result().status());
     }
 
@@ -220,7 +220,7 @@ class TaxIdAssessmentTest {
         assertTrue(TaxIdAssessment.sameNumber("AR", "CUIT", masked, plain));
         assertTrue(TaxIdAssessment.sameNumber("AR", null, masked, plain));
         assertFalse(TaxIdAssessment.sameNumber("AR", "OT", masked, plain));
-        assertTrue(TaxIdAssessment.sameNumber("FR", null, " ab1 ", "AB1"));
+        assertTrue(TaxIdAssessment.sameNumber("AQ", null, " ab1 ", "AB1"));
     }
 
     @Test

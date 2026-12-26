@@ -91,7 +91,7 @@ public class TaxIdDeductionTest {
     @DisplayName("Sin valor o sin reglas del país: sin tipo ni candidatos")
     public void sinDatos() {
         for (TaxIdDeduction result : List.of(TaxIds.deduce("BR", null, null), TaxIds.deduce("BR", " ", null),
-                TaxIds.deduce("DE", "123", null), TaxIds.deduce(null, "123", null))) {
+                TaxIds.deduce("AQ", "123", null), TaxIds.deduce(null, "123", null))) {
             assertDeduced(null, TaxIdDeductionSource.NONE, result);
             assertTrue(result.candidates().isEmpty());
         }
