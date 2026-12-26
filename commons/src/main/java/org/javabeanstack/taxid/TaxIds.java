@@ -54,7 +54,15 @@ public final class TaxIds {
             new ColombiaRules(),
             new EcuadorRules(),
             new MexicoRules(),
-            new CostaRicaRules());
+            new CostaRicaRules(),
+            // TAXAME — Tanda 1
+            new PanamaRules(),
+            new CanadaRules(),
+            new JamaicaRules(),
+            new BarbadosRules(),
+            new DominicanRepublicRules(),
+            new TrinidadAndTobagoRules(),
+            new PuertoRicoRules());
 
     /** Código alfa-2 por código alfa-2 y alfa-3. */
     private static final Map<String, String> ISO_CODES = isoCodes();
