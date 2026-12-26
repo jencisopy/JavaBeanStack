@@ -67,7 +67,12 @@ public final class TaxIds {
             new RussiaRules(),
             new IndonesiaRules(),
             new ThailandRules(),
-            new HongKongRules());
+            new HongKongRules(),
+            new MalaysiaRules(),
+            new SaudiArabiaRules(),
+            new QatarRules(),
+            new KazakhstanRules(),
+            new PakistanRules());
 
     /** Código alfa-2 por código alfa-2 y alfa-3. */
     private static final Map<String, String> ISO_CODES = isoCodes();
