@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
 
 /**
  * Identificadores fiscales de Hong Kong: Business Registration number (BRN, 8
- * dígitos, personas jurídicas) y HKID number (1 o 2 letras, 6 dígitos y carácter
+ * dígitos, los primeros del certificado, personas jurídicas) y HKID number (1 o 2 letras, 6 dígitos y carácter
  * de control de {@code 0} a {@code 9} o {@code A}, personas físicas).
  *
  * <p>Fuente: ficha de Hong Kong en la OCDE (AEOI), redactada por Inland Revenue
@@ -45,7 +45,8 @@ final class HongKongRules extends CountryRules {
     HongKongRules() {
         super(COUNTRY,
                 new CompactTaxIdRule(new TaxIdType(COUNTRY, "BRN", "Business Registration number",
-                        TaxIdSubject.ENTITY, "", "8 números", TaxIdLevel.STRUCTURE, false, VERSION),
+                        TaxIdSubject.ENTITY, "", "8 números (los 8 primeros del certificado)",
+                        TaxIdLevel.STRUCTURE, false, VERSION),
                         BRN_SEPARATORS, TaxIdRule.DIGITS, BRN_LENGTH),
                 new Hkid());
     }

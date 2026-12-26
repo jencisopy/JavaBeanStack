@@ -62,6 +62,9 @@ public class HongKongRulesTest {
         assertRejected(TaxIdCause.CHARSET, "HK", "BRN", "1234567\uff18");
         assertRejected(TaxIdCause.LENGTH, "HK", "BRN", "1234567");
         assertRejected(TaxIdCause.LENGTH, "HK", "BRN", "123456789");
+        // Número de certificado completo: la ayuda aclara que son solo sus 8 primeros números (M2-01).
+        assertRejected(TaxIdCause.LENGTH, "HK", "BRN", "12345678-000-01-26-0");
+        assertTrue(TaxIds.getTypes("HK").get(0).hint().contains("8 primeros del certificado"));
 
         assertStructure("HK", "HKID", HKID_2_LETTERS);
         assertStructure("HK", "HKID", HKID_1_LETTER_A);

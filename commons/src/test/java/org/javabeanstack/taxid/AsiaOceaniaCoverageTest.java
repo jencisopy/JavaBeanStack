@@ -27,8 +27,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Cobertura global del plan TAXASI: los 17 países incluidos (26 tipos) y los 4
- * excluidos sin reglas.
+ * Cobertura global del plan TAXASI: los 17 países incluidos (26 tipos) y los que
+ * siguen sin reglas. Taiwán y Vietnam, que este plan dejó fuera, no se comprueban
+ * acá: los registra el plan TAXAME.
  *
  * @author Jorge Enciso
  */
@@ -41,7 +42,7 @@ public class AsiaOceaniaCoverageTest {
     };
 
     private static final String[][] EXCLUDED = {
-        {"TW", "TWN"}, {"AE", "ARE"}, {"VN", "VNM"}, {"PH", "PHL"}
+        {"AE", "ARE"}, {"PH", "PHL"}
     };
 
     @Test
@@ -82,7 +83,7 @@ public class AsiaOceaniaCoverageTest {
     }
 
     @Test
-    @DisplayName("Taiwán, Emiratos Árabes Unidos, Vietnam y Filipinas siguen sin reglas (CA3-05)")
+    @DisplayName("Emiratos Árabes Unidos y Filipinas siguen sin reglas (CA3-05, I3-01)")
     public void paisesExcluidos() {
         for (String[] pair : EXCLUDED) {
             for (String code : pair) {
