@@ -31,6 +31,7 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.function.Function;
 import java.util.regex.Pattern;
+import org.javabeanstack.taxid.TaxIds;
 import org.javabeanstack.util.Fn;
 import org.javabeanstack.util.IRegionalFormat;
 import org.javabeanstack.util.LocalDates;
@@ -131,6 +132,40 @@ public final class DataTableFilterUtil {
             return matchesNumber(number, filterLower, loc, regionalFormat);
         }
         return value.toString().toLowerCase(loc).contains(filterLower);
+    }
+
+    /**
+     * Evalúa si el identificador fiscal de una celda coincide con el filtro
+     * ingresado ignorando los separadores ({@code '-'}, {@code '.'}, {@code '/'}
+     * y espacios) y las diferencias entre mayúsculas y minúsculas (incluidas
+     * letras no ASCII como {@code ñ}/{@code Ñ}), independientemente del
+     * {@link Locale} activo. Si el filtro solo contiene separadores y su forma
+     * compacta queda vacía, delega en la comparación literal
+     * {@link #filterBy(Object, Object, Locale)}.
+     *
+     * @param value valor de la celda (puede ser {@code null}).
+     * @param filter valor ingresado en el filtro de la columna.
+     * @param locale configuración regional de la vista, o {@code null}.
+     * @return {@code true} si la fila debe conservarse; {@code false} si no coincide.
+     */
+    public static boolean filterByTaxId(Object value, Object filter, Locale locale) {
+        if (filter == null) {
+            return true;
+        }
+        String filterText = filter.toString().trim();
+        if (filterText.isEmpty()) {
+            return true;
+        }
+        if (value == null) {
+            return false;
+        }
+        String compactFilter = TaxIds.compact(filterText);
+        if (compactFilter == null || compactFilter.isEmpty()) {
+            return filterBy(value, filter, locale);
+        }
+        String compactValue = TaxIds.compact(value.toString());
+        return compactValue != null
+                && compactValue.toUpperCase(Locale.ROOT).contains(compactFilter.toUpperCase(Locale.ROOT));
     }
 
     private static boolean isDateValue(Object value) {

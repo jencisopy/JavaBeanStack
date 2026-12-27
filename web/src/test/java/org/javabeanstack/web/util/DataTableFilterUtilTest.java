@@ -195,4 +195,59 @@ class DataTableFilterUtilTest {
         org.junit.jupiter.api.Assertions.assertEquals(new BigDecimal("1500.25"),
                 DataTableFilterUtil.tryParseDecimal("1,500.25", us));
     }
+
+    @Test
+    @DisplayName("TAXFMT D10: filterByTaxId compara sin separadores (- . / espacio), con letras no-ASCII (ñ/Ñ), respalda a literal con solo '-' y es inmune a tr-TR")
+    void testFilterByTaxId() {
+        Locale es = Locale.forLanguageTag("es-PY");
+        Locale tr = Locale.forLanguageTag("tr-TR");
+
+        // Nulos y vacíos
+        assertTrue(DataTableFilterUtil.filterByTaxId(null, null, es));
+        assertTrue(DataTableFilterUtil.filterByTaxId(null, "", es));
+        assertTrue(DataTableFilterUtil.filterByTaxId(null, "   ", es));
+        assertTrue(DataTableFilterUtil.filterByTaxId("80012345-6", null, es));
+        assertTrue(DataTableFilterUtil.filterByTaxId("80012345-6", "  ", es));
+        assertFalse(DataTableFilterUtil.filterByTaxId(null, "80012345", es));
+        assertFalse(DataTableFilterUtil.filterByTaxId(null, "-", es));
+
+        // BR CNPJ con máscara buscado corrido, con otra puntuación o parcial cruzando separadores
+        String cnpj = "11.222.333/0001-81";
+        assertTrue(DataTableFilterUtil.filterByTaxId(cnpj, "11222333000181", es));
+        assertTrue(DataTableFilterUtil.filterByTaxId(cnpj, " 11-222-333-0001-81 ", es));
+        assertTrue(DataTableFilterUtil.filterByTaxId(cnpj, "2223330001", es));
+        assertTrue(DataTableFilterUtil.filterByTaxId(cnpj, "333.0001-81", es));
+        assertFalse(DataTableFilterUtil.filterByTaxId(cnpj, "99999", es));
+
+        // AR CUIT y CL RUT con K/k
+        assertTrue(DataTableFilterUtil.filterByTaxId("30-50000001-1", "30500000011", es));
+        assertTrue(DataTableFilterUtil.filterByTaxId("30-50000001-1", "30.50000001.1", es));
+        assertTrue(DataTableFilterUtil.filterByTaxId("30-50000001-1", "500000011", es));
+        assertTrue(DataTableFilterUtil.filterByTaxId("12.345.678-K", "12345678k", es));
+        assertTrue(DataTableFilterUtil.filterByTaxId("12.345.678-k", "12345678K", es));
+
+        // MX RFC con ñ / Ñ (E5-01)
+        assertTrue(DataTableFilterUtil.filterByTaxId("AÑB850101AB6", "añb850101ab6", es));
+        assertTrue(DataTableFilterUtil.filterByTaxId("AÑB850101AB6", "añb-850101-ab6", es));
+        assertTrue(DataTableFilterUtil.filterByTaxId("añb-850101-ab6", "AÑB850101AB6", es));
+        assertTrue(DataTableFilterUtil.filterByTaxId("AÑB850101AB6", "ñb85", es));
+        assertFalse(DataTableFilterUtil.filterByTaxId("AÑB850101AB6", "ANB850101AB6", es));
+
+        // Solo separadores -> delega en comparación literal filterBy
+        assertTrue(DataTableFilterUtil.filterByTaxId("30-50000001-1", "-", es));
+        assertFalse(DataTableFilterUtil.filterByTaxId("30500000011", "-", es));
+        assertTrue(DataTableFilterUtil.filterByTaxId(cnpj, "/", es));
+        assertFalse(DataTableFilterUtil.filterByTaxId("30-50000001-1", "/", es));
+
+        // Seguridad bajo Locale turco: 'i' pasa a 'I' ASCII (no a 'İ') incluso con Locale.getDefault() = tr-TR
+        Locale prev = Locale.getDefault();
+        Locale.setDefault(tr);
+        try {
+            assertTrue(DataTableFilterUtil.filterByTaxId("IT-12345678901", "it12345678901", tr));
+            assertTrue(DataTableFilterUtil.filterByTaxId("it.12345678901", "IT12345678901", null));
+            assertFalse(DataTableFilterUtil.filterByTaxId("IT-12345678901", "\u0130T12345678901", tr));
+        } finally {
+            Locale.setDefault(prev);
+        }
+    }
 }
