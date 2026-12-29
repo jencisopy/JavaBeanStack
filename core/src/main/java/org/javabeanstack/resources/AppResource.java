@@ -93,6 +93,8 @@ public class AppResource implements IAppResource {
 
     /**
      * Busca y retorna si existe un recurso xml que se convierte en objeto DOM.
+     * Cada llamada lee el recurso y devuelve un documento propio, que quien lo
+     * recibe puede modificar sin afectar a otras sesiones.
      * @param sessionId identificador de la sesión del usuario solicitante.
      * @param resourcePath identificador del recurso.
      * @param elementPath elemento dentro del objeto xml a devolver.
@@ -105,11 +107,15 @@ public class AppResource implements IAppResource {
         if (!secManager.isSessionIdValid(sessionId)) {
             return null;
         }
-        IXmlDom xmlDom = new XmlDomW3c();
-        if (!xmlManager.getXmlSearcher().exist(resourcePath)) {
+        // Buscador propio por llamada: la caché del buscador guarda el documento
+        // DOM y leerlo o heredar sobre él desde varios hilos no es seguro.
+        XmlResourceSearcher<Document> searcher = new XmlResourceSearcher<>();
+        searcher.setDao(dao);
+        if (!searcher.exist(resourcePath)) {
             return null;
         }
-        xmlDom.setXmlSearcher(xmlManager.getXmlSearcher());
+        IXmlDom<Document, Element> xmlDom = new XmlDomW3c();
+        xmlDom.setXmlSearcher(searcher);
         boolean result = xmlDom.config(resourcePath, "", elementPath, false, params);
         if (!result) {
             return null;
