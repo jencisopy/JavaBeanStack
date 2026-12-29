@@ -327,4 +327,17 @@ public class DomW3cParserTest {
                     "DomW3cParser volvió a usar un ThreadLocal: " + campo.getName());
         }
     }
+
+    @Test
+    public void testAtributos() throws Exception {
+        Element nodo = DomW3cParser.loadXml("<A uno=' x ' si='true' no='false' mal='SI' vacio=''/>").getDocumentElement();
+        assertEquals("x", DomW3cParser.getRequiredAttribute(nodo, "uno"));
+        assertTrue(DomW3cParser.getBooleanAttribute(nodo, "si"));
+        assertFalse(DomW3cParser.getBooleanAttribute(nodo, "no"));
+        assertFalse(DomW3cParser.getBooleanAttribute(nodo, "falta"));
+        for (String nombre : new String[]{"vacio", "falta"}) {
+            assertThrows(IllegalArgumentException.class, () -> DomW3cParser.getRequiredAttribute(nodo, nombre));
+        }
+        assertThrows(IllegalArgumentException.class, () -> DomW3cParser.getBooleanAttribute(nodo, "mal"));
+    }
 }

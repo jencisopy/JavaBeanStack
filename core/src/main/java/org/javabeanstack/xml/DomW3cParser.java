@@ -684,6 +684,37 @@ public class DomW3cParser {
     }
     
     /**
+     * Devuelve un atributo que tiene que estar.
+     * @param node elemento.
+     * @param name nombre del atributo.
+     * @return su valor, sin espacios alrededor.
+     * @throws IllegalArgumentException si falta o está vacío.
+     */
+    public static String getRequiredAttribute(Element node, String name) {
+        String value = node.getAttribute(name).trim();
+        if (value.isEmpty()) {
+            throw new IllegalArgumentException("Falta el atributo " + name + " en <" + node.getTagName() + ">");
+        }
+        return value;
+    }
+
+    /**
+     * Devuelve un atributo lógico.
+     * @param node elemento.
+     * @param name nombre del atributo.
+     * @return su valor; falso si no está.
+     * @throws IllegalArgumentException si no es {@code true} ni {@code false}.
+     */
+    public static boolean getBooleanAttribute(Element node, String name) {
+        String value = node.getAttribute(name).trim();
+        if (!value.isEmpty() && !"true".equals(value) && !"false".equals(value)) {
+            throw new IllegalArgumentException("El atributo " + name + " de <" + node.getTagName()
+                    + "> tiene que ser true o false: " + value);
+        }
+        return "true".equals(value);
+    }
+
+    /**
      * Devuelve la lista de hijos de un nodo
      * @param document document element
      * @param nodePath path del nodo padre.
