@@ -338,11 +338,22 @@ public final class FirmaArmada {
      * @throws Exception si no se puede armar o firmar.
      */
     public static Document firmaFueraDelRde() throws Exception {
+        return firmaFueraDelRde(Opciones.normal());
+    }
+
+    /**
+     * Como {@link #firmaFueraDelRde()}, con las opciones de firma dadas.
+     *
+     * @param o las opciones de firma.
+     * @return el documento.
+     * @throws Exception si no se puede armar o firmar.
+     */
+    public static Document firmaFueraDelRde(Opciones o) throws Exception {
         Document d = nuevo();
         Element lote = d.createElementNS(SIFEN, "rLoteDE");
         d.appendChild(lote);
         Element rDE = rde(d, lote, SIFEN, ID, Emisor.CAMINO, RUC, DV);
-        firmar(lote, List.of(primerHijo(rDE)), Opciones.normal());
+        firmar(lote, List.of(primerHijo(rDE)), o);
         return d;
     }
 
@@ -448,6 +459,26 @@ public final class FirmaArmada {
         } else {
             rDE.appendChild(g);
         }
+        return d;
+    }
+
+    /**
+     * El {@code rDE} de siempre con un {@code DE} falso agregado, después de firmar, delante del firmado: una copia con
+     * otro emisor ({@link #RUC_AJENO}).
+     *
+     * @param o  las opciones de firma.
+     * @param id el {@code Id} del {@code DE} falso.
+     * @return el documento.
+     * @throws Exception si no se puede armar o firmar.
+     */
+    public static Document conDeFalsoDelante(Opciones o, String id) throws Exception {
+        Document d = firmado(o);
+        Element rDE = d.getDocumentElement();
+        Element de = primerHijo(rDE);
+        Element falso = (Element) de.cloneNode(true);
+        falso.setAttributeNS(null, "Id", id);
+        falso.getElementsByTagNameNS(SIFEN, "dRucEm").item(0).setTextContent(RUC_AJENO);
+        rDE.insertBefore(falso, de);
         return d;
     }
 

@@ -39,10 +39,17 @@ import javax.xml.crypto.dsig.Transform;
  *   <li>clave RSA de 2048 bits o más;</li>
  *   <li>método de firma RSA-SHA256, RSA-SHA384 o RSA-SHA512;</li>
  *   <li>digest de la {@code Reference} SHA-256, SHA-384 o SHA-512;</li>
- *   <li>transformaciones de la {@code Reference}: <i>enveloped</i>, obligatoria y una sola vez, y a lo sumo una C14N,
- *       exclusiva o 1.0, las dos sin comentarios. La C14N es optativa: sin ella, al validar el JDK canoniza el
- *       conjunto de nodos con C14N 1.0 sin comentarios. El orden no se controla.</li>
+ *   <li>transformaciones de la {@code Reference}: al menos una, con <i>enveloped</i> a lo sumo una vez y a lo sumo
+ *       una C14N, exclusiva o 1.0, sin comentarios; ninguna otra. La C14N es optativa: sin ella, al validar el JDK
+ *       canoniza el conjunto de nodos con C14N 1.0 sin comentarios. El orden no se controla.</li>
  * </ul>
+ *
+ * <p><i>Enveloped</i> también es optativa (plan MKSIF, D158, E8-115; antes era obligatoria): hay emisores que firman solo
+ * con la C14N. Esa transformación quita del contenido firmado la propia firma que se verifica, y
+ * {@link SignatureVerifier} ya exige que esa firma sea hija directa del {@code rDE} (control 3) y que la
+ * {@code Reference} apunte al {@code DE} (control 6): la firma nunca está dentro de lo firmado, así que con o sin
+ * <i>enveloped</i> se verifican los mismos bytes. Otra {@code Signature} que estuviera dentro del {@code DE} entra en el
+ * digest en los dos casos.</p>
  *
  * <p>Es la única defensa contra XPath y Base64, que el JDK no corta; contra XSLT es la segunda, detrás de la validación
  * segura del JDK. SHA-1 y RSA-SHA1 los corta antes el JDK, al leer la firma (I7-236).</p>
@@ -85,11 +92,11 @@ final class SignaturePolicy {
     }
 
     /**
-     * Si las transformaciones de la {@code Reference} se admiten: <i>enveloped</i> una sola vez y, a lo sumo, una C14N
-     * exclusiva o 1.0 sin comentarios; ninguna otra.
+     * Si las transformaciones de la {@code Reference} se admiten: al menos una, con <i>enveloped</i> a lo sumo una vez y
+     * a lo sumo una C14N, exclusiva o 1.0, sin comentarios; ninguna otra.
      *
-     * @param algorithms los URI de las transformaciones, en el orden de la {@code Reference}; {@code null} no se
-     *                   admite.
+     * @param algorithms los URI de las transformaciones, en el orden de la {@code Reference}; {@code null} o
+     *                   vacía no se admite.
      * @return {@code true} si se admiten.
      */
     static boolean admitsTransforms(List<String> algorithms) {
@@ -108,6 +115,6 @@ final class SignaturePolicy {
                 return false;
             }
         }
-        return enveloped == 1 && c14n <= 1;
+        return enveloped <= 1 && c14n <= 1 && enveloped + c14n > 0;
     }
 }

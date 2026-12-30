@@ -22,6 +22,8 @@
  */
 package org.javabeanstack.sifen.internal.signature;
 
+import java.util.List;
+import javax.xml.crypto.dsig.CanonicalizationMethod;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Document;
@@ -72,6 +74,16 @@ public class SignatureIssuerTest {
         // Given: el DE firmado es de un emisor ajeno, y el del certificado va suelto antes del DE
         Document d = FirmaArmada.conEmisorSuelto(FirmaArmada.RUC_AJENO, FirmaArmada.DV_AJENO,
                 FirmaArmada.RUC, FirmaArmada.DV, true);
+
+        // When / Then
+        Assertions.assertEquals(FirmaArmada.tupla(false, null, FirmaArmada.NOCO, 2), FirmaArmada.verificar(d));
+    }
+
+    @Test
+    public void anotherIssuerWithoutEnvelopedDoesNotMatch() throws Exception {
+        // Given: un DE íntegro de un emisor ajeno al certificado, firmado solo con C14N exclusiva (MKSIF, CA8-17c)
+        Document d = FirmaArmada.firmado(FirmaArmada.Emisor.CAMINO, FirmaArmada.RUC_AJENO, FirmaArmada.DV_AJENO,
+                FirmaArmada.Opciones.normal().transformaciones(List.of(CanonicalizationMethod.EXCLUSIVE)));
 
         // When / Then
         Assertions.assertEquals(FirmaArmada.tupla(false, null, FirmaArmada.NOCO, 2), FirmaArmada.verificar(d));

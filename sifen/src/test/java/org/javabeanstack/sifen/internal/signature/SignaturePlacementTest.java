@@ -22,6 +22,8 @@
  */
 package org.javabeanstack.sifen.internal.signature;
 
+import java.util.List;
+import javax.xml.crypto.dsig.CanonicalizationMethod;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Document;
@@ -54,6 +56,27 @@ public class SignaturePlacementTest {
     public void signatureOutsideRdeIsInvalidWithFirma07() throws Exception {
         // Given: la firma es hermana del rDE, hija de un rLoteDE
         Document d = FirmaArmada.firmaFueraDelRde();
+
+        // When / Then
+        Assertions.assertEquals(firma07SinSujetos(), FirmaArmada.verificar(d));
+    }
+
+    @Test
+    public void signatureOutsideRdeWithoutEnvelopedIsInvalidWithFirma07() throws Exception {
+        // Given: la firma fuera del rDE, solo con C14N exclusiva (MKSIF, CA8-17c)
+        Document d = FirmaArmada.firmaFueraDelRde(FirmaArmada.Opciones.normal()
+                .transformaciones(List.of(CanonicalizationMethod.EXCLUSIVE)));
+
+        // When / Then
+        Assertions.assertEquals(firma07SinSujetos(), FirmaArmada.verificar(d));
+    }
+
+    @Test
+    public void signatureInsideDeIsInvalidWithFirma07() throws Exception {
+        // Given: la única firma, movida adentro del DE después de firmar
+        Document d = FirmaArmada.firmado(FirmaArmada.Opciones.normal());
+        d.getElementsByTagNameNS(FirmaArmada.SIFEN, "DE").item(0)
+                .appendChild(d.getElementsByTagNameNS(FirmaArmada.DSIG, "Signature").item(0));
 
         // When / Then
         Assertions.assertEquals(firma07SinSujetos(), FirmaArmada.verificar(d));

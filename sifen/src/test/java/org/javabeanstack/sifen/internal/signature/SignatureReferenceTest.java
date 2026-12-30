@@ -33,12 +33,14 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.w3c.dom.Document;
+import org.w3c.dom.Node;
 
 /**
  * La {@code Reference} de la firma (plan JBSSIF, §7.3.2 recortado, control 6; E3-08 en su parte de integridad): una
- * sola, a {@code #} más el {@code Id} del {@code DE}; <i>enveloped</i> obligatoria y una vez, y a lo sumo una C14N,
- * exclusiva o 1.0, sin comentarios; digest SHA-256, SHA-384 o SHA-512. Lo que no cumple da {@code JBS-FIRMA-07} con
- * los sujetos; lo que el JDK corta al leer la firma (sin {@code Reference}, SHA-1) da «Ocurrió un error…» sin código.
+ * sola, a {@code #} más el {@code Id} del {@code DE}; al menos una transformación, con <i>enveloped</i> a lo sumo
+ * una vez y a lo sumo una C14N, exclusiva o 1.0, sin comentarios (MKSIF, D158, E8-115); digest SHA-256, SHA-384 o
+ * SHA-512. Lo que no cumple da {@code JBS-FIRMA-07} con los sujetos; lo que el JDK corta al leer la firma (sin
+ * {@code Reference}, SHA-1) da «Ocurrió un error…» sin código.
  *
  * <p>Cada caso compara la tupla (válido, código, motivo, cantidad de sujetos) de {@link SignatureVerifier} con la
  * esperada después de §7.3.2; el código se compara como texto. Los documentos se arman con {@link FirmaArmada}.</p>
@@ -53,6 +55,10 @@ public class SignatureReferenceTest {
         return FirmaArmada.tupla(true, null, null, 2);
     }
 
+    private static String invalida() {
+        return FirmaArmada.tupla(false, null, FirmaArmada.INV, 2);
+    }
+
     private static String ilegible() {
         return FirmaArmada.tupla(false, null, FirmaArmada.ERR, 0);
     }
@@ -61,6 +67,17 @@ public class SignatureReferenceTest {
     public void twoReferencesAreInvalidWithFirma07() throws Exception {
         // Given: dos Reference, las dos al Id del DE
         Document d = FirmaArmada.firmado(FirmaArmada.Opciones.normal()
+                .uris(List.of("#" + FirmaArmada.ID, "#" + FirmaArmada.ID)));
+
+        // When / Then
+        Assertions.assertEquals(firma07(), FirmaArmada.verificar(d));
+    }
+
+    @Test
+    public void twoReferencesWithoutEnvelopedAreInvalidWithFirma07() throws Exception {
+        // Given: dos Reference al Id del DE, las dos solo con C14N exclusiva (MKSIF, CA8-17c)
+        Document d = FirmaArmada.firmado(FirmaArmada.Opciones.normal()
+                .transformaciones(List.of(CanonicalizationMethod.EXCLUSIVE))
                 .uris(List.of("#" + FirmaArmada.ID, "#" + FirmaArmada.ID)));
 
         // When / Then
@@ -101,7 +118,17 @@ public class SignatureReferenceTest {
                 Arguments.of("enveloped + C14N 1.0", List.of(Transform.ENVELOPED, CanonicalizationMethod.INCLUSIVE),
                         "80123456", "5", true),
                 Arguments.of("enveloped sola", List.of(Transform.ENVELOPED), "80123456", "5", true),
-                Arguments.of("sin enveloped", List.of(CanonicalizationMethod.EXCLUSIVE), "80123456", "5", false),
+                // MKSIF, D158 (E8-115): la firma está al lado del DE, así que enveloped no cambia lo que se verifica
+                Arguments.of("C14N exclusiva sola", List.of(CanonicalizationMethod.EXCLUSIVE), "80123456", "5", true),
+                Arguments.of("C14N 1.0 sola", List.of(CanonicalizationMethod.INCLUSIVE), "80123456", "5", true),
+                Arguments.of("ninguna", List.of(), "80123456", "5", false),
+                Arguments.of("dos C14N sin enveloped",
+                        List.of(CanonicalizationMethod.EXCLUSIVE, CanonicalizationMethod.INCLUSIVE),
+                        "80123456", "5", false),
+                Arguments.of("XPath sola", List.of(Transform.XPATH), "80123456", "5", false),
+                Arguments.of("XPath + C14N exclusiva", List.of(Transform.XPATH, CanonicalizationMethod.EXCLUSIVE),
+                        "80123456", "5", false),
+                Arguments.of("XSLT sola", List.of(Transform.XSLT), "80123456", "5", false),
                 Arguments.of("enveloped dos veces",
                         List.of(Transform.ENVELOPED, Transform.ENVELOPED, CanonicalizationMethod.EXCLUSIVE),
                         "80123456", "5", false),
@@ -129,6 +156,61 @@ public class SignatureReferenceTest {
 
         // Then
         Assertions.assertEquals(admitida ? valido() : firma07(), tupla, caso);
+    }
+
+    static Stream<Arguments> transformacionesAdmitidas() {
+        return Stream.of(
+                Arguments.of("enveloped + C14N exclusiva",
+                        List.of(Transform.ENVELOPED, CanonicalizationMethod.EXCLUSIVE)),
+                Arguments.of("enveloped sola", List.of(Transform.ENVELOPED)),
+                Arguments.of("C14N exclusiva sola", List.of(CanonicalizationMethod.EXCLUSIVE)),
+                Arguments.of("C14N 1.0 sola", List.of(CanonicalizationMethod.INCLUSIVE)));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("transformacionesAdmitidas")
+    public void alteredDocumentIsInvalid(String caso, List<String> transformaciones) throws Exception {
+        // Given: un dato del DE cambiado después de firmar
+        Document d = FirmaArmada.firmado(FirmaArmada.Opciones.normal().transformaciones(transformaciones));
+        d.getElementsByTagNameNS(FirmaArmada.SIFEN, "dDVEmi").item(0).setTextContent("4");
+
+        // When / Then: llega a validar y la firma no da
+        Assertions.assertEquals(invalida(), FirmaArmada.verificar(d), caso);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("transformacionesAdmitidas")
+    public void signatureAddedInsideDeIsInvalid(String caso, List<String> transformaciones) throws Exception {
+        // Given: una copia de la firma agregada dentro del DE después de firmar; enveloped quita solo la firma que se
+        // verifica, así que la copia entra en el digest con y sin enveloped
+        Document d = FirmaArmada.firmado(FirmaArmada.Opciones.normal().transformaciones(transformaciones));
+        Node firma = d.getElementsByTagNameNS(FirmaArmada.DSIG, "Signature").item(0);
+        d.getElementsByTagNameNS(FirmaArmada.SIFEN, "DE").item(0).appendChild(firma.cloneNode(true));
+
+        // When / Then
+        Assertions.assertEquals(invalida(), FirmaArmada.verificar(d), caso);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("transformacionesAdmitidas")
+    public void fakeDeWithTheSameIdIsInvalid(String caso, List<String> transformaciones) throws Exception {
+        // Given: un DE falso, con otro emisor y el mismo Id, delante del firmado
+        Document d = FirmaArmada.conDeFalsoDelante(
+                FirmaArmada.Opciones.normal().transformaciones(transformaciones), FirmaArmada.ID);
+
+        // When / Then: la Reference resuelve al DE que se lee, el falso, y el digest no da
+        Assertions.assertEquals(invalida(), FirmaArmada.verificar(d), caso);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("transformacionesAdmitidas")
+    public void fakeDeWithAnotherIdIsInvalidWithFirma07(String caso, List<String> transformaciones) throws Exception {
+        // Given: un DE falso, con otro emisor y otro Id, delante del firmado
+        Document d = FirmaArmada.conDeFalsoDelante(
+                FirmaArmada.Opciones.normal().transformaciones(transformaciones), "de-falso");
+
+        // When / Then: la Reference no es al Id del DE que se lee
+        Assertions.assertEquals(firma07(), FirmaArmada.verificar(d), caso);
     }
 
     static Stream<Arguments> digestsDeLaReference() {

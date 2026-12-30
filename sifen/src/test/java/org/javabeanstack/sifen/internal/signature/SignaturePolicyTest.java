@@ -33,15 +33,17 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Lo que admite la verificación de firma (plan JBSSIF, §7.3.2 recortado, controles 6 y 7, fila 6 de «Qué cambia»):
  * {@link SignaturePolicy}, clase del paquete sin estado, con sus cuatro métodos estáticos.
  *
  * <p>Clave RSA de 2048 bits o más (hallazgo (t), I7-233); métodos RSA-SHA256, RSA-SHA384 y RSA-SHA512; digest SHA-256,
- * SHA-384 y SHA-512; transformaciones <i>enveloped</i> obligatoria y una vez, y a lo sumo una C14N, exclusiva o 1.0,
- * sin comentarios. El orden de las transformaciones no lo fija el diseño y no se prueba. Las claves se generan con
- * {@link KeyPairGenerator}, sin certificado.</p>
+ * SHA-384 y SHA-512; transformaciones: al menos una, con <i>enveloped</i> a lo sumo una vez y a lo sumo una C14N,
+ * exclusiva o 1.0, sin comentarios (<i>enveloped</i> dejó de ser obligatoria con MKSIF, D158, E8-115). El orden
+ * de las transformaciones no lo fija el diseño y no se prueba. Las claves se generan con {@link KeyPairGenerator}, sin
+ * certificado.</p>
  */
 public class SignaturePolicyTest {
 
@@ -84,7 +86,8 @@ public class SignaturePolicyTest {
         Assertions.assertTrue(SignaturePolicy.admitsTransforms(List.of(env, exc)), "enveloped + C14N exclusiva");
         Assertions.assertTrue(SignaturePolicy.admitsTransforms(List.of(env, inc)), "enveloped + C14N 1.0");
         Assertions.assertTrue(SignaturePolicy.admitsTransforms(List.of(env)), "enveloped sola");
-        Assertions.assertFalse(SignaturePolicy.admitsTransforms(List.of(exc)), "sin enveloped");
+        Assertions.assertTrue(SignaturePolicy.admitsTransforms(List.of(exc)), "C14N exclusiva sola");
+        Assertions.assertTrue(SignaturePolicy.admitsTransforms(List.of(inc)), "C14N 1.0 sola");
         Assertions.assertFalse(SignaturePolicy.admitsTransforms(List.of(env, env, exc)), "enveloped dos veces");
         Assertions.assertFalse(SignaturePolicy.admitsTransforms(
                 List.of(env, CanonicalizationMethod.EXCLUSIVE_WITH_COMMENTS)), "C14N exclusiva con comentarios");
@@ -95,5 +98,28 @@ public class SignaturePolicyTest {
         Assertions.assertFalse(SignaturePolicy.admitsTransforms(List.of(env, Transform.BASE64)), "Base64");
         Assertions.assertFalse(SignaturePolicy.admitsTransforms(List.of(env, exc, inc)), "dos C14N");
         Assertions.assertFalse(SignaturePolicy.admitsTransforms(List.of()), "ninguna");
+        Assertions.assertFalse(SignaturePolicy.admitsTransforms(null), "null");
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {Transform.XPATH, Transform.XPATH2, Transform.XSLT, Transform.BASE64,
+            CanonicalizationMethod.EXCLUSIVE_WITH_COMMENTS, CanonicalizationMethod.INCLUSIVE_WITH_COMMENTS,
+            "urn:prueba:desconocida"})
+    public void rejectsNotAdmittedTransformWithoutEnveloped(String noAdmitida) {
+        // Given: sin enveloped, que es optativa (MKSIF, D158)
+        String exc = CanonicalizationMethod.EXCLUSIVE;
+
+        // When / Then: sola, antes o después de una C14N admitida, no se admite
+        Assertions.assertFalse(SignaturePolicy.admitsTransforms(List.of(noAdmitida)), "sola");
+        Assertions.assertFalse(SignaturePolicy.admitsTransforms(List.of(noAdmitida, exc)), "antes de la C14N");
+        Assertions.assertFalse(SignaturePolicy.admitsTransforms(List.of(exc, noAdmitida)), "después de la C14N");
+    }
+
+    @Test
+    public void rejectsTwoC14nWithoutEnveloped() {
+        String exc = CanonicalizationMethod.EXCLUSIVE;
+        String inc = CanonicalizationMethod.INCLUSIVE;
+        Assertions.assertFalse(SignaturePolicy.admitsTransforms(List.of(exc, exc)), "la misma dos veces");
+        Assertions.assertFalse(SignaturePolicy.admitsTransforms(List.of(exc, inc)), "una de cada una");
     }
 }
