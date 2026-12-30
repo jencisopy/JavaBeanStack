@@ -25,8 +25,10 @@ package org.javabeanstack.sifen.internal.http;
 import com.sun.net.httpserver.HttpsServer;
 import java.net.ServerSocket;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
 import org.javabeanstack.sifen.api.ConnectionDiagnosis;
 import org.javabeanstack.sifen.core.SifenConfig;
 import org.javabeanstack.sifen.core.exceptions.ErrorCode;
@@ -45,7 +47,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 /**
  * Diagnóstico de conexión por etapas (plan JBSSIF, §5.3; RF10, M0-09, CA5-06 en la parte de la API)
  * contra servidores locales y nombres {@code *.invalid} (el resolvedor de pruebas no consulta la red):
- * cada etapa informa resultado y duración, la primera falla corta las siguientes y nunca lanza.
+ * cada etapa informa resultado y duración, la primera falla del camino corta las siguientes y nunca lanza.
+ * Lo que es de cada servicio por separado está en {@link ConnectionProbeServicesTest}.
  */
 public class ConnectionProbeTest {
     private static HttpsServer servidor;
@@ -69,6 +72,11 @@ public class ConnectionProbeTest {
         return c;
     }
 
+    /** Las etapas dadas y, detrás, una por servicio (plan MKSIF, D157). */
+    private static List<String> yLosServicios(String... etapas) {
+        return Stream.concat(Stream.of(etapas), ConnectionProbeServicesTest.SERVICIOS.stream()).toList();
+    }
+
     private static List<String> nombres(ConnectionDiagnosis d) {
         return d.getSteps().stream().map(ConnectionDiagnosis.Step::getName).toList();
     }
@@ -77,7 +85,7 @@ public class ConnectionProbeTest {
     public void todoBienPorEtapas() {
         ConnectionDiagnosis d = ConnectionProbe.diagnose(cfg(), SifenConnection.create(), "0badcafe");
         Assertions.assertTrue(d.isOk(), d.toString());
-        Assertions.assertEquals(List.of("CONFIG", "DNS", "TCP", "TLS", "HTTP"), nombres(d));
+        Assertions.assertEquals(yLosServicios("CONFIG", "DNS", "TCP", "TLS"), nombres(d));
         Assertions.assertEquals("0badcafe", d.getOperationId());
         Assertions.assertTrue(d.getSteps().stream().allMatch(s -> s.getDurationMs() >= 0 && s.getCode().isEmpty()), d.toString());
     }
@@ -125,7 +133,10 @@ public class ConnectionProbeTest {
             c.setProxyHost("127.0.0.1");
             c.setProxyPort(proxy.puerto());
             ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(), "16");
-            Assertions.assertEquals(List.of("CONFIG", "PROXY", "HTTP"), nombres(d));
+            // un 5xx del proxy puede ser pasajero y se prueba cada servicio; lo que es del proxy corta en el primero (D157)
+            Assertions.assertEquals(estado >= 500 ? yLosServicios("CONFIG", "PROXY") : List.of("CONFIG", "PROXY", "HTTP"), nombres(d));
+            Assertions.assertEquals(estado >= 500 ? 12 : 1, proxy.pedidos().stream().filter(p -> !p.isEmpty()).count(),
+                    "pedidos al proxy, sin la conexión de la etapa PROXY");
             ConnectionDiagnosis.Step http = d.getSteps().get(2);
             Assertions.assertEquals(codigo, http.getCode(), d.toString());
             Assertions.assertTrue(http.getMessage().contains(estado >= 500 ? "HTTP " + estado : "127.0.0.1:" + proxy.puerto()),
@@ -142,6 +153,24 @@ public class ConnectionProbeTest {
         Assertions.assertEquals("JBS-CERT-01", ConnectionProbe.firstFailure(d).orElseThrow());
     }
 
+    /**
+     * D157: el servidor no acepta el certificado de cliente. Con TLS 1.3 la etapa TLS pasa igual y el rechazo se
+     * ve después, como un corte ({@code 07}) o como una falla del TLS ({@code 06}, una sola etapa): nada sale bien.
+     */
+    @Test
+    public void certificadoQueElServidorRechaza() throws Exception {
+        SifenConfig c = cfg();
+        c.setClientCertificate(Base64.getEncoder().encodeToString(FixturesSifen.recursoBytes("certificados/jbs-sifen-apoderado.p12")));
+        int antes = PEDIDOS.get();
+        ConnectionDiagnosis d = ConnectionProbe.diagnose(c, SifenConnection.create(), "17");
+        Assertions.assertFalse(d.isOk() || d.hasWarnings(), d.toString());
+        String codigo = ConnectionProbe.firstFailure(d).orElseThrow();
+        Assertions.assertEquals("JBS-CONEX-06".equals(codigo) ? List.of("CONFIG", "DNS", "TCP", "TLS", "HTTP")
+                : yLosServicios("CONFIG", "DNS", "TCP", "TLS"), nombres(d), d.toString());
+        Assertions.assertTrue(List.of("JBS-CONEX-06", "JBS-CONEX-07").contains(codigo), d.toString());
+        Assertions.assertEquals(antes, PEDIDOS.get(), "ningún pedido llegó al servicio");
+    }
+
     @Test
     public void porElProxyDeLaConfiguracion() throws Exception {
         try (ServidoresFase5.ProxyLocal proxy = new ServidoresFase5.ProxyLocal(null, null)) {
@@ -150,7 +179,7 @@ public class ConnectionProbeTest {
             c.setProxyPort(proxy.puerto());
             ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(), "4");
             Assertions.assertTrue(d.isOk(), d.toString());
-            Assertions.assertEquals(List.of("CONFIG", "PROXY", "HTTP"), nombres(d));
+            Assertions.assertEquals(yLosServicios("CONFIG", "PROXY"), nombres(d));
             Assertions.assertTrue(proxy.lineas().stream().anyMatch(l -> l.startsWith("CONNECT ")), proxy.lineas().toString());
         }
     }
@@ -169,7 +198,7 @@ public class ConnectionProbeTest {
             c.setProxyPassword("clave");
             ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(), "8");
             Assertions.assertTrue(d.isOk(), "antes: HTTP JBS-CONEX-02 aunque el pedido pasaba: " + d);
-            Assertions.assertEquals(List.of("CONFIG", "PROXY", "HTTP"), nombres(d));
+            Assertions.assertEquals(yLosServicios("CONFIG", "PROXY"), nombres(d));
             Assertions.assertEquals(0, proxy.rechazos407());
             c.setProxyPassword("otra");
             ConnectionDiagnosis mala = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(), "9");
@@ -254,11 +283,15 @@ public class ConnectionProbeTest {
             SifenConfig c = haciaElCrudo(destino);
             ConnectionDiagnosis d = ConnectionProbe.diagnose(c, LegacyCores.of(c).connection(), "11");
             Assertions.assertFalse(d.isOk(), "HTTP " + estado + " no es sano: " + d);
-            Assertions.assertEquals(List.of("CONFIG", "DNS", "TCP", "HTTP"), nombres(d));
+            Assertions.assertEquals(yLosServicios("CONFIG", "DNS", "TCP"), nombres(d));
             ConnectionDiagnosis.Step http = d.getSteps().get(3);
             Assertions.assertEquals(codigo, http.getCode(), d.toString());
             Assertions.assertTrue(http.getMessage().contains("HTTP " + estado), http.getMessage());
-            Assertions.assertEquals(1, destino.conexiones() - 1, "la etapa TCP y un solo GET: no sigue la redirección");
+            // D157: un 4xx no cambia reintentando; lo demás tiene un segundo intento
+            List<String> gets = destino.pedidos().stream().filter(p -> !p.isEmpty()).toList();
+            Assertions.assertEquals(estado / 100 == 4 ? 6 : 12, gets.size(), gets.toString());
+            Assertions.assertTrue(gets.stream().allMatch(p -> p.startsWith("GET /de/ws/") && p.contains("?wsdl HTTP")),
+                    "solo el WSDL de los servicios: no sigue la redirección");
 
             SifenException pedido = Assertions.assertThrows(SifenException.class,
                     () -> LegacyCores.of(c).queryRuc(1, c, GenerationCtx.getDefaultFromConfig(c), "80000001"));
@@ -295,7 +328,7 @@ public class ConnectionProbeTest {
         ConnectionDiagnosis d = diagnosticar(estado, cuerpo);
         Assertions.assertEquals("JBS-CONEX-10", ConnectionProbe.firstFailure(d).orElse("ninguna falla"), d.toString());
         ConnectionDiagnosis.Step http = d.getSteps().get(3);
-        Assertions.assertEquals("HTTP", http.getName());
+        Assertions.assertEquals("QUERY_DE", http.getName());
         Assertions.assertTrue(http.getMessage().contains("HTTP " + estado), http.getMessage());
     }
 

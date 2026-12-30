@@ -481,6 +481,11 @@ public final class Scenario {
         return kind;
     }
 
+    /** Si es lo que contesta un servicio que anda (cualquier respuesta SOAP con HTTP 200), y no una falla. */
+    boolean isServiceUp() {
+        return kind == Kind.COMPUTED || kind == Kind.RESPOND && status == 200 && SOAP.equals(contentType) && !body.isEmpty();
+    }
+
     int status() {
         return status;
     }

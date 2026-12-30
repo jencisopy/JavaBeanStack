@@ -170,8 +170,9 @@ public class SifenClientTest {
 
     @Test
     public void dosEmpresasEnHilosDistintosNoSeMezclan() throws Exception {
-        ISifenClient a = SifenClient.create(empresaA());
-        ISifenClient b = SifenClient.create(empresaB());
+        // sin red: con la URL de fábrica, checkConnection salía a SIFEN-test en cada vuelta (plan MKSIF, D157)
+        ISifenClient a = SifenClient.create(sinRed(empresaA()));
+        ISifenClient b = SifenClient.create(sinRed(empresaB()));
         String docA = a.getCertificateInfo().getDocumentNumber();
         String docB = b.getCertificateInfo().getDocumentNumber();
         String pfxA = a.getConfig().getClientCertificate();

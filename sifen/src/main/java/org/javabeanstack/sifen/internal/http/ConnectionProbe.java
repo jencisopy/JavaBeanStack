@@ -32,11 +32,14 @@ import java.net.Proxy;
 import java.net.Socket;
 import java.net.URI;
 import java.net.URL;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocket;
 import javax.xml.stream.XMLInputFactory;
@@ -58,7 +61,7 @@ import org.javabeanstack.sifen.internal.util.SifenUtil;
  * RF10, M0-09). Es lo que {@code ISifenClient.checkConnection()} devuelve cuando la fachada lo cablea
  * (carril F); reemplaza la etapa {@code NOT_AVAILABLE} de §10.2.
  *
- * <p>Etapas, en orden; la primera que falla corta las siguientes:</p>
+ * <p>Etapas, en orden. Las del camino se prueban una vez y la primera que falla corta las siguientes:</p>
  * <ol>
  *   <li>{@value #CONFIG}: la URL base es absoluta y {@code https} ({@code JBS-CFG-03}/{@code JBS-CFG-04});
  *       con {@code http://} sigue, porque es una prueba local;</li>
@@ -68,24 +71,33 @@ import org.javabeanstack.sifen.internal.util.SifenUtil;
  *       conexión TCP ({@code JBS-CONEX-03}/{@code JBS-CONEX-04});</li>
  *   <li>{@value #TLS}: sin proxy, el saludo TLS con el certificado de cliente de la conexión
  *       ({@code JBS-CERT-*} si no se carga, {@code JBS-CONEX-06} si el saludo falla);</li>
- *   <li>{@value #HTTP}: un {@code GET} del WSDL de la consulta de RUC por el mismo camino que un pedido
- *       (proxy, TLS, tiempos), sin seguir redirecciones. La etapa se da por superada con los estados que
- *       el pedido real toma por buenos (200 y 202) y con ningún otro (plan MKSIF, I5-56). Los demás
- *       llevan el código que daría el pedido: 407 es del proxy ({@code JBS-CONEX-02}/{@code JBS-CONEX-11}),
+ *   <li>una etapa por servicio ({@link ConnectionDiagnosis#QUERY_DE}, {@code SEND}, {@code SEND_BATCH},
+ *       {@code EVENT}, {@code QUERY_BATCH} y {@code QUERY_RUC}; plan MKSIF, D157): un {@code GET} de su WSDL por el
+ *       mismo camino que un pedido (proxy, TLS), sin seguir redirecciones. Que falle una no corta las demás. La etapa
+ *       se da por superada con los estados que el pedido real toma por buenos (200 y 202) y con ningún otro (plan
+ *       MKSIF, I5-56). Los demás llevan el código que daría el pedido: 407 es del proxy ({@code JBS-CONEX-02}/{@code JBS-CONEX-11}),
  *       3xx {@code JBS-CONEX-10}, 4xx {@code JBS-CONEX-08}, 5xx {@code JBS-CONEX-09}, y otro 2xx o una
  *       respuesta sin estado, {@code JBS-RESP-02} ({@code UrlSifenConnection.errorOf}); un 5xx del proxy al
  *       abrir el túnel también es {@code JBS-CONEX-09}. Con un estado bueno se mira además quién contesta
  *       (plan MKSIF, I5-107): si la respuesta no es la descripción del servicio (WSDL) ni un mensaje SOAP, como
- *       una página web, es {@code JBS-CONEX-10}, lo mismo que daría el pedido.</li>
+ *       una página web o una respuesta vacía, es {@code JBS-CONEX-10}, lo mismo que daría el pedido.</li>
  * </ol>
+ * <p><b>Segundo intento</b>: después de probar los seis, se repiten los que fallaron por algo que puede ser pasajero
+ * ({@link #TRANSIENT}); vale el resultado del segundo. <b>Aviso</b>: si lo único que falla es la consulta de RUC, su
+ * etapa es un aviso ({@code Step.isWarning()}), porque no se usa para emitir. <b>Tiempo</b>: cada espera de un servicio
+ * dura a lo sumo {@link #SERVICE_TIMEOUT_MS} y no se empieza un segundo intento pasado {@link #RETRY_LIMIT}: seis
+ * servicios que no contestan tardan cerca de un minuto, y no doce veces el tiempo de lectura de la configuración.</p>
+ *
  * <p>Con TLS 1.3 el cliente da por terminado el saludo antes de que el servidor revise su certificado:
- * un certificado de cliente rechazado puede pasar la etapa {@value #TLS} y fallar en {@value #HTTP}.
+ * un certificado de cliente rechazado puede pasar la etapa {@value #TLS} y fallar en el primer servicio.
  * Por proxy no hay etapas {@value #DNS}, {@value #TCP} ni {@value #TLS} propias (las hace el túnel):
- * las cubre {@value #HTTP}.</p>
+ * las cubre el pedido a cada servicio. Si el primero falla por el proxy, el certificado o la configuración, no es de
+ * ese servicio sino del camino, y a los demás les pasaría lo mismo: se informa una sola etapa {@value #HTTP} y no se
+ * sigue (tampoco se repite seis veces una credencial que el proxy rechaza).</p>
  *
  * <p>Cada etapa informa su duración en milisegundos y, si falla, el código y el mensaje para pantalla.
- * Nunca lanza. Como un diagnóstico es para la pantalla de soporte, una falla de transporte descarta
- * además el contexto TLS de la conexión, igual que un pedido.</p>
+ * Nunca lanza. Como un diagnóstico es para la pantalla de soporte, si queda una falla de
+ * transporte descarta además el contexto TLS de la conexión, una sola vez, al terminar.</p>
  */
 public final class ConnectionProbe {
     /** Etapa de la configuración de la URL. */
@@ -98,7 +110,7 @@ public final class ConnectionProbe {
     public static final String TCP = "TCP";
     /** Etapa del saludo TLS. */
     public static final String TLS = "TLS";
-    /** Etapa del pedido HTTP. */
+    /** Etapa del pedido HTTP, cuando lo que falla no es de un servicio sino del camino, común a todos. */
     public static final String HTTP = "HTTP";
 
     private static final Logger LOGGER = LogManager.getLogger(ConnectionProbe.class);
@@ -107,6 +119,24 @@ public final class ConnectionProbe {
     private static final Set<String> SERVICE_ROOTS = Set.of("definitions", "Envelope");
     /** Lo que se lee de la respuesta: alcanza de sobra para llegar al elemento raíz. */
     private static final int MAX_READ = 64 * 1024;
+
+    /** Tope de cada espera (conectar, leer) en la prueba de un servicio: uno sano contesta en unos 100 ms. */
+    static final int SERVICE_TIMEOUT_MS = 5_000;
+    /** Pasado este tiempo desde el primer servicio no se empieza ningún segundo intento. */
+    static final Duration RETRY_LIMIT = Duration.ofSeconds(60);
+    /** Fallas que pueden ser pasajeras: tienen un segundo intento. */
+    private static final Set<String> TRANSIENT = Stream.of(ErrorCode.JBS_CONEX_01, ErrorCode.JBS_CONEX_03,
+            ErrorCode.JBS_CONEX_04, ErrorCode.JBS_CONEX_05, ErrorCode.JBS_CONEX_07, ErrorCode.JBS_CONEX_09,
+            ErrorCode.JBS_CONEX_10, ErrorCode.JBS_RESP_02).map(ErrorCode::getCode).collect(Collectors.toUnmodifiableSet());
+
+    /** Fallas de transporte: SIFEN no llegó a contestar, así que el contexto TLS se descarta. */
+    private static final Set<String> TRANSPORT = Stream.of(ErrorCode.JBS_CONEX_01, ErrorCode.JBS_CONEX_03,
+            ErrorCode.JBS_CONEX_04, ErrorCode.JBS_CONEX_05, ErrorCode.JBS_CONEX_06, ErrorCode.JBS_CONEX_07)
+            .map(ErrorCode::getCode).collect(Collectors.toUnmodifiableSet());
+
+    /** Un servicio de SIFEN: el nombre de su etapa y la URL de su WSDL. */
+    private record Service(String name, URL url) {
+    }
 
     private ConnectionProbe() {
     }
@@ -120,33 +150,42 @@ public final class ConnectionProbe {
      * @return el diagnóstico; nunca {@code null} ni lanza.
      */
     public static ConnectionDiagnosis diagnose(SifenConfig config, SifenConnection connection, String operationId) {
+        return diagnose(config, connection, operationId, RETRY_LIMIT);
+    }
+
+    /** {@link #diagnose(SifenConfig, SifenConnection, String)} con otro límite para los segundos intentos (pruebas). */
+    static ConnectionDiagnosis diagnose(SifenConfig config, SifenConnection connection, String operationId,
+            Duration retryLimit) {
         List<ConnectionDiagnosis.Step> steps = new ArrayList<>();
         try {
-            run(config, connection, steps);
+            run(config, connection, steps, retryLimit);
         } catch (RuntimeException e) {
             LOGGER.error("[{}] {} en el diagnóstico de conexión ({})", OperationContext.label(operationId),
                     ErrorCode.JBS_INT_00.getCode(), e.getClass().getName());
             steps.add(ConnectionDiagnosis.Step.failed("INTERNAL", 0, ErrorCode.JBS_INT_00.getCode(), ErrorCode.JBS_INT_00.message()));
         }
         ConnectionDiagnosis d = ConnectionDiagnosis.of(steps, operationId);
-        LOGGER.info("[{}] Diagnóstico de conexión: {}", OperationContext.label(operationId), d.isOk() ? "correcto" : "con fallas");
+        LOGGER.info("[{}] Diagnóstico de conexión: {}", OperationContext.label(operationId),
+                d.hasWarnings() ? "correcto, con un aviso" : d.isOk() ? "correcto" : "con fallas");
         return d;
     }
 
-    private static void run(SifenConfig config, SifenConnection connection, List<ConnectionDiagnosis.Step> steps) {
+    private static void run(SifenConfig config, SifenConnection connection, List<ConnectionDiagnosis.Step> steps,
+            Duration retryLimit) {
         long t0 = System.nanoTime();
         if (config == null) {
             steps.add(rule(CONFIG, t0, "JBS-CFG-01"));
             return;
         }
         String base = SifenUtil.coalesce(config.getBaseUrl(), config.getLocalBaseUrl());
-        URL url;
+        List<Service> services;
         try {
-            url = URI.create(base + config.getQueryRucPath() + "?wsdl").toURL();
+            services = services(config, base);
         } catch (IllegalArgumentException | IOException | NullPointerException e) {
             steps.add(rule(CONFIG, t0, "JBS-CFG-03"));
             return;
         }
+        URL url = services.get(0).url(); // el camino hasta el servidor es el mismo para todos
         String protocolo = url.getProtocol();
         if (!"https".equalsIgnoreCase(protocolo) && !"http".equalsIgnoreCase(protocolo)) {
             steps.add(rule(CONFIG, t0, "JBS-CFG-04"));
@@ -194,7 +233,7 @@ public final class ConnectionProbe {
                 steps.add(ConnectionDiagnosis.Step.ok(TCP, ms(t)));
             } catch (IOException e) {
                 ErrorCode c = ExceptionTranslator.translate(e, ExceptionTranslator.Stage.TRANSPORT).orElse(ErrorCode.JBS_CONEX_03);
-                steps.add(failed(TCP, t, c, argument(c, url.getHost(), config)));
+                steps.add(failed(TCP, t, c, argument(c, url.getHost(), config.getHttpConnectTimeout(), config.getHttpReadTimeout())));
                 return;
             }
             if ("https".equalsIgnoreCase(protocolo)) {
@@ -216,19 +255,74 @@ public final class ConnectionProbe {
                 } catch (IOException e) {
                     connection.invalidate();
                     ErrorCode c = ExceptionTranslator.translate(e, ExceptionTranslator.Stage.TRANSPORT).orElse(ErrorCode.JBS_CONEX_06);
-                    steps.add(failed(TLS, t, c, argument(c, url.getHost(), config)));
+                    steps.add(failed(TLS, t, c, argument(c, url.getHost(), config.getHttpConnectTimeout(), config.getHttpReadTimeout())));
                     return;
                 }
             }
         }
-        steps.add(http(config, connection, url, proxy));
+        List<ConnectionDiagnosis.Step> servicios = probe(config, connection, services, proxy, retryLimit);
+        if (servicios.stream().anyMatch(s -> TRANSPORT.contains(s.getCode()))) {
+            connection.invalidate(); // una vez y no por servicio: la conexión es la de los envíos en curso (M8-106)
+        }
+        steps.addAll(servicios);
+    }
+
+    /** Los servicios que se prueban, en orden; la consulta de RUC al final, porque es la única que no se usa para emitir. */
+    private static List<Service> services(SifenConfig config, String base) throws IOException {
+        return List.of(
+                service(ConnectionDiagnosis.QUERY_DE, base, config.getQueryDEPath()),
+                service(ConnectionDiagnosis.SEND, base, config.getSendPath()),
+                service(ConnectionDiagnosis.SEND_BATCH, base, config.getSendBatchPath()),
+                service(ConnectionDiagnosis.EVENT, base, config.getEventPath()),
+                service(ConnectionDiagnosis.QUERY_BATCH, base, config.getQueryBatchPath()),
+                service(ConnectionDiagnosis.QUERY_RUC, base, config.getQueryRucPath()));
+    }
+
+    private static Service service(String name, String base, String path) throws IOException {
+        return new Service(name, URI.create(base + path + "?wsdl").toURL());
+    }
+
+    /** Prueba los servicios uno por uno, repite los que fallaron por algo pasajero y decide si lo que queda es un aviso. */
+    private static List<ConnectionDiagnosis.Step> probe(SifenConfig config, SifenConnection connection,
+            List<Service> services, Proxy proxy, Duration retryLimit) {
+        long t0 = System.nanoTime();
+        List<ConnectionDiagnosis.Step> steps = new ArrayList<>();
+        for (Service s : services) {
+            ConnectionDiagnosis.Step step = http(config, connection, s, proxy);
+            if (steps.isEmpty() && isPathFailure(step)) {
+                return List.of(ConnectionDiagnosis.Step.failed(HTTP, step.getDurationMs(), step.getCode(), step.getMessage()));
+            }
+            steps.add(step);
+        }
+        for (int i = 0; i < steps.size(); i++) {
+            if (TRANSIENT.contains(steps.get(i).getCode()) && ms(t0) < retryLimit.toMillis()) {
+                steps.set(i, http(config, connection, services.get(i), proxy));
+            }
+        }
+        List<ConnectionDiagnosis.Step> failed = steps.stream().filter(s -> !s.isOk()).toList();
+        if (failed.size() == 1 && ConnectionDiagnosis.QUERY_RUC.equals(failed.get(0).getName())) {
+            ConnectionDiagnosis.Step ruc = failed.get(0);
+            steps.set(steps.indexOf(ruc), ConnectionDiagnosis.Step.warning(ruc.getName(), ruc.getDurationMs(), ruc.getCode(),
+                    ruc.getMessage()));
+        }
+        return steps;
+    }
+
+    /** Si la falla es del proxy, del certificado o de la configuración, y no del servicio al que se le pidió. */
+    private static boolean isPathFailure(ConnectionDiagnosis.Step step) {
+        return !step.isOk() && !TRANSIENT.contains(step.getCode()) && !ErrorCode.JBS_CONEX_08.getCode().equals(step.getCode());
     }
 
     /**
-     * {@code GET} del WSDL por el mismo camino que un pedido (E5-04): la conexión la arma
-     * {@code UrlSifenConnection.open} con el proxy, la credencial, el contexto TLS y los tiempos del pedido.
+     * {@code GET} del WSDL de un servicio por el mismo camino que un pedido (E5-04): la conexión la arma
+     * {@code UrlSifenConnection.open} con el proxy, la credencial y el contexto TLS del pedido; los tiempos, con el tope
+     * de {@link #SERVICE_TIMEOUT_MS}.
      */
-    private static ConnectionDiagnosis.Step http(SifenConfig config, SifenConnection connection, URL url, Proxy proxy) {
+    private static ConnectionDiagnosis.Step http(SifenConfig config, SifenConnection connection, Service service, Proxy proxy) {
+        String name = service.name();
+        URL url = service.url();
+        int connectTimeout = Math.min(config.getHttpConnectTimeout(), SERVICE_TIMEOUT_MS);
+        int readTimeout = Math.min(config.getHttpReadTimeout(), SERVICE_TIMEOUT_MS);
         long t = System.nanoTime();
         HttpURLConnection c = null;
         UrlSifenConnection.ProxyAuthenticator auth = null;
@@ -238,23 +332,24 @@ public final class ConnectionProbe {
             SSLContext ctx = "https".equalsIgnoreCase(url.getProtocol()) ? connection.tlsContext(config) : null;
             c = UrlSifenConnection.open(config, url, configurado, ctx, auth);
             c.setRequestMethod("GET");
+            c.setConnectTimeout(connectTimeout);
+            c.setReadTimeout(readTimeout);
             int estado = c.getResponseCode();
             if (estado == HttpURLConnection.HTTP_PROXY_AUTH) {
                 LOGGER.debug("Diagnóstico: 407 del proxy{}", UrlSifenConnection.credentialNote(auth, url));
                 // §10.7 (I10-22): con credencial configurada, el mismo código que la operación (JBS-CONEX-11)
-                return failed(HTTP, t, auth == null ? ErrorCode.JBS_CONEX_02 : ErrorCode.JBS_CONEX_11, proxyText(proxy));
+                return failed(name, t, auth == null ? ErrorCode.JBS_CONEX_02 : ErrorCode.JBS_CONEX_11, proxyText(proxy));
             }
-            LOGGER.debug("Diagnóstico: HTTP {} de {}, Location: {}", estado, url.getHost(), c.getHeaderField("Location"));
+            LOGGER.debug("Diagnóstico: {}: HTTP {} de {}, Location: {}", name, estado, url.getHost(), c.getHeaderField("Location"));
             ErrorCode porEstado = UrlSifenConnection.errorOf(estado);
             if (porEstado == null && !isServiceResponse(c)) {
                 porEstado = ErrorCode.JBS_CONEX_10;
             }
-            return porEstado == null ? ConnectionDiagnosis.Step.ok(HTTP, ms(t))
-                    : failed(HTTP, t, porEstado, String.valueOf(estado));
+            return porEstado == null ? ConnectionDiagnosis.Step.ok(name, ms(t))
+                    : failed(name, t, porEstado, String.valueOf(estado));
         } catch (SifenException e) {
-            return ConnectionDiagnosis.Step.failed(HTTP, ms(t), e.getCode(), e.getUserMessage());
+            return ConnectionDiagnosis.Step.failed(name, ms(t), e.getCode(), e.getUserMessage());
         } catch (IOException e) {
-            connection.invalidate();
             ErrorCode codigo = ExceptionTranslator.translate(e, ExceptionTranslator.Stage.TRANSPORT).orElse(ErrorCode.JBS_CONEX_07);
             if (codigo == ErrorCode.JBS_CONEX_02 && auth != null && UrlSifenConnection.proxyAuthRejected(e)) {
                 codigo = ErrorCode.JBS_CONEX_11; // §10.7 (I10-22): como la operación
@@ -263,10 +358,10 @@ public final class ConnectionProbe {
                 LOGGER.debug("Diagnóstico: el proxy rechazó el túnel{}", UrlSifenConnection.credentialNote(auth, url));
             }
             if (codigo == ErrorCode.JBS_CONEX_09) {
-                return failed(HTTP, t, codigo, ExceptionTranslator.tunnelErrorStatus(e).orElse("5xx"));
+                return failed(name, t, codigo, ExceptionTranslator.tunnelErrorStatus(e).orElse("5xx"));
             }
-            return failed(HTTP, t, codigo, codigo == ErrorCode.JBS_CONEX_02 || codigo == ErrorCode.JBS_CONEX_11
-                    ? proxyText(proxy) : argument(codigo, url.getHost(), config));
+            return failed(name, t, codigo, codigo == ErrorCode.JBS_CONEX_02 || codigo == ErrorCode.JBS_CONEX_11
+                    ? proxyText(proxy) : argument(codigo, url.getHost(), connectTimeout, readTimeout));
         } finally {
             if (c != null) {
                 c.disconnect();
@@ -306,12 +401,12 @@ public final class ConnectionProbe {
         return a.getHostString() + ":" + a.getPort();
     }
 
-    private static Object argument(ErrorCode c, String host, SifenConfig config) {
+    private static Object argument(ErrorCode c, String host, int connectTimeout, int readTimeout) {
         switch (c) {
             case JBS_CONEX_04:
-                return config.getHttpConnectTimeout() / 1000;
+                return connectTimeout / 1000;
             case JBS_CONEX_05:
-                return config.getHttpReadTimeout() / 1000;
+                return readTimeout / 1000;
             default:
                 return host;
         }

@@ -27,16 +27,36 @@ import java.util.List;
 import org.javabeanstack.sifen.Provisional;
 
 /**
- * Diagnóstico de la conexión con SIFEN por etapas (proxy, DNS, TCP, TLS, HTTP), sin enviar ningún
- * documento (contrato v1, plan JBSSIF, §10.2; {@code ISifenClient.checkConnection}, que implementa
- * §5.3). Inmutable y serializable.
+ * Diagnóstico de la conexión con SIFEN por etapas (proxy, DNS, TCP, TLS y una por cada servicio), sin
+ * enviar ningún documento (contrato v1, plan JBSSIF, §10.2; {@code ISifenClient.checkConnection}, que
+ * implementa §5.3). Inmutable y serializable.
  *
- * <p><b>PROVISIONAL</b> en su detalle: los nombres y la cantidad de etapas siguen provisionales en la 2.2.0
- * y pueden cambiar dentro de {@code 2.x}; {@link #isOk()}, {@link #getSteps()} y {@link #getOperationId()} son
- * estables.</p>
+ * <p>Una etapa que falla puede ser solo un <b>aviso</b> ({@link Step#isWarning()}): no impide emitir y no hace
+ * falsa a {@link #isOk()} (plan MKSIF, D157).</p>
+ *
+ * <p><b>PROVISIONAL</b> en su detalle: los nombres y la cantidad de etapas siguen provisionales
+ * y pueden cambiar dentro de {@code 2.x}; las firmas de {@link #isOk()}, {@link #getSteps()} y {@link
+ * #getOperationId()} son estables.</p>
+ *
+ * <p><b>Cambio de la 2.3.0</b>: hasta la 2.2.0 {@link #isOk()} era verdadero solo con todas las etapas superadas;
+ * ahora lo es también si lo único que falló es un aviso. Quien necesite que no haya ninguno mira además {@link
+ * #hasWarnings()}.</p>
  */
 @Provisional
 public final class ConnectionDiagnosis implements Serializable {
+    /** Etapa del servicio de consulta de documentos. */
+    public static final String QUERY_DE = "QUERY_DE";
+    /** Etapa del servicio de envío de un documento. */
+    public static final String SEND = "SEND";
+    /** Etapa del servicio de envío por lote. */
+    public static final String SEND_BATCH = "SEND_BATCH";
+    /** Etapa del servicio de eventos. */
+    public static final String EVENT = "EVENT";
+    /** Etapa del servicio de consulta de lote. */
+    public static final String QUERY_BATCH = "QUERY_BATCH";
+    /** Etapa del servicio de consulta de RUC. */
+    public static final String QUERY_RUC = "QUERY_RUC";
+
     private static final long serialVersionUID = 1L;
 
     private final List<Step> steps;
@@ -59,20 +79,21 @@ public final class ConnectionDiagnosis implements Serializable {
     }
 
     /**
-     * Indica si todas las etapas salieron bien.
+     * Indica si la conexión sirve para emitir: todas las etapas salieron bien, salvo las que son solo un aviso.
      *
-     * @return {@code true} si hay al menos una etapa y ninguna falló.
+     * @return {@code true} si hay al menos una etapa y ninguna falló, sin contar los avisos ({@link #hasWarnings()}).
      */
     public boolean isOk() {
-        if (steps.isEmpty()) {
-            return false;
-        }
-        for (Step step : steps) {
-            if (!step.isOk()) {
-                return false;
-            }
-        }
-        return true;
+        return !steps.isEmpty() && steps.stream().allMatch(s -> s.isOk() || s.isWarning());
+    }
+
+    /**
+     * Indica si alguna etapa falló sin impedir la emisión.
+     *
+     * @return {@code true} si hay al menos una etapa con {@link Step#isWarning()}.
+     */
+    public boolean hasWarnings() {
+        return steps.stream().anyMatch(Step::isWarning);
     }
 
     /**
@@ -107,10 +128,12 @@ public final class ConnectionDiagnosis implements Serializable {
         private final long durationMs;
         private final String code;
         private final String message;
+        private final boolean warning;
 
-        private Step(String name, boolean ok, long durationMs, String code, String message) {
+        private Step(String name, boolean ok, boolean warning, long durationMs, String code, String message) {
             this.name = ApiValues.text(name);
             this.ok = ok;
+            this.warning = warning;
             this.durationMs = durationMs;
             this.code = ApiValues.text(code);
             this.message = ApiValues.text(message);
@@ -119,12 +142,13 @@ public final class ConnectionDiagnosis implements Serializable {
         /**
          * Crea una etapa que salió bien.
          *
-         * @param name       nombre de la etapa ({@code PROXY}, {@code DNS}, {@code TCP}, {@code TLS}, {@code HTTP}).
+         * @param name       nombre de la etapa ({@code PROXY}, {@code DNS}, {@code TCP}, {@code TLS}, {@code HTTP} o la
+         *                   de un servicio, p. ej. {@link ConnectionDiagnosis#SEND}).
          * @param durationMs tiempo de la etapa.
          * @return la etapa.
          */
         public static Step ok(String name, long durationMs) {
-            return new Step(name, true, durationMs, "", "");
+            return new Step(name, true, false, durationMs, "", "");
         }
 
         /**
@@ -137,7 +161,20 @@ public final class ConnectionDiagnosis implements Serializable {
          * @return la etapa.
          */
         public static Step failed(String name, long durationMs, String code, String message) {
-            return new Step(name, false, durationMs, code, message);
+            return new Step(name, false, false, durationMs, code, message);
+        }
+
+        /**
+         * Crea una etapa que falló y es solo un aviso: no impide emitir.
+         *
+         * @param name       nombre de la etapa.
+         * @param durationMs tiempo hasta la falla.
+         * @param code       código del error ({@code JBS-CONEX-*}).
+         * @param message    mensaje para pantalla.
+         * @return la etapa.
+         */
+        public static Step warning(String name, long durationMs, String code, String message) {
+            return new Step(name, false, true, durationMs, code, message);
         }
 
         /**
@@ -156,6 +193,15 @@ public final class ConnectionDiagnosis implements Serializable {
          */
         public boolean isOk() {
             return ok;
+        }
+
+        /**
+         * Indica si la etapa falló sin impedir la emisión.
+         *
+         * @return {@code true} si es un aviso; en ese caso {@link #isOk()} es {@code false} y hay código y mensaje.
+         */
+        public boolean isWarning() {
+            return warning;
         }
 
         /**
@@ -187,7 +233,7 @@ public final class ConnectionDiagnosis implements Serializable {
 
         @Override
         public String toString() {
-            return name + (ok ? " ok" : " " + code) + " " + durationMs + " ms";
+            return name + (ok ? " ok" : " " + code) + (warning ? " (aviso)" : "") + " " + durationMs + " ms";
         }
     }
 }

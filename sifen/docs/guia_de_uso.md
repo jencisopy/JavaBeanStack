@@ -2098,14 +2098,29 @@ valida la cadena del certificado contra las autoridades habilitadas.
 ### Diagnóstico sin enviar: `checkConnection`
 
 `checkConnection()` abre la conexión y no envía ningún documento. Devuelve un `ConnectionDiagnosis`
-con una fila (`Step`) por etapa: `CONFIG` (la URL base es absoluta y `https`), `PROXY`, `DNS`, `TCP`,
-`TLS` y `HTTP`. Cada fila trae `getName()`, `isOk()`, `getDurationMs()` y, si falló, el código en
-`getCode()` (`JBS-CFG-*` en `CONFIG`, `JBS-CONEX-*` en las demás) y su texto en `getMessage()`. `HTTP`
-pide el WSDL de la consulta de RUC y, desde la 2.3.0, solo se da por superada con un estado 200 o 202.
+con una fila (`Step`) por etapa. Primero las del camino, `CONFIG` (la URL base es absoluta y `https`),
+`PROXY`, `DNS`, `TCP` y `TLS`: la primera que falla corta las siguientes. Después, desde la 2.3.0, una por
+servicio, y que falle una no corta las demás: `QUERY_DE`, `SEND`, `SEND_BATCH`, `EVENT`, `QUERY_BATCH` y
+`QUERY_RUC` (constantes de `ConnectionDiagnosis`). Cada fila trae `getName()`, `isOk()`, `getDurationMs()`
+y, si falló, el código en `getCode()` (`JBS-CFG-*` en `CONFIG`, `JBS-CONEX-*` en las demás) y su texto en
+`getMessage()`.
+
+La etapa de un servicio pide su WSDL con un `GET` y solo se da por superada con un estado 200 o 202.
 Con otro estado falla con el código que daría un pedido: 407 es del proxy (`JBS-CONEX-02` o
 `JBS-CONEX-11`), una redirección `JBS-CONEX-10`, 4xx `JBS-CONEX-08`, 5xx `JBS-CONEX-09`, y otro 2xx o
 una respuesta sin estado `JBS-RESP-02`. Con 200 o 202 mira además el contenido: si no es la descripción
-del servicio (WSDL) ni un mensaje SOAP, como la página de un portal, falla con `JBS-CONEX-10`. Junto con `validateConfig()` y `getCertificateInfo()`, alcanza para una pantalla de diagnóstico por
+del servicio (WSDL) ni un mensaje SOAP, como la página de un portal o una respuesta vacía, falla con
+`JBS-CONEX-10`. Lo que puede ser pasajero (un corte, un tiempo agotado, un 5xx, una respuesta vacía o ajena)
+tiene un segundo intento antes de darse por caído. Si el primer servicio falla por el proxy o el certificado,
+hay una sola etapa `HTTP` y no se sigue: a los demás les pasaría lo mismo.
+
+`isOk()` dice si la conexión sirve para emitir. La consulta de RUC no se usa para emitir, así que si es lo
+único que falla su etapa es un **aviso** (`isWarning()`, con `isOk()` de la etapa en falso) y el diagnóstico
+da bien; `hasWarnings()` lo informa. Cada espera de un servicio tiene un tope de 5 s aunque la configuración
+diga más: con los seis sin contestar, la prueba de los servicios tarda cerca de un minuto. Conviene llamarla
+fuera del hilo del pedido.
+
+Junto con `validateConfig()` y `getCertificateInfo()`, alcanza para una pantalla de diagnóstico por
 empresa.
 El detalle por etapa es **PROVISIONAL**.
 
