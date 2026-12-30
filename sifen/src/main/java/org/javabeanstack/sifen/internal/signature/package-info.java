@@ -35,11 +35,11 @@
  * ({@code internal.facade.SignatureVerdicts}, I7-24).</p>
  *
  * <p>La firma usa RSA-SHA256, digest SHA-256, {@code ENVELOPED} y C14N exclusiva. La verificación admite además
- * RSA-SHA384 y RSA-SHA512 con clave RSA de 2048 bits o más, los digest SHA-384 y SHA-512 y la C14N 1.0; lo que admite
- * lo dice {@code SignaturePolicy}, sin estado. Una firma sin certificado es un veredicto con {@code JBS-FIRMA-06}, y
- * una firma o una referencia que no son las esperadas, uno con {@code JBS-FIRMA-07}. La verificación comprueba la
- * integridad, no la confianza en el certificado (plan JBSSIF, §7.3.2; E3-08). Los registros de las dos clases salen
- * con la categoría de cada una (I7-98).</p>
+ * RSA-SHA384 y RSA-SHA512 con clave RSA de 2048 bits o más, los digest SHA-384 y SHA-512, la C14N 1.0 y una
+ * {@code Reference} con una sola de las dos transformaciones; lo que admite lo dice {@code SignaturePolicy}, sin estado.
+ * Una firma sin certificado es un veredicto con {@code JBS-FIRMA-06}, y una firma o una referencia que no son las
+ * esperadas, uno con {@code JBS-FIRMA-07}. La verificación comprueba la integridad, no la confianza en el certificado
+ * (plan JBSSIF, §7.3.2; E3-08). Los registros de las dos clases salen con la categoría de cada una (I7-98).</p>
  *
  * <p>Sin estáticos mutables ni fábricas en caché (I10-14): la fábrica de firma y las transformaciones se crean en cada
  * firma o verificación. Solo el {@code Logger} es estático.</p>
