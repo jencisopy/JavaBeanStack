@@ -18,13 +18,21 @@ org.javabeanstack.sifen.SifenReconciler$Builder public org.javabeanstack.sifen.S
 org.javabeanstack.sifen.SifenReconciler$Builder public org.javabeanstack.sifen.SifenReconciler$Builder maxQueries(int)
 org.javabeanstack.sifen.SifenReconciler$Builder public org.javabeanstack.sifen.SifenReconciler$Builder pause(java.time.Duration)
 org.javabeanstack.sifen.SifenReconciler$Builder type public static final class
+org.javabeanstack.sifen.api.ConnectionDiagnosis public boolean hasWarnings()
 org.javabeanstack.sifen.api.ConnectionDiagnosis public boolean isOk()
 org.javabeanstack.sifen.api.ConnectionDiagnosis public java.lang.String getOperationId()
 org.javabeanstack.sifen.api.ConnectionDiagnosis public java.lang.String toString()
 org.javabeanstack.sifen.api.ConnectionDiagnosis public java.util.List<org.javabeanstack.sifen.api.ConnectionDiagnosis$Step> getSteps()
+org.javabeanstack.sifen.api.ConnectionDiagnosis public static final java.lang.String EVENT
+org.javabeanstack.sifen.api.ConnectionDiagnosis public static final java.lang.String QUERY_BATCH
+org.javabeanstack.sifen.api.ConnectionDiagnosis public static final java.lang.String QUERY_DE
+org.javabeanstack.sifen.api.ConnectionDiagnosis public static final java.lang.String QUERY_RUC
+org.javabeanstack.sifen.api.ConnectionDiagnosis public static final java.lang.String SEND
+org.javabeanstack.sifen.api.ConnectionDiagnosis public static final java.lang.String SEND_BATCH
 org.javabeanstack.sifen.api.ConnectionDiagnosis public static org.javabeanstack.sifen.api.ConnectionDiagnosis of(java.util.List<org.javabeanstack.sifen.api.ConnectionDiagnosis$Step>,java.lang.String)
 org.javabeanstack.sifen.api.ConnectionDiagnosis type public final class implements java.io.Serializable
 org.javabeanstack.sifen.api.ConnectionDiagnosis$Step public boolean isOk()
+org.javabeanstack.sifen.api.ConnectionDiagnosis$Step public boolean isWarning()
 org.javabeanstack.sifen.api.ConnectionDiagnosis$Step public java.lang.String getCode()
 org.javabeanstack.sifen.api.ConnectionDiagnosis$Step public java.lang.String getMessage()
 org.javabeanstack.sifen.api.ConnectionDiagnosis$Step public java.lang.String getName()
@@ -32,6 +40,7 @@ org.javabeanstack.sifen.api.ConnectionDiagnosis$Step public java.lang.String toS
 org.javabeanstack.sifen.api.ConnectionDiagnosis$Step public long getDurationMs()
 org.javabeanstack.sifen.api.ConnectionDiagnosis$Step public static org.javabeanstack.sifen.api.ConnectionDiagnosis$Step failed(java.lang.String,long,java.lang.String,java.lang.String)
 org.javabeanstack.sifen.api.ConnectionDiagnosis$Step public static org.javabeanstack.sifen.api.ConnectionDiagnosis$Step ok(java.lang.String,long)
+org.javabeanstack.sifen.api.ConnectionDiagnosis$Step public static org.javabeanstack.sifen.api.ConnectionDiagnosis$Step warning(java.lang.String,long,java.lang.String,java.lang.String)
 org.javabeanstack.sifen.api.ConnectionDiagnosis$Step type public static final class implements java.io.Serializable
 org.javabeanstack.sifen.api.ReconciliationItem public boolean isDiscrepancy()
 org.javabeanstack.sifen.api.ReconciliationItem public java.lang.String getCdc()

@@ -28,10 +28,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Un pedido que recibió {@link SifenSimulator} (plan JBSSIF, §8.6): ruta, empresa, servicio, cuerpo y
+ * Un pedido que recibió {@link SifenSimulator} (plan JBSSIF, §8.6): método, ruta, empresa, servicio, cuerpo y
  * el certificado de cliente con el que se abrió la conexión TLS. Inmutable.
  */
 public final class RecordedRequest {
+    private final String method;
     private final String path;
     private final String tenant;
     private final SimulatedService service;
@@ -39,14 +40,20 @@ public final class RecordedRequest {
     private final X509Certificate clientCertificate;
     private final Instant receivedAt;
 
-    RecordedRequest(String path, String tenant, SimulatedService service, String body,
+    RecordedRequest(String method, String path, String tenant, SimulatedService service, String body,
             X509Certificate clientCertificate, Instant receivedAt) {
+        this.method = method;
         this.path = path;
         this.tenant = tenant;
         this.service = service;
         this.body = body;
         this.clientCertificate = clientCertificate;
         this.receivedAt = receivedAt;
+    }
+
+    /** @return el método HTTP: {@code POST} en una operación, {@code GET} en la prueba de conexión. */
+    public String getMethod() {
+        return method;
     }
 
     /** @return la ruta del pedido, con el prefijo de empresa si lo hay. */
@@ -161,6 +168,6 @@ public final class RecordedRequest {
 
     @Override
     public String toString() {
-        return "RecordedRequest[" + path + ", tenant=" + tenant + ", service=" + service + ", client=" + getClientSubject() + "]";
+        return "RecordedRequest[" + method + " " + path + ", tenant=" + tenant + ", service=" + service + ", client=" + getClientSubject() + "]";
     }
 }

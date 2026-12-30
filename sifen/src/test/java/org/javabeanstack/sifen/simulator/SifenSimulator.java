@@ -78,6 +78,11 @@ import org.javabeanstack.sifen.core.SifenConfig;
  * }
  * }</pre>
  *
+ * <p><b>Prueba de conexión</b> ({@code checkConnection}, plan MKSIF, D157): un {@code GET} de la ruta de un servicio
+ * contesta como SIFEN-test: con {@code ?wsdl}, su descripción; sin eso, HTTP 200 vacío. Si el escenario del servicio es
+ * una falla (corte, demora, 5xx, vacío, una página), el {@code GET} la recibe tal cual: para tirar un solo servicio
+ * alcanza con {@code sim.on(SimulatedService.EVENT, Scenario.connectionCut())}.</p>
+ *
  * <p><b>Configuración lista</b>: {@link #config()} devuelve una {@link SifenConfig} de ambiente
  * {@code DEV} con la URL del simulador, el certificado autofirmado y desechable del emisor ficticio
  * {@code 80123456-5} <b>en línea</b> (Base64: sirve también con el simulador dentro de un jar), su
@@ -124,6 +129,9 @@ public final class SifenSimulator implements AutoCloseable {
     private static final String CERTS = "org/javabeanstack/sifen/simulator/certificates/";
     private static final String[] TRUST_PROPERTIES = {"javax.net.ssl.trustStore", "javax.net.ssl.trustStorePassword",
         "javax.net.ssl.trustStoreType"};
+    /** Lo que contesta un servicio que anda a un {@code GET ?wsdl}: como en SIFEN-test, la raíz es {@code definitions}. */
+    private static final byte[] WSDL = ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+            + "<wsdl:definitions xmlns:wsdl=\"http://schemas.xmlsoap.org/wsdl/\"/>").getBytes(StandardCharsets.UTF_8);
     private static final Object GLOBAL = new Object();
     private static int open;
     private static String[] savedProperties;
@@ -409,7 +417,7 @@ public final class SifenSimulator implements AutoCloseable {
             String path = exchange.getRequestURI().getPath();
             SimulatedService service = SimulatedService.of(path);
             String tenant = service == null ? "" : service.tenantOf(path);
-            RecordedRequest request = new RecordedRequest(path, tenant, service, body, peer(exchange), Instant.now());
+            RecordedRequest request = new RecordedRequest(exchange.getRequestMethod(), path, tenant, service, body, peer(exchange), Instant.now());
             requests.add(request);
             if (service == null) {
                 send(exchange, 404, "text/plain; charset=utf-8", ("Ruta desconocida para el simulador: " + path)
@@ -447,6 +455,10 @@ public final class SifenSimulator implements AutoCloseable {
                 reply(exchange, scenario.then(), request);
                 return;
             default:
+                if ("GET".equals(exchange.getRequestMethod()) && scenario.isServiceUp()) {
+                    send(exchange, 200, "text/xml", "wsdl".equals(exchange.getRequestURI().getQuery()) ? WSDL : new byte[0]);
+                    return;
+                }
                 send(exchange, scenario.status(), scenario.contentType(), scenario.bodyFor(request));
         }
     }

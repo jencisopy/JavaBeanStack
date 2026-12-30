@@ -107,8 +107,9 @@ public interface ISifenClient extends AutoCloseable {
     CertificateInfo getCertificateInfo();
 
     /**
-     * Prueba la conexión con SIFEN por etapas (proxy, DNS, TCP, TLS, HTTP) sin enviar ningún documento.
-     * El detalle de las etapas es PROVISIONAL.
+     * Prueba la conexión con SIFEN por etapas (proxy, DNS, TCP, TLS y cada servicio) sin enviar ningún documento.
+     * Si solo falla la consulta de RUC, el diagnóstico da bien, con un aviso. Puede tardar cerca de un minuto si
+     * SIFEN no contesta. El detalle de las etapas es PROVISIONAL.
      *
      * @return el diagnóstico; nunca {@code null} ni lanza.
      */
