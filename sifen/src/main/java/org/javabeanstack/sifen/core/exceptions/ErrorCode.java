@@ -173,6 +173,19 @@ public enum ErrorCode {
      * del proxy.
      */
     JBS_CONEX_11("JBS-CONEX-11", ErrorCategory.CONNECTION, SifenExceptionCodes.INVALID_SOAP_REQUEST_CODE),
+    /**
+     * SIFEN responde, pero no procesa los pedidos: a la consulta con que termina {@code checkConnection} contestó 0160
+     * («XML Mal Formado.») o la respuesta de otro servicio (plan MKSIF, D162). El código de SIFEN es
+     * el argumento {0} del mensaje. Solo sale en el diagnóstico: ninguna operación lo lanza. Es de la categoría de las
+     * respuestas de SIFEN, porque la conexión anduvo.
+     */
+    JBS_CONEX_12("JBS-CONEX-12", ErrorCategory.SIFEN_RESPONSE, null),
+    /**
+     * SIFEN contestó a la consulta con que termina {@code checkConnection} algo que no es su resultado, y no se sabe por
+     * qué: un código no previsto, un {@code SOAP Fault} o una respuesta sin código (plan MKSIF, I8-146). Puede ser del
+     * emisor. El código de SIFEN es el argumento {0} del mensaje. Solo sale en el diagnóstico: ninguna operación lo lanza.
+     */
+    JBS_CONEX_13("JBS-CONEX-13", ErrorCategory.SIFEN_RESPONSE, null),
 
     // ------------------------------------------------------------------ SIFEN_RESPONSE
     /** SIFEN respondió un {@code soap:Fault}. */

@@ -108,6 +108,8 @@ public interface ISifenClient extends AutoCloseable {
 
     /**
      * Prueba la conexión con SIFEN por etapas (proxy, DNS, TCP, TLS y cada servicio) sin enviar ningún documento.
+     * Termina con una consulta real, la de un CDC que no existe: SIFEN puede publicar sus servicios y no estar
+     * procesando ({@code JBS-CONEX-12}), o contestar otra cosa ({@code JBS-CONEX-13}).
      * Si solo falla la consulta de RUC, el diagnóstico da bien, con un aviso. Puede tardar cerca de un minuto si
      * SIFEN no contesta. El detalle de las etapas es PROVISIONAL.
      *

@@ -232,7 +232,8 @@ public final class SifenClient implements ISifenClient {
         String id = Operations.newId();
         active.incrementAndGet();
         try (OperationContext.Scope scope = OperationContext.open(id)) {
-            return ConnectionProbe.diagnose(config, core.connection(), id);
+            return ConnectionProbe.diagnose(config, core.connection(), id,
+                    (c, cdc) -> core.queryDE(core.nextRequestId(), c, core.context(c), cdc));
         } catch (RuntimeException e) {
             LOGGER.error("[{}] {} en el diagnóstico de la conexión ({})", id, ErrorCode.JBS_INT_00.getCode(),
                     e.getClass().getName());
