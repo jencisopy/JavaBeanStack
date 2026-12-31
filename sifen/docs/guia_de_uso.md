@@ -2114,6 +2114,16 @@ del servicio (WSDL) ni un mensaje SOAP, como la página de un portal o una respu
 tiene un segundo intento antes de darse por caído. Si el primer servicio falla por el proxy o el certificado,
 hay una sola etapa `HTTP` y no se sigue: a los demás les pasaría lo mismo.
 
+SIFEN puede publicar sus servicios y no estar procesando los pedidos. Por eso, desde la 2.3.0, si `QUERY_DE`
+salió bien la última etapa es `PROCESSING`: una consulta real, la de un CDC bien formado de un documento que no
+existe. No envía ningún documento. Sale bien con cualquiera de los resultados de la consulta (`0420` no existe,
+`0421` sin permiso para verlo, `0422` encontrado). Con un `0160` («XML Mal Formado.») o la respuesta de
+otro servicio falla con `JBS-CONEX-12`: SIFEN no está procesando. Con otro código, un SOAP Fault o una respuesta sin
+código falla con `JBS-CONEX-13`, que muestra lo que contestó y no afirma la causa, porque puede ser del emisor. Una
+respuesta vacía da `JBS-CONEX-10`, como en la etapa de un servicio, y si no hay respuesta, el `JBS-CONEX-*` que daría
+el pedido. Lo que contestó SIFEN queda en el registro (`WARN`), con el id de operación. También tiene un segundo intento y el tope de 5 s. Prueba la consulta, no el envío: SIFEN puede estar
+procesando una y rechazando el otro.
+
 `isOk()` dice si la conexión sirve para emitir. La consulta de RUC no se usa para emitir, así que si es lo
 único que falla su etapa es un **aviso** (`isWarning()`, con `isOk()` de la etapa en falso) y el diagnóstico
 da bien; `hasWarnings()` lo informa. Cada espera de un servicio tiene un tope de 5 s aunque la configuración

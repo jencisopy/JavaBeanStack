@@ -27,7 +27,7 @@ import java.util.List;
 import org.javabeanstack.sifen.Provisional;
 
 /**
- * Diagnóstico de la conexión con SIFEN por etapas (proxy, DNS, TCP, TLS y una por cada servicio), sin
+ * Diagnóstico de la conexión con SIFEN por etapas (proxy, DNS, TCP, TLS, una por cada servicio y una consulta real), sin
  * enviar ningún documento (contrato v1, plan JBSSIF, §10.2; {@code ISifenClient.checkConnection}, que
  * implementa §5.3). Inmutable y serializable.
  *
@@ -40,7 +40,7 @@ import org.javabeanstack.sifen.Provisional;
  *
  * <p><b>Cambio de la 2.3.0</b>: hasta la 2.2.0 {@link #isOk()} era verdadero solo con todas las etapas superadas;
  * ahora lo es también si lo único que falló es un aviso. Quien necesite que no haya ninguno mira además {@link
- * #hasWarnings()}.</p>
+ * #hasWarnings()}. Desde la misma versión termina con {@link #PROCESSING}.</p>
  */
 @Provisional
 public final class ConnectionDiagnosis implements Serializable {
@@ -56,6 +56,14 @@ public final class ConnectionDiagnosis implements Serializable {
     public static final String QUERY_BATCH = "QUERY_BATCH";
     /** Etapa del servicio de consulta de RUC. */
     public static final String QUERY_RUC = "QUERY_RUC";
+    /**
+     * Etapa final: una consulta real, la de un documento que no existe, para saber si SIFEN está procesando los pedidos y
+     * no solo publicando sus servicios (plan MKSIF, D162). Está solo si {@link #QUERY_DE} salió bien. Si SIFEN no
+     * está procesando, su código es {@code JBS-CONEX-12}; si contesta otra cosa y no se sabe la causa, {@code
+     * JBS-CONEX-13}. No comprueba el envío, porque el diagnóstico no envía documentos: SIFEN
+     * puede procesar las consultas y rechazar los envíos.
+     */
+    public static final String PROCESSING = "PROCESSING";
 
     private static final long serialVersionUID = 1L;
 

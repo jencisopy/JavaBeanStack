@@ -21,6 +21,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import javax.xml.parsers.ParserConfigurationException;
+import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.xml.XmlSecurity;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -51,8 +52,26 @@ public final class ResponseEnvelope {
     public static final int MAX_BYTES = XmlSecurity.MAX_RESPONSE_BYTES;
 
     private static final int BUFFER = 8192;
+    /** Comienzo del detalle técnico de una respuesta con otro nodo que el esperado. */
+    private static final String OTHER_NODE = "El nombre del nodo [";
 
     private ResponseEnvelope() {
+    }
+
+    /**
+     * Detalle técnico de una respuesta cuyo nodo no es el de la operación: contestó como otro servicio.
+     *
+     * @param received nombre del nodo recibido.
+     * @param expected nombre del nodo esperado.
+     * @return el detalle, que {@link #isOtherNode} reconoce.
+     */
+    public static String otherNode(String received, String expected) {
+        return OTHER_NODE + received + "] no coincide con el nombre esperado [" + expected + "]";
+    }
+
+    /** Si la falla es la de {@link #otherNode}, y no una respuesta vacía, que lleva el mismo {@code JBS-RESP-02}. */
+    static boolean isOtherNode(SifenException e) {
+        return e.getTechnicalDetail() != null && e.getTechnicalDetail().startsWith(OTHER_NODE);
     }
 
     /**

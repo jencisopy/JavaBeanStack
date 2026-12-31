@@ -24,6 +24,7 @@ org.javabeanstack.sifen.api.ConnectionDiagnosis public java.lang.String getOpera
 org.javabeanstack.sifen.api.ConnectionDiagnosis public java.lang.String toString()
 org.javabeanstack.sifen.api.ConnectionDiagnosis public java.util.List<org.javabeanstack.sifen.api.ConnectionDiagnosis$Step> getSteps()
 org.javabeanstack.sifen.api.ConnectionDiagnosis public static final java.lang.String EVENT
+org.javabeanstack.sifen.api.ConnectionDiagnosis public static final java.lang.String PROCESSING
 org.javabeanstack.sifen.api.ConnectionDiagnosis public static final java.lang.String QUERY_BATCH
 org.javabeanstack.sifen.api.ConnectionDiagnosis public static final java.lang.String QUERY_DE
 org.javabeanstack.sifen.api.ConnectionDiagnosis public static final java.lang.String QUERY_RUC

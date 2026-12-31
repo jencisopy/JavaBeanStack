@@ -50,6 +50,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.javabeanstack.sifen.api.ConnectionDiagnosis;
 import org.javabeanstack.sifen.core.SifenConfig;
+import org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE;
+import org.javabeanstack.sifen.core.exceptions.ErrorCategory;
 import org.javabeanstack.sifen.core.exceptions.ErrorCode;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.core.validation.ValidationMessages;
@@ -81,6 +83,12 @@ import org.javabeanstack.sifen.internal.util.SifenUtil;
  *       abrir el túnel también es {@code JBS-CONEX-09}. Con un estado bueno se mira además quién contesta
  *       (plan MKSIF, I5-107): si la respuesta no es la descripción del servicio (WSDL) ni un mensaje SOAP, como
  *       una página web o una respuesta vacía, es {@code JBS-CONEX-10}, lo mismo que daría el pedido.</li>
+ *   <li>{@link ConnectionDiagnosis#PROCESSING} (plan MKSIF, D162), solo si el servicio de consulta de documentos salió
+ *       bien: una consulta real, la de un CDC que no existe, porque SIFEN puede publicar sus WSDL y no estar procesando
+ *       nada. Es correcta con cualquiera de sus resultados ({@link #QUERY_RESULTS}). Con un 0160 o la respuesta de otro
+ *       servicio, SIFEN no está procesando: {@code JBS-CONEX-12}. Con otra respuesta no se sabe la causa: {@code
+ *       JBS-CONEX-13}, con el código que dio. Una respuesta vacía es {@code JBS-CONEX-10}, como en un servicio, y una
+ *       falla de transporte conserva el suyo.</li>
  * </ol>
  * <p><b>Segundo intento</b>: después de probar los seis, se repiten los que fallaron por algo que puede ser pasajero
  * ({@link #TRANSIENT}); vale el resultado del segundo. <b>Aviso</b>: si lo único que falla es la consulta de RUC, su
@@ -124,15 +132,45 @@ public final class ConnectionProbe {
     static final int SERVICE_TIMEOUT_MS = 5_000;
     /** Pasado este tiempo desde el primer servicio no se empieza ningún segundo intento. */
     static final Duration RETRY_LIMIT = Duration.ofSeconds(60);
+    /** Espera antes de repetir la consulta real: SIFEN-test cortó pedidos seguidos con 90 ms entre uno y otro. */
+    private static final long QUERY_RETRY_DELAY_MS = 1_000;
     /** Fallas que pueden ser pasajeras: tienen un segundo intento. */
     private static final Set<String> TRANSIENT = Stream.of(ErrorCode.JBS_CONEX_01, ErrorCode.JBS_CONEX_03,
             ErrorCode.JBS_CONEX_04, ErrorCode.JBS_CONEX_05, ErrorCode.JBS_CONEX_07, ErrorCode.JBS_CONEX_09,
-            ErrorCode.JBS_CONEX_10, ErrorCode.JBS_RESP_02).map(ErrorCode::getCode).collect(Collectors.toUnmodifiableSet());
+            ErrorCode.JBS_CONEX_10, ErrorCode.JBS_CONEX_12, ErrorCode.JBS_CONEX_13, ErrorCode.JBS_RESP_02)
+            .map(ErrorCode::getCode).collect(Collectors.toUnmodifiableSet());
 
     /** Fallas de transporte: SIFEN no llegó a contestar, así que el contexto TLS se descarta. */
     private static final Set<String> TRANSPORT = Stream.of(ErrorCode.JBS_CONEX_01, ErrorCode.JBS_CONEX_03,
             ErrorCode.JBS_CONEX_04, ErrorCode.JBS_CONEX_05, ErrorCode.JBS_CONEX_06, ErrorCode.JBS_CONEX_07)
             .map(ErrorCode::getCode).collect(Collectors.toUnmodifiableSet());
+
+    /**
+     * CDC de la consulta real: bien formado, con su dígito verificador, y de un documento que no puede existir, porque su
+     * fecha, 01/01/2018, es anterior a la factura electrónica. El RUC es uno cualquiera con su dígito verificador.
+     */
+    static final String PROBE_CDC = "01801234565001001000000122018010110000000019";
+    /**
+     * Los resultados de una consulta por CDC (MT v150, Tabla G y §12.3.4.3): no existe, el certificado no tiene permiso
+     * para verlo y encontrado. SIFEN da cualquiera de los tres solo después de leer el pedido y buscar el documento.
+     */
+    private static final Set<String> QUERY_RESULTS = Set.of("0420", "0421", "0422");
+    /** «XML Mal Formado.»: a un pedido fijo y bien armado, dice que SIFEN no lo está procesando. */
+    private static final String MALFORMED = "0160";
+
+    /** La consulta de un documento por su CDC: la hace el motor, que es quien conoce el pedido. */
+    @FunctionalInterface
+    public interface DocumentQuery {
+        /**
+         * Consulta el documento una vez.
+         *
+         * @param config configuración con que se hace el pedido.
+         * @param cdc    CDC.
+         * @return la respuesta, con su {@code dCodRes}.
+         * @throws SifenException con el código de la falla.
+         */
+        RespuestaConsultaDE answer(SifenConfig config, String cdc) throws SifenException;
+    }
 
     /** Un servicio de SIFEN: el nombre de su etapa y la URL de su WSDL. */
     private record Service(String name, URL url) {
@@ -147,18 +185,28 @@ public final class ConnectionProbe {
      * @param config      configuración.
      * @param connection  conexión del motor (su contexto TLS); no puede ser {@code null}.
      * @param operationId id de operación que va en el resultado.
+     * @param query       consulta real con que termina el diagnóstico; no puede ser {@code null}.
      * @return el diagnóstico; nunca {@code null} ni lanza.
      */
-    public static ConnectionDiagnosis diagnose(SifenConfig config, SifenConnection connection, String operationId) {
-        return diagnose(config, connection, operationId, RETRY_LIMIT);
+    public static ConnectionDiagnosis diagnose(SifenConfig config, SifenConnection connection, String operationId,
+            DocumentQuery query) {
+        return diagnose(config, connection, operationId, query, RETRY_LIMIT);
     }
 
-    /** {@link #diagnose(SifenConfig, SifenConnection, String)} con otro límite para los segundos intentos (pruebas). */
+    /** Solo la conexión, sin la consulta real (pruebas). */
+    static ConnectionDiagnosis diagnose(SifenConfig config, SifenConnection connection, String operationId) {
+        return diagnose(config, connection, operationId, null, RETRY_LIMIT);
+    }
+
+    /**
+     * {@link #diagnose(SifenConfig, SifenConnection, String, DocumentQuery)} con otro límite para los segundos intentos
+     * (pruebas); con {@code query} nula no hay etapa {@link ConnectionDiagnosis#PROCESSING}.
+     */
     static ConnectionDiagnosis diagnose(SifenConfig config, SifenConnection connection, String operationId,
-            Duration retryLimit) {
+            DocumentQuery query, Duration retryLimit) {
         List<ConnectionDiagnosis.Step> steps = new ArrayList<>();
         try {
-            run(config, connection, steps, retryLimit);
+            run(config, connection, steps, query, retryLimit);
         } catch (RuntimeException e) {
             LOGGER.error("[{}] {} en el diagnóstico de conexión ({})", OperationContext.label(operationId),
                     ErrorCode.JBS_INT_00.getCode(), e.getClass().getName());
@@ -171,7 +219,7 @@ public final class ConnectionProbe {
     }
 
     private static void run(SifenConfig config, SifenConnection connection, List<ConnectionDiagnosis.Step> steps,
-            Duration retryLimit) {
+            DocumentQuery query, Duration retryLimit) {
         long t0 = System.nanoTime();
         if (config == null) {
             steps.add(rule(CONFIG, t0, "JBS-CFG-01"));
@@ -260,8 +308,10 @@ public final class ConnectionProbe {
                 }
             }
         }
-        List<ConnectionDiagnosis.Step> servicios = probe(config, connection, services, proxy, retryLimit);
-        if (servicios.stream().anyMatch(s -> TRANSPORT.contains(s.getCode()))) {
+        List<ConnectionDiagnosis.Step> servicios = probe(config, connection, services, proxy, query, retryLimit);
+        // la consulta real no cuenta: su intercambio ya descartó el contexto que usó (M8-149)
+        if (servicios.stream().anyMatch(s -> TRANSPORT.contains(s.getCode())
+                && !ConnectionDiagnosis.PROCESSING.equals(s.getName()))) {
             connection.invalidate(); // una vez y no por servicio: la conexión es la de los envíos en curso (M8-106)
         }
         steps.addAll(servicios);
@@ -282,9 +332,12 @@ public final class ConnectionProbe {
         return new Service(name, URI.create(base + path + "?wsdl").toURL());
     }
 
-    /** Prueba los servicios uno por uno, repite los que fallaron por algo pasajero y decide si lo que queda es un aviso. */
+    /**
+     * Prueba los servicios uno por uno, repite los que fallaron por algo pasajero, hace la consulta real si el servicio de
+     * consulta contestó y decide si lo que queda es un aviso.
+     */
     private static List<ConnectionDiagnosis.Step> probe(SifenConfig config, SifenConnection connection,
-            List<Service> services, Proxy proxy, Duration retryLimit) {
+            List<Service> services, Proxy proxy, DocumentQuery query, Duration retryLimit) {
         long t0 = System.nanoTime();
         List<ConnectionDiagnosis.Step> steps = new ArrayList<>();
         for (Service s : services) {
@@ -299,6 +352,14 @@ public final class ConnectionProbe {
                 steps.set(i, http(config, connection, services.get(i), proxy));
             }
         }
+        if (query != null && steps.stream().anyMatch(s -> s.isOk() && ConnectionDiagnosis.QUERY_DE.equals(s.getName()))) {
+            SifenConfig acotada = queryConfig(config);
+            ConnectionDiagnosis.Step step = processing(acotada, query);
+            if (TRANSIENT.contains(step.getCode()) && ms(t0) < retryLimit.toMillis() && Retries.pause(QUERY_RETRY_DELAY_MS)) {
+                step = processing(acotada, query);
+            }
+            steps.add(step);
+        }
         List<ConnectionDiagnosis.Step> failed = steps.stream().filter(s -> !s.isOk()).toList();
         if (failed.size() == 1 && ConnectionDiagnosis.QUERY_RUC.equals(failed.get(0).getName())) {
             ConnectionDiagnosis.Step ruc = failed.get(0);
@@ -306,6 +367,66 @@ public final class ConnectionProbe {
                     ruc.getMessage()));
         }
         return steps;
+    }
+
+    /** Copia de la configuración con los topes de la prueba: los segundos intentos los decide el diagnóstico. */
+    private static SifenConfig queryConfig(SifenConfig config) {
+        SifenConfig copia = config.copy();
+        copia.setHttpConnectTimeout(Math.min(config.getHttpConnectTimeout(), SERVICE_TIMEOUT_MS));
+        copia.setHttpReadTimeout(Math.min(config.getHttpReadTimeout(), SERVICE_TIMEOUT_MS));
+        copia.setMaxRetries(0);
+        return copia;
+    }
+
+    /** La consulta real: si SIFEN contesta uno de sus resultados, está procesando. */
+    private static ConnectionDiagnosis.Step processing(SifenConfig config, DocumentQuery query) {
+        long t = System.nanoTime();
+        try {
+            RespuestaConsultaDE r = query.answer(config, PROBE_CDC);
+            String codigo = r.getdCodRes();
+            if (QUERY_RESULTS.contains(codigo)) {
+                return ConnectionDiagnosis.Step.ok(ConnectionDiagnosis.PROCESSING, ms(t));
+            }
+            return notTheResult(t, MALFORMED.equals(codigo) ? ErrorCode.JBS_CONEX_12 : ErrorCode.JBS_CONEX_13, codigo,
+                    "dCodRes " + codigo + " «" + r.getdMsgRes() + "»");
+        } catch (SifenException e) {
+            if (e.getCategory() == ErrorCategory.SIFEN_RESPONSE) {
+                return notTheResult(t, e);
+            }
+            LOGGER.debug("Diagnóstico: consulta real: {}: {}", e.getCode(), e.getTechnicalDetail());
+            return ConnectionDiagnosis.Step.failed(ConnectionDiagnosis.PROCESSING, ms(t), e.getCode(), e.getUserMessage());
+        } catch (RuntimeException | LinkageError e) {
+            LOGGER.error("Diagnóstico: {} en la consulta real ({})", ErrorCode.JBS_INT_00.getCode(), e.getClass().getName());
+            return ConnectionDiagnosis.Step.failed(ConnectionDiagnosis.PROCESSING, ms(t), ErrorCode.JBS_INT_00.getCode(),
+                    ErrorCode.JBS_INT_00.message());
+        }
+    }
+
+    /**
+     * SIFEN contestó y la librería no pudo leer el resultado (JBS-RESP-*). Solo el 0160 y la respuesta de otro servicio
+     * dicen que no procesa (JBS-CONEX-12); una respuesta sin contenido es lo mismo que en la etapa de un servicio
+     * (JBS-CONEX-10), y con cualquier otra no se sabe la causa, que puede ser del emisor (JBS-CONEX-13).
+     */
+    private static ConnectionDiagnosis.Step notTheResult(long t0, SifenException e) {
+        String codigo = e.getSifenResponseCode();
+        String detalle = e.getCode() + ": " + e.getTechnicalDetail();
+        if (codigo != null) {
+            return notTheResult(t0, MALFORMED.equals(codigo) ? ErrorCode.JBS_CONEX_12 : ErrorCode.JBS_CONEX_13, codigo, detalle);
+        }
+        if (ResponseEnvelope.isOtherNode(e)) {
+            return notTheResult(t0, ErrorCode.JBS_CONEX_12, "de otro servicio", detalle);
+        }
+        if (ErrorCode.JBS_RESP_02.getCode().equals(e.getCode())) {
+            return notTheResult(t0, ErrorCode.JBS_CONEX_10, "2xx, sin contenido", detalle);
+        }
+        return notTheResult(t0, ErrorCode.JBS_CONEX_13,
+                ErrorCode.JBS_RESP_01.getCode().equals(e.getCode()) ? "SOAP Fault" : "sin código", detalle);
+    }
+
+    /** La etapa fallida; lo que contestó SIFEN queda en el registro, porque hace falta para reclamar (M8-148). */
+    private static ConnectionDiagnosis.Step notTheResult(long t0, ErrorCode code, String answer, String detail) {
+        LOGGER.warn("[{}] Diagnóstico: {} en la consulta real: {}", OperationContext.label(null), code.getCode(), detail);
+        return failed(ConnectionDiagnosis.PROCESSING, t0, code, answer);
     }
 
     /** Si la falla es del proxy, del certificado o de la configuración, y no del servicio al que se le pidió. */

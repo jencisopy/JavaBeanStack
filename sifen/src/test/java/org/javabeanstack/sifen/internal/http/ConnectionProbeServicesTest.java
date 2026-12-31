@@ -29,6 +29,7 @@ import java.io.ObjectOutputStream;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import javax.net.ssl.SSLContext;
@@ -37,6 +38,8 @@ import javax.net.ssl.X509TrustManager;
 import jakarta.xml.soap.SOAPMessage;
 import org.javabeanstack.sifen.api.ConnectionDiagnosis;
 import org.javabeanstack.sifen.core.SifenConfig;
+import org.javabeanstack.sifen.core.beans.response.RespuestaConsultaDE;
+import org.javabeanstack.sifen.core.exceptions.ErrorCode;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
 import org.javabeanstack.sifen.internal.SOAPResponse;
 import org.javabeanstack.sifen.simulator.RecordedRequest;
@@ -229,14 +232,14 @@ public class ConnectionProbeServicesTest {
         SifenConfig c = sim.config();
         c.setHttpReadTimeout(500);
         long t = System.nanoTime();
-        ConnectionDiagnosis d = ConnectionProbe.diagnose(c, SifenConnection.create(), "1", Duration.ofMinutes(1));
+        ConnectionDiagnosis d = ConnectionProbe.diagnose(c, SifenConnection.create(), "1", null, Duration.ofMinutes(1));
         Assertions.assertEquals(SERVICIOS, caidos(d));
         Assertions.assertFalse(d.isOk() || d.hasWarnings(), d.toString());
         Assertions.assertEquals(12, sim.requests().size(), "dos intentos de cada uno");
         Assertions.assertTrue(TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - t) < 20, "seis servicios, dos veces medio segundo");
 
         int antes = sim.requests().size();
-        d = ConnectionProbe.diagnose(c, SifenConnection.create(), "2", Duration.ZERO);
+        d = ConnectionProbe.diagnose(c, SifenConnection.create(), "2", null, Duration.ZERO);
         Assertions.assertEquals(SERVICIOS, caidos(d));
         Assertions.assertEquals(6, sim.requests().size() - antes, "pasado el tope no se reintenta, pero todos se prueban una vez");
     }
@@ -291,6 +294,17 @@ public class ConnectionProbeServicesTest {
         Assertions.assertEquals(0, conexion.descartes, "SIFEN contestó: el contexto TLS sirve");
     }
 
+    /** M8-149: si la que se corta es la consulta real, su intercambio ya descartó el contexto que usó: no se descarta otro. */
+    @Test
+    public void laConsultaRealNoDescartaElContextoTls() {
+        ConexionContada conexion = new ConexionContada(null);
+        ConnectionDiagnosis d = ConnectionProbe.diagnose(sim.config(), conexion, "1", (c, cdc) -> {
+            throw SifenException.of(ErrorCode.JBS_CONEX_05, "prueba", null, 5);
+        });
+        Assertions.assertEquals("JBS-CONEX-05", etapa(d, "PROCESSING").getCode());
+        Assertions.assertEquals(0, conexion.descartes);
+    }
+
     /** M8-111 (d): una falla TLS en el primer servicio es del camino: una sola etapa HTTP y no se sigue. */
     @Test
     public void unaFallaTlsEnElPrimerServicioEsDelCamino() throws Exception {
@@ -332,6 +346,41 @@ public class ConnectionProbeServicesTest {
         Assertions.assertTrue(d.isOk() && d.hasWarnings(), d.toString());
         Assertions.assertEquals("JBS-CONEX-08", etapa(d, "QUERY_RUC").getCode());
         Assertions.assertEquals(1, sim.requests(SimulatedService.QUERY_RUC).size());
+    }
+
+    /** D162: la consulta real que revienta es una falla de esa etapa: no lanza ni tapa las demás. */
+    @Test
+    public void unaConsultaQueRevientaNoTapaLoDemas() {
+        for (Throwable t : List.of(new IllegalStateException("x"), new NoClassDefFoundError("x"))) {
+            ConnectionDiagnosis d = ConnectionProbe.diagnose(sim.config(), SifenConnection.create(), "1", (c, cdc) -> {
+                if (t instanceof Error e) {
+                    throw e;
+                }
+                throw (RuntimeException) t;
+            });
+            Assertions.assertEquals(List.of("PROCESSING"), caidos(d));
+            Assertions.assertEquals("JBS-INT-00", etapa(d, "PROCESSING").getCode());
+        }
+    }
+
+    /** D162: pasado el tope no hay segundo intento, y la configuración que se usa no es la del cliente. */
+    @Test
+    public void laConsultaRealRespetaElTopeYNoTocaLaConfiguracion() {
+        SifenConfig c = sim.config();
+        c.setMaxRetries(3);
+        List<SifenConfig> usadas = new ArrayList<>();
+        ConnectionDiagnosis d = ConnectionProbe.diagnose(c, SifenConnection.create(), "1", (q, cdc) -> {
+            usadas.add(q);
+            RespuestaConsultaDE r = new RespuestaConsultaDE();
+            r.setdCodRes("0160");
+            return r;
+        }, Duration.ZERO);
+        Assertions.assertEquals("JBS-CONEX-12", etapa(d, "PROCESSING").getCode());
+        Assertions.assertEquals(1, usadas.size());
+        Assertions.assertNotSame(c, usadas.get(0));
+        Assertions.assertEquals(0, usadas.get(0).getMaxRetries());
+        Assertions.assertEquals(3, c.getMaxRetries());
+        Assertions.assertTrue(c.getHttpReadTimeout() > ConnectionProbe.SERVICE_TIMEOUT_MS, "la del cliente no cambia");
     }
 
     /** M8-111 (c): el aviso se conserva al serializar y se ve en {@code toString}. */

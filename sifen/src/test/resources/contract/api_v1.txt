@@ -486,6 +486,8 @@ org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabe
 org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_CONEX_09
 org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_CONEX_10
 org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_CONEX_11
+org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_CONEX_12
+org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_CONEX_13
 org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_ENT_01
 org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_ENT_02
 org.javabeanstack.sifen.core.exceptions.ErrorCode public static final org.javabeanstack.sifen.core.exceptions.ErrorCode JBS_ENT_03

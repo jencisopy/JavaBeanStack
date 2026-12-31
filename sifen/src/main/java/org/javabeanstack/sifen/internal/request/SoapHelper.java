@@ -32,6 +32,7 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import org.javabeanstack.sifen.core.exceptions.ErrorCode;
 import org.javabeanstack.sifen.core.exceptions.SifenException;
+import org.javabeanstack.sifen.internal.http.ResponseEnvelope;
 import org.javabeanstack.sifen.internal.xml.XmlSecurity;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -136,7 +137,7 @@ public class SoapHelper {
         }
         String nombre = node.getLocalName() != null ? node.getLocalName() : node.getNodeName();
         if (!nodeName.equalsIgnoreCase(nombre)) {
-            String detalle = "El nombre del nodo [" + nombre + "] no coincide con el nombre esperado [" + nodeName + "]";
+            String detalle = ResponseEnvelope.otherNode(nombre, nodeName);
             String codigo = null;
             if ("rRetEnviDe".equalsIgnoreCase(nombre) && node instanceof Element e) {
                 // I8-03: el rechazo genérico de SIFEN (rProtDe/gResProc) conserva su código y su mensaje
