@@ -762,4 +762,20 @@ public class StringsTest {
         String result = Strings.capitalize(text);
         assertEquals(expResult, result);
     }
+
+    /**
+     * Test of sameText method, of class Strings.
+     */
+    @Test
+    public void testSameText() {
+        System.out.println("sameText");
+        assertTrue(Strings.sameText(null, null));
+        assertTrue(Strings.sameText(null, "  "));
+        assertTrue(Strings.sameText("", null));
+        assertTrue(Strings.sameText(" 62", "62 "));
+        assertFalse(Strings.sameText("a b", "ab"));
+        assertFalse(Strings.sameText("A", "a"));
+        assertFalse(Strings.sameText(null, "0"));
+        assertFalse(Strings.sameText("0", null));
+    }
 }
