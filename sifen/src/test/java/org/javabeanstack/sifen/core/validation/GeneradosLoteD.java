@@ -63,6 +63,7 @@ import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TTImp;
 import org.javabeanstack.sifen.core.types.TTiDE;
 import org.javabeanstack.sifen.core.types.TTipTra;
+import org.javabeanstack.sifen.core.types.TcUniMed;
 import org.javabeanstack.sifen.core.types.TdCondTiCam;
 import org.javabeanstack.sifen.core.types.TiCarCarga;
 import org.javabeanstack.sifen.core.types.TiTiPago;
@@ -340,7 +341,7 @@ final class GeneradosLoteD {
                     return p(0.4) ? SALTEAR : grupo(t);
                 case "TgCamCarg.setcUniMedTotVol":
                 case "TgCamCarg.setcUniMedTotPes":
-                    return p(0.25) ? SALTEAR : alguno((Class) t);
+                    return p(0.25) ? SALTEAR : TcUniMed.values()[r.nextInt(GeneradosLoteC.UNIDADES_DE_LA_FOTO)];
                 case "TgCamCarg.setdTotVolMerc":
                 case "TgCamCarg.setdTotPesMerc":
                     return p(0.25) ? SALTEAR : BigInteger.valueOf(r.nextInt(1_000_000));

@@ -55,6 +55,7 @@ import org.javabeanstack.sifen.core.fields.request.de.TgVehNuevo;
 import org.javabeanstack.sifen.core.types.CMondT;
 import org.javabeanstack.sifen.core.types.TTImp;
 import org.javabeanstack.sifen.core.types.TTiDE;
+import org.javabeanstack.sifen.core.types.TcUniMed;
 import org.javabeanstack.sifen.core.types.TdCondTiCam;
 import org.javabeanstack.sifen.core.types.TiTiOpe;
 
@@ -91,6 +92,11 @@ final class GeneradosLoteC {
     static final long SEMILLA = 2026112603L;
     static final int MINIMO_GENERADOS = 1000;
     static final int MAXIMO_GENERADOS = 20000;
+    /**
+     * Unidades de medida que había al tomar las fotos de los lotes (c) y (d): se sortea solo entre esas, así las que
+     * agregó la NT 023, al final del enum, no mueven la secuencia ni las fotos.
+     */
+    static final int UNIDADES_DE_LA_FOTO = TcUniMed.racion.ordinal() + 1;
     /** Factor de las probabilidades de nulo y de dato que falta en el modo completo; el libre usa 1. */
     static final double FACTOR_COMPLETO = 0.1;
 
@@ -256,7 +262,7 @@ final class GeneradosLoteC {
                 case "TgCamItem.setdCantProSer":
                     return q(0.03) ? SALTEAR : p(0.03) ? BigDecimal.ZERO : cantidad();
                 case "TgCamItem.setcUniMed":
-                    return q(0.03) ? SALTEAR : alguno((Class) t);
+                    return q(0.03) ? SALTEAR : TcUniMed.values()[r.nextInt(UNIDADES_DE_LA_FOTO)];
                 case "TgCamItem.setdDncpG":
                 case "TgCamItem.setdDncpE":
                 case "TgCamItem.setcPaisOrig":
