@@ -508,6 +508,32 @@ public class DataInfo {
     }
 
     /**
+     * Devuelve los atributos que conforman la clave primaria, en el orden en
+     * que están declarados en la entidad.
+     *
+     * <p>Sirve también para una clave compuesta, es decir una entidad con más
+     * de un {@code @Id}, donde {@link #getIdFieldName(Class)} devuelve solo el
+     * primero.</p>
+     *
+     * <p>Solo mira los campos declarados en la propia clase, igual que
+     * {@link #getIdFieldName(Class)}: no los heredados, ni un
+     * {@code @EmbeddedId}, ni un {@code @Id} puesto en un getter.</p>
+     *
+     * @param <T> tipo de la entidad.
+     * @param classType clase de la entidad.
+     * @return atributos anotados {@code @Id}; arreglo vacío si no hay ninguno.
+     */
+    public static <T extends IDataRow> String[] getIdFieldNames(Class<T> classType) {
+        List<String> result = new ArrayList<>();
+        for (Field field : classType.getDeclaredFields()) {
+            if (field.isAnnotationPresent(Id.class)) {
+                result.add(field.getName());
+            }
+        }
+        return result.toArray(new String[0]);
+    }
+
+    /**
      * Devuelve una lista conteniendo los campos que conforman la clave unica.
      *
      * <p><b>Son nombres de COLUMNA de la base</b>, tal cual los declara la
