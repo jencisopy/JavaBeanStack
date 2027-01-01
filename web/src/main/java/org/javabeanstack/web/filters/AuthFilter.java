@@ -22,6 +22,8 @@
 package org.javabeanstack.web.filters;
 
 import java.io.IOException;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import jakarta.annotation.PostConstruct;
 import jakarta.ejb.EJB;
 import jakarta.servlet.Filter;
@@ -114,9 +116,12 @@ public class AuthFilter implements Filter {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse res = (HttpServletResponse) response;
         String remoteAddr = request.getRemoteAddr();
-        String urlStr = quitarParametrosDeRuta(req.getRequestURL().toString().toLowerCase());
+        // Siempre la ruta que sirve el contenedor, nunca la dirección cruda: con
+        // /jakarta.faces.resource/../home.xhtml o /login.xhtml;x/../home.xhtml
+        // la cruda parece pública y la página que se sirve no lo es.
+        String ruta = rutaEnAplicacion(req);
         //Si el recurso solicitado es la pagina noautorizado
-        if (urlStr.endsWith("noautorizado.xhtml")) {
+        if (ruta.endsWith("noautorizado.xhtml")) {
             chain.doFilter(request, response);
             return;
         }
@@ -125,7 +130,7 @@ public class AuthFilter implements Filter {
             res.sendRedirect(req.getContextPath() + "/noautorizado.xhtml");
             return;
         }
-        if (isResourceNoProtect(urlStr) || isPublicServicePath(rutaEnAplicacion(req))) {
+        if (isResourceNoProtect(ruta) || isPublicServicePath(ruta)) {
             chain.doFilter(request, response);
             return;
         }
@@ -144,7 +149,7 @@ public class AuthFilter implements Filter {
         // y los recursos; cualquier otra página va al ingreso, sin cerrar la
         // sesión HTTP para no cortar el ingreso en curso.
         if ((userSession.getSessionId() == null || userSession.getSessionId().isEmpty())
-                && !isStaticResource(urlStr)) {
+                && !isStaticResource(ruta)) {
             redirect(req, res, req.getContextPath() + "/login.xhtml");
             return;
         }
@@ -153,7 +158,7 @@ public class AuthFilter implements Filter {
         // venza junto con la sesión HTTP; si ya venció, el pedido va a la página
         // de sesión vencida en vez de seguir y fallar al acceder a los datos.
         // Va antes del control de acceso: una sesión vencida queda sin usuario.
-        if (!isStaticResource(urlStr) && !renewUserSession(req, userSession)) {
+        if (!isStaticResource(ruta) && !renewUserSession(req, userSession)) {
             req.getSession().invalidate();
             redirect(req, res, req.getContextPath() + getSessionExpiredPage());
             return;
@@ -182,14 +187,14 @@ public class AuthFilter implements Filter {
         // contraseña vencida), toda petición que no sea esa página ni un recurso
         // estático va a ella. Las ajax reciben la redirección parcial.
         String forzada = getForcedPage(req, userSession);
-        if (forzada != null && !forzada.isEmpty() && !isStaticResource(urlStr)
-                && !isForcedPageRequest(urlStr, forzada)) {
+        if (forzada != null && !forzada.isEmpty() && !isStaticResource(ruta)
+                && !isForcedPageRequest(ruta, forzada)) {
             redirect(req, res, req.getContextPath() + forzada);
             return;
         }
 
         // Verificar si la página que se abre es una página de información
-        if (isPageInfo(urlStr)) {
+        if (isPageInfo(ruta)) {
             chain.doFilter(request, response);
             return;
         }
@@ -202,37 +207,6 @@ public class AuthFilter implements Filter {
         } else {
             res.sendRedirect(req.getContextPath() + "/404.xhtml");
         }
-    }
-    
-    
-
-    /**
-     * Quita los parametros de ruta de una direccion, es decir todo lo que sigue
-     * al primer punto y coma.
-     *
-     * <p>Hace falta porque la lista blanca de recursos publicos compara el final
-     * de la direccion, y {@code getRequestURL()} devuelve los parametros de ruta
-     * pegados al nombre del archivo. El caso real es la PRIMERA visita: mientras
-     * el servidor no recibio ninguna cookie de vuelta no sabe si el navegador
-     * las acepta, asi que ademas de mandarla reescribe las direcciones que la
-     * aplicacion genera y el formulario sale con
-     * {@code action="login.xhtml;jsessionid=..."}. Contra esa direccion
-     * {@code endsWith("login.xhtml")} da falso, la pagina publica se toma por
-     * protegida y la peticion termina redirigida al login: el ingreso no
-     * reacciona hasta que se recarga la pagina, y lo mismo les pasa a
-     * verificarcorreo, recuperarclave y restablecerclave, que se abren desde un
-     * enlace del correo y son justamente las que llegan sin sesion previa.
-     *
-     * <p>Normalizar antes de comparar cierra ademas la puerta a que una
-     * direccion decorada cambie una decision de autorizacion, que es algo que
-     * no deberia depender de un adorno de la ruta.
-     *
-     * @param urlStr direccion pedida.
-     * @return la direccion sin parametros de ruta.
-     */
-    private String quitarParametrosDeRuta(String urlStr) {
-        int pos = urlStr.indexOf(';');
-        return (pos < 0) ? urlStr : urlStr.substring(0, pos);
     }
 
     /**
@@ -290,7 +264,8 @@ public class AuthFilter implements Filter {
      * contraseña— redefinen este método y llaman a {@code super} para conservar
      * las de acá.</p>
      *
-     * @param urlStr dirección del recurso pedido.
+     * @param urlStr ruta que sirve el contenedor, relativa al contexto y en
+     * minúsculas (no la dirección cruda del pedido).
      * @return verdadero si el recurso no requiere sesión.
      */
     protected boolean isResourceNoProtect(String urlStr) {
@@ -339,12 +314,41 @@ public class AuthFilter implements Filter {
      * Ruta del pedido relativa al contexto (servlet más path info), en
      * minúsculas.
      *
+     * <p>Es la que el contenedor usa para elegir la página: ya viene
+     * decodificada y sin parámetros de ruta. Lo último hace falta en la primera
+     * visita, cuando el contenedor todavía no sabe si el navegador acepta
+     * cookies y el formulario sale con
+     * {@code action="login.xhtml;jsessionid=..."}: la página de ingreso se
+     * tiene que reconocer igual como pública. Los segmentos {@code ..} se
+     * resuelven acá ({@link #normalizePath}), porque no todo contenedor los
+     * entrega resueltos.</p>
+     *
      * @param req petición en curso.
      * @return ruta relativa al contexto.
      */
     private static String rutaEnAplicacion(HttpServletRequest req) {
         String ruta = Fn.nvl(req.getServletPath(), "") + Fn.nvl(req.getPathInfo(), "");
-        return ruta.toLowerCase();
+        return normalizePath(ruta).toLowerCase();
+    }
+
+    /**
+     * Resuelve los segmentos de una ruta: quita los vacíos y los {@code .}, y
+     * cada {@code ..} anula el anterior, sin subir de la raíz. La barra
+     * invertida cuenta como separador.
+     *
+     * @param path ruta ya decodificada.
+     * @return la ruta resuelta, con la barra inicial y sin la final.
+     */
+    static String normalizePath(String path) {
+        Deque<String> segmentos = new ArrayDeque<>();
+        for (String segmento : path.split("[/\\\\]")) {
+            if ("..".equals(segmento)) {
+                segmentos.pollLast();
+            } else if (!segmento.isEmpty() && !".".equals(segmento)) {
+                segmentos.addLast(segmento);
+            }
+        }
+        return "/" + String.join("/", segmentos);
     }
 
     /**
@@ -463,7 +467,7 @@ public class AuthFilter implements Filter {
     /**
      * Indica si la petición es la de la página forzada misma.
      *
-     * @param urlStr dirección pedida, en minúsculas y sin parámetros de ruta.
+     * @param urlStr ruta pedida, en minúsculas y sin parámetros de ruta.
      * @param forzada página forzada, relativa al contexto; se ignora su
      * consulta.
      * @return verdadero si la dirección termina en la página forzada.
@@ -490,8 +494,8 @@ public class AuthFilter implements Filter {
      * imágenes, fuentes). Los recursos estáticos siguen exigiendo sesión, pero
      * no renuevan la del pool: no son actividad del usuario.
      *
-     * @param urlStr dirección del recurso pedido, en minúsculas y sin
-     * parámetros de ruta.
+     * @param urlStr ruta que sirve el contenedor, relativa al contexto y en
+     * minúsculas.
      * @return verdadero si es un recurso estático.
      */
     protected boolean isStaticResource(String urlStr) {
