@@ -1,5 +1,6 @@
 # Foto de caracterización «mutaciones» (plan JBSSIF, Fase 7, §7.2.1; G6). Generado por las pruebas de caracterización.
 # <clave> TAB <valor>. Se compara exacta. Ver Caracterizacion.java para regenerarla y volcar el detalle.
+# E6-01 (plan SIFEVT, D48, 2026-12-30): cambia evento:EV-01+tr5, transportista no contribuyente sin dRucTrans ni dDVTrans.
 catalogo:DE-05:obj	6786681ce75b7ec111aa7b37259ca6ce2c911e0fc7cddfc71c7ff7d45612e3f1 99
 catalogo:DE-06:obj	f54bde2f8d414881b8fb13e2b10592e3b74cb22e67e9b1e943caf1c8c12b67f7 99
 catalogo:DE-07:obj	d8432f1d12184e9c7c188a87b072e02a517ad2d42fcee456bb9c2384455b2b3d 119
@@ -94,4 +95,4 @@ evento:EV-01+tr1	b3186be9660419f959a12e3b6cc66e2a89b9a66f724ce2b100b5f0cb8269512
 evento:EV-01+tr2	ce6f1a0a2d0d0b73396810fc6bc1f6b9de4fb08795e590a4e895881124f894f0 16
 evento:EV-01+tr3	f5b8603d78ab5128f416f44177e479b16c0460e24efa335d5048c18e08cd340f 18
 evento:EV-01+tr4	30664caaaeca71d3f9c0c5a3cf5ea38e74a65a261a54f1fe754faaa615e89976 20
-evento:EV-01+tr5	217761be046c0416e5e130a3f35ab4cc77ac22d5953d9143c5d51046a50f2fe3 18
+evento:EV-01+tr5	38ef2b478c30ec191448c985a2aa34db64469a2c0266654017bea89e410c456a 18

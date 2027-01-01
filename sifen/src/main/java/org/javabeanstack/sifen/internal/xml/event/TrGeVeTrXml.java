@@ -127,8 +127,11 @@ public final class TrGeVeTrXml {
 
         if (rGeVeTr.getiNatTrans() != null || rGeVeTr.getdMotEv().getVal() == 3) {
             out.value(out.add(g, I_NAT_TRANS), rGeVeTr.getiNatTrans().getVal());
-            out.text(out.add(g, D_RUC_TRANS), rGeVeTr.getdRucTrans());
-            out.text(out.add(g, D_DV_TRANS), rGeVeTr.getdDVTrans());
+            if (rGeVeTr.getiNatTrans().getVal() == 1) {
+                // Solo el contribuyente lleva RUC y dígito (GET016c, 4317): vacíos no cumplen el esquema (SIFEVT E6-01)
+                out.text(out.add(g, D_RUC_TRANS), rGeVeTr.getdRucTrans());
+                out.text(out.add(g, D_DV_TRANS), rGeVeTr.getdDVTrans());
+            }
         }
 
         if (rGeVeTr.getdNomTrans() != null || rGeVeTr.getdMotEv().getVal() == 3)
