@@ -1600,7 +1600,10 @@ rec.setdDirRec("RUA FICTICIA 100");                   // obligatoria en B2F
 rec.setdNumCasRec(100);                               // sin departamento ni ciudad
 
 // Datos de la NT 007 y moneda (B006, D1)
-de.getgOpeDE().setdInfoFisc("Exportacion. Tipo de operacion: exportacion definitiva. Condicion de negociacion: FOB. ...");
+de.getgOpeDE().setdInfoFisc(ExportInfo.builder()       // desde la 2.3.0; antes, el texto se armaba a mano
+        .operationType("Exportación").tradeTerm("FOB").destinationCountry("Brasil")
+        .carrierOrExporter("TRANSPORTADORA FICTICIA S.A.").transportAgent("AGENTE FICTICIO S.A.")
+        .paymentInstructions("Transferencia a 30 días").cargoManifest("MANIF-0001").build().toText());
 TgOpeCom com = de.getgDatGralOpe().getgOpeCom();
 com.setiTipTra(TTipTra.VENTA_MERCADERIA);             // servicios: PRESTACION_SERVICIOS
 com.setcMoneOpe(CMondT.USD);
@@ -1645,6 +1648,15 @@ TgCamGen gen = new TgCamGen();
 gen.setgCamCarg(carga);
 de.setgCamGen(gen);
 ```
+
+**El texto de `dInfoFisc`** (desde la 2.3.0, provisional): lo arma `ExportInfo`
+(`org.javabeanstack.sifen.api.extended`), para que cada aplicación no repita el orden ni los rótulos de la NT 007.
+`toText()` escribe cada dato como «Rótulo: valor», en el orden de la nota, separados por punto y espacio y en **una
+sola línea**; el dato que no se carga no sale. Lo que la nota no pide va al final, en «Otros»: `other(texto)` para el
+texto libre y `other(rótulo, valor)`, que acumula. Los saltos de línea quedan en un espacio y los caracteres que el
+XML no admite se quitan. SIFEN admite 3000 caracteres (`ExportInfo.MAX_LENGTH`): si el texto pasa, `toText()` lanza
+`IllegalStateException`; `getLength()` dice cuánto mide sin lanzar, para avisarlo antes. La clase no decide qué datos
+son obligatorios: SIFEN-test no controla el contenido, y exigirlos es de la aplicación.
 
 - También aprobó la **nota de remisión por exportación** al mismo receptor (caso DE-59): motivo 3 en
   `iMotEmiNR`, con `cCondNeg` y `cPaisDest` en `gTransp` y la dirección del receptor.

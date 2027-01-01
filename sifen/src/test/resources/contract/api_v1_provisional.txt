@@ -334,6 +334,27 @@ org.javabeanstack.sifen.api.extended.ErrorComprobante public java.lang.String ge
 org.javabeanstack.sifen.api.extended.ErrorComprobante public java.lang.String toString()
 org.javabeanstack.sifen.api.extended.ErrorComprobante public org.javabeanstack.sifen.core.validation.ValidationError getError()
 org.javabeanstack.sifen.api.extended.ErrorComprobante type public final class
+org.javabeanstack.sifen.api.extended.ExportInfo public boolean equals(java.lang.Object)
+org.javabeanstack.sifen.api.extended.ExportInfo public int getLength()
+org.javabeanstack.sifen.api.extended.ExportInfo public int hashCode()
+org.javabeanstack.sifen.api.extended.ExportInfo public java.lang.String toString()
+org.javabeanstack.sifen.api.extended.ExportInfo public java.lang.String toText()
+org.javabeanstack.sifen.api.extended.ExportInfo public static final int MAX_LENGTH
+org.javabeanstack.sifen.api.extended.ExportInfo public static org.javabeanstack.sifen.api.extended.ExportInfo$Builder builder()
+org.javabeanstack.sifen.api.extended.ExportInfo type public final class
+org.javabeanstack.sifen.api.extended.ExportInfo$Builder public org.javabeanstack.sifen.api.extended.ExportInfo build()
+org.javabeanstack.sifen.api.extended.ExportInfo$Builder public org.javabeanstack.sifen.api.extended.ExportInfo$Builder bargeOrTug(java.lang.String)
+org.javabeanstack.sifen.api.extended.ExportInfo$Builder public org.javabeanstack.sifen.api.extended.ExportInfo$Builder billOfLading(java.lang.String)
+org.javabeanstack.sifen.api.extended.ExportInfo$Builder public org.javabeanstack.sifen.api.extended.ExportInfo$Builder cargoManifest(java.lang.String)
+org.javabeanstack.sifen.api.extended.ExportInfo$Builder public org.javabeanstack.sifen.api.extended.ExportInfo$Builder carrierOrExporter(java.lang.String)
+org.javabeanstack.sifen.api.extended.ExportInfo$Builder public org.javabeanstack.sifen.api.extended.ExportInfo$Builder destinationCountry(java.lang.String)
+org.javabeanstack.sifen.api.extended.ExportInfo$Builder public org.javabeanstack.sifen.api.extended.ExportInfo$Builder operationType(java.lang.String)
+org.javabeanstack.sifen.api.extended.ExportInfo$Builder public org.javabeanstack.sifen.api.extended.ExportInfo$Builder other(java.lang.String)
+org.javabeanstack.sifen.api.extended.ExportInfo$Builder public org.javabeanstack.sifen.api.extended.ExportInfo$Builder other(java.lang.String,java.lang.String)
+org.javabeanstack.sifen.api.extended.ExportInfo$Builder public org.javabeanstack.sifen.api.extended.ExportInfo$Builder paymentInstructions(java.lang.String)
+org.javabeanstack.sifen.api.extended.ExportInfo$Builder public org.javabeanstack.sifen.api.extended.ExportInfo$Builder tradeTerm(java.lang.String)
+org.javabeanstack.sifen.api.extended.ExportInfo$Builder public org.javabeanstack.sifen.api.extended.ExportInfo$Builder transportAgent(java.lang.String)
+org.javabeanstack.sifen.api.extended.ExportInfo$Builder type public static final class
 org.javabeanstack.sifen.api.extended.IGestorComprobante public abstract void beforeBuild(org.javabeanstack.sifen.api.extended.VistaComprobante)
 org.javabeanstack.sifen.api.extended.IGestorComprobante public static org.javabeanstack.sifen.api.extended.IGestorComprobante flexible()
 org.javabeanstack.sifen.api.extended.IGestorComprobante type public abstract interface

@@ -189,6 +189,17 @@
                 <version>3.0.6</version>
                 <scope>test</scope>
             </dependency>
+            <!--
+                Parsson (implementación de JSON-P): jbs-core lee y escribe JSON con
+                la API jakarta.json. En el contenedor la implementación la da WildFly 41
+                (módulo org.eclipse.parsson, misma versión); acá solo para los tests.
+            -->
+            <dependency>
+                <groupId>org.eclipse.parsson</groupId>
+                <artifactId>parsson</artifactId>
+                <version>1.1.9</version>
+                <scope>test</scope>
+            </dependency>
             <dependency>
                 <groupId>org.hibernate.orm</groupId>
                 <artifactId>hibernate-core</artifactId>

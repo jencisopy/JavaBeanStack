@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form id="demo.shipment" version="1" label="Envío" columns="2">
+  <field id="operationType" label="Tipo de operación" inputType="text"
+         maxlength="60" required="true" value="Envío" style="width:100%"/>
+  <field id="destinationCountry" label="País de destino" inputType="text"
+         maxlength="60" required="true" style="width:100%"
+         title="Se propone el país del cliente"/>
+  <field id="agent" label="Agente" inputType="text"
+         maxlength="120" style="width:100%"
+         title="Obligatorio si hay bienes"/>
+  <field id="documentNumber" label="Documento de transporte" inputType="text"
+         maxlength="60" style="width:100%" placeholder="Número"/>
+  <field id="vehicle" label="Vehículo" inputType="text"
+         maxlength="300" colspan="2" style="width:100%"
+         placeholder="Número, descripción y cantidad"/>
+  <field id="paymentInstructions" label="Instrucciones de pago" inputType="textarea"
+         maxlength="1000" rows="3" colspan="2" style="width:100%"
+         placeholder="Beneficiario, banco, cuenta"/>
+  <field id="other" label="Otros" inputType="textarea"
+         maxlength="1000" rows="2" colspan="2" style="width:100%"/>
+</form>

@@ -64,6 +64,19 @@ public class Strings {
     }
 
     /**
+     * Compara dos textos sin tener en cuenta los espacios de los extremos. Un
+     * texto nulo es igual a uno vacío o de solo espacios; las mayúsculas y los
+     * espacios intermedios sí cuentan.
+     *
+     * @param text1 primer texto, o nulo.
+     * @param text2 segundo texto, o nulo.
+     * @return verdadero si los dos tienen el mismo contenido.
+     */
+    public static boolean sameText(String text1, String text2) {
+        return Fn.nvl(text1, "").trim().equals(Fn.nvl(text2, "").trim());
+    }
+
+    /**
      * Busca una cadena "searchExpr" en otra cadena "exprIn" y devuelve
      * la posición si existe o -1 si no.
      * @param searchExpr    cadena buscada
